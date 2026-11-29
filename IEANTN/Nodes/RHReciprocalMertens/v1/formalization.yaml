@@ -1,0 +1,171 @@
+version: v0.4
+node:
+  id: RHReciprocalMertens.v1
+  family: RHReciprocalMertens
+  version: v1
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: RHReciprocalMertens.v1
+  description: Actual reciprocal-prime Mertens bound with full remainder and strict
+    matched published-method portfolio gain
+  authors:
+  - IEANTN RH frontier research
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: bound
+  declaration: RHReciprocalMertens.v1.bound
+  challenge: RHReciprocalMertens.v1.challenge_bound
+  imports: &id001
+  - node: RH.v1
+    conclusion: hypothesis
+  - node: BFKNWReciprocal.v1
+    conclusion: prop_15
+  - node: MertensRH.v1
+    conclusion: bfknw21
+  - node: LeeNosalRHTheta.v1
+    conclusion: theta_error
+  imports_status: identified
+  justifications: &id002
+  - id: development-proof
+    kind: lean-noncompliant
+    note: Completed local source-cold and source-associated kernel proofs; exact source,
+      assumptions and Std3/type/value receipts accompany the release evidence. Official
+      Comparator remains pending. Kernel mathematics, not source-first PV.
+  designated: development-proof
+- id: strict_portfolio
+  declaration: RHReciprocalMertens.v1.strict_portfolio
+  challenge: RHReciprocalMertens.v1.challenge_strict_portfolio
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-proof
+    kind: lean-noncompliant
+    note: Completed local source-cold and source-associated kernel proofs; exact source,
+      assumptions and Std3/type/value receipts accompany the release evidence. Official
+      Comparator remains pending. Kernel mathematics, not source-first PV.
+  designated: development-proof
+- id: exact_paper_gain
+  declaration: RHReciprocalMertens.v1.exact_paper_gain
+  challenge: RHReciprocalMertens.v1.challenge_exact_paper_gain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-proof
+    kind: lean-noncompliant
+    note: Completed local source-cold and source-associated kernel proofs; exact source,
+      assumptions and Std3/type/value receipts accompany the release evidence. Official
+      Comparator remains pending. Kernel mathematics, not source-first PV.
+  designated: development-proof
+- id: actual_improves
+  declaration: RHReciprocalMertens.v1.actual_improves
+  challenge: RHReciprocalMertens.v1.challenge_actual_improves
+  imports: *id001
+  imports_status: identified
+  justifications:
+  - id: development-proof
+    kind: lean-noncompliant
+    note: Completed local source-cold and source-associated kernel proofs; exact source,
+      assumptions and Std3/type/value receipts accompany the release evidence. Official
+      Comparator remains pending. Kernel mathematics, not source-first PV.
+  designated: development-proof
+- id: finite_bound
+  declaration: RHReciprocalMertens.v1.finite_bound
+  challenge: RHReciprocalMertens.v1.challenge_finite_bound
+  imports:
+  - node: RH.v1
+    conclusion: hypothesis
+  - node: BFKNWReciprocal.v1
+    conclusion: prop_15
+  - node: MertensRH.v1
+    conclusion: bfknw21
+  - node: FiniteThetaSafe.v1
+    conclusion: bounds
+  imports_status: identified
+  justifications: *id002
+  designated: development-proof
+- id: finite_strict
+  declaration: RHReciprocalMertens.v1.finite_strict
+  challenge: RHReciprocalMertens.v1.challenge_finite_strict
+  imports: []
+  imports_status: none
+  justifications: *id002
+  designated: development-proof
+- id: unit_bound
+  declaration: RHReciprocalMertens.v1.unit_bound
+  challenge: RHReciprocalMertens.v1.challenge_unit_bound
+  imports:
+  - node: RH.v1
+    conclusion: hypothesis
+  - node: BFKNWReciprocal.v1
+    conclusion: prop_15
+  - node: MertensRH.v1
+    conclusion: bfknw21
+  - node: LeeNosalRHTheta.v1
+    conclusion: theta_error
+  imports_status: identified
+  justifications: *id002
+  designated: development-proof
+- id: bound_from2657
+  declaration: RHReciprocalMertens.v1.bound_from2657
+  challenge: RHReciprocalMertens.v1.challenge_bound_from2657
+  imports: *id001
+  imports_status: identified
+  justifications: *id002
+  designated: development-proof
+sources:
+- id: BFKNW2026
+  title: Bounds for Mertens Sums
+  authors:
+  - Samuel Broadbent
+  - Andrew Fiori
+  - Habiba Kadiri
+  - Nathan Ng
+  - Kirsten Wilk
+  type: paper
+  relationship: formalizes
+  url: https://arxiv.org/pdf/2608.01498v1
+  note: Prop15,Eq59--63,PDF13;actual primary PDF SHA c74069a47ac8a98de243bdd0a82dc61beace5f7312c9504ceaf8c1ed31e33fa7.
+    Existing Lemma21m1 input remains in MertensRH.v1; no new numerical premise.
+- id: LN2024v4
+  title: Sharper bounds for the error in the prime number theorem assuming the Riemann
+    Hypothesis
+  authors:
+  - Ethan Simpson Lee
+  - Paweł Nosal
+  type: paper
+  relationship: formalizes
+  url: https://arxiv.org/pdf/2312.05628v4
+  note: Exact Theorem1.2 theta component,PDF2; no local analytic proof claimed.
+- id: OriginalTransfer2026
+  title: Reciprocal-prime full-remainder transport and strict secondary gain
+  authors:
+  - IEANTN RH frontier research
+  type: original-proof
+  relationship: other
+limitations:
+- Published analytic source hypotheses remain explicit; no new unverified axiom or
+  numerical premise.
+- Actual multiplicity and both-sign zero sums retained; summability and cubic-mass
+  bound are proved from existing square-mass input.
+- No global best-known, novelty-priority or optimality claim; finite paper tables
+  and other source assumptions can define other Pareto points.
+- This is ordinary kernel mathematics, not source-firstPV; officialComparator acceptance
+  is separate.
+- Finite branch uses source-valid shared FiniteThetaSafe bounds on1e10..1e19; no false
+  all-real1.95 or unproved integer-theta input.
+- Finite Table16/Table4 or other strongest-published dominance is not established.
+- The leading-factor comparison versus LNCor1.3 comes from the explicit-zero-sum BFKNW
+  method and RH mass; the new LNtheta contributes the exact loglog secondary gain.
+- Actual full curve validity begins at2657;strict whole-portfolio comparison begins
+  at e35. These are different domains.

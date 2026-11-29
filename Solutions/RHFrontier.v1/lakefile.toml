@@ -3,7 +3,7 @@
 name = "RHFrontier"
 version = "0.1.0"
 moreLeanArgs = ["-j1"]
-defaultTargets = ["RHFrontierIntegration", "RHFrontierPNT", "RHFrontierPrograms", "RHFrontierPockets", "RHFrontierCubeMesh", "RHFrontierCubeOccupancy"]
+defaultTargets = ["RHFrontierD30StateProgram", "RHFrontierD30StateTheta", "RHFrontierMertens", "RHFrontierFinitePopulation", "RHFrontierSafeTheta", "RHFrontierIntegration", "RHFrontierPNT", "RHFrontierPrograms", "RHFrontierPockets", "RHFrontierCubeMesh", "RHFrontierCubeOccupancy"]
 
 [[require]]
 name = "RH080Next"
@@ -78,3 +78,33 @@ roots = ["CubeFourRank", "CubeMeshAudit", "CubeMeshCanonical", "CubeMeshCert", "
 name = "RHFrontierCubeOccupancy"
 srcDir = "exposure/accepted/occupancy"
 roots = ["CubeOccupancyAudit", "CubeOccupancyBase", "CubeOccupancyCanonical", "CubeOccupancyEndpoint", "CubeOccupancyFinite", "CubeOccupancyPopulation"]
+
+[[lean_lib]]
+name = "RHFrontierSafeTheta"
+srcDir = "pnt/accepted/a04"
+roots = ["A04PopulationRepair", "A04PopulationSourceFinal", "A04SafeActualConsumers", "A04SafeCanonical", "A04SafeCanonicalAudit", "A04SafeTransfer", "A04SignedTheta"]
+
+[[lean_lib]]
+name = "RHFrontierFinitePopulation"
+srcDir = "pnt/accepted/finite-population"
+roots = ["FinitePopulationActual", "FinitePopulationAudit", "FinitePopulationCanonical", "FinitePopulationCanonicalSources", "FinitePopulationCompare", "FinitePopulationLocal"]
+
+[[lean_lib]]
+name = "RHFrontierMertens"
+srcDir = "pnt/accepted/mertens"
+roots = ["CanonicalMertens", "CanonicalMertensNodes", "LeadingMertens", "MatchedMertens", "MertensDirectComparison", "MertensFinal", "MertensFiniteTransfer", "MertensOnset", "ReciprocalMertens", "ReciprocalMertensConsumers"]
+
+[[lean_lib]]
+name = "RHFrontierD30StateTheta"
+srcDir = "pnt/accepted/d30_state"
+roots = ["D30StateTheta", "CanonicalD30State", "CanonicalD30StateNodes"]
+
+[[lean_lib]]
+name = "RHFrontierD30StateProgram"
+srcDir = "pv/d30/state/lean"
+roots = ["D30StateProjection", "D30StatePartial", "D30StateProvider", "D30StateProviderAudit", "D30InitializedState", "D30StatePostprocess", "D30PostShard0", "D30PostShard1", "D30PostShard2", "D30PostShard3", "D30PostAllCells", "D30RestrictedSourceConsumer", "D30RestrictedSourceAudit"]
+
+[[lean_lib]]
+name = "RHFrontierD30MatchedControl"
+srcDir = "pv/d30/state/control"
+roots = ["D30RestrictedKernelControl", "D30KernelControlAudit"]

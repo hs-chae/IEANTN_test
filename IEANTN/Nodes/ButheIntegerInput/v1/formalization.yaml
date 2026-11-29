@@ -30,11 +30,15 @@ conclusions:
   - id: integer-restriction-literature
     kind: literature
     source: buthe2018-theorem2
-    note: 'Integer restriction of printed Theorem2 equation(1.6). NOT a newly verified numerical theorem:
-      historical finite computation remains an explicit premise. Printed all-real claim is formally refuted
-      at1426.5; correct real interpolation has a+1 allowance. Source-side defect does not independently
-      prove the integer fragment.'
-  designated: integer-restriction-literature
+    note: 'Integer restriction of printed Theorem2 equation(1.6). NOT a newly verified numerical theorem: historical
+      finite computation remains an explicit premise. Printed all-real claim is formally refuted at1426.5; correct
+      real interpolation has a+1 allowance. Source-side defect does not independently prove the integer fragment.'
+  - id: unverified-integer-fragment
+    kind: none-yet
+    note: The restriction to every integer1423<=n<=1e19 has no independent proof or verified numerical provider
+      here. The printed all-real source statement is false. Its literature assertion remains recorded as an alternative,
+      but does not discharge this pending input.
+  designated: unverified-integer-fragment
 sources:
 - id: buthe2018-theorem2
   title: An analytic method for bounding psi(x)
@@ -43,11 +47,12 @@ sources:
   type: paper
   relationship: adapts
   url: https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2
-  note: Math.Comp.87(2018),1991–2009,Theorem2 equation(1.6), printed1992/PDF2; theta defined by equation(1.4)
-    as sum over p<=x. Published PDF SHA2561f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189.
-    This node restricts x to integers.
+  note: Math.Comp.87(2018),1991–2009,Theorem2 equation(1.6), printed1992/PDF2; theta defined by equation(1.4) as
+    sum over p<=x. Published PDF SHA2561f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189. This node
+    restricts x to integers.
 limitations:
-- Literature/computation-backed input; no new full integer-case verification or source-first PV of historical
-  code.
+- Literature/computation-backed input; no new full integer-case verification or source-first PV of historical code.
 - The all-real antecedent is false; do not restore it or erase the counterexample.
 - Integer premise supplies a real bound with+1 slack consumed by repaired population proofs.
+- 'The designated input is pending, not source-accepted: the preserved paper assertion alone does not establish
+  the restricted fragment after its all-real theorem failed.'

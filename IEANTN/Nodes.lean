@@ -5,6 +5,7 @@ Authors: Terence Tao
 -/
 import IEANTN.Nodes.AffineFourierPrograms.v1.Tables
 import IEANTN.Nodes.AffineFourierPrograms.v1.Challenge
+import IEANTN.Nodes.BFKNWReciprocal.v1.Challenge
 import IEANTN.Nodes.BKLNW.v1.Tables
 import IEANTN.Nodes.BKLNW.v1.Challenge
 import IEANTN.Nodes.BKLNW.v2.Challenge
@@ -92,10 +93,13 @@ import IEANTN.Nodes.FiniteLogSquaredPrimeGaps.v1.Challenge
 import IEANTN.Nodes.FinitePopulationAnchor.v1.Challenge
 import IEANTN.Nodes.FinitePsiSource.v1.Challenge
 import IEANTN.Nodes.FinitePsiSource.v2.Challenge
+import IEANTN.Nodes.FinitePsiSource.v3.Challenge
 import IEANTN.Nodes.FinitePsiThetaFrontier.v1.Challenge
 import IEANTN.Nodes.FinitePsiThetaFrontier.v2.Challenge
+import IEANTN.Nodes.FinitePsiThetaFrontier.v3.Challenge
 import IEANTN.Nodes.FinitePsiThetaKernel.v1.Challenge
 import IEANTN.Nodes.FinitePsiThetaTransfer.v1.Challenge
+import IEANTN.Nodes.FiniteThetaSafe.v1.Challenge
 import IEANTN.Nodes.GMPrimitiveLatest.v1.Challenge
 import IEANTN.Nodes.GammaAsymptotics.v1.Challenge
 import IEANTN.Nodes.GammaAsymptotics.v2.Challenge
@@ -121,6 +125,7 @@ import IEANTN.Nodes.Lcm.v3.Challenge
 import IEANTN.Nodes.Lcm.v4.Challenge
 import IEANTN.Nodes.Lcm.v5.Challenge
 import IEANTN.Nodes.Lcm.v6.Challenge
+import IEANTN.Nodes.LeeNosalRHTheta.v1.Challenge
 import IEANTN.Nodes.LowZeroes.v1.Challenge
 import IEANTN.Nodes.MT.v1.Challenge
 import IEANTN.Nodes.MT.v2.Challenge
@@ -156,6 +161,7 @@ import IEANTN.Nodes.PrimeKernelInputs.v4.Challenge
 import IEANTN.Nodes.PrimePopulationFrontier.v1.Challenge
 import IEANTN.Nodes.PrimePopulationFrontier.v2.Challenge
 import IEANTN.Nodes.PrimePopulationFrontier.v3.Challenge
+import IEANTN.Nodes.PrimePopulationFrontier.v4.Challenge
 import IEANTN.Nodes.PrimePowerPopulation.v1.Challenge
 import IEANTN.Nodes.PrimePowerPopulation.v2.Challenge
 import IEANTN.Nodes.PrimeQuantile.v1.Challenge
@@ -204,6 +210,7 @@ import IEANTN.Nodes.RHPrimeIndexFrontier.v1.Challenge
 import IEANTN.Nodes.RHPrimeIndexFrontier.v2.Challenge
 import IEANTN.Nodes.RHPrimeIndexFrontier.v3.Challenge
 import IEANTN.Nodes.RHRealCubePrimes.v1.Challenge
+import IEANTN.Nodes.RHReciprocalMertens.v1.Challenge
 import IEANTN.Nodes.RHSmoothing.v1.Challenge
 import IEANTN.Nodes.RHSmoothing.v2.Challenge
 import IEANTN.Nodes.RHSmoothing.v3.Challenge

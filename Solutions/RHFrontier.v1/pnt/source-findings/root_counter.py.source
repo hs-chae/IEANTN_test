@@ -1,0 +1,36 @@
+from pathlib import Path
+import json,hashlib,time,math,sys,platform
+from flint import arb,ctx
+O=Path(__file__).resolve().parent;dest=O/'RESULT.json'
+if dest.exists():raise ValueError('fresh diagnostic receipt required')
+start=time.monotonic();ctx.prec=256;N=10000000
+flags=bytearray(b'\x01')*(N+1);flags[0:2]=b'\x00\x00'
+for p in range(2,math.isqrt(N)+1):
+ if flags[p]:flags[p*p:N+1:p]=b'\x00'*((N-p*p)//p+1)
+count=sum(flags);flagsha=hashlib.sha256(flags).hexdigest()
+if count!=664579:raise ValueError('independent known count sanity check differs')
+theta=arb(0)
+for p in range(2,N+1):
+ if flags[p]:theta+=arb(p).log()
+a=arb(N);b=arb(N+1);C=arb(2);log=a.log();li=a.li();A=arb(count)-li+(a-theta)/log
+r0=(a-theta)/a.sqrt();r1=(b-theta)/b.sqrt();lhs=(li-arb(count))/(a.sqrt()/log)
+rhs=r0+(2*C/log)*(1+5/log)+A*log/a.sqrt();delta=lhs-rhs
+# Each Arb comparison below requires separation of complete directed intervals.
+checks={'exact_b_factorization':11*909091==N+1,'left_premise_nonnegative':r0>=0,
+ 'right_premise_below_C':r1<2,'theta_positive':theta>0,'constant_negative':A<0,
+ 'printed_upper_violated':delta>0,'domain_a_gt_12':N>12,'domain_b_gt_1e7':N+1>10**7}
+if not all(v is True for v in checks.values()):raise ValueError('counterexample not established by directed diagnostics '+repr(checks))
+receipt={'status':'DIRECTED_NATIVE_COUNTER_TO_PRINTED_GENERAL_LEMMA3_NOT_LEAN_NOT_PV',
+ 'source_lemma':'Buthe journal2018 Lemma3 printed2007/PDF17; exact +A convention reread independently',
+ 'source_pdf_sha256':'1f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189',
+ 'parameters':{'a':N,'b':N+1,'x':N,'c':0,'C':2,'Arb_bits':ctx.prec},'checks':checks,
+ 'prime_count':count,'prime_flags_sha256':flagsha,
+ 'theta_interval':str(theta),'li_principal_value_interval':str(li),'A_interval':str(A),
+ 'theta_normalized_at_a':str(r0),'theta_normalized_at_b':str(r1),
+ 'printed_normalized_li_minus_pi_LHS':str(lhs),'printed_upper_RHS':str(rhs),'strict_violation_LHS_minus_RHS':str(delta),
+ 'full_interval_theta_premise_argument':'Only possible new integer in[a,b] is b, composite11*909091; hence theta constant. For positive theta(a), derivative of(t-theta(a))/sqrt(t)=(t+theta(a))/(2*t^(3/2))>0. Verified endpoints therefore establish0<=r(t)<2 throughout[a,b].',
+ 'proof_level':'Native exact Python sieve plus directed python-flint/Arb; deterministic regenerated primes. Not Lean, not C-source-first PV, not promoted as a numerical theorem in the verified network.',
+ 'trust_assumptions':['Python sieve implementation/runtime','python-flint/Arb interval logarithm, sqrt, and principal-value li implementation','OS/hardware'],
+ 'does_not_refute_final_paper_pi_bound':True,'seconds':time.monotonic()-start,
+ 'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'Python':sys.version,'platform':platform.platform()}
+dest.write_text(json.dumps(receipt,indent=2,allow_nan=False)+'\n');print(receipt['status']);print('delta',delta);print('seconds',receipt['seconds'])
