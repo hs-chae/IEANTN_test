@@ -1,0 +1,128 @@
+{
+  "status": "PASS_THREE_MODE_FULL_THIRTEEN_MODULE_REPLAY_SIX_CLI_AND_TWELVE_JSON_REJECTIONS",
+  "driver_sha256": "ce1c6e4fd10b736638691af56fd6f9b887523f9eacf76ed292dcb5b577a8f9ae",
+  "positive": [
+    {
+      "mode": "normal",
+      "returncode": 0,
+      "result": "/data/ivy-rh-frontier-20261128/checkpoint1-public-replay-normal-v2/RESULT.json",
+      "sha256": "c3cea0ea316fe9e8558f700d8dca54bfb4b886f8fd28783c754644aded07f981",
+      "printed_axiom_audits": 12
+    },
+    {
+      "mode": "O",
+      "returncode": 0,
+      "result": "/data/ivy-rh-frontier-20261128/checkpoint1-public-replay-O-v2/RESULT.json",
+      "sha256": "abc1f46e31683e52e9134582abf091bd2f50bef5122778045dc19807d32f8a69",
+      "printed_axiom_audits": 12
+    },
+    {
+      "mode": "OO",
+      "returncode": 0,
+      "result": "/data/ivy-rh-frontier-20261128/checkpoint1-public-replay-OO-v2/RESULT.json",
+      "sha256": "8cfd2af05bacbe87e534d26265bf9804c5e8fef850a5c26f73760ddcc2e7e123",
+      "printed_axiom_audits": 12
+    }
+  ],
+  "negative": [
+    {
+      "mode": "normal",
+      "case": "existing-output",
+      "returncode": 1,
+      "argv": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-public-replay-normal-v2"
+      ]
+    },
+    {
+      "mode": "normal",
+      "case": "wrong-compiler",
+      "returncode": 1,
+      "argv": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/wrong-compiler-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/bad-normal"
+      ]
+    },
+    {
+      "mode": "O",
+      "case": "existing-output",
+      "returncode": 1,
+      "argv": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-O",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-public-replay-O-v2"
+      ]
+    },
+    {
+      "mode": "O",
+      "case": "wrong-compiler",
+      "returncode": 1,
+      "argv": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-O",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/wrong-compiler-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/bad-O"
+      ]
+    },
+    {
+      "mode": "OO",
+      "case": "existing-output",
+      "returncode": 1,
+      "argv": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-OO",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-public-replay-OO-v2"
+      ]
+    },
+    {
+      "mode": "OO",
+      "case": "wrong-compiler",
+      "returncode": 1,
+      "argv": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-OO",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/wrong-compiler-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/bad-OO"
+      ]
+    }
+  ],
+  "strict_json": [
+    {
+      "mode": "normal",
+      "returncode": 0,
+      "invalid_inputs_rejected": 4
+    },
+    {
+      "mode": "O",
+      "returncode": 0,
+      "invalid_inputs_rejected": 4
+    },
+    {
+      "mode": "OO",
+      "returncode": 0,
+      "invalid_inputs_rejected": 4
+    }
+  ]
+}

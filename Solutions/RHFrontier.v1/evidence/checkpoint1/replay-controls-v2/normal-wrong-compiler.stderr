@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/data/ivy-rh-frontier-20261128/network/Solutions/RH080Next.v1/reproduction/bootstrap_context.py", line 232, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "/data/ivy-rh-frontier-20261128/network/Solutions/RH080Next.v1/reproduction/bootstrap_context.py", line 169, in main
+    c,rows=validate_context(read_json(a.from_context))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/ivy-rh-frontier-20261128/network/Solutions/RH080Next.v1/reproduction/bootstrap_context.py", line 126, in validate_context
+    need(compiler.is_file()and sha(compiler)==c.get("compiler_sha256")==COMPILER_SHA256,
+  File "/data/ivy-rh-frontier-20261128/network/Solutions/RH080Next.v1/reproduction/bootstrap_context.py", line 32, in need
+    if not value:raise ValueError(message)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Compiler bytes differ from pinned Linux Lean4.34.0-rc2
+Traceback (most recent call last):
+  File "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py", line 115, in <module>
+    main()
+  File "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py", line 67, in main
+    subprocess.run([sys.executable, str(bootstrap), '--from-context', str(args.context),
+  File "/ryu/hyunsik/.local/share/uv/python/cpython-3.11.14-linux-x86_64-gnu/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3', '/data/ivy-rh-frontier-20261128/network/Solutions/RH080Next.v1/reproduction/bootstrap_context.py', '--from-context', '/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/wrong-compiler-context.json', '--output', '/data/ivy-rh-frontier-20261128/checkpoint1-driver-controls-v2/bad-normal/validated-context.json']' returned non-zero exit status 1.
