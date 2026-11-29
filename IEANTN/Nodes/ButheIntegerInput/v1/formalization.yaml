@@ -1,0 +1,53 @@
+version: v0.4
+node:
+  id: ButheIntegerInput.v1
+  family: ButheIntegerInput
+  version: v1
+  kind: paper
+  status: awaiting-solution
+project:
+  name: ButheIntegerInput.v1
+  description: Integer restriction of the published theta bound, separated from the false all-real version.
+  authors:
+  - IEANTN RH frontier research team
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+conclusions:
+- id: theta_upper_integer
+  declaration: ButheIntegerInput.v1.theta_upper_integer
+  challenge: ButheIntegerInput.v1.challenge_theta_upper_integer
+  imports: []
+  imports_status: traced
+  justifications:
+  - id: integer-restriction-literature
+    kind: literature
+    source: buthe2018-theorem2
+    note: 'Integer restriction of printed Theorem2 equation(1.6). NOT a newly verified numerical theorem:
+      historical finite computation remains an explicit premise. Printed all-real claim is formally refuted
+      at1426.5; correct real interpolation has a+1 allowance. Source-side defect does not independently
+      prove the integer fragment.'
+  designated: integer-restriction-literature
+sources:
+- id: buthe2018-theorem2
+  title: An analytic method for bounding psi(x)
+  authors:
+  - Jan Büthe
+  type: paper
+  relationship: adapts
+  url: https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2
+  note: Math.Comp.87(2018),1991–2009,Theorem2 equation(1.6), printed1992/PDF2; theta defined by equation(1.4)
+    as sum over p<=x. Published PDF SHA2561f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189.
+    This node restricts x to integers.
+limitations:
+- Literature/computation-backed input; no new full integer-case verification or source-first PV of historical
+  code.
+- The all-real antecedent is false; do not restore it or erase the counterexample.
+- Integer premise supplies a real bound with+1 slack consumed by repaired population proofs.

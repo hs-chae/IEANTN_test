@@ -1,0 +1,387 @@
+{
+  "status": "PASS_ACTUAL_PUBLIC_CLIS_NORMAL_O_OO_PREFLIGHT_C_AND_NEGATIVE_CONTEXT_RESOURCE_CASES",
+  "cases": 18,
+  "rows": [
+    {
+      "case": "normal-preflight",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-preflight",
+        "--experiment",
+        "all",
+        "--mode",
+        "preflight",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json"
+      ],
+      "returncode": 0,
+      "expected_acceptance": true,
+      "stdout_sha256": "7677763f4d46feaf65d0e5660f866c3c12e48dceba9e87504f7a7f5da2c4c413",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "normal-c",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-c",
+        "--experiment",
+        "all",
+        "--mode",
+        "c"
+      ],
+      "returncode": 0,
+      "expected_acceptance": true,
+      "stdout_sha256": "a29d0e07dca9ea15547c64ef0e51b49b0be9685c1dc0aa1b7f33045f5554ec5b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "normal-duplicate",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-duplicate",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-duplicate.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "preflight"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "384b149be6ce1e01925997ed52286f85fbe6fff1f0b774e98188dfe7ff12a02f"
+    },
+    {
+      "case": "normal-NaN",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-NaN",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-NaN.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "preflight"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "1b088ff5dc36dd20d1147957e6f586f884e3d365dff64fa09b2fd9541ca3d7e3"
+    },
+    {
+      "case": "normal-bounded-proof-reject",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-proof8GiB",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "proof"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "76f38afb8591c26602c864a1401627669c1afb775a161089635ff3f74073215c",
+      "stderr_sha256": "7a89d2c6ec17c910a775129b8f95f7a6434dddd085f5b457fc264e158c8489c7"
+    },
+    {
+      "case": "normal-direct-moment-preflight",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_moments.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/normal-direct-moment",
+        "--preflight-only"
+      ],
+      "returncode": 0,
+      "expected_acceptance": "preflight only"
+    },
+    {
+      "case": "O-preflight",
+      "command": [
+        "/usr/bin/python3",
+        "-O",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-preflight",
+        "--experiment",
+        "all",
+        "--mode",
+        "preflight",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json"
+      ],
+      "returncode": 0,
+      "expected_acceptance": true,
+      "stdout_sha256": "f5454c5840dc289bcdc0a88456383a8d12840030c030503e1705352c88477c83",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "O-c",
+      "command": [
+        "/usr/bin/python3",
+        "-O",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-c",
+        "--experiment",
+        "all",
+        "--mode",
+        "c"
+      ],
+      "returncode": 0,
+      "expected_acceptance": true,
+      "stdout_sha256": "a29d0e07dca9ea15547c64ef0e51b49b0be9685c1dc0aa1b7f33045f5554ec5b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "O-duplicate",
+      "command": [
+        "/usr/bin/python3",
+        "-O",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-duplicate",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-duplicate.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "preflight"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "4c8a75d98900bfb3a9eee3cbd65d87cde51faf5a7235f62e376e915fc9107539"
+    },
+    {
+      "case": "O-NaN",
+      "command": [
+        "/usr/bin/python3",
+        "-O",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-NaN",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-NaN.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "preflight"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "ccc0aeab448950725149f696a6b5da2c7b9457e33f034333a296a42f0b7e471a"
+    },
+    {
+      "case": "O-bounded-proof-reject",
+      "command": [
+        "/usr/bin/python3",
+        "-O",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-proof8GiB",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "proof"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "0089bea484dba6e864e5ea46e50938d727d0acc7db2afc207efe4a80fc528351",
+      "stderr_sha256": "7a89d2c6ec17c910a775129b8f95f7a6434dddd085f5b457fc264e158c8489c7"
+    },
+    {
+      "case": "O-direct-moment-preflight",
+      "command": [
+        "/usr/bin/python3",
+        "-O",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_moments.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/O-direct-moment",
+        "--preflight-only"
+      ],
+      "returncode": 0,
+      "expected_acceptance": "preflight only"
+    },
+    {
+      "case": "OO-preflight",
+      "command": [
+        "/usr/bin/python3",
+        "-OO",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-preflight",
+        "--experiment",
+        "all",
+        "--mode",
+        "preflight",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json"
+      ],
+      "returncode": 0,
+      "expected_acceptance": true,
+      "stdout_sha256": "30b335accae3602cd853ea1792f55db97307d6405ddb88380f5ccf9772b6bee1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "OO-c",
+      "command": [
+        "/usr/bin/python3",
+        "-OO",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-c",
+        "--experiment",
+        "all",
+        "--mode",
+        "c"
+      ],
+      "returncode": 0,
+      "expected_acceptance": true,
+      "stdout_sha256": "a29d0e07dca9ea15547c64ef0e51b49b0be9685c1dc0aa1b7f33045f5554ec5b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "OO-duplicate",
+      "command": [
+        "/usr/bin/python3",
+        "-OO",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-duplicate",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-duplicate.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "preflight"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "678854a482ba65d388e07117fbe42234b1a758d4692ef26c1f42a54e0f6a425c"
+    },
+    {
+      "case": "OO-NaN",
+      "command": [
+        "/usr/bin/python3",
+        "-OO",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-NaN",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-NaN.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "preflight"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "6fd2c3e8065524db2ee104dee3967f1af5953953ee3110004576800c3a4a8ea1"
+    },
+    {
+      "case": "OO-bounded-proof-reject",
+      "command": [
+        "/usr/bin/python3",
+        "-OO",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_source_first.py",
+        "--repository",
+        "/data/ivy-rh-frontier-20261128/network",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-proof8GiB",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--experiment",
+        "moments",
+        "--mode",
+        "proof"
+      ],
+      "returncode": 1,
+      "expected_acceptance": false,
+      "stdout_sha256": "763a1316fe1f62d06d6eb34cc65461454cc8001e7de7e53b1b3e7576cebbd48d",
+      "stderr_sha256": "7a89d2c6ec17c910a775129b8f95f7a6434dddd085f5b457fc264e158c8489c7"
+    },
+    {
+      "case": "OO-direct-moment-preflight",
+      "command": [
+        "/usr/bin/python3",
+        "-OO",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/reproduce_moments.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/portable-source-cli-modes-v1/tests/OO-direct-moment",
+        "--preflight-only"
+      ],
+      "returncode": 0,
+      "expected_acceptance": "preflight only"
+    }
+  ]
+}

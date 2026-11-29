@@ -1,0 +1,60 @@
+version: v0.4
+project:
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+  name: FapSignedLogMoment.v2
+  description: The original actual C norm and C-produced moments jointly yield the stronger signed-log cap -1.205
+    through exact dilation and continuous quartic integration.
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI (Codex)
+node:
+  id: FapSignedLogMoment.v2
+  family: FapSignedLogMoment
+  version: v2
+  kind: computation
+  status: awaiting-verification
+conclusions:
+- id: signed_log_cap
+  declaration: FapSignedLogMoment.v2.signed_log_cap
+  challenge: FapSignedLogMoment.v2.challenge_signed_log_cap
+  imports:
+  - node: FapFourierNorm.v2
+    conclusion: l1_bound
+  imports_status: identified
+  justifications:
+  - id: local-source-first-coupled-proof
+    kind: lean-noncompliant
+    note: Actual canonical typed proof in Solutions/FapSignedLogMoment.v2/Solution.lean via CanonicalDilatedFrontier;
+      local kernel and axiom audits completed, with genuine supporting norm/moment consumption. Source-associated
+      and final source-cold scopes are recorded separately. No official Comparator receipt is claimed.
+  designated: local-source-first-coupled-proof
+sources:
+- id: original-norm-moment-dilation
+  title: Coupled norm and signed-log-moment theorem for the unchanged Fap witness
+  authors:
+  - IEANTN RH frontier research team
+  type: original-proof
+  relationship: independently-proves
+  note: Actual unchanged fap_fft_recursive.c and fap_signed_moments.c source semantics/outputs, LogNormDilationAffine
+    and FapDilatedSignedLog. Dilation8/3, cutoff27/128; safe moments mu2<=.241,mu4>=.126,abs6<=.11. This is a project-original
+    derivation, not a printed BR/CMS theorem.
+limitations:
+- Original FapFourierNorm.v2.l1_bound is a genuinely consumed graph input, proved by the unchanged actual C FFT
+  provider under the same explicit BR norm-identity input.
+- The same C moment words are used; no new numerical premise, altered source bytes, native execution axiom, or optimality
+  claim.
+- Compiler/runtime/LP64 unsigned-C/stdio/OS/hardware applicability remain trusted. Local completed kernel proofs
+  are separate from official Comparator approval, which is absent.

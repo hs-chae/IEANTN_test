@@ -36,7 +36,19 @@ conclusions:
     locator: Lemma5, §2.1, eq:pair
     note: General norm identity on the literal support-five finite mesh; shorter exact
       witnesses are zero-padded by proved identities.
-  designated: primary-source
+  - id: local-poisson-proof
+    kind: lean-noncompliant
+    note: >-
+      The general norm identity is now proved with no numerical or external
+      analytic premise. Source: Solutions/RHFrontier.v1/gaps/BRNormPoisson.lean
+      and integration/CanonicalBRNorm.lean; actual source-frozen C19 discovery
+      independently replayed in the original matched sandbox. Poisson summation,
+      sinc-squared periodization, quadratic decay and exact mesh invariance prove
+      the full literal contract. Solutions/BRFourierInput.v1/Solution.lean selects
+      only this theorem. Standard foundational axioms only; no official Comparator
+      approval receipt is claimed. Original paper support is preserved separately.
+      This is analytic formalization, not source-first PV.
+  designated: local-poisson-proof
 - id: uniform_population_q1
   declaration: BRFourierInput.v1.uniform_population_q1
   challenge: BRFourierInput.v1.challenge_uniform_population_q1
@@ -65,8 +77,8 @@ sources:
     the q=1 proof case and following moduli1/2 paragraph justify ordinary RH rather
     than full GRH for this specialization.'
 limitations:
-- These analytic propositions remain explicitly literature-backed inputs, not Lean-proved
-  analytic theorems.
+- The separate uniform_population_q1 counting statement remains an explicit literature input;
+  norm_identity now has a complete local Lean proof.
 - The language fragment is the published support-five finite-affine construction,
   not arbitrary Fourier pairs.
 - No fixed numerical result, explicit onset, optimality or official Comparator approval

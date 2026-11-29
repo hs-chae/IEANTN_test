@@ -24,6 +24,23 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def strict_json(path):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            require(key not in result, 'Duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError('Nonfinite JSON constant: ' + value)
+
+    result = json.loads(path.read_bytes(), object_pairs_hook=pairs,
+                        parse_constant=invalid_constant)
+    require(isinstance(result, dict), 'A JSON object is required')
+    return result
+
+
 def owned_bytes(root):
     return sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
 
@@ -35,9 +52,9 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     repo = args.repository.resolve(strict=True)
-    context = json.loads(args.context.read_text())
+    context = strict_json(args.context)
     pins_file = Path(__file__).with_name('MATH_SOURCES.json')
-    pins = json.loads(pins_file.read_text())
+    pins = strict_json(pins_file)
     require(pins['format'] == 'RH_FRONTIER_PNT_MATH_SOURCE_PINS_V1', 'Unsupported pins')
     require(not args.out.exists(), 'Fresh output directory required')
     compiler = Path(context['compiler']).resolve(strict=True)

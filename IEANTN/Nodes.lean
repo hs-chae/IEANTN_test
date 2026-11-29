@@ -23,6 +23,7 @@ import IEANTN.Nodes.Buthe.v1.Challenge
 import IEANTN.Nodes.Buthe.v2.Challenge
 import IEANTN.Nodes.Buthe2016.v1.Tables
 import IEANTN.Nodes.Buthe2016.v1.Challenge
+import IEANTN.Nodes.ButheIntegerInput.v1.Challenge
 import IEANTN.Nodes.ButheNumerics.v1.Challenge
 import IEANTN.Nodes.CH2.v1.Challenge
 import IEANTN.Nodes.CH2.v10.Challenge
@@ -85,6 +86,7 @@ import IEANTN.Nodes.FapFourierNorm.v1.Challenge
 import IEANTN.Nodes.FapFourierNorm.v2.Tables
 import IEANTN.Nodes.FapFourierNorm.v2.Challenge
 import IEANTN.Nodes.FapSignedLogMoment.v1.Challenge
+import IEANTN.Nodes.FapSignedLogMoment.v2.Challenge
 import IEANTN.Nodes.FiniteLogSquaredPrimeGaps.v1.Challenge
 import IEANTN.Nodes.FinitePsiSource.v1.Challenge
 import IEANTN.Nodes.GMPrimitiveLatest.v1.Challenge
@@ -131,6 +133,8 @@ import IEANTN.Nodes.PlattTrudgian2021.v1.Tables
 import IEANTN.Nodes.PlattTrudgian2021.v1.Challenge
 import IEANTN.Nodes.PlattTrudgian2021.v2.Challenge
 import IEANTN.Nodes.PlattZeroSum.v1.Challenge
+import IEANTN.Nodes.PopulationFourierNorm.v1.Tables
+import IEANTN.Nodes.PopulationFourierNorm.v1.Challenge
 import IEANTN.Nodes.PrimeGapTable.v1.Challenge
 import IEANTN.Nodes.PrimeInterval.v1.Challenge
 import IEANTN.Nodes.PrimeInterval.v1.Examples
@@ -143,6 +147,7 @@ import IEANTN.Nodes.PrimeKernelInputs.v2.Challenge
 import IEANTN.Nodes.PrimeKernelInputs.v3.Challenge
 import IEANTN.Nodes.PrimeKernelInputs.v4.Challenge
 import IEANTN.Nodes.PrimePopulationFrontier.v1.Challenge
+import IEANTN.Nodes.PrimePopulationFrontier.v2.Challenge
 import IEANTN.Nodes.PrimePowerPopulation.v1.Challenge
 import IEANTN.Nodes.PrimePowerPopulation.v2.Challenge
 import IEANTN.Nodes.PrimeQuantile.v1.Challenge
@@ -173,6 +178,7 @@ import IEANTN.Nodes.RHAsymptoticGaussian.v4.Challenge
 import IEANTN.Nodes.RHFiniteAffineIntervals.v1.Challenge
 import IEANTN.Nodes.RHFiniteAffineIntervals.v2.Challenge
 import IEANTN.Nodes.RHFiniteAffineIntervals.v3.Challenge
+import IEANTN.Nodes.RHFiniteAffineIntervals.v4.Challenge
 import IEANTN.Nodes.RHGlobalAffineIntervals.v1.Challenge
 import IEANTN.Nodes.RHOnePrimeEvolution.v1.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v1.Challenge
@@ -183,6 +189,7 @@ import IEANTN.Nodes.RHPrimeCounting.v5.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v6.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v7.Challenge
 import IEANTN.Nodes.RHPrimeIndexFrontier.v1.Challenge
+import IEANTN.Nodes.RHPrimeIndexFrontier.v2.Challenge
 import IEANTN.Nodes.RHSmoothing.v1.Challenge
 import IEANTN.Nodes.RHSmoothing.v2.Challenge
 import IEANTN.Nodes.RHSmoothing.v3.Challenge
@@ -190,6 +197,7 @@ import IEANTN.Nodes.RHSmoothingInputs.v1.Challenge
 import IEANTN.Nodes.RHSmoothingInputs.v2.Challenge
 import IEANTN.Nodes.RHWeightedPopulation.v1.Challenge
 import IEANTN.Nodes.RHWeightedPopulation.v2.Challenge
+import IEANTN.Nodes.RHWeightedPopulation.v3.Challenge
 import IEANTN.Nodes.RamanujanGap.v1.Challenge
 import IEANTN.Nodes.RamanujanGap.v2.Challenge
 import IEANTN.Nodes.RamanujanGap.v3.Challenge

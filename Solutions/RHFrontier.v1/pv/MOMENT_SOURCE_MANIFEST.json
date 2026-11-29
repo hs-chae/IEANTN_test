@@ -1,0 +1,285 @@
+{
+  "schema": "rhfrontier-source-cold-v1",
+  "scope": "Fap signed-moment fixed-source complete execution, rational spec, matched kernel control and typed audit",
+  "modules": [
+    {
+      "module": "ExplicitAffineWindow",
+      "source": "Solutions/RH080Next.v1/explicit/ExplicitAffineWindow.lean",
+      "sha256": "6ed6d252704d29b5b2bbc46905f186f88b17fabc66406993dfcb251f300e5cd0",
+      "imports": [
+        "Mathlib.Analysis.Fourier.Inversion",
+        "Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+        "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+        "Mathlib.MeasureTheory.Function.LocallyIntegrable",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "FapData",
+      "source": "Solutions/RH080Next.v1/pv/lean/FapData.lean",
+      "sha256": "3a58f1facab921d36eaa156038ebc557fcf5d92e2bf5c441551d9cdb673c8c29",
+      "imports": [
+        "Mathlib.Data.Rat.Defs",
+        "Mathlib.Data.List.Range"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Lexical",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Lexical.lean",
+      "sha256": "96b059cbc8cd3c0d2d08b2955727ab1db5470e053d890b37b34dd65f636a4677",
+      "imports": [
+        "Mathlib.Data.List.Basic"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Preprocessing",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Preprocessing.lean",
+      "sha256": "cff0ae176c02b4e24e1714edcd83f714991d62ad0811f6378dfddda9ccd5ead1",
+      "imports": [
+        "Mathlib.Data.List.Basic",
+        "Mathlib.Tactic.Basic"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Syntax",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Syntax.lean",
+      "sha256": "cedf8c83f3e0701ec3ca39c205ba0a5d8bc731fc63395193cbf8d26520bf38e7",
+      "imports": [
+        "Mathlib.Data.List.Defs"
+      ]
+    },
+    {
+      "module": "ExplicitHatIntegrals",
+      "source": "Solutions/RH080Next.v1/explicit/ExplicitHatIntegrals.lean",
+      "sha256": "71728d275566b842afbeaac2f239e0c04ab7e6e4c87ac011d7ea4322185326fa",
+      "imports": [
+        "ExplicitAffineWindow",
+        "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+        "Mathlib.MeasureTheory.Measure.Haar.NormedSpace"
+      ]
+    },
+    {
+      "module": "FapAffineData",
+      "source": "Solutions/RH080Next.v1/pv/lean/FapAffineData.lean",
+      "sha256": "3f8a6d093145edf8f77e88fd3348b0434b1872753e1b50d13ad6bbc99cca39c3",
+      "imports": [
+        "FapData",
+        "Mathlib.Data.List.GetD",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.SourceCheck",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/SourceCheck.lean",
+      "sha256": "4cf9208ac9d9e6629819cd35e0e47282094a190ac312f7cc22e6c4b646306745",
+      "imports": [
+        "GoldbachDirect.Syntax",
+        "GoldbachDirect.Correspondence.Lexical",
+        "Mathlib.Tactic.Basic"
+      ]
+    },
+    {
+      "module": "ScalarHost",
+      "source": "Solutions/RH080Next.v1/pv/lean/ScalarHost.lean",
+      "sha256": "c5faab9bd4b2ee126618f93c16738c848f8c8e5702a49c04db63bfc15649fee8",
+      "imports": [
+        "GoldbachDirect.Syntax"
+      ]
+    },
+    {
+      "module": "ExplicitAffineIntegrals",
+      "source": "Solutions/RH080Next.v1/explicit/ExplicitAffineIntegrals.lean",
+      "sha256": "9e93315a1d6eae8069044c901dee2794a78f16fb97544be071e4a30ad1e639d4",
+      "imports": [
+        "ExplicitHatIntegrals"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Expressions",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Expressions.lean",
+      "sha256": "02d7d08cf8876ec985bba5fd4a942a17e3c18946fb0ee43f2ead96d78f83ceca",
+      "imports": [
+        "GoldbachDirect.SourceCheck"
+      ]
+    },
+    {
+      "module": "ExplicitNodalMoments",
+      "source": "Solutions/RH080Next.v1/explicit/ExplicitNodalMoments.lean",
+      "sha256": "26876d77551a880a53f064c4446f3632c6f9905f17c59f49c5b49294195f19ed",
+      "imports": [
+        "ExplicitAffineIntegrals"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Statements",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Statements.lean",
+      "sha256": "0b0b7429878e6866789305d91771389c48a0d543ead8c6222bc97e66d87d09ae",
+      "imports": [
+        "GoldbachDirect.Correspondence.Expressions"
+      ]
+    },
+    {
+      "module": "AffineEvenMoments",
+      "source": "Solutions/RHFrontier.v1/gaps/AffineEvenMoments.lean",
+      "sha256": "3f547d94bc4fbef270b56b63a085714915d5c5e04db72904bf86c796a149e2f9",
+      "imports": [
+        "ExplicitNodalMoments",
+        "Mathlib.Data.List.GetD"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.StatementsProofs",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/StatementsProofs.lean",
+      "sha256": "251b5acc37e1880c15fb8cd9ac94f2e5e07ace85294e3aca0f847c89b5c0fb4d",
+      "imports": [
+        "GoldbachDirect.Correspondence.Statements"
+      ]
+    },
+    {
+      "module": "FapMomentRational",
+      "source": "Solutions/RHFrontier.v1/gaps/FapMomentRational.lean",
+      "sha256": "f1ea937ef7463c0cd5b427e432f0e846ebe856be254fe95640dacca0005dcb36",
+      "imports": [
+        "AffineEvenMoments",
+        "FapAffineData"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Specification",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Specification.lean",
+      "sha256": "d9cc12573d198553819d4cad3a5ce68ae4e34d0f19a96b0e3cd57e8fa769f74b",
+      "imports": [
+        "GoldbachDirect.Correspondence.StatementsProofs",
+        "GoldbachDirect.Correspondence.Preprocessing"
+      ]
+    },
+    {
+      "module": "FapMomentAST",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentAST.lean",
+      "sha256": "dfa4ad0b46302c8bba4c2e8f63119189049c4e3a96fa219c9446d08cd60012b1",
+      "imports": [
+        "GoldbachDirect.Correspondence.Specification"
+      ]
+    },
+    {
+      "module": "FapMomentControl",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentControl.lean",
+      "sha256": "ead48b2d7d4d2ccbae847105ee5dafec74aded0393a1a36bc55650495e5875b2",
+      "imports": [
+        "FapMomentRational"
+      ]
+    },
+    {
+      "module": "FapMomentExecution",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentExecution.lean",
+      "sha256": "c351b6779107454506cf7bcca98d0a1aeb2608ee7dbd94d02322eb3ba97ce6b9",
+      "imports": [
+        "FapMomentAST",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "FapMomentSource",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentSource.lean",
+      "sha256": "3a06001378b256ba1ad7dd437c2cffe025f291ccdb15a9ed9594db46aec54e6c",
+      "imports": [
+        "FapMomentAST"
+      ]
+    },
+    {
+      "module": "FapMomentAbsSix",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentAbsSix.lean",
+      "sha256": "5d2269a6838e2d8131b478106981484cf8b1c4df2d44c45882524644e4fe9162",
+      "imports": [
+        "FapMomentExecution"
+      ]
+    },
+    {
+      "module": "FapMomentLowerFour",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentLowerFour.lean",
+      "sha256": "104b40b18b7fc8552c05bd4e2c568c7b25fc877f0dd01e4efefdf860c7e32adb",
+      "imports": [
+        "FapMomentExecution"
+      ]
+    },
+    {
+      "module": "FapMomentUpperTwo",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentUpperTwo.lean",
+      "sha256": "e9dfbcb9f4332cdcc0f238cc9a31f39f0510d124a908e1898563a4c8cf8715c3",
+      "imports": [
+        "FapMomentExecution"
+      ]
+    },
+    {
+      "module": "FapMomentNumerics",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentNumerics.lean",
+      "sha256": "22e27fc1f9c60d87af842b7d4109bf721d7533ee0ea51a3c42ce6fec1340e648",
+      "imports": [
+        "FapMomentUpperTwo",
+        "FapMomentLowerFour",
+        "FapMomentAbsSix"
+      ]
+    },
+    {
+      "module": "FapMomentSourceFinal",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentSourceFinal.lean",
+      "sha256": "bbca679fcc55e2ca576ff15b55135845e202d74db213c5a2887635f57adf71af",
+      "imports": [
+        "FapMomentSource",
+        "FapMomentNumerics",
+        "ScalarHost",
+        "FapMomentRational"
+      ]
+    },
+    {
+      "module": "FapMomentTrustAudit",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FapMomentTrustAudit.lean",
+      "sha256": "c4c1b2264b0bab5201c21d257eb029cf333454891c4474eeabc9bb3132402f32",
+      "imports": [
+        "FapMomentSourceFinal",
+        "FapMomentControl",
+        "Lean"
+      ]
+    }
+  ],
+  "module_order": [
+    "ExplicitAffineWindow",
+    "FapData",
+    "GoldbachDirect.Correspondence.Lexical",
+    "GoldbachDirect.Correspondence.Preprocessing",
+    "GoldbachDirect.Syntax",
+    "ExplicitHatIntegrals",
+    "FapAffineData",
+    "GoldbachDirect.SourceCheck",
+    "ScalarHost",
+    "ExplicitAffineIntegrals",
+    "GoldbachDirect.Correspondence.Expressions",
+    "ExplicitNodalMoments",
+    "GoldbachDirect.Correspondence.Statements",
+    "AffineEvenMoments",
+    "GoldbachDirect.Correspondence.StatementsProofs",
+    "FapMomentRational",
+    "GoldbachDirect.Correspondence.Specification",
+    "FapMomentAST",
+    "FapMomentControl",
+    "FapMomentExecution",
+    "FapMomentSource",
+    "FapMomentAbsSix",
+    "FapMomentLowerFour",
+    "FapMomentUpperTwo",
+    "FapMomentNumerics",
+    "FapMomentSourceFinal",
+    "FapMomentTrustAudit"
+  ],
+  "roots": [
+    "FapMomentTrustAudit"
+  ],
+  "C_source": "Solutions/RHFrontier.v1/pv/fap_signed_moments.c",
+  "C_source_sha256": "7c9eef185698f9eb15abec9691005c985448097789c1d63799598536ba4437b5",
+  "C_expected_stdout": "24097054823626\n12606933720564\n10967102019662\n",
+  "audit_marker": "MOMENT_TRUST_AUDIT_PASS roots=10 edges=7",
+  "axiom_marker": "MOMENT_AXIOMS ",
+  "edge_marker": "MOMENT_EDGE ",
+  "expected_roots": 10,
+  "expected_edges": 7
+}

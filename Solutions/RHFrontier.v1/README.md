@@ -7,19 +7,28 @@ remain preserved. The earlier component checkpoint is `85f0bfe7`; this revision 
 
 ## Completed mathematics in the current workspace
 
-- **Finite strict prime intervals:** coefficient0.8 through exp(179),0.74 through
-  exp(66), and0.75 through exp(75), with the original real lower endpoints4,11,11.
+- **Finite strict prime intervals:** coefficient0.8 through exp(182),0.74 through
+  exp(67), and0.75 through exp(76), with the original real lower endpoints4,11,11.
   Actual original C FFT and new C signed-moment outputs are consumed. The named
   analytic inputs, historical finite-gap input and ordinary RH are unchanged.
 - **Finite Chebyshev computation:** actual C source-first proof of
   |ψ(x)−x|≤0.8033√x at every real101≤x≤12000, unconditionally. Prime-power jumps,
   logarithm errors and the separate right-endpoint normalization are proved.
   A directional θ upper bound consumes this new numerical node.
+  The strongest matched published absolute comparator is Büthe's equation(6.2),
+  0.81√x on100≤x≤5·10^10, rather than his broader0.94 theorem. The new0.8033
+  improves the absolute coefficient by about0.827% on the narrower stated range;
+  it does not improve his already stronger0.8 bound on the opposite deviation.
 - **Population and prime indices:** the original full width-family starts at
   exp(10) instead of exp(24); the smaller family and density-one width start at1423.
   Recovering the count slack shortens the window by4.725√x and supplies an actual
   growing block of successor primes. These use both named Büthe finite θ bounds
   and the original analytic tail; they do not reverify Büthe's historical software.
+  **Source correction:** Lean proves that the printed all-real theta premise
+  fails at x=1426.5. Repaired proofs retain all count formulas, coefficients and
+  thresholds using its weaker INTEGER restriction, with a proved+1 interpolation
+  allowance. That integer fragment remains an explicit literature input, not a
+  new verification of all historical cases. New canonical versions and their six challenge roots have compiled; the frozen original statements and experiment packets are preserved.
 - **New population program:** the new400-node C FFT main, its3-limb output,
  100-unit rounding allowance and Fourier transfer prove the eventual coefficient
   0.9438+1.1199α. Atα=1 this gives2.0637, improving the selected prior2.107635.
@@ -30,6 +39,18 @@ remain preserved. The earlier component checkpoint is `85f0bfe7`; this revision 
   four-branch zero-count estimates feed actual ψ/weighted-zero consumers.
   Published source propositions remain explicit where not formalized.
 
+The general BR norm identity is now proved by Poisson summation, with no
+numerical or literature premise. Its new proof justification preserves the
+original paper support; the separate BR population-count statement remains a
+literature input. Four actual numerical consumers use this proof and retain
+six external analytic inputs instead of seven. This is an analytic proof,
+separate from source-first program verification.
+
+The false all-real Büthe theta conclusion is now explicitly quarantined in
+its designated metadata support. Its original statement and paper justification
+remain visible. The corrected integer-fragment branches are separate versions;
+no original experimental outcome is rewritten.
+
 All selected new theorem audits currently use only `propext`, `Classical.choice`
 and `Quot.sound`. Source-first PV means actual C source syntax, modeled execution,
 mathematical correctness and theorem consumption. Matched kernel-only numerical
@@ -38,20 +59,27 @@ contracts remain trusted; no general C compiler verification is claimed.
 
 ## Verification and experiments still being completed
 
-The final PNT replay compiled82 application modules and audited80 roots from
+The final PNT replay compiled83 application modules and audited89 roots from
 source, reusing only pinned generic libraries. The finite ψ28-module source replay
 also completed; its first aggregate writer encountered an unavailable kernel peak
 counter. Exact raw results were independently reconciled and a corrected fresh
-replay is running. Actual maximum child RSS and sampled aggregate lower bounds
+replay also passed all28 modules,9 audited roots,7 consumption edges and4 C build
+modes. Actual maximum child RSS and sampled aggregate lower bounds
 are reported separately; no unavailable exact memory peak is invented.
 
 The new population source-to-ANT proof is kernel complete with source-associated
-older dependencies. A723-module source-cold standalone replay is running. A separate
-1815-module replay covers the full updated envelope, including older numerical
-providers. These scopes must not be confused with one another or with official
+older dependencies. A723-module source-cold standalone replay passed. The initial full1815-module
+replay exposed a flat logical-module collision, with no OOM. Corrected unique-name
+frontier modules and a separately frozen1824-module inventory restore the original
+older scalar-population module; the full corrected replay remains pending. These scopes must not be confused with one another or with official
 Comparator approval. No official approval receipt has been supplied.
 
-The frozen32-session matched exposure experiment has started. All32 assigned
+The frozen32-session matched exposure experiment is executing. Independently
+replayed candidates extend the strict0.8 range to exp(189.2) in B, exp(188.43)
+in C, and exp(192) in D under the original analytic/RH/historical inputs.
+A separate A-arm integer-rounding proof improves BOTH sides of the installed
+signed weighted-zero estimate by at least0.449, with the same published inputs.
+These mathematical acceptances do not change original censoring outcomes. All32 assigned
 runtime fixtures and all8 optimized representative fixtures passed actual Lean/C
 checks. A/B/C/D share the exact mathematical facts, papers and C bytes; D adds only
 the selected original moment source-first implementation proofs. Its frozen
@@ -60,9 +88,10 @@ whole-repository frontier. Known results are reconstruction controls. No overall
 causal advantage or unperformed experimental success is claimed.
 
 The separate source audit retains its frozen535-selected/207-upstream broad
-registry census. Semantic owner-exclusions are being reconciled by exact written
-identity; the original family-name filter did not establish a fully checked
-nonexcluded universe. New network conclusions receive a separate release audit.
+registry census. An explicit semantic scope review gives599 eligible contracts
+at730 written identities, with41 owner-excluded written identities recorded
+separately. The original family-name filter did not establish this universe or
+source acceptance. New network conclusions receive a separate release audit.
 Audit-worker proposals do not themselves constitute accepted source findings.
 
 ## Canonical network integration
@@ -74,7 +103,15 @@ families `FapSignedLogMoment.v1`, `FinitePsiSource.v1`,
 `BellottiWongZeroCount.v2`, and `GMPrimitiveLatest.v1`.
 Their solution entry points are in the corresponding `Solutions/<node>/`
 packages. The conditional wrappers genuinely consume the new upstream results;
-new source-first population norm/envelope nodes are being prepared separately.
+`PopulationFourierNorm.v1` and `RHWeightedPopulation.v3` now supply actual
+source-linked norm-to-curve-to-count consumers. New `FapSignedLogMoment.v2` and
+`RHFiniteAffineIntervals.v4` consume the coupled budget through exp182/67/76.
+All four added solution packages have compiled and audited17 challenge roots.
+`ButheIntegerInput.v1` explicitly retains the literature-only integer fragment.
+`PrimePopulationFrontier.v2` and `RHPrimeIndexFrontier.v2` have six accepted
+challenge roots; their type-and-proof-value closure excludes the false all-real
+premise and confirms seven consumed input edges. The integer input itself is
+not claimed proved.
 Local `lean-noncompliant` metadata explicitly records the missing official
 verification receipt. Existing node statements and old outcomes remain unchanged.
 

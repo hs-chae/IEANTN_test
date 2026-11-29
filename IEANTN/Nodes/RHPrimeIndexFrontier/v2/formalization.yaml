@@ -1,0 +1,69 @@
+version: v0.4
+node:
+  id: RHPrimeIndexFrontier.v2
+  family: RHPrimeIndexFrontier
+  version: v2
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: RHPrimeIndexFrontier.v2
+  description: Identical strict population/index conclusions with corrected integer-theta source premise
+    and proved unit-slack real interpolation.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+conclusions:
+- id: shifted_block1423
+  declaration: RHPrimeIndexFrontier.v2.shifted_block1423
+  challenge: RHPrimeIndexFrontier.v2.challenge_shifted_block1423
+  imports:
+  - node: PrimePopulationFrontier.v2
+    conclusion: shifted_sqrt1423
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Exact canonical proof in Solutions/RHPrimeIndexFrontier.v2/Solution.lean via CanonicalIntegerPopulation.
+      Same mathematical coefficients/counts; weaker integer-theta input and proved+1 interpolation replace
+      false printed all-real input. Actual kernel Std3/type-value-closure audits required; no official
+      Comparator approval receipt.
+  designated: local-kernel-source-proof
+- id: growing_rank1423
+  declaration: RHPrimeIndexFrontier.v2.growing_rank1423
+  challenge: RHPrimeIndexFrontier.v2.challenge_growing_rank1423
+  imports:
+  - node: RHPrimeIndexFrontier.v2
+    conclusion: shifted_block1423
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Exact canonical proof in Solutions/RHPrimeIndexFrontier.v2/Solution.lean via CanonicalIntegerPopulation.
+      Same mathematical coefficients/counts; weaker integer-theta input and proved+1 interpolation replace
+      false printed all-real input. Actual kernel Std3/type-value-closure audits required; no official
+      Comparator approval receipt.
+  designated: local-kernel-source-proof
+sources:
+- id: integer-population-repair
+  title: Integer theta restriction and rigorous floor-interpolation population repair
+  authors:
+  - IEANTN RH frontier research team
+  type: original-proof
+  relationship: independently-proves
+  note: 'Solutions/RHFrontier.v1/pnt/IntegerThetaPopulation.lean and integration/PopulationSlack1423.lean,
+    PopulationIntegerConsumers.lean, CanonicalIntegerPopulation.lean. Input: Büthe2018 Theorem2(1.6),printed1992,INTEGER
+    restriction only. Lower Theorem2(1.7) and original PrimeInterval.v4 analytic tail unchanged.'
+limitations:
+- Integer finite-theta fragment is explicit literature-backed input, not newly verified historical software.
+- False all-real1.95 input is not consumed in the new proof closure.
+- Original families, strict endpoints, prime indices and coefficients preserved.
+- No official Comparator approval or best-known claim.

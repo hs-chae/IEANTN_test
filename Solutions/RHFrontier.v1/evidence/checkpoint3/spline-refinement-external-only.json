@@ -1,0 +1,172 @@
+{
+  "status": "PASS_EXTERNAL_CONTINUUM_RATIO_ONLY_NOT_LEAN_NOT_PV_NOT_FULL_ANT",
+  "old_ratio": {
+    "lower": "106381390548024054550177/125000000000000000000000",
+    "upper": "851051124384192436401417/1000000000000000000000000",
+    "Arb_enclosure": "[0.851051124384192436401416394865486125669858 +/- 1.33e-43]"
+  },
+  "new_ratio": {
+    "lower": "851051124376498684934043/1000000000000000000000000",
+    "upper": "212762781094124671233511/250000000000000000000000",
+    "Arb_enclosure": "[0.851051124376498684934043574251640813363113 +/- 6.16e-43]"
+  },
+  "positive_gain_lower_exact": "1923437866843/250000000000000000000000",
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search.resources.txt",
+        "/data/ivy-rh-one-prime-20261124/analytic/arb-venv/bin/python",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/refine_spline_cuts.py",
+        "--source",
+        "/data/ivy-rh-frontier-20261128/gaps/sources/malko-24545692/supplement/anc/PrimeGaps.lean",
+        "--seed",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-LP-refined-v2/uniform-B8-refined/CANDIDATE.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search",
+        "--iterations",
+        "600",
+        "--bfgs-first"
+      ],
+      "returncode": 0,
+      "seconds": 54.15486652776599
+    },
+    {
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/original-certificate.resources.txt",
+        "/data/ivy-rh-one-prime-20261124/analytic/arb-venv/bin/python",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/certify_spline_candidate.py",
+        "--candidate",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/ORIGINAL_CANDIDATE.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/ORIGINAL_CERTIFICATE.json"
+      ],
+      "returncode": 0,
+      "seconds": 4.215090053156018
+    },
+    {
+      "command": [
+        "/usr/bin/time",
+        "-v",
+        "-o",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/new-certificate.resources.txt",
+        "/data/ivy-rh-one-prime-20261124/analytic/arb-venv/bin/python",
+        "-B",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/certify_spline_candidate.py",
+        "--candidate",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search/CANDIDATE.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/NEW_CERTIFICATE.json"
+      ],
+      "returncode": 0,
+      "seconds": 4.243929965421557
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/sources/malko-24545692/supplement/anc/PrimeGaps.lean",
+      "sha256": "7d3791da36662c2eab1f1ae9a47e61024973f794dec572afd960f77844f425db"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-LP-refined-v2/uniform-B8-refined/CANDIDATE.json",
+      "sha256": "8efcfd11006476fc93782b3aa179c60ff71ed1e6f01f8473442fe1a5de703d0b"
+    }
+  ],
+  "sources": [
+    {
+      "path": "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/refine_spline_cuts.py",
+      "sha256": "5a7715168b7e9583b0bd95e94541945102b8b8e8f173d9dbd6ca68c897aea359"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/certify_spline_candidate.py",
+      "sha256": "2d9a7f353a78b93a8f4634cdc32ade3611bed3050cd0d79a95ceec35ba0d07fb"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/reproduce_spline_refinement.py",
+      "sha256": "7e6cabc895502fe6e46d7786d96d83263b7ce4f9457916e4b771978ae153a0fc"
+    }
+  ],
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sympy": "1.14.0",
+    "python-flint": "0.9.0"
+  },
+  "python": "3.12.9 | packaged by Anaconda, Inc. | (main, Feb  6 2025, 18:56:27) [GCC 11.2.0]",
+  "platform": "Linux-5.15.0-186-generic-x86_64-with-glibc2.35",
+  "random_seed": "none; deterministic algorithms",
+  "trust": "Python/Sympy exact root isolation and Arb interval implementation are external trusted computations; no Lean certificate or source-PV claim",
+  "artifacts": [
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/NEW_CERTIFICATE.json",
+      "sha256": "444dbeef1ee0abd0454b8500c9d74fd0c302d2fca56b7a856640649540aee496"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/ORIGINAL_CANDIDATE.json",
+      "sha256": "16faff707a9fc811f5856c946c3e58b9d96edda81ca1ffb7ff1c5f85b528c66d"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/ORIGINAL_CERTIFICATE.json",
+      "sha256": "2834399a6289a1d2011f4453da8fc3ca3ac4f7a28fc1bb1cb2b9912c35303a23"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/new-certificate.execution.json",
+      "sha256": "71d713d3c22dc805a380e7ffd97e00546747918d63222647584719bc75f0de3d"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/new-certificate.resources.txt",
+      "sha256": "76cac8c2bce0809ae269b2121e620c6d9bcdff945c6c59f1a0a6565ab5a9b625"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/new-certificate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/new-certificate.stdout",
+      "sha256": "e4f97806d9cc557ea9d1bd330d4983373e368283884f78108003a1417dfbb53a"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/original-certificate.execution.json",
+      "sha256": "693c228ea0383c2ef19bb33f8c6a799782d8edfd97e6cf443b0b8726d17ec8ba"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/original-certificate.resources.txt",
+      "sha256": "0b3b80aa1696eb0a25e4fa4ec7a8d71fcc9beac682d747c791e79b3b94d43020"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/original-certificate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/original-certificate.stdout",
+      "sha256": "c19d1ede40f464bd698315ed2cd1736d93d3ccf52a30b0f9725533027bfd1ec6"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search/CANDIDATE.json",
+      "sha256": "dbfb1687392e2585a4c9885f9d119021565505c1ecf5008066a5e54312633405"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search.execution.json",
+      "sha256": "6edaf49e0fa325599e158fa5c0f053bd657200a5fa584ca8f5434de3d62b49d2"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search.resources.txt",
+      "sha256": "6c9304b469ebd9c507425414b369209a1eed14ab1156f7862dea247d1b69a1b3"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/data/ivy-rh-frontier-20261128/gaps/spline-refinement-reproduction-v1/search.stdout",
+      "sha256": "3128e17b4d2849cebed29052b4b1f4585bbeb2ab08d8898846f9ada533e9fc01"
+    }
+  ]
+}

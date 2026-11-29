@@ -1,0 +1,49 @@
+version: v0.4
+node:
+  id: PopulationFourierNorm.v1
+  family: PopulationFourierNorm
+  version: v1
+  kind: computation
+  status: awaiting-verification
+project:
+  name: PopulationFourierNorm.v1
+  description: Whole-line Fourier norm of the new fixed population witness, consumed from actual changed C source/main execution and the complete N17 numerical evidence.
+  authors:
+  - IEANTN contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: l1_bound
+  declaration: PopulationFourierNorm.v1.l1_bound
+  challenge: PopulationFourierNorm.v1.challenge_l1_bound
+  imports:
+  - node: BRFourierInput.v1
+    conclusion: norm_identity
+  imports_status: identified
+  justifications:
+  - id: local-source-first-norm
+    kind: lean-noncompliant
+    note: PopulationCanonicalNorm consumes PopulationSourceFinal.source_first_actual_norm, including the actual changed C syntax/AST, full operational main, complete N17 trace, 100ulp roundoff and periodic-to-real norm. Copied Tables are proved definitionally equal to the frozen program input. Local kernel acceptance is complete; official Comparator receipt is absent.
+  designated: local-source-first-norm
+sources:
+- id: new-fixed-population-input
+  title: Frozen B10-to-affine population input and actual N17 C program
+  authors:
+  - IEANTN contributors
+  type: other
+  relationship: independently-proves
+  note: Project-internal fixed rational witness;400 encoded nodes plus zero endpoint,m80,N131072,17stages,unit10^36. Input module SHA256 9d04a9db47da66ce2c66197fb32fa9574516f3c6ab3db2b8276aab35130e8e91. Actual program Solutions/RHFrontier.v1/pv/population_fft_recursive_v3.c computes1681334247971481155/10^18; the six-decimal canonical cap is1681335/10^6. The native LP search is untrusted candidate generation, not an asserted optimizer theorem.
+limitations:
+- The literal general BR norm identity remains an explicit analytic source input.
+- Source-first PV is separate from the kernel-only mathematical input refinements and certificate checks.
+- Compiler/runtime, LP64/uint64 and typed-memory semantic adequacy, generic stdio/flush, OS and hardware remain documented trust boundaries. Allocation or I/O failure is not an assumed successful outcome.
+- No optimality, best-known, all-real prime-gap improvement, official Comparator receipt or retroactive experimental success is claimed.

@@ -1,0 +1,223 @@
+version: v0.4
+node:
+  id: RHWeightedPopulation.v3
+  family: RHWeightedPopulation
+  version: v3
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: RHWeightedPopulation.v3
+  description: New fixed-witness population line with actual-source norm support, exact old-v2/Gaussian minimum,
+    every analytic-family member and the nested adaptive tail retained.
+  authors:
+  - IEANTN contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: population_curve
+  declaration: RHWeightedPopulation.v3.population_curve
+  challenge: RHWeightedPopulation.v3.challenge_population_curve
+  imports:
+  - node: CMSExplicitInputs.v1
+    conclusion: strip_regularity
+  - node: CMSExplicitInputs.v1
+    conclusion: guinand_weil
+  - node: CMSExplicitInputs.v1
+    conclusion: digamma_integral
+  - node: CMSExplicitInputs.v1
+    conclusion: real_eta_integral
+  - node: CMSExplicitInputs.v1
+    conclusion: zero_counting
+  - node: CMSExplicitInputs.v1
+    conclusion: montgomery_vaughan
+  - node: PopulationFourierNorm.v1
+    conclusion: l1_bound
+  - node: RH.v1
+    conclusion: hypothesis
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: density_one
+  declaration: RHWeightedPopulation.v3.density_one
+  challenge: RHWeightedPopulation.v3.challenge_density_one
+  imports:
+  - node: RHWeightedPopulation.v3
+    conclusion: population_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: population_count
+  declaration: RHWeightedPopulation.v3.population_count
+  challenge: RHWeightedPopulation.v3.challenge_population_count
+  imports:
+  - node: RHWeightedPopulation.v3
+    conclusion: population_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: legacy_three_frontier_curve
+  declaration: RHWeightedPopulation.v3.legacy_three_frontier_curve
+  challenge: RHWeightedPopulation.v3.challenge_legacy_three_frontier_curve
+  imports:
+  - node: RHWeightedPopulation.v2
+    conclusion: three_frontier_curve
+  - node: RHWeightedPopulation.v3
+    conclusion: population_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: combined_frontier_curve
+  declaration: RHWeightedPopulation.v3.combined_frontier_curve
+  challenge: RHWeightedPopulation.v3.challenge_combined_frontier_curve
+  imports:
+  - node: RHWeightedPopulation.v2
+    conclusion: four_frontier_curve
+  - node: RHAsymptoticGaussian.v4
+    conclusion: population_curve
+  - node: RHWeightedPopulation.v3
+    conclusion: population_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: combined_frontier_count
+  declaration: RHWeightedPopulation.v3.combined_frontier_count
+  challenge: RHWeightedPopulation.v3.challenge_combined_frontier_count
+  imports:
+  - node: RHWeightedPopulation.v3
+    conclusion: combined_frontier_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: family_frontier_curve
+  declaration: RHWeightedPopulation.v3.family_frontier_curve
+  challenge: RHWeightedPopulation.v3.challenge_family_frontier_curve
+  imports:
+  - node: RHWeightedPopulation.v3
+    conclusion: combined_frontier_curve
+  - node: RHAnalyticFlatPopulation.v1
+    conclusion: family_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: family_frontier_count
+  declaration: RHWeightedPopulation.v3.family_frontier_count
+  challenge: RHWeightedPopulation.v3.challenge_family_frontier_count
+  imports:
+  - node: RHWeightedPopulation.v3
+    conclusion: family_frontier_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: strict_gain_domain
+  declaration: RHWeightedPopulation.v3.strict_gain_domain
+  challenge: RHWeightedPopulation.v3.challenge_strict_gain_domain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: adaptive_frontier_curve
+  declaration: RHWeightedPopulation.v3.adaptive_frontier_curve
+  challenge: RHWeightedPopulation.v3.challenge_adaptive_frontier_curve
+  imports:
+  - node: RHWeightedPopulation.v2
+    conclusion: adaptive_frontier_curve
+  - node: RHAsymptoticGaussian.v4
+    conclusion: population_curve
+  - node: RHWeightedPopulation.v3
+    conclusion: population_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+- id: adaptive_frontier_count
+  declaration: RHWeightedPopulation.v3.adaptive_frontier_count
+  challenge: RHWeightedPopulation.v3.challenge_adaptive_frontier_count
+  imports:
+  - node: RHWeightedPopulation.v3
+    conclusion: adaptive_frontier_curve
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: PopulationCanonicalConsumers proves this exact proposition using only standard axioms. Supporting node
+      statements are genuine proof arguments. The source-closed population composition consumes the new norm node
+      provider; official Comparator receipt is absent.
+  designated: local-completed-consumer
+sources:
+- id: internal-population-propagation
+  title: Fixed population witness and verified source-output propagation
+  authors:
+  - IEANTN contributors
+  type: other
+  relationship: independently-proves
+  note: Project-internal derivation from the original named analytic source inputs and new PopulationFourierNorm.v1;
+    new line0.9438+1.1199alpha, density-one coefficient2.0637. The fixed-envelope strict gain interval is92738255/385757839<alpha<5436/1597.
+    This interval compares the explicitly named retained fixed branches, not a proof of optimality over every admissible
+    Fourier window.
+limitations:
+- Every original analytic input, RH, old verified curve and Gaussian positive epsilon remains explicit through the
+  graph.
+- The arbitrary-m analytic family retains its positive delta; the adaptive tail retains eta>0 and nested eventual
+  alpha then x quantifiers. No common finite onset is asserted.
+- The new norm support is source-first; existing analytic and Gaussian branches are kernel-only mathematics. The
+  full hybrid is not labeled all-PV.
+- No best-known-result, optimality, full-network discovery advantage or retroactive primary experimental success
+  is claimed.

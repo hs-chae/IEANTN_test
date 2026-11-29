@@ -276,3 +276,28 @@ remain trusted when associating physical executions with the model. Generic
 memory API contracts for the FFT must additionally permit real allocation
 failure and correct lifetimes, without assuming initialized application state
 or a correct numerical answer. No new numerical execution axiom is introduced.
+
+## Clean-environment reproduction
+
+Use [REPRODUCING_SOURCE_FIRST.md](REPRODUCING_SOURCE_FIRST.md) and the additive
+`reproduce_source_first.py` entry point. It accepts the checkout, a fresh output
+path and a pinned generic context, and dispatches exact preflight, actual C or
+complete source-cold proof pipelines. Its fixed manifests include all27moment,
+28psi,723standalone-population and1815full-envelope application modules. The
+current campaign’s later canonical/mathematical delta is a separate replay;
+standalone success does not replace the full updated envelope.
+
+## Current reproduction entry point
+
+`reproduce_source_first.py` now selects the explicitly bound corrected population
+manifests:723modules for the standalone line and1824for the complete updated
+envelope. See [the corrected reproduction instructions](REPRODUCING_POPULATION_BINDINGS.md).
+The original full1815-module inventory failed because a flat module name selected
+the new FFT final in place of an inherited scalar final; its failed runs and
+manifest remain historical evidence, not complete verification. The original
+standalone723-source result remains accepted at its original pins.
+
+`reproduce_source_first_v1_historical.py` preserves the previous dispatch exactly.
+The versioned clean population driver rebuilds sources/data from scratch; the
+versioned resume driver only reuses validated successful objects from this study
+and reports modular source-cold acceptance separately.
