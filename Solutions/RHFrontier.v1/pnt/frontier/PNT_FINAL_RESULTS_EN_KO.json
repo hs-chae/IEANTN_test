@@ -1,0 +1,132 @@
+{
+  "schema": "FINAL_PNT_RESULTS_EN_KO_V1",
+  "finite_psi_rows": [
+    {
+      "id": "finite-psi-source-v1",
+      "verification": "SOURCE_FIRST_PV",
+      "coefficient": "0.8033",
+      "domain": "101≤x≤12000, every real x",
+      "formula": "|ψ(x)−x|≤0.8033√x",
+      "source": "Solutions/RHFrontier.v1/pv/finite_psi_endpoints.c",
+      "status": "closed source-cold28modules",
+      "receipt": "/data/ivy-rh-frontier-20261128/pv/psi-source-cold-v2/run/RESULT.json",
+      "receipt_sha256": "339b4a0d64a2e7c4abab660ebf871b4353318d696d9447db2d8516c07258d2c6"
+    },
+    {
+      "id": "finite-psi-source-D30",
+      "verification": "SOURCE_FIRST_PV",
+      "coefficient": "0.8032351",
+      "domain": "101≤x<12001, every real x",
+      "formula": "|ψ(x)−x|≤0.8032351√x",
+      "source": "Solutions/RHFrontier.v1/pv/d30/lean/D30SourceFinal.lean",
+      "C_source_sha256": "f08af46f52cf31a8132b001e6ae4651d5f9d386353d01fa461078d1e5ab3a234",
+      "status": "closed source-cold28modules,all120actual-source blocks,seven selected typed Std3 roots",
+      "receipt": "/data/ivy-rh-frontier-20261128/pv/d30-complete-source-cold-v1/run/RESULT.json",
+      "en": "The actual C source uses a two-term range-reduced fixed-point logarithm with proved320-unit error. The full source correspondence, source execution, arithmetic and real ψ consumer are closed. This is a mathematical improvement over the old source .8033 result; verification modality alone is not a stronger mathematical bound.",
+      "ko": "실제 C 소스는 오차320단위를 증명한 두 항 범위축소 고정소수점 로그를 사용합니다. 소스 대응·실행·산술·실수 ψ 연결이 모두 증명되었습니다. 기존 소스 결과 .8033보다 수학적으로 강하지만, 검증 방식 자체가 수학적 우위를 뜻하지는 않습니다.",
+      "receipt_sha256": "4cee20cafa248b5179882fb08ecf37e1629027f2f60c8405cee853d65d3af29d"
+    },
+    {
+      "id": "finite-psi-B29",
+      "verification": "KERNEL_ONLY_NOT_PV",
+      "coefficient": "0.803235",
+      "domain": "17≤x<16384, every real x",
+      "formula": "|ψ(x)−x|≤0.803235√x",
+      "status": "independently recompiled original seven sources; portable public replay ongoing until separate receipt",
+      "receipt": "/data/ivy-rh-frontier-20261128/exposure-b29-kernel-independent-v1/INDEPENDENT_ACCEPTANCE_v1.json",
+      "en": "Smaller coefficient and wider finite domain than the source-first D30 bound. It is a Lean-kernel numerical proof, not C/C++/CUDA source-first verification.",
+      "ko": "소스 검증 D30보다 계수가 작고 유한 구간도 넓습니다. 그러나 Lean 커널 수치 증명이며 C/C++/CUDA 소스 우선 검증은 아닙니다.",
+      "receipt_sha256": "67e3d7d44568e574e29954a7782fd499be9d09bacd5031dc53938384f5b70414"
+    },
+    {
+      "id": "finite-psi-D30-kernel",
+      "verification": "KERNEL_ONLY_NOT_PV",
+      "coefficient": "0.80323487",
+      "domain": "17≤x<12001, every real x",
+      "formula": "|ψ(x)−x|≤0.80323487√x",
+      "theorem": "Psi2.Audit.kernel_tight_bound",
+      "status": "closed in same fresh D30 source graph, optional pure-model theorem separate from actual C output",
+      "receipt": "/data/ivy-rh-frontier-20261128/pv/d30-complete-source-cold-v1/run/RESULT.json",
+      "en": "The coefficient is0.00000013 smaller than B29, with a shorter upper domain. These two full-domain results are not a simple global dominance pair. The stronger coefficient is not an output of the verified C program.",
+      "ko": "B29보다 계수가0.00000013 작지만 상단 구간이 짧습니다. 따라서 전체 구간까지 비교하면 한쪽이 단순히 다른 쪽을 지배하지 않습니다. 이 더 강한 계수는 검증한 C 프로그램의 출력이 아닙니다.",
+      "receipt_sha256": "4cee20cafa248b5179882fb08ecf37e1629027f2f60c8405cee853d65d3af29d"
+    },
+    {
+      "id": "finite-psi-lower-obstruction",
+      "verification": "KERNEL_ONLY_NOT_PV",
+      "formula": "At w=1423−10⁻¹⁰, |ψ(w)−w|>0.8032348659√w",
+      "domain": "w∈[101,12001)",
+      "theorem": "Psi2.Audit.lower_obstruction",
+      "status": "closed; report existing finite bracket only, no new optimality investigation",
+      "receipt": "/data/ivy-rh-frontier-20261128/pv/d30-complete-source-cold-v1/run/RESULT.json",
+      "en": "The existing certified finite bracket is0.8032348659<C≤0.80323487 for any uniform symmetric constant on the stated interval. No asymptotic or strongest-published optimality claim follows.",
+      "ko": "해당 구간의 균일한 양방향 상수에는 기존 검증 결과0.8032348659<C≤0.80323487의 좁은 구간이 있습니다. 이것이 점근적 최적성이나 출판된 최강 결과라는 뜻은 아닙니다.",
+      "receipt_sha256": "4cee20cafa248b5179882fb08ecf37e1629027f2f60c8405cee853d65d3af29d"
+    },
+    {
+      "id": "cube-child-B29",
+      "verification": "KERNEL_ONLY_NOT_PV",
+      "formula": "|ψ(t)−t|≤.8√t when17≤t<16384 and floor(t)≠1422; main-domain cube child t=x¹⁄³≥2000 avoids that exception.",
+      "domain": "main1e10≤x≤12000³",
+      "status": "nine generic adapter roots+eight actual numerical/theta roots Std3; seven canonical typed roots",
+      "receipt": "/data/ivy-rh-frontier-20261128/pnt/b29-theta-build-v1/RESULT.json",
+      "canonical_proposal": "/data/ivy-rh-frontier-20261128/pnt/canonical-b29-theta-proposal-v1/PROPOSAL_RECEIPT.json",
+      "receipt_sha256": "9ffff74cdda4eb639d6413197e6928d06e64cc8c094510f27f22a8e7ca54f1b6"
+    }
+  ],
+  "full_prime_power_block": "M(c,x)=x¹⁄²+x¹⁄³−.81x¹⁄⁴−c x¹⁄⁶+x¹⁄⁷−.94x¹⁄¹⁴+θ(x¹⁄⁵)−θ(x¹⁄⁶)",
+  "theta_consumers": {
+    "domain": "Every real1e10≤x≤12000³=1728000000000",
+    "conclusion": "M(c,x)−.94√x≤x−θ(x)",
+    "table20_domain": "Every real2e10≤x≤4e10",
+    "table20_conclusion": "−.75√x+M(c,x)≤x−θ(x)",
+    "published_child_comparator": ".81 from the positive (x−ψ)/√x side of Büthe Eq.(6.2),100≤t≤5e10. No global .81 replacement outside this child domain. Main and seventh-root use Theorem2 ψ .94 on11<t≤1e19.",
+    "updates": [
+      {
+        "provider": "Old source .8033",
+        "gain_over_complete_.81_block": ".0067x¹⁄⁶"
+      },
+      {
+        "provider": "D30 source .8032351",
+        "gain_over_complete_.81_block": ".0067649x¹⁄⁶",
+        "gain_over_old_source": ".0000649x¹⁄⁶"
+      },
+      {
+        "provider": "B29 punctured kernel .8 on actual cube child",
+        "gain_over_complete_.81_block": ".01x¹⁄⁶",
+        "gain_over_old_source": ".0033x¹⁄⁶"
+      }
+    ],
+    "strict": "All gains are positive throughout the main interval. The old and new functions retain all seventh-root and exact lower-scale θ terms. The generic transfer is reused; updating the source coefficient requires no new analytic proof.",
+    "en": "The theta inequalities remain conditional on explicitly imported literature-backed ψ/Table1 predicates. The new finite numerical leaves themselves need no RH or external numerical hypothesis. Neither the false all-real1.95 theta premise nor the unproved integer-θ repair input is consumed here. Strongest-published pointwise theta optimality remains unknown.",
+    "ko": "θ 부등식은 명시적으로 가져온 문헌 기반 ψ·표1 가정을 필요로 합니다. 새 유한 수치 입력 자체에는 RH나 외부 수치 가정이 없습니다. 거짓인 모든 실수에 대한1.95 θ 가정이나 미증명 정수 θ 보정 가정은 이 경로에서 사용하지 않습니다. 출판된 최강 θ 결과와의 점별 최적성은 아직 모릅니다."
+  },
+  "harmonic_comparison_correction": {
+    "paper": "Lee–Nosal2312.05628v4 Corollary1.3,PDF3",
+    "source_formula": "|Σp≤x1/p−loglogx−B|≤3logx/(8π√x), x≥24.4, underRH; B is the reciprocal-prime Mertens constant.",
+    "all_length_interval_derivation": [
+      "Define R(x)=Σp≤x1/p−loglogx−B.",
+      "For24.4≤a≤b,Σa<p≤b1/p−log(logb/loga)=R(b)−R(a).",
+      "Therefore absolute interval error≤3/(8π)[logb/√b+loga/√a]."
+    ],
+    "en": "Our new PrimeHarmonic result has a strict improvement over the matched old-v6 Abel transfer, but arbitrary interval length alone is not a new published advantage: Lee–Nosal already gives this all-length endpoint subtraction. Extra Box analytic inputs remain explicit and unproved fromRH alone.",
+    "ko": "새 PrimeHarmonic 결과는 같은 기존 v6 Abel 전달식보다 엄밀히 개선됩니다. 다만 임의 길이의 구간을 다룬다는 것 자체는 새 출판 우위가 아닙니다. Lee–Nosal 결과도 끝점 차를 통해 모든 길이에 적용됩니다. 추가 Box 해석 가정은 명시되어 있으며 RH만으로 증명되지 않았습니다."
+  },
+  "controlled_exposure_followup": [
+    {
+      "trial": "A11",
+      "status": "posthoc independent mathematical acceptance; original censoring unchanged",
+      "result": "Weighted zero ramp on[e¹⁸,e²⁰]:−9.491≤E≤9.381, both sides improve already signed hybrid by at least.449. Exact integer-count rounding, not a new C PV computation.",
+      "receipt": "/data/ivy-rh-frontier-20261128/pnt/a11-independent/A11_INDEPENDENT_MATH_SOURCE_RESOURCE_RECEIPT_v1.json"
+    },
+    {
+      "trial": "A04",
+      "status": "valid exact31-row Table1/prime-power plateau proof; published prime-gap dominated",
+      "result": "1.390173√a and1.391√a prime windows. On the full2e10..4e10 comparison domain, published Ramaré–Saouter a/28313999<1413 dominates these widths. No prime-gap record.",
+      "receipt": "/data/ivy-rh-frontier-20261128/pnt/a04-independent/A04_INDEPENDENT_MATH_SOURCE_RESOURCE_RECEIPT_v1.json"
+    }
+  ],
+  "coverage_and_inference": "Frozen owner snapshot827written/629quantitative is exact inventory, not a fully closed primary-source audit. New canonical release nodes require append-only source delta at final freeze. All32 original controlled outcomes/censoring remain fixed; supplemental mathematical completions do not establish an overall exposure-method advantage.",
+  "integer_theta_warning": "All1423/153 integer-theta repaired population/index conclusions are conditional on an explicitly UNPROVED integer restriction. Neither source faithfulness nor weakening the false all-real claim establishes this input as true.",
+  "static_math": "Unicode formulas, no raw TeX or external rendering needed."
+}

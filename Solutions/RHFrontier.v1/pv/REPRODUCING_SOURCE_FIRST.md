@@ -82,7 +82,7 @@ other experiments. Disk capacity is not evidence of RAM availability. A smaller
 justified run can use its own smaller bound when available RAM exceeds that
 bound plus the host reserve. The full N24 recipe needs approximately 15.2 GB of
 regenerated CSV sidecars, additional source/object space, and several hours.
-The accepted host supervisor permits up to 160 GiB owned full-envelope scratch
+The accepted host supervisor permits up to 192 GiB owned full-envelope scratch
 and six hours; these are planning bounds, not measured consumption.
 
 For example, after resource admission, an available user systemd manager can
@@ -109,7 +109,7 @@ The fixed manifests specify exact application inventories:
 | Signed affine moments | 27 | none | 10 roots, 7 edges |
 | Finite psi on [101,12000] | 28 | none | 9 roots, 7 edges |
 | Population standalone line | 723 | 68 CSVs | 13 roots, 7 edges |
-| Population updated envelope | 1815 | 1005 CSVs | 13 roots, 9 edges |
+| Population updated envelope | 1824 | 1005 CSVs | 13 roots, 9 edges |
 
 Population regenerates both the new N17 trace and the inherited original Fap
 N17 trace. The full envelope also runs the unchanged N24 producer with stages24,

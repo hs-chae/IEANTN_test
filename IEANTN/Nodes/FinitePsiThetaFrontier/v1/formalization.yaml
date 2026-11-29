@@ -1,0 +1,125 @@
+version: v0.4
+node:
+  id: FinitePsiThetaFrontier.v1
+  family: FinitePsiThetaFrontier
+  version: v1
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: FinitePsiThetaFrontier.v1
+  description: Actual complete first-block theta envelopes from the finite source-first psi provider,
+    with exact .0067*x^(1/6) pointwise gain and actual signed Table1 row20 consumer.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: power_correction
+  declaration: FinitePsiThetaFrontier.v1.power_correction
+  challenge: FinitePsiThetaFrontier.v1.challenge_power_correction
+  imports:
+  - node: FinitePsiSource.v1
+    conclusion: psi_08033
+  - node: ButheNumerics.v1
+    conclusion: eq_6_2
+  - node: Buthe.v1
+    conclusion: theorem_2_psi
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiTheta.power_correction; actual private
+      kernel/source/axiom receipt accompanies this proposal. Official Comparator and final package assembly
+      are separate.
+  designated: development-source-proof
+- id: exact_gain
+  declaration: FinitePsiThetaFrontier.v1.exact_gain
+  challenge: FinitePsiThetaFrontier.v1.challenge_exact_gain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiTheta.exact_gain; actual private kernel/source/axiom
+      receipt accompanies this proposal. Official Comparator and final package assembly are separate.
+  designated: development-source-proof
+- id: theta_deviation
+  declaration: FinitePsiThetaFrontier.v1.theta_deviation
+  challenge: FinitePsiThetaFrontier.v1.challenge_theta_deviation
+  imports:
+  - node: FinitePsiThetaFrontier.v1
+    conclusion: power_correction
+  - node: Buthe.v1
+    conclusion: theorem_2_psi
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiTheta.theta_deviation; actual private
+      kernel/source/axiom receipt accompanies this proposal. Official Comparator and final package assembly
+      are separate.
+  designated: development-source-proof
+- id: theta_strict
+  declaration: FinitePsiThetaFrontier.v1.theta_strict
+  challenge: FinitePsiThetaFrontier.v1.challenge_theta_strict
+  imports:
+  - node: FinitePsiThetaFrontier.v1
+    conclusion: theta_deviation
+  - node: FinitePsiThetaFrontier.v1
+    conclusion: exact_gain
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiTheta.theta_strict; actual private kernel/source/axiom
+      receipt accompanies this proposal. Official Comparator and final package assembly are separate.
+  designated: development-source-proof
+- id: table20_theta
+  declaration: FinitePsiThetaFrontier.v1.table20_theta
+  challenge: FinitePsiThetaFrontier.v1.challenge_table20_theta
+  imports:
+  - node: FinitePsiThetaFrontier.v1
+    conclusion: power_correction
+  - node: Buthe.v1
+    conclusion: table_1_interval_bounds
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiTheta.table20_theta; actual private kernel/source/axiom
+      receipt accompanies this proposal. Official Comparator and final package assembly are separate.
+  designated: development-source-proof
+sources:
+- id: RHFrontier20261129
+  title: Complete first-block transport of the source-first finite psi improvement
+  authors:
+  - OpenAI (Codex)
+  type: original-proof
+  relationship: other
+  note: Original derived formula; actual source-first finite provider and published finite psi inputs
+    are separate imports. The generic first-block refinement preserves the independently checked A04 construction.
+    This is not attributed as a printed theorem of Buthe.
+limitations:
+- Exact domain is all real1e10<=x<=12000^3; this does not assert the bound outside that interval.
+- The .81 child input is Buthe Eq.(6.2), printed2004/PDF14, restricted to100<=child<=5e10. The .94 input
+  is Theorem2 Eq.(1.5), printed1992/PDF2, restricted to11<argument<=1e19. Published input truth remains
+  literature-backed.
+- The refuted all-real Buthe theta input1.95 is absent. No RH, QRH, simplicity, or new numerical-output
+  premise is added.
+- The new finite coefficient .8033 improves the correctly sharpened old .81 cube-child allowance by exactly
+  .0067*x^(1/6). Seventh-root and exact theta(root5)-theta(root6) terms are retained on both sides. Strongest
+  published pointwise theta frontier is not established.
+- Actual source/AST/checked-execution/arithmetic/numerical-output proofs remain in the finite source node;
+  these consumers genuinely use that imported finite conclusion. An ordinary Lean computation is not relabeled
+  PV.
+- Private development proof and source-associated receipt are separate from official Comparator acceptance.
+  No official verification receipt is fabricated.

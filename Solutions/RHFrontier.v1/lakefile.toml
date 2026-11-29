@@ -3,7 +3,7 @@
 name = "RHFrontier"
 version = "0.1.0"
 moreLeanArgs = ["-j1"]
-defaultTargets = ["RHFrontierIntegration", "RHFrontierPNT", "RHFrontierPrograms"]
+defaultTargets = ["RHFrontierIntegration", "RHFrontierPNT", "RHFrontierPrograms", "RHFrontierPockets", "RHFrontierCubeMesh", "RHFrontierCubeOccupancy"]
 
 [[require]]
 name = "RH080Next"
@@ -12,7 +12,7 @@ path = "../RH080Next.v1"
 [[lean_lib]]
 name = "RHFrontierIntegration"
 srcDir = "integration"
-roots = ["BRNormClosedAudit", "BRNormClosedConsumers", "CanonicalBRNorm", "CanonicalDilatedFrontier", "CanonicalFiniteFrontier", "CanonicalIntegerPopulation", "CanonicalIntegerPopulationAudit", "CanonicalPopulationFrontier", "CosineTaylor", "EndpointTransfer", "FapCoupledAudit", "FapCoupledConsumers", "FapDilatedAudit", "FapDilatedConsumers", "FapDilatedSignedLog", "FapNormCoupledSignedLog", "FapTaylorAnalyticTransfer", "FapTaylorConsumers", "FapTaylorInputConsumers", "FapTaylorSignedLog", "FinalSourceBoundaryAudit", "FiniteLogBounds", "LogNormCoupling", "LogNormCouplingAffine", "LogNormDilation", "LogNormDilationAffine", "PopulationConvert3Source", "PopulationConvert3SourceBase", "PopulationIntegerConsumers", "PopulationPrimeIndices", "PopulationSlack1423", "PopulationSmall1423", "PowerLogIntegrals", "TaylorIntegral"]
+roots = ["BRNormClosedAudit", "BRNormClosedConsumers", "CanonicalB29", "CanonicalB29Nodes", "CanonicalBRNorm", "CanonicalD30", "CanonicalD30Nodes", "CanonicalDilatedFrontier", "CanonicalFiniteFrontier", "CanonicalFinitePsiTheta", "CanonicalFinitePsiThetaNodes", "CanonicalIntegerPopulation", "CanonicalIntegerPopulationAudit", "CanonicalLocalizedAudit", "CanonicalLocalizedMoment", "CanonicalParametricTheta", "CanonicalParametricThetaNodes", "CanonicalPopulation153", "CanonicalPopulation153Audit", "CanonicalPopulationFrontier", "CosineTaylor", "EndpointTransfer", "FapCoupledAudit", "FapCoupledConsumers", "FapDilatedAudit", "FapDilatedConsumers", "FapDilatedSignedLog", "FapNormCoupledSignedLog", "FapTaylorAnalyticTransfer", "FapTaylorConsumers", "FapTaylorInputConsumers", "FapTaylorSignedLog", "FinalSourceBoundaryAudit", "FiniteLogBounds", "LogNormCoupling", "LogNormCouplingAffine", "LogNormDilation", "LogNormDilationAffine", "PopulationConvert3Source", "PopulationConvert3SourceBase", "PopulationIntegerConsumers", "PopulationPrimeIndices", "PopulationSlack1423", "PopulationSmall1423", "PowerLogIntegrals", "TaylorIntegral"]
 
 [[lean_lib]]
 name = "RHFrontierGaps"
@@ -22,7 +22,7 @@ roots = ["AffineEvenMoments", "BRNormPoisson", "FapCoupledResiduals", "FapCouple
 [[lean_lib]]
 name = "RHFrontierPNT"
 srcDir = "pnt"
-roots = ["BellottiWongPortfolio", "ButheRealThetaCounter", "EnvelopeComparison", "FinitePsiCells", "FinitePsiConsumer", "FinitePsiEndpointCells", "FinitePsiPrefixBounds", "GMLatest", "IntegerThetaPopulation", "LeeNosalPortfolio", "PNTNetworkSolutions", "PopulationDensity1423", "PopulationEarlier", "PrimeHarmonic", "PrimePowerBaseCorrect", "PrimePowerEnvelope", "SignedPiEnvelope", "SignedZeroStieltjes"]
+roots = ["B29Theta", "BellottiWongPortfolio", "ButheRealThetaCounter", "EnvelopeComparison", "FinitePsiCells", "FinitePsiConsumer", "FinitePsiEndpointCells", "FinitePsiPrefixBounds", "FinitePsiThetaChildren", "FinitePsiThetaFirstBlock", "FinitePsiThetaParametric", "FinitePsiThetaPunctured", "FinitePsiThetaSourceConsumer", "GMLatest", "IntegerThetaPopulation", "LeeNosalPortfolio", "PNTNetworkSolutions", "PopulationDensity1423", "PopulationEarlier", "PrimeHarmonic", "PrimePowerBaseCorrect", "PrimePowerEnvelope", "PrimePowerFirstBlock", "SignedPiEnvelope", "SignedZeroStieltjes"]
 
 [[lean_lib]]
 name = "RHFrontierPrograms"
@@ -38,3 +38,43 @@ roots = ["PopulationForestCheck01", "PopulationForestCheck02", "PopulationForest
 name = "RHFrontierNativeRegressionTests"
 srcDir = "pv/lean"
 roots = ["FinitePsiSourceMutations", "PopulationSourceMutations"]
+
+[[lean_lib]]
+name = "RHFrontierD13"
+srcDir = "exposure/accepted/d13"
+roots = ["D13ActualAudit", "D13ActualConsumers", "D13AmplitudeCount", "D13Center", "D13FapSlabs", "D13Final", "D13Historical", "D13LocalTransfer", "D13LocalizedLog", "D13Mass", "D13Matched", "D13Samples", "D13SignedProvider", "D13SignedTransfer", "D13SourceBufferTransport", "D13Weighted"]
+
+[[lean_lib]]
+name = "RHFrontierC23"
+srcDir = "exposure/accepted/c23"
+roots = ["C23ActualBridge", "C23RankBlock"]
+
+[[lean_lib]]
+name = "RHFrontierExposure"
+srcDir = "exposure"
+roots = ["ExposureSignedLog", "ExposureSourcePredicates", "FrontierMomentPVPack", "FrontierMomentPack", "FrontierPrimitivePack"]
+
+[[lean_lib]]
+name = "RHFrontierPockets"
+srcDir = "exposure/accepted/pockets"
+roots = ["CubeGoldbachPure", "GoldbachPureHelpers", "PocketActualConsumers", "PocketContours", "PocketCubeEndpoint", "PocketCubeGeometry", "PocketFapRank", "PocketFiniteCollars", "PocketGoldbachAudit", "PocketGoldbachCanonical", "PocketProviders"]
+
+[[lean_lib]]
+name = "RHFrontierB29"
+srcDir = "pnt/b29/lean"
+roots = ["B29SourceFinal", "Better", "BetterLog", "FastLog", "PrimeSource", "PsiModel", "PsiTheorems", "Sharp"]
+
+[[lean_lib]]
+name = "RHFrontierD30"
+srcDir = "pv/d30/lean"
+roots = ["Psi2Log", "Psi2Model", "Psi2Endpoint", "Psi2Syntax", "Psi2Run", "Psi2Trace", "D30Psi2Shard0", "D30Psi2Shard1", "D30Psi2Shard2", "D30Psi2Shard3", "Psi2Certificate", "D30SourceFinal", "D30FacadeAudit", "D30DirectCouplingAudit"]
+
+[[lean_lib]]
+name = "RHFrontierCubeMesh"
+srcDir = "exposure/accepted/cube-mesh"
+roots = ["CubeFourRank", "CubeMeshAudit", "CubeMeshCanonical", "CubeMeshCert", "CubeMeshData0", "CubeMeshData1", "CubeMeshData2", "CubeMeshData3", "CubeMeshDensity", "CubeMeshEndpoint", "CubeMeshFinite", "CubeMeshPacking"]
+
+[[lean_lib]]
+name = "RHFrontierCubeOccupancy"
+srcDir = "exposure/accepted/occupancy"
+roots = ["CubeOccupancyAudit", "CubeOccupancyBase", "CubeOccupancyCanonical", "CubeOccupancyEndpoint", "CubeOccupancyFinite", "CubeOccupancyPopulation"]

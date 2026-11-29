@@ -1,127 +1,110 @@
 # RH frontier campaign
 
-Branch: `research/rh-frontier-prime-gaps-pnt-pv-20261128` in
-`hs-chae/IEANTN_test`. This is an ongoing continuation; the final campaign report
-and evidence bundle are not yet complete. Original studies and numerical sources
-remain preserved. The earlier component checkpoint is `85f0bfe7`; this revision adds the verified mathematical/source-program and canonical-node checkpoint.
+Owner repository: `hs-chae/IEANTN_test`, branch
+`research/rh-frontier-prime-gaps-pnt-pv-20261128`.
+The verified component checkpoints are preserved. This release adds the selected
+exposure results, their canonical consumers and reproducible source packages.
+The combined source-cold build, final single English/Korean HTML and evidence
+bundle are still being completed; this README does not claim campaign completion
+or official Comparator approval.
 
-## Completed mathematics in the current workspace
+## Mathematical results
 
-- **Finite strict prime intervals:** coefficient0.8 through exp(182),0.74 through
-  exp(67), and0.75 through exp(76), with the original real lower endpoints4,11,11.
-  Actual original C FFT and new C signed-moment outputs are consumed. The named
-  analytic inputs, historical finite-gap input and ordinary RH are unchanged.
-- **Finite Chebyshev computation:** actual C source-first proof of
-  |ψ(x)−x|≤0.8033√x at every real101≤x≤12000, unconditionally. Prime-power jumps,
-  logarithm errors and the separate right-endpoint normalization are proved.
-  A directional θ upper bound consumes this new numerical node.
-  The strongest matched published absolute comparator is Büthe's equation(6.2),
-  0.81√x on100≤x≤5·10^10, rather than his broader0.94 theorem. The new0.8033
-  improves the absolute coefficient by about0.827% on the narrower stated range;
-  it does not improve his already stronger0.8 bound on the opposite deviation.
-- **Population and prime indices:** the original full width-family starts at
-  exp(10) instead of exp(24); the smaller family and density-one width start at1423.
-  Recovering the count slack shortens the window by4.725√x and supplies an actual
-  growing block of successor primes. These use both named Büthe finite θ bounds
-  and the original analytic tail; they do not reverify Büthe's historical software.
-  **Source correction:** Lean proves that the printed all-real theta premise
-  fails at x=1426.5. Repaired proofs retain all count formulas, coefficients and
-  thresholds using its weaker INTEGER restriction, with a proved+1 interpolation
-  allowance. That integer fragment remains an explicit literature input, not a
-  new verification of all historical cases. New canonical versions and their six challenge roots have compiled; the frozen original statements and experiment packets are preserved.
-- **New population program:** the new400-node C FFT main, its3-limb output,
- 100-unit rounding allowance and Fourier transfer prove the eventual coefficient
-  0.9438+1.1199α. Atα=1 this gives2.0637, improving the selected prior2.107635.
-  A proved minimum retains older curves outside the strict improvement region.
-  This eventual theorem has no asserted explicit onset1423.
-- **PNT estimates:** signed actual π/prime-power corrections and a local Li₂
-  cancellation improve the installed envelopes; latest GM primitive and BW
-  four-branch zero-count estimates feed actual ψ/weighted-zero consumers.
-  Published source propositions remain explicit where not formalized.
+- **Finite prime intervals:** actual source-linked FFT/moment inputs give strict
+  coefficient 0.8 for all real 4 <= x <= exp(192), 0.79722 through exp(180),
+  0.798 through exp(183), and 0.801 through exp(196). Six named analytic inputs,
+  ordinary RH and the historical finite-gap input remain explicit. The localized
+  count is greater than sqrt(x)/(692 log(x)) - 1 for exp(42) <= x <= exp(192).
+  The new amplitude/count calculation is kernel mathematics, not a new C program.
+- **Finite Chebyshev program:** [D30](pv/d30/README.md) proves
+  |psi(x)-x| <= 0.8032351 sqrt(x) for all real 101 <= x < 12001 from actual C
+  source, modeled execution and all 120 checked execution blocks. Its fresh
+  28-module build passed. The old 0.8033 source result remains unchanged.
+  The matched published absolute comparator is Buthe equation (6.2), 0.81;
+  his stronger opposite-direction 0.8 statement is not improved by this absolute
+  coefficient. The separate punctured 0.8 and 0.803235 providers are kernel-only.
+- **Source-derived theta transfer:** the same generic prime-power proof consumes
+  either source coefficient. On 10^10 <= x <= 12000^3, the new cube-child term
+  improves the published 0.81 correction by (67649/10^7) x^(1/6), and the old
+  0.8033 correction by (649/10^7) x^(1/6). Seventh-root and fifth-minus-sixth-root
+  terms are retained. Main/seventh-child literature inputs remain explicit.
+- **Eventual population:** the new 400-node C FFT supplies the eventual width
+  coefficient 0.9438 + 1.1199 alpha; at alpha=1 it is 2.0637 versus the selected
+  previous 2.107635. The proved minimum preserves other portfolio curves.
+  No explicit onset for this eventual curve is asserted.
+- **Real cube and successor primes:** the source-faithful octic interval theorem
+  gives four strict primes in (z^3,(z+1)^3) exactly when 7 < (z+1)^3, for real
+  z >= 0; density 0.781 times the cube-cell width/log(right endpoint) starts at
+  z >= exp(8). A zero-based fourth-successor theorem consumes the same node.
+- **Cube pockets and local Goldbach:** for integer n >= 1202605, two disjoint
+  pockets each contain more than 0.098 sqrt(n^3) primes. Their cross sums give
+  more than 0.196 sqrt(n^3)-1 distinct represented even integers, more than
+  2401 n^3/250000 ordered left/right pairs and a multiplicity bound. This is
+  a local represented-set result, not a proof that every even number is Goldbach.
+- **Four-prime occupancy:** inside every integer cube cell n >= 9, all windows
+  of relative length lambda contain four distinct strict primes exactly when
+  lambda > 42/271. Equality fails on (887,929), containing only 907,911,919.
+  This consumes the original historical finite-gap input and kernel checks.
+- **PNT and analytic support:** signed weighted-zero errors improve both sides
+  of the installed signed comparator by at least 0.449. The BR norm identity is
+  proved by Poisson summation, removing one previously named analytic input.
+  The narrower trapezoid remainder gives a kernel-only population norm
+  1.68129070121. These are not claims of global published optimality.
 
-The general BR norm identity is now proved by Poisson summation, with no
-numerical or literature premise. Its new proof justification preserves the
-original paper support; the separate BR population-count statement remains a
-literature input. Four actual numerical consumers use this proof and retain
-six external analytic inputs instead of seven. This is an analytic proof,
-separate from source-first program verification.
+## Important conditional and source-audit boundaries
 
-The false all-real Büthe theta conclusion is now explicitly quarantined in
-its designated metadata support. Its original statement and paper justification
-remain visible. The corrected integer-fragment branches are separate versions;
-no original experimental outcome is rewritten.
+Lean proves the printed all-real Buthe theta bound 1.95 false at x=1426.5.
+Its original statement and source support remain preserved and quarantined.
+The repaired population/prime-index proofs use an explicit **unproved integer
+restriction**, plus a proved +1 interpolation allowance. The finite anchor
+153 <= x < 1423 is proved independently. Full 1423/153 rays therefore remain
+conditional implications, not established RH-only or source-only theorems.
 
-All selected new theorem audits currently use only `propext`, `Classical.choice`
-and `Quot.sound`. Source-first PV means actual C source syntax, modeled execution,
-mathematical correctness and theorem consumption. Matched kernel-only numerical
-controls are labeled separately. Pinned compiler, runtime/stdio, OS and hardware
-contracts remain trusted; no general C compiler verification is claimed.
+No new all-real uniform prime-gap record or eventual coefficient below 0.8336
+is proved. The Malko published claim and the external stronger dual endpoint
+remain separate from our Lean/source-first results. The full requested source
+census is not independently source-accepted: pending primary-source rows stay
+pending. Inventory counts are not proof or provenance acceptance.
 
-## Verification and experiments still being completed
+## Exposure experiment
 
-The final PNT replay compiled83 application modules and audited89 roots from
-source, reusing only pinned generic libraries. The finite ψ28-module source replay
-also completed; its first aggregate writer encountered an unavailable kernel peak
-counter. Exact raw results were independently reconciled and a corrected fresh
-replay also passed all28 modules,9 audited roots,7 consumption edges and4 C build
-modes. Actual maximum child RSS and sampled aggregate lower bounds
-are reported separately; no unavailable exact memory peak is invented.
+All 32 assigned sessions are terminal: six admitted finals and 26 output-censored
+outcomes, preserved exactly. A/B/C/D receive the same mathematical facts, papers
+and C bytes; D adds only the original moment source-first implementation proofs.
+Selected timely-prefix discoveries were independently checked and later composed;
+posthoc proof completion does not uncensor a primary outcome or retroactively
+credit it. The one-replicate study does not establish an overall arm advantage.
+D13's source-buffer connection, sharper count and cross-arm Goldbach composition
+are explicitly posthoc.
 
-The new population source-to-ANT proof is kernel complete with source-associated
-older dependencies. A723-module source-cold standalone replay passed. The initial full1815-module
-replay exposed a flat logical-module collision, with no OOM. Corrected unique-name
-frontier modules and a separately frozen1824-module inventory restore the original
-older scalar-population module; the full corrected replay remains pending. These scopes must not be confused with one another or with official
-Comparator approval. No official approval receipt has been supplied.
+## Verification and reproducibility
 
-The frozen32-session matched exposure experiment is executing. Independently
-replayed candidates extend the strict0.8 range to exp(189.2) in B, exp(188.43)
-in C, and exp(192) in D under the original analytic/RH/historical inputs.
-A separate A-arm integer-rounding proof improves BOTH sides of the installed
-signed weighted-zero estimate by at least0.449, with the same published inputs.
-These mathematical acceptances do not change original censoring outcomes. All32 assigned
-runtime fixtures and all8 optimized representative fixtures passed actual Lean/C
-checks. A/B/C/D share the exact mathematical facts, papers and C bytes; D adds only
-the selected original moment source-first implementation proofs. Its frozen
-comparator is the selected BR3/Gaussian portfolio, rather than an exhaustive
-whole-repository frontier. Known results are reconstruction controls. No overall
-causal advantage or unperformed experimental success is claimed.
+Selected theorem audits allow only `propext`, `Classical.choice` and `Quot.sound`.
+Source-first PV connects actual C syntax, an independently specified restricted
+AST relation, modeled execution, mathematical correctness and the final consumer.
+Compiler/runtime/stdio, ABI, OS and hardware contracts remain trusted. Kernel-only,
+native-assisted, external interval and physical computations are labeled separately.
 
-The separate source audit retains its frozen535-selected/207-upstream broad
-registry census. An explicit semantic scope review gives599 eligible contracts
-at730 written identities, with41 owner-excluded written identities recorded
-separately. The original family-name filter did not establish this universe or
-source acceptance. New network conclusions receive a separate release audit.
-Audit-worker proposals do not themselves constitute accepted source findings.
+Completed fresh-source scopes include the PNT 83-module/89-root replay in all
+three Python optimization modes; finite psi 28; moment 27; population standalone
+723; D30 28; and the portable B29 numerical package. The corrected full 1824-module
+population replay and final 250-root/2393-module combined graph are running in
+separate resource-controlled owned units. The final graph reuses only exact
+source-context-matched **current-study** kernel receipts, never older application
+banks. A separate resumed downstream source-only replay is also running.
 
-## Canonical network integration
+The canonical release adds 14 node versions and 42 literal clauses. See the
+`integration/Canonical*.lean` consumers, corresponding `Solutions/<node>/` entry
+points, [D30 source instructions](pv/d30/README.md), and the
+[PNT scope/ledger](pnt/frontier/README.md). New `Challenge.lean` templates are
+generated specification scaffolds; their intended `sorry` is not a selected proof.
+No verification receipt or shared Git configuration has been rewritten.
 
-New supporting propositions and conditional consumers are in the core node
-families `FapSignedLogMoment.v1`, `FinitePsiSource.v1`,
-`RHFiniteAffineIntervals.v3`, `PrimePopulationFrontier.v1`,
-`RHPrimeIndexFrontier.v1`, `RHPrimeCounting.v7`,
-`BellottiWongZeroCount.v2`, and `GMPrimitiveLatest.v1`.
-Their solution entry points are in the corresponding `Solutions/<node>/`
-packages. The conditional wrappers genuinely consume the new upstream results;
-`PopulationFourierNorm.v1` and `RHWeightedPopulation.v3` now supply actual
-source-linked norm-to-curve-to-count consumers. New `FapSignedLogMoment.v2` and
-`RHFiniteAffineIntervals.v4` consume the coupled budget through exp182/67/76.
-All four added solution packages have compiled and audited17 challenge roots.
-`ButheIntegerInput.v1` explicitly retains the literature-only integer fragment.
-`PrimePopulationFrontier.v2` and `RHPrimeIndexFrontier.v2` have six accepted
-challenge roots; their type-and-proof-value closure excludes the false all-real
-premise and confirms seven consumed input edges. The integer input itself is
-not claimed proved.
-Local `lean-noncompliant` metadata explicitly records the missing official
-verification receipt. Existing node statements and old outcomes remain unchanged.
-
-The shared Lake package declares37 generated `PopulationForest` modules under
-`pv/generated/population17`; regenerate their exact CSV data/source before a
-clean Lake build. The source-based drivers under `pv/` and `pnt/` pin parameters,
-dependencies, source and artifact hashes. `pnt/reproduce_math.py --help`,
-`pv/reproduce_psi.py --help`, and `pv/reproduce_population_source.py --help` give
-explicit inputs. Complete clean-environment instructions and checked evidence
-are being assembled; a successful `--help` invocation is not a completed replay.
+Before a clean Lake build, regenerate the 37 `PopulationForest` sources and their
+CSV data, and run `python3 Solutions/RHFrontier.v1/pv/d30/prepare_lake.py`.
+The numerical [source-first reproduction guide](pv/REPRODUCING_SOURCE_FIRST.md)
+contains explicit generators, exact dependency pins and resource policies.
+A source/package preflight or successful `--help` is not a completed proof replay.
 
 ## Preserved checkpoint1 description and reproduction
 

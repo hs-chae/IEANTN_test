@@ -1,0 +1,210 @@
+{
+  "status": "PASS_ALL12_ACTUAL_PUBLIC_D30_NEGATIVE_CLI_ROUTES_NORMAL_O_OO",
+  "seconds": 0.49233226478099823,
+  "rows": [
+    {
+      "mode": "normal",
+      "case": "wrong_pins",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/wrong-pins.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/normal_wrong_pins_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 60, in main\n    need(ctx['generic_dependencies']==provenance['generic_dependencies'],\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: different generic dependency revisions\n"
+    },
+    {
+      "mode": "normal",
+      "case": "archive_corrupt",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/normal_archive_corrupt_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 63, in main\n    need(sha(archive)==ARCHIVE_SHA==provenance['archive_sha256'],'source archive changed')\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: source archive changed\n"
+    },
+    {
+      "mode": "normal",
+      "case": "staging_digest_corrupt",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/normal_staging_digest_corrupt_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "PASS_D30_SOURCECOLD_PREFLIGHT_ONLY\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 99, in main\n    need(sha(source)==row['sha256'],'prepared proof source differs from accepted cold replay')\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: prepared proof source differs from accepted cold replay\n"
+    },
+    {
+      "mode": "normal",
+      "case": "conflicting_modes",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/normal_conflicting_modes_result",
+        "--preflight",
+        "--prepare"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: reproduce.py [-h] --context CONTEXT [--context-sha256 CONTEXT_SHA256]\n                    [--executor EXECUTOR] [--executor-sha256 EXECUTOR_SHA256]\n                    --out OUT [--preflight | --prepare]\nreproduce.py: error: argument --prepare: not allowed with argument --preflight\n"
+    },
+    {
+      "mode": "O",
+      "case": "wrong_pins",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-O",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/wrong-pins.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/O_wrong_pins_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 60, in main\n    need(ctx['generic_dependencies']==provenance['generic_dependencies'],\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: different generic dependency revisions\n"
+    },
+    {
+      "mode": "O",
+      "case": "archive_corrupt",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-O",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/O_archive_corrupt_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 63, in main\n    need(sha(archive)==ARCHIVE_SHA==provenance['archive_sha256'],'source archive changed')\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: source archive changed\n"
+    },
+    {
+      "mode": "O",
+      "case": "staging_digest_corrupt",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-O",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/O_staging_digest_corrupt_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "PASS_D30_SOURCECOLD_PREFLIGHT_ONLY\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 99, in main\n    need(sha(source)==row['sha256'],'prepared proof source differs from accepted cold replay')\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: prepared proof source differs from accepted cold replay\n"
+    },
+    {
+      "mode": "O",
+      "case": "conflicting_modes",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-O",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/O_conflicting_modes_result",
+        "--preflight",
+        "--prepare"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: reproduce.py [-h] --context CONTEXT [--context-sha256 CONTEXT_SHA256]\n                    [--executor EXECUTOR] [--executor-sha256 EXECUTOR_SHA256]\n                    --out OUT [--preflight | --prepare]\nreproduce.py: error: argument --prepare: not allowed with argument --preflight\n"
+    },
+    {
+      "mode": "OO",
+      "case": "wrong_pins",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-OO",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/wrong-pins.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/OO_wrong_pins_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 60, in main\n    need(ctx['generic_dependencies']==provenance['generic_dependencies'],\n  File \"/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: different generic dependency revisions\n"
+    },
+    {
+      "mode": "OO",
+      "case": "archive_corrupt",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-OO",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/OO_archive_corrupt_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 63, in main\n    need(sha(archive)==ARCHIVE_SHA==provenance['archive_sha256'],'source archive changed')\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/archive_corrupt/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: source archive changed\n"
+    },
+    {
+      "mode": "OO",
+      "case": "staging_digest_corrupt",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-OO",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/OO_staging_digest_corrupt_result",
+        "--preflight"
+      ],
+      "returncode": 1,
+      "stdout": "PASS_D30_SOURCECOLD_PREFLIGHT_ONLY\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 138, in <module>\n    main()\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 99, in main\n    need(sha(source)==row['sha256'],'prepared proof source differs from accepted cold replay')\n  File \"/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/staging_digest_corrupt/reproduce.py\", line 25, in need\n    raise ValueError(message)\nValueError: prepared proof source differs from accepted cold replay\n"
+    },
+    {
+      "mode": "OO",
+      "case": "conflicting_modes",
+      "command": [
+        "/ryu/hyunsik/PNTs/gauss/OpenGauss/venv/bin/python3",
+        "-OO",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pv/d30/reproduce.py",
+        "--context",
+        "/data/ivy-rh-frontier-20261128/generic-context.json",
+        "--out",
+        "/data/ivy-rh-frontier-20261128/pv/d30-public-cli-tests-v1/OO_conflicting_modes_result",
+        "--preflight",
+        "--prepare"
+      ],
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: reproduce.py [-h] --context CONTEXT [--context-sha256 CONTEXT_SHA256]\n                    [--executor EXECUTOR] [--executor-sha256 EXECUTOR_SHA256]\n                    --out OUT [--preflight | --prepare]\nreproduce.py: error: argument --prepare: not allowed with argument --preflight\n"
+    }
+  ],
+  "acceptance_uses_assert_or_debug": false
+}

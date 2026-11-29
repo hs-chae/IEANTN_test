@@ -1,0 +1,2141 @@
+{
+  "status": "FINAL_LINKED_COMPARISON_VIEW_WITH_PUBLISHED_GLOBAL_MERTENS_RECOVERY_AND_PRECISE_CANONICAL_MAPPING",
+  "notation": {
+    "ψ": "Σp^k≤x logp",
+    "θ": "Σp≤x logp",
+    "π": "ordinary number of primes≤x",
+    "J": "Σk≥1π(x^(1/k))/k",
+    "li": "principal-value logarithmic integral",
+    "Li₂": "∫₂ˣdt/logt=li(x)−li(2)",
+    "Eψ": "|ψ(x)−x|/x",
+    "Eθ": "|θ(x)−x|/x",
+    "Eπ": "|π(x)−Li₂(x)|/(x/logx)",
+    "N(T)": "Σ0<Imρ≤T multiplicity(ρ)",
+    "Pareto rule": "Compare the complete bound, exact domain, endpoint convention, sign, normalization, and provider set; otherwise mark incomparable/unknown."
+  },
+  "cards": [
+    {
+      "id": "finite-psi",
+      "observable": "Both signs of actual ψ−x",
+      "canonical_nodes": [
+        "FinitePsiSource.v1",
+        "ButheNumerics.v1"
+      ],
+      "formula_unicode": "|ψ(x)−x| ≤ 0.8033√x; published comparator: −0.8 ≤ (x−ψ(x))/√x ≤ 0.81.",
+      "exact_domain": "New: every real101≤x≤12000. Published Eq.6.2: every real100≤x≤5·10¹⁰.",
+      "assumptions": "New finite result has no analytic/RH input; actual C→AST→execution→correctness→real-cell consumer. Published comparator retains its original literature-backed computation.",
+      "primary_locator_or_original_construction": "Büthe, Math.Comp.87(2018), Eq.(6.2), printed2004/PDF14; new original source-first finite computation.",
+      "pareto_verdict": "strict_improvement_of_the_two_sided_constant_on_the_common_domain",
+      "whole_function_comparison": "0.8033<0.81. The new x−ψ upper bound is stronger by0.0067√x. The published lower x−ψ bound−0.8 is stronger than−0.8033, so retain the signed intersection [−0.8,0.8033]. No global best-known claim.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pv/psi-source-cold-v2/run/RESULT.json",
+        "/data/ivy-rh-frontier-20261128/pnt/PSI_SOURCE_COLD_INDEPENDENT_EVIDENCE_v1.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "FinitePsiSource.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FinitePsiSource/v1/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FinitePsiSource/v1/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/FinitePsiSource/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3ea88e4c26085cd7bc230b478b1c6c21c905f0d38396fc60c5e101c7c6924125",
+          "blueprint_metadata_sha256": "7cc6fe5f4c8b27790b5ca74e03a18a9915932e09468808107b3895924f59a19d",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FinitePsiSource/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "ButheNumerics.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean",
+          "lean_line": 79,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean#L79",
+          "blueprint_metadata": "IEANTN/Nodes/ButheNumerics/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "5d36915d0d8aca0f4dffef3f5513eab818608ba57b6533364d3838709af67bc4",
+          "blueprint_metadata_sha256": "21a77b742d410fe2a27b1dbcf31384f2c6781446f5cf19d7271885d79c50f20a",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheNumerics/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=14",
+          "locator": "Büthe Eq.(6.2), printed2004/PDF14"
+        }
+      ]
+    },
+    {
+      "id": "finite-theta-upper",
+      "observable": "Upper θ−x only",
+      "canonical_nodes": [
+        "FinitePsiSource.v1",
+        "Buthe.v1"
+      ],
+      "formula_unicode": "θ(x)−x ≤ 0.8033√x. Existing published signed bound: θ(x)−x < −0.05√x.",
+      "exact_domain": "New101≤x≤12000; strict published bound1≤x≤10¹⁹. The published bound dominates throughout the entire new101..12000 domain.",
+      "assumptions": "New uses ψ and θ≤ψ; comparator is Büthe Eq.(1.7), distinct from the refuted Eq.(1.6).",
+      "primary_locator_or_original_construction": "Büthe Theorem2 Eq.(1.7), printed1992/PDF2; FinitePsiSource.v1.theta_upper_08033.",
+      "pareto_verdict": "dominated_on_overlap",
+      "whole_function_comparison": "−0.05√x < +0.8033√x for positive x. This is a valid downstream consumer, not a new θ-upper frontier.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/IEANTN/Nodes/FinitePsiSource/v1/Conclusions.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "FinitePsiSource.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FinitePsiSource/v1/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FinitePsiSource/v1/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/FinitePsiSource/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3ea88e4c26085cd7bc230b478b1c6c21c905f0d38396fc60c5e101c7c6924125",
+          "blueprint_metadata_sha256": "7cc6fe5f4c8b27790b5ca74e03a18a9915932e09468808107b3895924f59a19d",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FinitePsiSource/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Buthe.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+          "lean_line": 32,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L32",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+          "blueprint_metadata_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2",
+          "locator": "Büthe Theorem2 Eq.(1.7), printed1992/PDF2"
+        }
+      ]
+    },
+    {
+      "id": "buthe-real-theta-refuted",
+      "observable": "Claimed upper x−θ on all real points",
+      "canonical_nodes": [
+        "Buthe.v1"
+      ],
+      "formula_unicode": "Published and installed: x−θ(x) ≤ 1.95√x. Kernel counter: 1.95√(2853/2) < 2853/2−θ(2853/2).",
+      "exact_domain": "Claimed1423≤x≤10¹⁹; counterx=1426.5 lies inside. θ(x)=Σp≤x logp, so there is no prime-endpoint ambiguity.",
+      "assumptions": "The refutation uses no analytic or numerical source premise; finite prime/log inequalities are kernel checked. The published source is faithfully transcribed.",
+      "primary_locator_or_original_construction": "Büthe Theorem2 Eq.(1.6), printed1992/PDF2, with θ definition Eq.(1.4). Current selected and upstream canonical statements agree.",
+      "pareto_verdict": "refuted_source_statement_not_a_Lean_transcription_mismatch",
+      "whole_function_comparison": "This false all-real input cannot be used as evidence for an RH consequence. It does not by itself refute the population/count conclusions. We repair those derivations from a weaker integer source fragment plus a proved interpolation allowance.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/ButheRealThetaCounter.lean",
+        "/data/ivy-rh-frontier-20261128/pnt/theta-counter-build-v1/RESULT.json",
+        "/data/ivy-rh-frontier-20261128/pnt/source-audit/BUTHE_REAL_THETA_CONFIRMED_FINDING_v1.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+          "lean_line": 39,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L39",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+          "blueprint_metadata_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2",
+          "locator": "Büthe Theorem2 Eq.(1.6) and definition Eq.(1.4), printed1992/PDF2"
+        }
+      ]
+    },
+    {
+      "id": "integer-population-repair",
+      "observable": "Finite θ input and actual prime population/index consumers",
+      "canonical_nodes": [
+        "ButheIntegerInput.v1",
+        "PrimePopulationFrontier.v1",
+        "PrimePopulationFrontier.v2",
+        "RHPrimeIndexFrontier.v1",
+        "RHPrimeIndexFrontier.v2"
+      ],
+      "formula_unicode": "Integer input n−θ(n)≤1.95√n ⇒ real y−θ(y)≤1.95√y+1. Count: ((8c/9)−0.91015+4.2/logx)√x < #{p prime:x<p<x+c√xlogx}.",
+      "exact_domain": "Integer premise1423≤n≤10¹⁹. Count c∈[1.03,16],x≥e¹⁰; entire smaller family c∈[1.03,3],x≥1423. Shifted density-one window width2.14891875√xlogx−4.725√x contains>√x primes for every x≥1423.",
+      "assumptions": "Retains the weaker integer restriction of the printed source as an explicit unproved literature premise, the separate true signed lower source input0.05√x<x−θ(x), and the unchanged original RH tail/provider assumptions. The real interpolation+1 is formally proved, not silently dropped.",
+      "primary_locator_or_original_construction": "Büthe Theorem2 Eqs.(1.6),(1.7), printed1992/PDF2, plus original IntegerThetaPopulation/PopulationSlack1423 derivations and canonical v2 wrappers.",
+      "pareto_verdict": "same_conclusions_from_a_weaker_input_with_an_explicit_unit_allowance",
+      "whole_function_comparison": "The old v1 false real premise is superseded. The new conditional theorem is stronger as an implication because its premise is weaker. It does not prove the integer literature input or establish an optimal population coefficient.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/IntegerThetaPopulation.lean",
+        "/data/ivy-rh-frontier-20261128/integration/population-slack-build-v1/RESULT.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "ButheIntegerInput.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ButheIntegerInput/v1/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheIntegerInput/v1/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/ButheIntegerInput/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3e08a0ad121f1bcd2b060a7a1f540e14f84f46f0769037a7b99047e081ab1de7",
+          "blueprint_metadata_sha256": "d1faa9353740683f15446552155b9f5dacaab324a002f4b3f704fe609fbcc0c2",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheIntegerInput/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimePopulationFrontier.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimePopulationFrontier/v1/Conclusions.lean",
+          "lean_line": 14,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePopulationFrontier/v1/Conclusions.lean#L14",
+          "blueprint_metadata": "IEANTN/Nodes/PrimePopulationFrontier/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c71d1e5248afa0a2a7c86fb65f3cadadbeb0bdac988f4419eaa69b6eb14c45d4",
+          "blueprint_metadata_sha256": "43648ef48118422fdb05a79f3c0253c4ecb58c123353f2395d160df0842d5105",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePopulationFrontier/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimePopulationFrontier.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimePopulationFrontier/v2/Conclusions.lean",
+          "lean_line": 14,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePopulationFrontier/v2/Conclusions.lean#L14",
+          "blueprint_metadata": "IEANTN/Nodes/PrimePopulationFrontier/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "7eb1b9355b5b6a6b8ff776f32ed78e75eb5df6677eaaef3cb97a233428c627ca",
+          "blueprint_metadata_sha256": "6f3dd5b9603dfd9cd5492c519c2b3b5465e134caf1db6b36faa1503eba30509c",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePopulationFrontier/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHPrimeIndexFrontier.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeIndexFrontier/v1/Conclusions.lean",
+          "lean_line": 14,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeIndexFrontier/v1/Conclusions.lean#L14",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeIndexFrontier/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "372659c232f0ec47137db73151518f7c204325551d6d84cebdc67c2b52c01d62",
+          "blueprint_metadata_sha256": "88c5f4adb0ca824de60cbab1e5a926ae9154729747fe73d226ae1a90cf4bc84c",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeIndexFrontier/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHPrimeIndexFrontier.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeIndexFrontier/v2/Conclusions.lean",
+          "lean_line": 14,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeIndexFrontier/v2/Conclusions.lean#L14",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeIndexFrontier/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "e3d24ffaafd8e9d26a9fc999f4d0560ae221a3e40d368248104640f9d8f68e99",
+          "blueprint_metadata_sha256": "40789beb3ed6260042a2b7e25f02c3209a72935c89c0f2cb4cf9a254cccdbb26",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeIndexFrontier/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2",
+          "locator": "Weaker integer restriction of Eq.(1.6), and separate Eq.(1.7); real+1 interpolation is an original proved bridge"
+        }
+      ]
+    },
+    {
+      "id": "buthe-full-psi",
+      "observable": "Full finite ψ envelope",
+      "canonical_nodes": [
+        "Buthe.v1",
+        "ButheNumerics.v1"
+      ],
+      "formula_unicode": "|x−ψ(x)|≤0.94√x; Eq.6.2 sharper signed envelope−0.8√x≤x−ψ(x)≤0.81√x.",
+      "exact_domain": "Full0.94:11<x≤10¹⁹. Sharper signed Eq.6.2 only100≤x≤5·10¹⁰. Table1 has its own row intervals, retained separately.",
+      "assumptions": "Published computational source claims, not new source-first proofs of the entire stated range.",
+      "primary_locator_or_original_construction": "Büthe Theorem2 Eq.(1.5), printed1992/PDF2; Eq.(6.2), printed2004/PDF14.",
+      "pareto_verdict": "retain_piecewise_signed_portfolio_not_a_uniform_pointwise_winner",
+      "whole_function_comparison": "Never propagate0.81 to arbitrary child or main arguments above5·10¹⁰. Retain0.94 outside the sharper range and the exact Table1 rows where available. New finite0.8033 is a local additional branch.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pnt/a04-independent/primary-table-pages-v1/JOURNAL_PDF_PAGE14.png"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+          "lean_line": 32,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L32",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+          "blueprint_metadata_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "ButheNumerics.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean",
+          "lean_line": 79,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean#L79",
+          "blueprint_metadata": "IEANTN/Nodes/ButheNumerics/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "5d36915d0d8aca0f4dffef3f5513eab818608ba57b6533364d3838709af67bc4",
+          "blueprint_metadata_sha256": "21a77b742d410fe2a27b1dbcf31384f2c6781446f5cf19d7271885d79c50f20a",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheNumerics/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2",
+          "locator": "Theorem2 Eq.(1.5)"
+        },
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=14",
+          "locator": "Eq.(6.2)"
+        }
+      ]
+    },
+    {
+      "id": "buthe-table1",
+      "observable": "Actual directional ψ table",
+      "canonical_nodes": [
+        "Buthe.v1"
+      ],
+      "formula_unicode": "For every Table1 row(a,m₋,m₊) and a≤x≤2a: m₋≤(x−ψ(x))/√x≤m₊. At a=2·10¹⁰: −0.75≤(x−ψ(x))/√x≤0.64.",
+      "exact_domain": "All31 exact source rows and each of their closed[a,2a] intervals, without interpolation beyond the table. The2·10¹⁰ row covers through4·10¹⁰.",
+      "assumptions": "Exact published finite table is a named literature input. A04 consumes the entire actual table after a proved equality of all31 tuples.",
+      "primary_locator_or_original_construction": "Büthe Table1, printed2005/PDF15. The legacy node documentation incorrectly groups its caption with Eq.6.2; the contracts are separate.",
+      "pareto_verdict": "row_dependent_signed_envelope_partial_overlap",
+      "whole_function_comparison": "Use signed row values before an absolute maximum. Table1 is stronger than the generic0.94 bound on many row intervals. No interpolated or all-height table claim.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pnt/a04-independent/A04CanonicalBridge.lean",
+        "/data/ivy-rh-frontier-20261128/pnt/a04-independent/primary-table-pages-v1/JOURNAL_PDF_PAGE15.png"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+          "lean_line": 32,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L32",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+          "blueprint_metadata_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=15",
+          "locator": "Table1, printed2005/PDF15"
+        }
+      ]
+    },
+    {
+      "id": "buthe-table2-and-J",
+      "observable": "Riemann prime count J versus ordinary π",
+      "canonical_nodes": [
+        "Buthe.v1",
+        "Buthe2016.v1"
+      ],
+      "formula_unicode": "|li(x)−J(x)|<√x/logx; J(x)=Σk≥1 π(x^(1/k))/k. Table2 bounds (li(x)−J(x))logx/√x row by row.",
+      "exact_domain": "Büthe2018 Theorem2 J bound2≤x≤10¹⁹; each Table2 row uses its own[a,2a]. Büthe2016 finite-height variant is separately quantified.",
+      "assumptions": "Published finite computations retained. J is not π; prime-power corrections must be proved before ordinary-prime conclusions.",
+      "primary_locator_or_original_construction": "Büthe2018 Theorem2 Eq.(1.8), printed1992/PDF2 and Table2; Büthe2016 Theorem2 Eq.(7.1).",
+      "pareto_verdict": "different_observable_not_a_direct_ordinary_pi_comparator",
+      "whole_function_comparison": "Do not identify J with π or li with Li₂. The difference J−π is approximately√x/logx, the same scale as the displayed error.",
+      "actual_consumer_and_evidence": [],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+          "lean_line": 32,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L32",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+          "blueprint_metadata_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Buthe2016.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe2016/v1/Conclusions.lean",
+          "lean_line": 65,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe2016/v1/Conclusions.lean#L65",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe2016/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "0b6ab451ea4776bb44d6a1680d748295baa68285a690efa4a9cb7b045e76972a",
+          "blueprint_metadata_sha256": "93204994220ba702c7f8e958225d8ce458b2f4274654914071583b742a34a5f6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe2016/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2",
+          "locator": "Theorem2 Eq.(1.8)"
+        },
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=18",
+          "locator": "Table2, printed2008/PDF18"
+        }
+      ]
+    },
+    {
+      "id": "lee-nosal",
+      "observable": "Strong published ordinary-RH ψ/θ benchmarks",
+      "canonical_nodes": [
+        "Buthe2016.v1",
+        "SchoenfeldRHTheta.v1",
+        "RHSmoothing.v3"
+      ],
+      "formula_unicode": "ψ: |ψ(x)−x|≤√x logx[logx/(8π)−(1/(2π)+1.465/logx)loglogx+1.2325]. Also |ψ(x)−x|≤√x logx(logx−loglogx)/(8π), and the same second bound for θ.",
+      "exact_domain": "Lee–Nosal Thm1.1 ψ x≥11; Thm1.2 ψ x≥101, θ x≥2657. Both real domains, with ordinary RH. Their two ψ formulas cross near logx≈30369.6; the larger-height Thm1.1 branch is not discarded.",
+      "assumptions": "Ordinary RH only, as a published theorem; its proof is not claimed to have been newly formalized here.",
+      "primary_locator_or_original_construction": "Lee–Nosal arXiv2312.05628v4 (2Oct2025), JNT283(2026), Theorems1.1 and1.2. DOI10.1016/j.jnt.2025.12.003.",
+      "pareto_verdict": "published_portfolio_with_explicit_crossovers",
+      "whole_function_comparison": "The installed refined Schoenfeld θ bound√x logx(logx−2)/(8π),x≥2.3e9, is weaker throughout its domain because loglogx>2 there. Box is compared with BOTH Lee–Nosal branches, under its own extra inputs below.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/LeeNosalPortfolio.lean",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/EnvelopeComparison.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe2016.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe2016/v1/Conclusions.lean",
+          "lean_line": 65,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe2016/v1/Conclusions.lean#L65",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe2016/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "0b6ab451ea4776bb44d6a1680d748295baa68285a690efa4a9cb7b045e76972a",
+          "blueprint_metadata_sha256": "93204994220ba702c7f8e958225d8ce458b2f4274654914071583b742a34a5f6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe2016/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "SchoenfeldRHTheta.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/SchoenfeldRHTheta/v1/Conclusions.lean",
+          "lean_line": 13,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/SchoenfeldRHTheta/v1/Conclusions.lean#L13",
+          "blueprint_metadata": "IEANTN/Nodes/SchoenfeldRHTheta/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "b0416e19e8ab80d62d8930d5ed9035bf27ecade267e18d1a6f1050d66a85c8c0",
+          "blueprint_metadata_sha256": "a1b1fd6f00f6fa9d1104c4d95236a1b08258f6c6ee2524eb1acc701d93fd156c",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/SchoenfeldRHTheta/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHSmoothing.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHSmoothing/v3/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v3/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/RHSmoothing/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "4eef4243e45daf18844d3d33cc09b98970533609f1b1c5d70750709daf14b1dd",
+          "blueprint_metadata_sha256": "fc3107c2e563cd62dc14a8137ea8ff177b3a58ef21315809f6329f740ff3b3e0",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2312.05628v4#page=2",
+          "locator": "Lee–Nosal Theorems1.1 and1.2"
+        }
+      ]
+    },
+    {
+      "id": "conditional-box",
+      "observable": "Actual ψ with complete Box function",
+      "canonical_nodes": [
+        "RHSmoothing.v1",
+        "RHSmoothing.v2",
+        "RHSmoothing.v3"
+      ],
+      "formula_unicode": "Let L=logx and v=L/2−logL. B(L)=[v²+2(log2)v+1.41742+L]/(2π)+0.14. Then |ψ(x)−x|≤√x B(L).",
+      "exact_domain": "Every realx≥e³⁵. Earlier recovered CH branch has its separate e³⁴ onset. B(L)+2 is proved smaller than BOTH displayed Lee–Nosal ψ envelopes for every realL≥35.",
+      "assumptions": "Ordinary RH PLUS the explicit Box averaged explicit formula, zero-density/moment estimate, and moment contracts. The first two analytic contracts are still named hypotheses, not completed RH-to-Box proofs.",
+      "primary_locator_or_original_construction": "Original RHSmoothingInputs.v1/v2, Vocabulary.RHSmoothing and RHSmoothing.v2/v3; Lee–Nosal Theorems1.1/1.2 supply external comparison functions.",
+      "pareto_verdict": "strict_whole_function_comparison_conditional_on_extra_analytic_inputs",
+      "whole_function_comparison": "The gain is mathematically proved once the Box provider is supplied. It is not an improved published RH-only theorem while those analytic obligations remain open; no premise matching is hidden.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/LeeNosalPortfolio.lean",
+        "/data/ivy-rh-frontier-20261128/network/IEANTN/Nodes/RHSmoothingInputs/v1/Conclusions.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "RHSmoothing.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHSmoothing/v1/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v1/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/RHSmoothing/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "e478d0322beaaed6bdd28ffaf915e5b55cf21a1aeba5e26d830f2ab882a5b70d",
+          "blueprint_metadata_sha256": "562e0cbc0f49ffe87edeb62f92730d971dc00d0ef5aad8955216436fc6f15cc0",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHSmoothing.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHSmoothing/v2/Conclusions.lean",
+          "lean_line": 11,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v2/Conclusions.lean#L11",
+          "blueprint_metadata": "IEANTN/Nodes/RHSmoothing/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "225f7f82e246f9e29372f7f79dac18b8b9196ef85cb9ed3178984594cbee7ac0",
+          "blueprint_metadata_sha256": "865623a4f6af5375256e9d196524e597ca10a9f7d73c0d0b86d32351195f5e13",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHSmoothing.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHSmoothing/v3/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v3/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/RHSmoothing/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "4eef4243e45daf18844d3d33cc09b98970533609f1b1c5d70750709daf14b1dd",
+          "blueprint_metadata_sha256": "fc3107c2e563cd62dc14a8137ea8ff177b3a58ef21315809f6329f740ff3b3e0",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHSmoothing/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2312.05628v4#page=2",
+          "locator": "Only the comparison functions are the source’s Theorems1.1/1.2; Box is original and conditional"
+        }
+      ]
+    },
+    {
+      "id": "signed-pi",
+      "observable": "Actual ordinary π−Li₂ and right-closed local counts",
+      "canonical_nodes": [
+        "RHPrimeCounting.v5",
+        "RHPrimeCounting.v6",
+        "RHPrimeCounting.v7"
+      ],
+      "formula_unicode": "For L≥70, set E=e^(L/2)B(L)/L, P=4.632+0.047(1+4/(L−8))e^(L/2)/L², Q=(e^(L/2)−√(e^(L/2))B(L/2))/L. Then −E−P−R+li(2)≤π(eᴸ)−Li₂(eᴸ)≤E+P−Q+li(2), with exact v6 prime-power remainder R. Here R=min(R₀,R₁), R₀=2(log4)e^(L/2)/L+e^(L/4)/2+e^(L/3)log(L/log2), R₁=[li(e^(L/2))+e^(L/4)B(L/2)/(L/2)+P(L/2)]/2+e^(L/4)/2+e^(L/3)log(L/log2).",
+      "exact_domain": "Signed v7 every realL≥70. Increments expA<p≤expB for70≤A≤B. Older symmetric v6 ray startsL≥35 and retains the old remainder below70.",
+      "assumptions": "Unchanged Box ψ, exact compensated-J profile, and prime-power-feedback providers. Exact current source defines R=min(old remainder, lower-scale full J upper/2+e^(L/4)/2+e^(L/3)log(L/log2)); all lower-scale terms retained.",
+      "primary_locator_or_original_construction": "Original RHPrimeCounting.v5/v6/v7 and SignedPiEnvelope. Not asserted to be a printed published ordinary-RH theorem.",
+      "pareto_verdict": "strict_gain_over_matched_complete_v6_functions_not_global_best_known",
+      "whole_function_comparison": "Signed upper improves the full v6 bound everywhereL≥70. Correlated interval lower allowance improves the complete symmetric two-endpoint allowance by>4. li(2) remains in each sign and cancels only in differences; J−π is actually controlled.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/SignedPiEnvelope.lean",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean",
+        "/data/ivy-rh-frontier-20261128/pnt/CANONICAL_NODE_ROOT_MAP_v1.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "RHPrimeCounting.v5",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeCounting/v5/Conclusions.lean",
+          "lean_line": 21,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v5/Conclusions.lean#L21",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeCounting/v5/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "70e895a6e4bb084751b28659fc243958d5ae1529e4bca309632db9f7723bea49",
+          "blueprint_metadata_sha256": "0747a1fc188cdba0a2ac59902893364ba8de06c60ca7ba565bd889469af0a6cd",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v5/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHPrimeCounting.v6",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeCounting/v6/Conclusions.lean",
+          "lean_line": 26,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v6/Conclusions.lean#L26",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeCounting/v6/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "35f5d19db1284cc4a8342393019f94a28bc2799f65da599bd615c90867a92526",
+          "blueprint_metadata_sha256": "2bf5d7add7f6d7e42a72c541bbb8b2c69647ce047e550edeeb0653c3adfede52",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v6/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHPrimeCounting.v7",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeCounting/v7/Conclusions.lean",
+          "lean_line": 37,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v7/Conclusions.lean#L37",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeCounting/v7/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "e037c3c13be7863ac5648b0bd01e2d1baf8a9b33f5d306ac14d2a22c7ff8545c",
+          "blueprint_metadata_sha256": "2f7f0b040855ebb5e693ea65f6cef08428fde57e4a81fd45dd04adfe75b4b051",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v7/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [],
+      "primary_link_status": "Project-original derived comparison; exact source-owned construction and all named external premise records are linked by the canonical rows. Unresolved original-paper locators remain explicitly pending."
+    },
+    {
+      "id": "prime-harmonic",
+      "observable": "Actual weighted prime sum Σa<p≤b 1/p",
+      "canonical_nodes": [
+        "RHPrimeCounting.v7"
+      ],
+      "formula_unicode": "Let r(t)=π(t)−li(t). Exactly Σa<p≤b1/p−log(logb/loga)=r(b)/b−r(a)/a+∫aᵇr(t)/t²dt. Applying the signed bounds at each sign gives strict smaller two-sided full budgets than applying the old symmetric v6 error.",
+      "exact_domain": "Our theorem: every real e70≤a≤b, arbitrary interval length. Existing Lee–Nosal global Cor1.3 covers all x≥24.4 and therefore all intervals24.4≤a≤b by endpoint subtraction. Lee2026 weighted short-interval Thm1.2 separately covers x≥e20 and√xlogx≤h≤x^(3/4).",
+      "assumptions": "Same three existing Box/compensation/feedback providers; no new numerical input or Büthe theta premise.",
+      "primary_locator_or_original_construction": "Original PrimeHarmonic.lean nine accepted roots; compare Lee arXiv2403.11814v4 Theorem1.2,PDF3 with f(t)=1/t.",
+      "pareto_verdict": "strict_matched_old_Abel_gain_strongest_published_overlap_unresolved",
+      "whole_function_comparison": "New upper budget improves by≥4/a+2Q(logb)/b; lower budget improves by≥(4+2Q(loga))/a. Direct published Lee weighted bounds may be sharper on their allowed short intervals; our all-length theorem is not called a Mertens record. The published full portfolio already covers arbitrary interval lengths: Cor1.3 Eq.(5) implies |Σa<p≤b1/p−log(logb/loga)|≤(3/(8π))(logb/√b+loga/√a). Thus all-length coverage is not by itself a new range advantage. Our comparison with this complete published endpoint bound is unknown; the proved strict gain is only against the matched old v6 Abel expression.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/PrimeHarmonic.lean",
+        "/data/ivy-rh-frontier-20261128/pnt/harmonic-build-v1/RESULT.json"
+      ],
+      "actual_unregistered_consumer": {
+        "file": "Solutions/RHFrontier.v1/pnt/PrimeHarmonic.lean",
+        "declarations": [
+          "RHFrontier.PNT.PrimeHarmonic.actual_prime_harmonic_strict_old",
+          "RHFrontier.PNT.PrimeHarmonic.actual_prime_harmonic_absolute"
+        ],
+        "not_a_MertensRH_v1_clause": true,
+        "MertensRH_v1_observable": "MertensRH.v1 concerns log-weighted prime/Mangoldt sums; it is not this new reciprocal-prime consumer."
+      },
+      "lean_blueprint_links": [
+        {
+          "node": "RHPrimeCounting.v7",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeCounting/v7/Conclusions.lean",
+          "lean_line": 37,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v7/Conclusions.lean#L37",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeCounting/v7/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "e037c3c13be7863ac5648b0bd01e2d1baf8a9b33f5d306ac14d2a22c7ff8545c",
+          "blueprint_metadata_sha256": "2f7f0b040855ebb5e693ea65f6cef08428fde57e4a81fd45dd04adfe75b4b051",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v7/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2312.05628v4#page=3",
+          "locator": "Global Corollary1.3 Eq.(5)"
+        },
+        {
+          "url": "https://arxiv.org/pdf/2403.11814v4#page=3",
+          "locator": "Lee weighted short-interval Theorem1.2, f(t)=1/t"
+        }
+      ]
+    },
+    {
+      "id": "gm-latest",
+      "observable": "Integrated ψ primitive and actual finite-difference recovery",
+      "canonical_nodes": [
+        "RHPrimeCounting.v1",
+        "GMPrimitiveLatest.v1"
+      ],
+      "formula_unicode": "Under RH,x≥3: |∫₀ˣ(ψ(t)−t)dt|≤0.0462x√x+1.838x. Old v4 adds1.9851+0.5097/x. For h>0: ψ(x)−x≤h/2+[F(x+h)+F(x)]/h, F(t)=0.0462t√t+1.838t.",
+      "exact_domain": "All realx≥3, every positive real h; no optimized h is silently assumed.",
+      "assumptions": "Latest source primitive is an explicit named RH→bound input; the primitive identity and finite-difference transfer are new kernel proofs.",
+      "primary_locator_or_original_construction": "Grenié–Molteni arXiv1312.4465v5, Theorem1.1,rational-field specialization,PDF3; originalv4 obsolete extra terms retained for comparison.",
+      "pareto_verdict": "proved_strict_source_update_and_actual_transport_gain",
+      "whole_function_comparison": "At everyx≥3 the primitive envelope is smaller by>1.9851. The same fixed-h actual ψ transport improves by>3.9702/h; no global PNT frontier claim follows from this small improvement alone.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/GMLatest.lean",
+        "/data/ivy-rh-frontier-20261128/network/IEANTN/Nodes/GMPrimitiveLatest/v1/Conclusions.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "RHPrimeCounting.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHPrimeCounting/v1/Conclusions.lean",
+          "lean_line": 23,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v1/Conclusions.lean#L23",
+          "blueprint_metadata": "IEANTN/Nodes/RHPrimeCounting/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "30da8b29230c60e64b942860ace9d924b3db588ab09397be436621a638b0e753",
+          "blueprint_metadata_sha256": "16b82ddcd724c0d5dd8e51102e3b71272d42307c92f3ece9c848222ce52d9b28",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHPrimeCounting/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "GMPrimitiveLatest.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/GMPrimitiveLatest/v1/Conclusions.lean",
+          "lean_line": 20,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/GMPrimitiveLatest/v1/Conclusions.lean#L20",
+          "blueprint_metadata": "IEANTN/Nodes/GMPrimitiveLatest/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "5c87e58cebde58e26386d8fa26189a45f4c2e7b3d3905ff3baab1405eda9db33",
+          "blueprint_metadata_sha256": "53a0a49852fa7ec6a512450943cf133ec0393a45153af3173de09a99734458f9",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/GMPrimitiveLatest/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/1312.4465v5#page=3",
+          "locator": "Grenié–Molteni latest Theorem1.1,Q specialization"
+        }
+      ]
+    },
+    {
+      "id": "signed-zero",
+      "observable": "Actual closed multiplicity N(T), both signs",
+      "canonical_nodes": [
+        "ZeroCount.v1",
+        "BPTOffOrdinate.v1",
+        "BellottiWongZeroCount.v1",
+        "BellottiWongZeroCount.v2",
+        "ZeroCountEnvelope.v1"
+      ],
+      "formula_unicode": "Published BW Cor1.3: |N(T)−[T/(2π)log(T/(2π))−T/(2π)]|≤0.12355logT+min(0.06782loglogT+6.25796,0.97933loglogT+2.05854); also≤0.16732logT+min(0.17266loglogT+1.96334,1.61679loglogT+1.40271).",
+      "exact_domain": "Every realT≥e for both BW bounds. BPT safe input usesT>2π off zero ordinates. N(T) counts0<Imρ≤T with multiplicity. Rosser/CH2 |N−main−7/8|≤0.2logT+2 holdsT≥1.",
+      "assumptions": "All zero-count source inputs are unconditional; no RH added. Correct center shift makes upper allowances BW−7/8 and lower allowances BW+7/8. Old theorem1.1 BW branches are retained.",
+      "primary_locator_or_original_construction": "Bellotti–Wong arXiv2412.15470v2 Corollary1.3,PDF3; BPT JNT238(2022),Cor1,printed743/PDF4; CH2 AppendixB LemmaB.1,PDF43.",
+      "pareto_verdict": "strict_gain_over_already_signed_old_portfolio_on_an_entire_band",
+      "whole_function_comparison": "The new exact all-branch upper minimum improves the correctly centered old signed portfolio by>1/4 for20≤logT≤25; by>0.6 versus the old symmetric three-branch portfolio there. It is not a new Riemann hypothesis assumption or a universal optimal N(T) bound.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/BellottiWongPortfolio.lean",
+        "/data/ivy-rh-frontier-20261128/network/IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "ZeroCount.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ZeroCount/v1/Conclusions.lean",
+          "lean_line": 84,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ZeroCount/v1/Conclusions.lean#L84",
+          "blueprint_metadata": "IEANTN/Nodes/ZeroCount/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "8e8d6408e9cbea09e17c32cd92152133c78f690b84b72f9d4df2bf6f71a38a13",
+          "blueprint_metadata_sha256": "47f19ed53779cdc0e1964a4cdab464951d106b39a8e066b340f537673f3ab001",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ZeroCount/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "BPTOffOrdinate.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/BPTOffOrdinate/v1/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BPTOffOrdinate/v1/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/BPTOffOrdinate/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "8dfd4290473b741b2da51305651b040bcc53f6f7a3021b1e4eefbb65b8b4bc81",
+          "blueprint_metadata_sha256": "f63934bc794776d907b30047db25e349da8400f590ce13043375ca1741607070",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BPTOffOrdinate/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "BellottiWongZeroCount.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/BellottiWongZeroCount/v1/Conclusions.lean",
+          "lean_line": 16,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v1/Conclusions.lean#L16",
+          "blueprint_metadata": "IEANTN/Nodes/BellottiWongZeroCount/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "1475743c112824d5a0f25ae6ff9ca7708dd47916016af816a84676badc851cac",
+          "blueprint_metadata_sha256": "7b56cd97262672f3de568230e08f12e07689540bf83af153b344f2cebf8741f7",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "BellottiWongZeroCount.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean",
+          "lean_line": 27,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean#L27",
+          "blueprint_metadata": "IEANTN/Nodes/BellottiWongZeroCount/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "ae3a92595161b2e943cb72d9271d6df0384f57bb835c7ea0287ecef7a1e8dc49",
+          "blueprint_metadata_sha256": "8b7dacf980168a0760d7ff23ec058cbfad73fc8c959783a512886ca78fbf4641",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "ZeroCountEnvelope.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ZeroCountEnvelope/v1/Conclusions.lean",
+          "lean_line": 18,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ZeroCountEnvelope/v1/Conclusions.lean#L18",
+          "blueprint_metadata": "IEANTN/Nodes/ZeroCountEnvelope/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "26db748a79d1e8d6ef9e69821aac033d6b0b5104e08b059ca317d5f521424c1f",
+          "blueprint_metadata_sha256": "9d7e3e9beccda173796c05e53617549a4d3e4e634815ce3d7b962f6d35f1bd8b",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ZeroCountEnvelope/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2412.15470v2#page=3",
+          "locator": "BW Corollary1.3,all4branches"
+        },
+        {
+          "url": "https://maths-people.anu.edu.au/~brent/pd/rpb274-final.pdf#page=4",
+          "locator": "BPT Corollary1,printed743/PDF4"
+        },
+        {
+          "url": "https://arxiv.org/pdf/2512.15709v1#page=43",
+          "locator": "CH2 AppendixB LemmaB.1"
+        }
+      ]
+    },
+    {
+      "id": "weighted-zero",
+      "observable": "Actual multiplicity-weighted zero sums",
+      "canonical_nodes": [
+        "BellottiWongZeroCount.v2",
+        "CMSZeroSummation.v1"
+      ],
+      "formula_unicode": "Σa<Imρ≤b mρφ(Imρ)≤∫aᵇφ(t)log(t/(2π))/(2π)dt+φ(b)U(logb)+φ(a)V(loga)+∫aᵇ[max(0,−φ′)U(logt)+max(0,φ′)V(logt)]dt, where U,V are the exact signed zero-count minima above.",
+      "exact_domain": "e≤a≤b;φ continuously differentiable, derivative continuous on the closed interval; endpoint weights nonnegative. Strict matched Rosser budget gain ifφ(b)>0 and20≤logb≤25.",
+      "assumptions": "Same unconditional named count inputs; full finite-support/multiplicity/partial-summation proof, not an abstract user-supplied zero sequence.",
+      "primary_locator_or_original_construction": "Original SignedZeroStieltjes and BellottiWongZeroCount.v2 weighted_zero/weighted_budget_gain/weighted_improves; underlying source locators as signed-zero.",
+      "pareto_verdict": "actual_downstream_weighted_consumer_with_a_quantified_strict_gain",
+      "whole_function_comparison": "New whole budget+φ(b)/4 is strictly below the same Rosser absolute-derivative budget. Exact Ioc endpoint convention and both signs are used.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/SignedZeroStieltjes.lean",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "BellottiWongZeroCount.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean",
+          "lean_line": 27,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean#L27",
+          "blueprint_metadata": "IEANTN/Nodes/BellottiWongZeroCount/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "ae3a92595161b2e943cb72d9271d6df0384f57bb835c7ea0287ecef7a1e8dc49",
+          "blueprint_metadata_sha256": "8b7dacf980168a0760d7ff23ec058cbfad73fc8c959783a512886ca78fbf4641",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "CMSZeroSummation.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/CMSZeroSummation/v1/Conclusions.lean",
+          "lean_line": 19,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/CMSZeroSummation/v1/Conclusions.lean#L19",
+          "blueprint_metadata": "IEANTN/Nodes/CMSZeroSummation/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "bad457c0a5a9756b687c1aaee14c9b26070bc5d069fbe91c722c52d1b8472ec1",
+          "blueprint_metadata_sha256": "e77c99b67c29fade36d772107bb1861d6c7dde00a9e26781b7dacc7e69573e0a",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/CMSZeroSummation/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2412.15470v2#page=3",
+          "locator": "Source count input Corollary1.3; weighted theorem is an original proved bridge"
+        }
+      ]
+    },
+    {
+      "id": "a11-rounding",
+      "observable": "Integer zero-count rounding beyond the signed hybrid",
+      "canonical_nodes": [
+        "BPTOffOrdinate.v1",
+        "BellottiWongZeroCount.v2"
+      ],
+      "formula_unicode": "For A=e¹⁸,B=e²⁰,φ(t)=(20−logt)/2 and E=ΣA<Imρ≤B mρφ(Imρ)−∫Aᴮφ(t)log(t/(2π))/(2π)dt: −9.491≤E≤9.381. Both signed endpoint/integral budgets improve by at least0.449.",
+      "exact_domain": "One exact fixed all-real ramp interval[e¹⁸,e²⁰]; integer-valued actual N(T), not a postulated simple-zero sequence. Separate optional finite279 consequence retains the CH2 small-range input.",
+      "assumptions": "Only exact BPT off-ordinate and full BW Cor1.3 count contracts; formal right-limit extension handles ordinates. No RH for the ramp result and no new numerical input.",
+      "primary_locator_or_original_construction": "Original timely A11 prefix0003 ZeroRound/ZeroRamp; independent actual canonical bridge and exact primary source comparison.",
+      "pareto_verdict": "independently_verified_new_rounding_gain_over_the_signed_baseline",
+      "whole_function_comparison": "Uses u−u¹⁹≤u and its mean9/20, with a proved C1 periodic antiderivative and explicit0.001 endpoint loss. No claim of global originality/optimality or overall exposure superiority.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pnt/a11-independent/A11_INDEPENDENT_MATH_SOURCE_RESOURCE_RECEIPT_v1.json",
+        "/data/ivy-rh-frontier-20261128/pnt/a11-independent/A11CanonicalBridge.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "BPTOffOrdinate.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/BPTOffOrdinate/v1/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BPTOffOrdinate/v1/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/BPTOffOrdinate/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "8dfd4290473b741b2da51305651b040bcc53f6f7a3021b1e4eefbb65b8b4bc81",
+          "blueprint_metadata_sha256": "f63934bc794776d907b30047db25e349da8400f590ce13043375ca1741607070",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BPTOffOrdinate/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "BellottiWongZeroCount.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean",
+          "lean_line": 27,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v2/Conclusions.lean#L27",
+          "blueprint_metadata": "IEANTN/Nodes/BellottiWongZeroCount/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "ae3a92595161b2e943cb72d9271d6df0384f57bb835c7ea0287ecef7a1e8dc49",
+          "blueprint_metadata_sha256": "8b7dacf980168a0760d7ff23ec058cbfad73fc8c959783a512886ca78fbf4641",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/BellottiWongZeroCount/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2412.15470v2#page=3",
+          "locator": "Actual BW count input Corollary1.3"
+        },
+        {
+          "url": "https://maths-people.anu.edu.au/~brent/pd/rpb274-final.pdf#page=4",
+          "locator": "Actual safe off-ordinate BPT input Corollary1"
+        }
+      ]
+    },
+    {
+      "id": "a04-plateau",
+      "observable": "Actual local prime-power correlation and strict prime windows",
+      "canonical_nodes": [
+        "Buthe.v1",
+        "RamareSaouter2003.v1"
+      ],
+      "formula_unicode": "Exactly θ(b)−θ(a)=ψ(b)−ψ(a) on the finite prime-power plateau. Table1 alone then gives prime p∈(a,a+1.390173√a) on the tight slab, and p∈(a,a+1.391√a) on the wider slab.",
+      "exact_domain": "Plateau2·10¹⁰≤a≤b≤20004990720; tight a≤20004794000; wide a≤39999721000 with common lower2·10¹⁰.",
+      "assumptions": "Only the actual complete published Table1 input for the prime windows. Plateau arithmetic has no analytic premise. The separately refuted real θ bound is unused. No new source-first PV claim.",
+      "primary_locator_or_original_construction": "Original admitted A04 SignedTheta source; Büthe Table1,printed2005/PDF15. Benchmark Ramaré–Saouter2003 Theorem3,printed13/PDF4.",
+      "pareto_verdict": "valid_Table1_only_transfer_but_published_prime_gap_benchmark_dominates",
+      "whole_function_comparison": "Published RS gives p∈(a,a+a/28313999], and throughout2·10¹⁰≤a≤4·10¹⁰, a/28313999<1413<1.390173√a. Thus both A04 prime-window claims are substantially weaker than an existing published independent computation. The correlation mechanism is the contribution.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pnt/a04-independent/A04_INDEPENDENT_MATH_SOURCE_RESOURCE_RECEIPT_v1.json",
+        "/data/ivy-rh-frontier-20261128/pnt/a04-independent/A04CanonicalBridge.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+          "lean_line": 32,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L32",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+          "blueprint_metadata_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RamareSaouter2003.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RamareSaouter2003/v1/Conclusions.lean",
+          "lean_line": 32,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RamareSaouter2003/v1/Conclusions.lean#L32",
+          "blueprint_metadata": "IEANTN/Nodes/RamareSaouter2003/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c30cd8aa78eeec0430b89110c7fbda8f0ed48d6d0c03d00e9445a3613e4ae88b",
+          "blueprint_metadata_sha256": "8c661f1b31909aecd5104731b78b0502fb0bbb0d6f8bd73326c582ba6adb8244",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RamareSaouter2003/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=15",
+          "locator": "Actual Table1"
+        },
+        {
+          "url": "https://doi.org/10.1016/S0022-314X(02)00029-X",
+          "locator": "Named Ramaré–Saouter Theorem3,printed13/PDF4; exact journal locator recovered, superseding old metadata Corollary1 note"
+        }
+      ]
+    },
+    {
+      "id": "finite-height-rh",
+      "observable": "Finite-height versus full RH error contracts",
+      "canonical_nodes": [
+        "Buthe2016.v1",
+        "CH2.v1"
+      ],
+      "formula_unicode": "Büthe finite-height: |ψ−x|≤√x(logx)²/(8π), |θ−x|≤√x(logx)²/(8π), |π−li|≤√xlogx/(8π), only within the exact height-dependent range. CH2 finite-height centered ψ bound has πx/(T−1)+C_T√x with its exact mainFactor(T).",
+      "exact_domain": "Büthe ψx>59,θx>599,ordinaryπx>2657; each additionally satisfies withinRange(T,x). CH2 T≥10⁷, x>max(T,10⁹). Actual whole-ray fixed-height corollary has its separately provedx≥1 domain.",
+      "assumptions": "Finite-height RH and the named source statements, not full ordinary RH; do not extrapolate the finite-height range or drop the main-factor correction.",
+      "primary_locator_or_original_construction": "Büthe2016 Theorem2 and Eqs.(7.1),(7.2); Chirre–Helfgott Corollaries1.2/1.3.",
+      "pareto_verdict": "different_hypothesis_and_range_class_no_unqualified_dominance",
+      "whole_function_comparison": "Lee–Nosal ordinary-RH asymptotics and these fixed finite-height statements are not interchangeable premises. Exact withinRange definitions and source tables are preserved in the canonical-clause appendix.",
+      "actual_consumer_and_evidence": [],
+      "lean_blueprint_links": [
+        {
+          "node": "Buthe2016.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Buthe2016/v1/Conclusions.lean",
+          "lean_line": 65,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe2016/v1/Conclusions.lean#L65",
+          "blueprint_metadata": "IEANTN/Nodes/Buthe2016/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "0b6ab451ea4776bb44d6a1680d748295baa68285a690efa4a9cb7b045e76972a",
+          "blueprint_metadata_sha256": "93204994220ba702c7f8e958225d8ce458b2f4274654914071583b742a34a5f6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe2016/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "CH2.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/CH2/v1/Conclusions.lean",
+          "lean_line": 96,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/CH2/v1/Conclusions.lean#L96",
+          "blueprint_metadata": "IEANTN/Nodes/CH2/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f706109f41a47d0879cb31c30066c07b62aa43fba6b6242559832eb887cc511c",
+          "blueprint_metadata_sha256": "4936af79aabdc6695a6f30a1591a63178c4a24deb7ac0fb525cba5d6f955f25c",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/CH2/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/1410.7015v4",
+          "locator": "Author version of Büthe2016 Theorem2/Eqs.(7.1),(7.2); named journal identity remains separately recorded"
+        },
+        {
+          "url": "https://arxiv.org/pdf/2512.15709v1",
+          "locator": "CH2 Corollaries1.2/1.3"
+        }
+      ]
+    },
+    {
+      "id": "qrh-density",
+      "observable": "Seven-eighths zero-free PNT portfolio",
+      "canonical_nodes": [
+        "QRHCH2.v1",
+        "QRHCH2.v2",
+        "QRHCH2.v3",
+        "QRHCH2.v4",
+        "QRHCH2.v5",
+        "QRHCH2.v6",
+        "QRHPropagation.v1",
+        "QRHPropagation.v2",
+        "QRHPropagation.v3",
+        "MomentPNT.v1"
+      ],
+      "formula_unicode": "QRH density example: Eψ(x)≤0.01310x^(−1/8) forx≥e³⁰⁰, with exact finite-height CH2 minimum retained. Later moment example: Eψ,Eπ≤0.008848544x^(−1/8); same-premise ordinary-kernel direct-vector control0.008732871x^(−1/8).",
+      "exact_domain": "Each exact density-frontier row has its own onset. Moment bounds startx≥e³⁰⁰; future profile has every real logarithmic onsetL≥330. Eπ=|π−Li₂|/(x/logx), not PV-li relative error.",
+      "assumptions": "QRH seven-eighths zero-freeness, retained finite-height RH/density inputs and named analytic/numerical providers. Ordinary RH is a strictly different hypothesis class. Kernel control is not source-first PV.",
+      "primary_locator_or_original_construction": "Original CH2/QRHCH2/MomentPNT canonical contracts; FKS/HPY remain literal literature-backed analytic inputs.",
+      "pareto_verdict": "conditional_historical_portfolio_global_same_premise_frontier_unknown",
+      "whole_function_comparison": "Preserve all fixed rows, algorithms and assumptions; no table point is silently upgraded to an all-ray bound. No claim that these conditional results dominate ordinary-RH Lee–Nosal.",
+      "actual_consumer_and_evidence": [],
+      "lean_blueprint_links": [
+        {
+          "node": "QRHCH2.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHCH2/v1/Conclusions.lean",
+          "lean_line": 24,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v1/Conclusions.lean#L24",
+          "blueprint_metadata": "IEANTN/Nodes/QRHCH2/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c3130a769e5582eebc8e37a6f114545c19527d83653e2915c83457dfb9da6702",
+          "blueprint_metadata_sha256": "5ce8cc7178d7c221bbf641e3c5151202082686cb6d0acf6e9f09b3b9f53e30f9",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHCH2.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHCH2/v2/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v2/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/QRHCH2/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "bf4f64fac9282350c60cba985f579ef438da9d80656b288bb39b584196eca23d",
+          "blueprint_metadata_sha256": "35a59f782a0505a874c9f6bdaa5454f55dd9e0a519fba4bd1e81a21165eb3f4d",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHCH2.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHCH2/v3/Conclusions.lean",
+          "lean_line": 13,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v3/Conclusions.lean#L13",
+          "blueprint_metadata": "IEANTN/Nodes/QRHCH2/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "2186716a48c9e74d985dad484dd160eb84dd4c17fd353046729f2d6bf5a59801",
+          "blueprint_metadata_sha256": "b0725fd92265101e9d4ae34591a936cb6c5f884dbba927f7b763ffac8bf59107",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHCH2.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHCH2/v4/Conclusions.lean",
+          "lean_line": 13,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v4/Conclusions.lean#L13",
+          "blueprint_metadata": "IEANTN/Nodes/QRHCH2/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "a02f10625b33a367f462b33d6590af0353cc778e6c16fb9aa51907ad37c69122",
+          "blueprint_metadata_sha256": "7f69cf57cc57a1d812ed32fb606317c6cdaa10cf3269d967c749b83fb56e99e2",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHCH2.v5",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHCH2/v5/Conclusions.lean",
+          "lean_line": 13,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v5/Conclusions.lean#L13",
+          "blueprint_metadata": "IEANTN/Nodes/QRHCH2/v5/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f13d5d572dd7777725e2fa584065f8b13da924c0636e199e86ece52c5203ab33",
+          "blueprint_metadata_sha256": "3e9e5f7df98505cfc51dc7dcee201223ac08cd8c27cfc7db75d215d7703b7ebe",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v5/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHCH2.v6",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHCH2/v6/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v6/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/QRHCH2/v6/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "d1a0a29d0cdee79640dd5be5ead3b0b8950b469f58be03690f772759c65354af",
+          "blueprint_metadata_sha256": "33e050add89e895f8ae3bee077ea7cf45631f0e6dea558ee1ab33c7a6b20e4ad",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHCH2/v6/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHPropagation.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHPropagation/v1/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHPropagation/v1/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/QRHPropagation/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "03be642191b9bf49930d1aa990e4f8263f38bac8ab05d6e740e117d1565f16fd",
+          "blueprint_metadata_sha256": "335eab1eb10572c3331403f98c651d76f6d6168ea8eb661506d2187d6b38c86e",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHPropagation/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHPropagation.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHPropagation/v2/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHPropagation/v2/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/QRHPropagation/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "4ba3fc3e5c99da92c4e68b2fdf0c3eeff3fa88924a1b6b124f83bd0f3ed77a0c",
+          "blueprint_metadata_sha256": "b1763a0312a4e5d064328e2a59a9f25f0ba5c264dd7565403195feda51d8978f",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHPropagation/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "QRHPropagation.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/QRHPropagation/v3/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHPropagation/v3/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/QRHPropagation/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "5d6f1994da9692b90d678a548d18d2117ef89b2fcbc0cfc8e0e92fa05ac7d9b8",
+          "blueprint_metadata_sha256": "b109605698b5e128c68daa83a82ef7bea47e935736fc701f26a47e3c75ac1485",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/QRHPropagation/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "MomentPNT.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/MomentPNT/v1/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MomentPNT/v1/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/MomentPNT/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c4e9f87b798611fed5d82185b698606312692f2c2e8f9b723be0d5ec5b8c2e36",
+          "blueprint_metadata_sha256": "33a27f8aabfa0d236d0fabd7ffb34c660b6e01e1d826c48b266911d24ee47c43",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MomentPNT/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2512.15709v1",
+          "locator": "CH2 source; the seven-eighths/density/moment transfer is original, not printed in CH2"
+        }
+      ]
+    },
+    {
+      "id": "fks-classical",
+      "observable": "Unconditional classical relative ψ/θ/π profiles",
+      "canonical_nodes": [
+        "FKS.v1",
+        "FKS.v2",
+        "FKS.v3",
+        "FKS2.v1",
+        "FKS2.v2",
+        "FKS2.v3",
+        "FKS2.v4",
+        "FKS2.v5",
+        "FKS2.v6",
+        "FKS2.v7",
+        "FKS2.v8",
+        "FKS2.v9"
+      ],
+      "formula_unicode": "Classical format E(x)≤A(logx/R)^B exp(−C√(logx/R)); finite relative bounds and exact table rows retain their own constants and onsets. Theta→pi uses the full μ correction and its second onsetx₁.",
+      "exact_domain": "Exact per-clause domains in the frozen canonical table; in particular Theorem3 requiresx₁≥max(x₀,exp((1+C/(2√R))²)) and C/(2√R)≤√logx₀.",
+      "assumptions": "Unconditional zero-free/density and finite computational source inputs versus separate QRH-updated branches. No theorem is asserted merely from a canonical Prop definition.",
+      "primary_locator_or_original_construction": "Original FKS/FKS2 published theorem/table locators retained in each row; independent complete source comparison remains pending for multiple inherited clauses.",
+      "pareto_verdict": "whole_portfolio_optimality_unknown_exact_claims_preserved",
+      "whole_function_comparison": "Do not compare classical, power-saving and RH envelopes by their leading coefficient alone. Evaluate complete functions on the exact common domains and equal provider classes; no global dominance certificate is supplied for these inherited rows.",
+      "actual_consumer_and_evidence": [],
+      "lean_blueprint_links": [
+        {
+          "node": "FKS.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS/v1/Conclusions.lean",
+          "lean_line": 60,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS/v1/Conclusions.lean#L60",
+          "blueprint_metadata": "IEANTN/Nodes/FKS/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "b88c3ddee6e0ce912a44362ed9c063358567bbc90780133afbbcf637e0bd1875",
+          "blueprint_metadata_sha256": "f29aa9d481ed47453c13158462196b7dd5ca1f50ffbfc6c5a1a10149bada6e6b",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS/v2/Conclusions.lean",
+          "lean_line": 74,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS/v2/Conclusions.lean#L74",
+          "blueprint_metadata": "IEANTN/Nodes/FKS/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "38d179e62683913f5ab86d26c05d059b0898275aaf6dbc5943d1c96b0e61e763",
+          "blueprint_metadata_sha256": "2a0810038d2d0e5ac9d8385e798aa57ff0b486feee40626c7357fdacd499b0d9",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS/v3/Conclusions.lean",
+          "lean_line": 17,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS/v3/Conclusions.lean#L17",
+          "blueprint_metadata": "IEANTN/Nodes/FKS/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3f70e8dc9c8ba89e8af6222ef62bd2d3972cdd3ea5264706c1399cb4edf885b4",
+          "blueprint_metadata_sha256": "88b6c6ed62b817bdecca230b29647708a12ece880c3d8f91735e9b36510eb194",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v1/Conclusions.lean",
+          "lean_line": 57,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v1/Conclusions.lean#L57",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "bd97381fd9aad3c02084a1962fe010162e46e956baa26acab4c9e88675a5d214",
+          "blueprint_metadata_sha256": "a7b3eef92464e5f1c2a2d759a3ee6b4f9a23673ebbcf4bfe6b32e739183eeb91",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v2/Conclusions.lean",
+          "lean_line": 96,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v2/Conclusions.lean#L96",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "47520ba9c51caa359e66c203d08ca10a51c1bc03245738805cf4969fa26c7f31",
+          "blueprint_metadata_sha256": "422bd5d56cfe855c195b505014bdfdf556d6daa2cb794f8060d0cc90ecca3581",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v3/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v3/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "52e5f1106c990d710a7bb617ad859daea5d8d4168621dc476e6162ecc5f3b32a",
+          "blueprint_metadata_sha256": "7307794a0d90ca5c2a117edae243fc31bb675daba7b43c70534d3a1ffc5d57d9",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v4/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v4/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "68da82b0cd0dc51d59156922bfafe02e14c52eff254d5670ec44bbf17082f171",
+          "blueprint_metadata_sha256": "7290f03d90e8e5f1aec34f797b0556bbd72a6e6783c97aad22aa2253f8f04026",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v5",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v5/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v5/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v5/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "d4e76ba236b1e87123c734dbbcec9a01f3d8ea8924cca46bc6702c61c44280c0",
+          "blueprint_metadata_sha256": "6ef70fd3f10bc14c1413edb6371a174f2566a3dbe376127c51bef1ff71eb9d34",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v5/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v6",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v6/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v6/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v6/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "7535c754d79ec1e60d36f8fba30cefe4a11ab6008da2e716e5b9f0b3f3aa09ff",
+          "blueprint_metadata_sha256": "43df048f1195265b75de6e9076a58ce1aee9158e83aaa1430f8be850cc848c5a",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v6/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v7",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v7/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v7/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v7/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "bf05a1d8ef6a335a4d49bf9c8adbc71fd99ba66c3e9320b809284bc7f96bc9c3",
+          "blueprint_metadata_sha256": "194aef94a7868ef17ab32d97d4b1ce4c7c05849b4b0899cc341c2b419ecee55e",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v7/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v8",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v8/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v8/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v8/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3d33c7c72f725c5e7f5b5cf7a595a67b7218b1e7ebc83b98dfb78b45aaba808d",
+          "blueprint_metadata_sha256": "32ebeb6c1fc96ee4c61f160516bebd8f010c34e8b031b17ee7879f254e111bb6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v8/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2.v9",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2/v9/Conclusions.lean",
+          "lean_line": 9,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v9/Conclusions.lean#L9",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2/v9/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "bae46cac4f29f8abad81c6763959c57fdbd7eecefbaebf4c28cd5743ba7914fc",
+          "blueprint_metadata_sha256": "06f27b22bbcea2f5d6b7d50b1490167d8fa123c423bdc4cb826d02e035b0c2e2",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2/v9/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://doi.org/10.1007/s40993-023-00454-w",
+          "locator": "Named FKS2 journal; unresolved inherited row locators remain pending"
+        }
+      ]
+    },
+    {
+      "id": "fks-known-correction",
+      "observable": "Historical false finite ν cap, latest upstream repair",
+      "canonical_nodes": [
+        "FKS2Numerics.v1",
+        "FKS2NuAsymp.v1"
+      ],
+      "formula_unicode": "Old source capν≤6.3376·10⁻⁷ is false; independently ν lies between6.33809·10⁻⁷ and6.33810·10⁻⁷. The live upstream already supplies a corrected6.3381·10⁻⁷ cap and a refutation of the old cap.",
+      "exact_domain": "The fixed FKS2 ν_asymp parameter tuple atx₀=e³⁰. Larger safe cap6.339·10⁻⁷ still yields multiplier<121.0961.",
+      "assumptions": "No retrospective primary-success change or novelty claim. Old selected statements and proofs are preserved and must not be used as accepted true inputs.",
+      "primary_locator_or_original_construction": "FKS2 original Eq.(27)/Corollary14,PDF8, source-aligned wrong cap; upstream FKS2NuAsymp.v1 byRiccardoVecchi is the existing correction.",
+      "pareto_verdict": "known_source_side_falsehood_already_corrected_upstream",
+      "whole_function_comparison": "This is not a newly discovered Lean-vs-paper mismatch. Correct consumer routing is a separate obligation from possession of the corrected cap.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pnt/FKS_MULTIPLIER_INDEPENDENT_v2_o0.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "FKS2Numerics.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FKS2Numerics/v1/Conclusions.lean",
+          "lean_line": 102,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2Numerics/v1/Conclusions.lean#L102",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2Numerics/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3e37c240dd4f8951483acac4925d33a1cfdca64da496398167a0ba1f5a736cff",
+          "blueprint_metadata_sha256": "9f6f74670fb821a2710ea5312b7ee092c17ff9278c500c7ac8557cb53425cc66",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2Numerics/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FKS2NuAsymp.v1",
+          "snapshot": "live_upstream_reference",
+          "lean_file": "IEANTN/Nodes/FKS2NuAsymp/v1/Conclusions.lean",
+          "lean_line": 43,
+          "lean_link": "https://github.com/teorth/IEANTN/blob/e25e4f8ac0da83e02286f835b9c10e9310b4097d/IEANTN/Nodes/FKS2NuAsymp/v1/Conclusions.lean#L43",
+          "blueprint_metadata": "IEANTN/Nodes/FKS2NuAsymp/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "8346f0fc35e39075d89b21a38405d0116a8f73b806ef32fea4b94273d8a3e34b",
+          "blueprint_metadata_sha256": "952b1cd142883403d8b542580696ac841bcac53e016ea288507ddcaf6739e8dd",
+          "blueprint_link": "https://github.com/teorth/IEANTN/blob/e25e4f8ac0da83e02286f835b9c10e9310b4097d/IEANTN/Nodes/FKS2NuAsymp/v1/formalization.yaml",
+          "published_repository": "teorth/IEANTN"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://doi.org/10.1007/s40993-023-00454-w",
+          "locator": "Named FKS2 paper Eq.(27)/Corollary14"
+        },
+        {
+          "url": "https://arxiv.org/pdf/2206.12557v2#page=8",
+          "locator": "Exact retained author PDF used for the displayed Eq.(27)/Corollary14 page8 image"
+        }
+      ]
+    },
+    {
+      "id": "population-fixed-and-eventual",
+      "observable": "Fixed/epsilon/eventual local prime population",
+      "canonical_nodes": [
+        "RHWeightedPopulation.v1",
+        "RHWeightedPopulation.v2",
+        "RHWeightedPopulation.v3",
+        "RHAsymptoticGaussian.v1",
+        "RHAsymptoticGaussian.v2",
+        "RHAsymptoticGaussian.v3",
+        "RHAsymptoticGaussian.v4",
+        "RHAnalyticFlatPopulation.v1"
+      ],
+      "formula_unicode": "New attained population line c(α)=0.9438+1.1199α. Retained Gaussian branch cε(α)=(20582561296/24680948495)(1+2α)+ε, ε>0. The new envelope is the literal minimum with every retained old curve and analytic-family branch.",
+      "exact_domain": "For each fixedα≥0 and eachpositiveε, eventualx has more thanα√x primes in its stated half-open window. No common finite onset follows from the eventual quantifier. Adaptive claims have their original nested eventual quantifiers.",
+      "assumptions": "Same named CMS/BR/RH inputs; new fixed profile consumes the source-first C/FFT/roundoff/norm provider. Gaussian/analytic branches remain separately kernel analytical, not mislabeled PV.",
+      "primary_locator_or_original_construction": "Original RHWeightedPopulation.v3, PopulationFourierNorm.v1, and exact original Gaussian/analytic derivations. Primary CMS/BR contracts remain explicit.",
+      "pareto_verdict": "strict_installed_portfolio_gain_on_a_proved_density_interval_not_global_optimality",
+      "whole_function_comparison": "The exact old-fixed/Gaussian envelope improves precisely for92738255/385757839<α<5436/1597 whenε≥0. Atα=1 the new attained coefficient is2.0637. This is different from the explicit1423-onset density coefficient2.14891875.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/network/IEANTN/Nodes/RHWeightedPopulation/v3/Conclusions.lean",
+        "/data/ivy-rh-frontier-20261128/network/Solutions/RHFrontier.v1/gaps/PopulationGaussianEnvelope.lean"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "RHWeightedPopulation.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHWeightedPopulation/v1/Conclusions.lean",
+          "lean_line": 19,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHWeightedPopulation/v1/Conclusions.lean#L19",
+          "blueprint_metadata": "IEANTN/Nodes/RHWeightedPopulation/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "e1e7bb4a58ba561a9fb20c9e17b44070f6b9b8798e98ec342994fc4bccd967e6",
+          "blueprint_metadata_sha256": "892c7ed5fae0730338d7508ebbd76199000ecf5a15095bce47f10c075be37aec",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHWeightedPopulation/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHWeightedPopulation.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHWeightedPopulation/v2/Conclusions.lean",
+          "lean_line": 13,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHWeightedPopulation/v2/Conclusions.lean#L13",
+          "blueprint_metadata": "IEANTN/Nodes/RHWeightedPopulation/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "71a40982f2faa135ea376549ce6cd1394b6faf54b25ec845b5519c4334845a75",
+          "blueprint_metadata_sha256": "333ece546a4d1d89a1cb11063b20c95d9a938118944e5ae146bb27d2bf658af6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHWeightedPopulation/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHWeightedPopulation.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHWeightedPopulation/v3/Conclusions.lean",
+          "lean_line": 37,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHWeightedPopulation/v3/Conclusions.lean#L37",
+          "blueprint_metadata": "IEANTN/Nodes/RHWeightedPopulation/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "29e8032483aeb84f1451c682ca8778bf9600ebac48f7005668517b42a87f59b6",
+          "blueprint_metadata_sha256": "31e96f2e5d0e4a4be56c84b00b2fff0f151065aa1d48c08284a1f5eec132816a",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHWeightedPopulation/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHAsymptoticGaussian.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHAsymptoticGaussian/v1/Conclusions.lean",
+          "lean_line": 7,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v1/Conclusions.lean#L7",
+          "blueprint_metadata": "IEANTN/Nodes/RHAsymptoticGaussian/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "4d97b80eff1a1ee58ca1dc8e9f07e9c2840f388ef075e55f5619cffc54cd05fc",
+          "blueprint_metadata_sha256": "dc77c3b4c1d41ded90e7219319c4f718d54993d97d3f5234360dc419d8d98818",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHAsymptoticGaussian.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHAsymptoticGaussian/v2/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v2/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/RHAsymptoticGaussian/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f2f0d7739fd69f7ad50c94798b1fb258fa31f35dcda746844418174cba01fb5b",
+          "blueprint_metadata_sha256": "267d89ae55ad1390fbf9b15720c8b498f6f6d5212560f69ffa4ebf98f7b112d1",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHAsymptoticGaussian.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHAsymptoticGaussian/v3/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v3/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/RHAsymptoticGaussian/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c0870e35d643d894b4664fc98df676302c581d9f8bba716f9d9d2fd5aed39c59",
+          "blueprint_metadata_sha256": "9f9be589d798e4438e880358606af941d7c27d874d2eb9c5d8fd464a5b30e909",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHAsymptoticGaussian.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHAsymptoticGaussian/v4/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v4/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/RHAsymptoticGaussian/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "9017fb506dc841682863bd36b8c24eaf02dca4d30c1a5ebc3094308ec276d313",
+          "blueprint_metadata_sha256": "25c8d9eb4f05f7200968ba0d23abb5a92ef19c2ccd83872617fedb5ad71bd53c",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAsymptoticGaussian/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHAnalyticFlatPopulation.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHAnalyticFlatPopulation/v1/Conclusions.lean",
+          "lean_line": 18,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAnalyticFlatPopulation/v1/Conclusions.lean#L18",
+          "blueprint_metadata": "IEANTN/Nodes/RHAnalyticFlatPopulation/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "0bc05e47a75c10e234e575a3a61a628d02a80d6b8b63a88cca9ed6be3af153e5",
+          "blueprint_metadata_sha256": "a52832a402a1ab9238634eedc744bf1bf2e583cc585af0cefd0ce00504666db9",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHAnalyticFlatPopulation/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/1708.04122v2",
+          "locator": "CMS functional/population source inputs; not the original new curve"
+        },
+        {
+          "url": "https://zenodo.org/records/24429650",
+          "locator": "BRv2 norm/strip source input; new curve is a project derivation"
+        }
+      ]
+    },
+    {
+      "id": "finite-gap-evolution",
+      "observable": "Finite real prime-gap and count evolution",
+      "canonical_nodes": [
+        "RHFiniteAffineIntervals.v1",
+        "RHFiniteAffineIntervals.v2",
+        "RHFiniteAffineIntervals.v3",
+        "RHFiniteAffineIntervals.v4",
+        "FapSignedLogMoment.v1",
+        "FapSignedLogMoment.v2"
+      ],
+      "formula_unicode": "Canonical finite branches:0.8√xlogx through e¹⁸² fromx=4;0.74 through e⁶⁷ fromx=11;0.75 through e⁷⁶ fromx=11. Supplemental independently replayed D13 gives0.8 through e¹⁹²,0.79722 through e¹⁸⁰,0.798 through e¹⁸³,0.801 through e¹⁹⁶.",
+      "exact_domain": "All real intervals and strict prime endpoints as stated. D13 actual prime count>√x/(1000logx)−1 on e⁴²≤x≤e¹⁹² needs no historical finite-gap input; its whole finite prime-window conclusion retains the original small-range input.",
+      "assumptions": "Unchanged seven analytic source inputs, BR norm identity, ordinary RH, original actual Fap source facts, and historical finite-gap provider where needed. New signed-log cap is separately source-linked; no new unverified premise.",
+      "primary_locator_or_original_construction": "Original FapDilatedConsumers and source moment chain; exact controlled D13 posthoc manifest and independent provider-bound replay. Canonical v4 and supplemental D13 are not conflated.",
+      "pareto_verdict": "actual_finite_range_gain_with_same_inputs_global_competitor_unknown_outside_domains",
+      "whole_function_comparison": "This is not a global0.8 theorem. Malko and other global conditional bounds have different widths and original finite evidence. Future D18 actual-provider acceptance remains pending and is not counted as complete.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/gaps/dilated-consumer-stage-v1/AUDIT_RESULT_v1.json",
+        "/data/ivy-rh-frontier-20261128/pv/root-d13-actual-provider-isolated-v1/run/RESULT.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "RHFiniteAffineIntervals.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHFiniteAffineIntervals/v1/Conclusions.lean",
+          "lean_line": 18,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v1/Conclusions.lean#L18",
+          "blueprint_metadata": "IEANTN/Nodes/RHFiniteAffineIntervals/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "830f4c172349d60ff4a588addef6a8a326320c3a205f8ccfb212e9daffb53f7f",
+          "blueprint_metadata_sha256": "c44402d63eb93a3e7ee850887c11e4a0d01486e88579268c0e2a3a3e1282b9a6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHFiniteAffineIntervals.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHFiniteAffineIntervals/v2/Conclusions.lean",
+          "lean_line": 18,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v2/Conclusions.lean#L18",
+          "blueprint_metadata": "IEANTN/Nodes/RHFiniteAffineIntervals/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "17afa6e1f1aa74cad5dc0294971421f553b7d6eb10fe35e08002b4b83cd3a28d",
+          "blueprint_metadata_sha256": "d5c37a147869b82f877dd1eec8eecc7dec37d876ca0c2b8d319c576d26b4a046",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHFiniteAffineIntervals.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHFiniteAffineIntervals/v3/Conclusions.lean",
+          "lean_line": 18,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v3/Conclusions.lean#L18",
+          "blueprint_metadata": "IEANTN/Nodes/RHFiniteAffineIntervals/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "36adf81a68b8a1b239cb3277aedba88829cfc1b5c9a8d1904085e475975b9e65",
+          "blueprint_metadata_sha256": "dd841aa6bf95542320e0edef46e774cf1bd671e3f971e34ec2c5849ef9737334",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHFiniteAffineIntervals.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHFiniteAffineIntervals/v4/Conclusions.lean",
+          "lean_line": 18,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v4/Conclusions.lean#L18",
+          "blueprint_metadata": "IEANTN/Nodes/RHFiniteAffineIntervals/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "ead48778de27268c97c90e3ef9236895946507ae0af120e6883b97a7751be55d",
+          "blueprint_metadata_sha256": "ac02eeb42e33827e3ee64eb5e92c81c2fed0e8bf12d33eb29c6648547878ac3e",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHFiniteAffineIntervals/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FapSignedLogMoment.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FapSignedLogMoment/v1/Conclusions.lean",
+          "lean_line": 17,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FapSignedLogMoment/v1/Conclusions.lean#L17",
+          "blueprint_metadata": "IEANTN/Nodes/FapSignedLogMoment/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "23efe715f03ec656dd2d18b4508470e57a1ea52b75819a08c2aed1b9c6f6e026",
+          "blueprint_metadata_sha256": "66700eff8b8b54240498a6f55bb77220e365a73aec476b41e46c02c0af8590b0",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FapSignedLogMoment/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "FapSignedLogMoment.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/FapSignedLogMoment/v2/Conclusions.lean",
+          "lean_line": 17,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FapSignedLogMoment/v2/Conclusions.lean#L17",
+          "blueprint_metadata": "IEANTN/Nodes/FapSignedLogMoment/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f9fcd790d86ed71996c6dfb6654c5eb6603995b4e5db093a3b487e43c07d0466",
+          "blueprint_metadata_sha256": "6a2c07ccccd6d30a94605a4843149755e600f6a337161a710d4fbc12f8c6b373",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FapSignedLogMoment/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/1708.04122v2",
+          "locator": "CMS source inputs; new finite ray lengths are original source-fact consumers"
+        },
+        {
+          "url": "https://zenodo.org/records/24429650",
+          "locator": "BRv2 analytic norm/strip input"
+        }
+      ]
+    },
+    {
+      "id": "published-prime-gap",
+      "observable": "Strong external RH prime-gap comparator",
+      "canonical_nodes": [
+        "RHGlobalAffineIntervals.v1",
+        "RHOnePrimeEvolution.v1"
+      ],
+      "formula_unicode": "Malko: for every realx≥4 there is a prime in(x,x+0.851051124384193√xlogx].",
+      "exact_domain": "Fullx≥4 ray; right endpoint is closed. To infer a strict-open bound without endpoint arithmetic use any c>0.851051124384193, not equality.",
+      "assumptions": "Published ordinary-RH result. The supplied author Lean theorem additionally exposes IntegralBounds,FiniteData and RH→ExplicitBounds as named inputs; their presence is not a completed RH-only Lean proof.",
+      "primary_locator_or_original_construction": "Malko latest primary source and original supplementary Lean/Python certificate, exact source receipts and75-record independent replay under gaps.",
+      "pareto_verdict": "external_benchmark_with_endpoint_and_formalization_limits",
+      "whole_function_comparison": "The tiny0.851051124376498 numerical functional scout is not an accepted new ANT/Lean/PV theorem and is excluded from the frontier. No unqualified strict-open claim at the printed equality coefficient.",
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/gaps/PRIMARY_SOURCE_DOWNLOADS_v1.json",
+        "/data/ivy-rh-frontier-20261128/gaps/LATEST_SOURCE_VERSION_CHECK_v1.json",
+        "/data/ivy-rh-frontier-20261128/gaps/malko-original-reproduction-v1/RESULT.json"
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "RHGlobalAffineIntervals.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHGlobalAffineIntervals/v1/Conclusions.lean",
+          "lean_line": 17,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHGlobalAffineIntervals/v1/Conclusions.lean#L17",
+          "blueprint_metadata": "IEANTN/Nodes/RHGlobalAffineIntervals/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3ef15af7b19deda4c699f950a56829ac35d6c80bec67da1e93bd3fca930433ec",
+          "blueprint_metadata_sha256": "afc50e189c614b6c084f371faca4e6e57596a8f21e48617283d9ed08ef4c0f2b",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHGlobalAffineIntervals/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "RHOnePrimeEvolution.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/RHOnePrimeEvolution/v1/Conclusions.lean",
+          "lean_line": 21,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHOnePrimeEvolution/v1/Conclusions.lean#L21",
+          "blueprint_metadata": "IEANTN/Nodes/RHOnePrimeEvolution/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "eb72cdde5f6b8dacdfc613a35f1e03b63b14a747274df83b97f57fbe0a1a6d89",
+          "blueprint_metadata_sha256": "7bf8e2ff9eff530e8ba2fa2a423798dce7952de122cb1fa0cf39b11d3eadeee6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/RHOnePrimeEvolution/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [
+        {
+          "url": "https://zenodo.org/records/24545692",
+          "locator": "Malko Theorem1,source supplement main.tex label thm:prime,line38"
+        }
+      ]
+    },
+    {
+      "id": "power-and-arithmetic-consumers",
+      "observable": "Prime powers, primorial/LCM, weighted arithmetic and Goldbach",
+      "canonical_nodes": [
+        "PrimePowerPopulation.v1",
+        "PrimePowerPopulation.v2",
+        "ThetaCubePopulation.v1",
+        "ThetaCubePopulation.v2",
+        "ThetaCubePopulation.v3",
+        "PrimeQuantile.v1",
+        "PrimeQuantile.v2",
+        "PrimeQuantile.v3",
+        "PrimeQuantile.v4",
+        "Primorial.v1",
+        "Primorial.v2",
+        "Primorial.v3",
+        "Primorial.v4",
+        "Lcm.v1",
+        "Lcm.v2",
+        "Lcm.v3",
+        "Lcm.v4",
+        "Lcm.v5",
+        "Lcm.v6",
+        "Goldbach.v1",
+        "Goldbach.v2",
+        "Goldbach.v3",
+        "MertensRH.v1",
+        "MobiusRH.v1"
+      ],
+      "formula_unicode": "Exact complete per-clause formulas are enumerated in OWNER_PNT_FRONTIER.csv/JSON, including actual (n,n+1) power endpoints, strict counts, nth-prime indexing, log(lcm≤n)=ψ(n), and log(primorial≤n)=θ(n) where used.",
+      "exact_domain": "No shared onset is invented across these heterogeneous consumers. Natural versus real parameters, finite seams, whole-ray bounds and eventual clauses remain explicit in the literal formulas.",
+      "assumptions": "Each row preserves all exact declared providers. Inherited MobiusRH power_bound explicitly remains an unresolved analytic proposal; its conditional weighted consumer is not a completed RH→Möbius theorem.",
+      "primary_locator_or_original_construction": "Each actual current Conclusions declaration, full module definitions and canonical metadata source record is pinned; multiple original-source reviews and whole-portfolio comparisons are explicitly pending.",
+      "pareto_verdict": "enumerated_actual_consumers_with_unknown_complete_Pareto_frontier",
+      "whole_function_comparison": "An earlier-onset or lower-coefficient result is not called uniformly best without its complete comparison. In particular cube/population routes inheriting the false all-real Büthe upper input need their own integer/slack repair before unconditional evidence acceptance; the new population/index v2 repair is not silently assumed to rewrite every old caller.",
+      "actual_consumer_and_evidence": [],
+      "lean_blueprint_links": [
+        {
+          "node": "PrimePowerPopulation.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimePowerPopulation/v1/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePowerPopulation/v1/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/PrimePowerPopulation/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f1bdbcabd266bf3f3cd3c99bb54f9d7caccfa416444ad698a3e793fdb8f55c7e",
+          "blueprint_metadata_sha256": "725ebed1e21ac88c96ce7cffcb7b29b1d6952a5ec9b5ffb364665cb42aae04e7",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePowerPopulation/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimePowerPopulation.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimePowerPopulation/v2/Conclusions.lean",
+          "lean_line": 14,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePowerPopulation/v2/Conclusions.lean#L14",
+          "blueprint_metadata": "IEANTN/Nodes/PrimePowerPopulation/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "245c1a4d4881da315bd6b4c1e81ad66aea6d2d5cd88755b461faa3470514390a",
+          "blueprint_metadata_sha256": "2c32e2623206f00096ddeb2b01c6a0a2eaf756a25368d1de2d3b181fccee4141",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimePowerPopulation/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "ThetaCubePopulation.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ThetaCubePopulation/v1/Conclusions.lean",
+          "lean_line": 11,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ThetaCubePopulation/v1/Conclusions.lean#L11",
+          "blueprint_metadata": "IEANTN/Nodes/ThetaCubePopulation/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f9753a071b72b1021a334476a2819dbaec37ad5ea475973ae5234e2e5a1f38c6",
+          "blueprint_metadata_sha256": "72d0a109d76334c3f2ab96462cae908eac2cee069aeb9a67ba64fcef8b717381",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ThetaCubePopulation/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "ThetaCubePopulation.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ThetaCubePopulation/v2/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ThetaCubePopulation/v2/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/ThetaCubePopulation/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "17c4b8f0830eee9c732299134e319bf53488a31c40e0fa1d1dd63ca20a5f63d1",
+          "blueprint_metadata_sha256": "ec2f26ba7b69213dad098f6893604920b8687923f2f709a483cbafe88fae3759",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ThetaCubePopulation/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "ThetaCubePopulation.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/ThetaCubePopulation/v3/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ThetaCubePopulation/v3/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/ThetaCubePopulation/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c858f838ab8b2e9719114f81449b03c113a2c601d0057e48e0365f90eec81e9e",
+          "blueprint_metadata_sha256": "93a1b1d200b1c707397e98a0d86f41158b63ca1eef22c36ed13b13fd471a0690",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ThetaCubePopulation/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimeQuantile.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimeQuantile/v1/Conclusions.lean",
+          "lean_line": 11,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v1/Conclusions.lean#L11",
+          "blueprint_metadata": "IEANTN/Nodes/PrimeQuantile/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "294950af345fe7be89e4595a6bc415b5505ce76eab1fef547d4d87f893308a2b",
+          "blueprint_metadata_sha256": "9bb257cd6082832d1af8300fe5d4797497c512085045b6e1faccc46daec7223d",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimeQuantile.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimeQuantile/v2/Conclusions.lean",
+          "lean_line": 11,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v2/Conclusions.lean#L11",
+          "blueprint_metadata": "IEANTN/Nodes/PrimeQuantile/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "266a40dc31a8e85c8e225de089ee668c56e07d370496025279b69c93f01a4451",
+          "blueprint_metadata_sha256": "7eab20e1e42c5446bd17daa52f74d290e7020a80212d123bc9ef34a982367d55",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimeQuantile.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimeQuantile/v3/Conclusions.lean",
+          "lean_line": 11,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v3/Conclusions.lean#L11",
+          "blueprint_metadata": "IEANTN/Nodes/PrimeQuantile/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "f0c6d543ff1029be7815e4699993397b115f35b2655181463544664613e938b2",
+          "blueprint_metadata_sha256": "93edee218c1472eef9d6a291b732fdcf052b0caa0d4bdb798b5910f833925985",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "PrimeQuantile.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/PrimeQuantile/v4/Conclusions.lean",
+          "lean_line": 14,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v4/Conclusions.lean#L14",
+          "blueprint_metadata": "IEANTN/Nodes/PrimeQuantile/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "db64e780db69d57d4b4ce39de6d2b027f13494581109fab46cd77e3db354eaa8",
+          "blueprint_metadata_sha256": "7fa678f24b86da33cd9e066b9d87225474d7487197edcca316ca7a5e1eb7d2f2",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/PrimeQuantile/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Primorial.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Primorial/v1/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v1/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/Primorial/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "6120c179a1fb4311c3d6515782a9b6f51579db3a03b20abb37faa9a7a759673c",
+          "blueprint_metadata_sha256": "986effc610f9039c65c3524e06614cb252f2ee0a874c63b75c39cbbae503c0ce",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Primorial.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Primorial/v2/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v2/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/Primorial/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "2f212e6cf57bcf4ce219916fab55935c3de3683bdf2b94d4c25d2b615cdb40f8",
+          "blueprint_metadata_sha256": "07b6bd587d7c367257dd81a8b3d5e8eba667f1a6d16d8e5c5bc12a0fc5e86bb8",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Primorial.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Primorial/v3/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v3/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/Primorial/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "759e0a1924f81e23def7287e345e115995b1d872743c429863894b0ea2d0b43a",
+          "blueprint_metadata_sha256": "3f245837bfa6dacfdda99059519637135e48d6be53fcf3139db5fca1dfc7d14c",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Primorial.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Primorial/v4/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v4/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/Primorial/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "4e75e1be706d234063b7873c0aa1f50a66fadc9c0bf526495767879cf4c2f991",
+          "blueprint_metadata_sha256": "b5b79f31a10005c5135ee19fe894142657da7446a07b71fcd18bce58866f4f40",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Primorial/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Lcm.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Lcm/v1/Conclusions.lean",
+          "lean_line": 42,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v1/Conclusions.lean#L42",
+          "blueprint_metadata": "IEANTN/Nodes/Lcm/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "1722328c2f0bc16332c59cf14be2d74d021ebf753db18d8b547804a513bbc0e2",
+          "blueprint_metadata_sha256": "69b4d26700ea20084ef247e5a4dbbb03a626ec77578f29f7f4adf1c4088b37c8",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Lcm.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Lcm/v2/Conclusions.lean",
+          "lean_line": 71,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v2/Conclusions.lean#L71",
+          "blueprint_metadata": "IEANTN/Nodes/Lcm/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "d633b6117349ddf45ce37ae31bb3d85da59d2f193438a477bfc7149dc6089877",
+          "blueprint_metadata_sha256": "8590d3d1d402391fbbb466c4c06b67392d725e8931e996c81548748c1fd2ae5a",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Lcm.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Lcm/v3/Conclusions.lean",
+          "lean_line": 12,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v3/Conclusions.lean#L12",
+          "blueprint_metadata": "IEANTN/Nodes/Lcm/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "fc0ac22b5a4b76e82aef01f6fa11ee74c239b64902f2238702a5d91d5fc195e5",
+          "blueprint_metadata_sha256": "0231635e9c6a7bd0949376630ffa64695e3491299ac4eebbf3d568f821754a76",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Lcm.v4",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Lcm/v4/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v4/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/Lcm/v4/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "5086321b03791c8f635713cc8fe08e6aa11b4086abbf2512f1e5ec00369596c7",
+          "blueprint_metadata_sha256": "9fa815f6ec608b21613f57983938a3cc06a3ce556b6a576c8ab10de1e0d9eb13",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v4/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Lcm.v5",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Lcm/v5/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v5/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/Lcm/v5/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "3afb4ebd409a5e29c3a698cb811daad7e57afbd1141dc1f80f04f48015d6b2d6",
+          "blueprint_metadata_sha256": "62a1e8a9eaba894b0886ce8a20b656b6e6d4c30e434b7e2f4079636fc4f21731",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v5/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Lcm.v6",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Lcm/v6/Conclusions.lean",
+          "lean_line": 10,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v6/Conclusions.lean#L10",
+          "blueprint_metadata": "IEANTN/Nodes/Lcm/v6/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "24fda86741583cbcbb7021534888de4d0db2f2fbf44aa19070e5e6651fffd19a",
+          "blueprint_metadata_sha256": "f8358a350b615650b41b100d12b31af26778574d03d6b976c8761ad5ef075025",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Lcm/v6/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Goldbach.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Goldbach/v1/Conclusions.lean",
+          "lean_line": 47,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Goldbach/v1/Conclusions.lean#L47",
+          "blueprint_metadata": "IEANTN/Nodes/Goldbach/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "c1a3d50be73b1597efba341ebd15e21b72398873818e3adfa360fbc917c50f7e",
+          "blueprint_metadata_sha256": "6fa6ca0a997e9e485a8ae2a052b7aa80888683f269c3cc6ad8ff7dfc7c46a4a6",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Goldbach/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Goldbach.v2",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Goldbach/v2/Conclusions.lean",
+          "lean_line": 13,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Goldbach/v2/Conclusions.lean#L13",
+          "blueprint_metadata": "IEANTN/Nodes/Goldbach/v2/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "5eb9ebe866c570fa36f23c771a70640e4797cb96a5f05c9a9c1baafbdf332b9c",
+          "blueprint_metadata_sha256": "2cefa6c5fa1e5ce4e6ea4d8636c96b8c2732fe71b4fefcc166bb96eb3a7b0982",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Goldbach/v2/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "Goldbach.v3",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/Goldbach/v3/Conclusions.lean",
+          "lean_line": 16,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Goldbach/v3/Conclusions.lean#L16",
+          "blueprint_metadata": "IEANTN/Nodes/Goldbach/v3/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "fd83211aa68e3c9aee796319aa1bc507efbb345166a2b6d7b926e67d43b91c02",
+          "blueprint_metadata_sha256": "001f58e7c3606e68ae0cbbbe384475af02b22a35e7e7fa2a96617190271c8abc",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Goldbach/v3/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "MertensRH.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/MertensRH/v1/Conclusions.lean",
+          "lean_line": 15,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MertensRH/v1/Conclusions.lean#L15",
+          "blueprint_metadata": "IEANTN/Nodes/MertensRH/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "472ca6c4f79cc528bba89e0329cf8288da7d2172b9fea7ec078c8a3be3cf4352",
+          "blueprint_metadata_sha256": "493cdbfef1adfa3f65565793627d4eb41c0b8ce10bfa5bcde44c4f80c856a618",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MertensRH/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        },
+        {
+          "node": "MobiusRH.v1",
+          "snapshot": "research_checkout",
+          "lean_file": "IEANTN/Nodes/MobiusRH/v1/Conclusions.lean",
+          "lean_line": 17,
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MobiusRH/v1/Conclusions.lean#L17",
+          "blueprint_metadata": "IEANTN/Nodes/MobiusRH/v1/formalization.yaml",
+          "standalone_Blueprint_label": "No standalone declaration-level TeX label is asserted; canonical metadata is the exact correspondence.",
+          "lean_file_sha256": "74ef6ab21583e9da2f2a49bbb99ed010aa6f7a94d3ee110dffb4454a4b2c8e5d",
+          "blueprint_metadata_sha256": "ad9e030d5aeda305e2000f0b9bbba4e8ceb9853394edc751779e55fbcd056077",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MobiusRH/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "primary_links": [],
+      "primary_link_status": "Project-original derived comparison; exact source-owned construction and all named external premise records are linked by the canonical rows. Unresolved original-paper locators remain explicitly pending."
+    },
+    {
+      "id": "lee-nosal-global-mertens",
+      "observable": "Published full-ray first and reciprocal Mertens sums",
+      "canonical_nodes": [
+        "MertensRH.v1"
+      ],
+      "formula_unicode": "Under ordinary RH: |Σp≤x(logp)/p−logx−E|≤3(logx)²/(8π√x),x≥43.1; |Σp≤x1/p−loglogx−B|≤3logx/(8π√x),x≥24.4. Here E is the log-weighted Mertens constant and B is the reciprocal-prime Mertens constant.",
+      "exact_domain": "All real x≥43.1 or24.4 respectively; after endpoint subtraction every24.4≤a≤b.",
+      "assumptions": "Ordinary RH and the literal published Cor1.3; no Box, QRH, native computation or numerical anchor is needed for this comparator. The publication is a named source input, not a newly proved Lean theorem here.",
+      "primary_locator_or_original_construction": "Lee–Nosal arXiv2312.05628v4,Corollary1.3 Eqs.(4),(5),PDF3. Constants introduced onPDF1.",
+      "pareto_verdict": "Missing published comparator recovered; comparison with new conditional Box harmonic expression remains unknown.",
+      "whole_function_comparison": "For R(x)=Σp≤x1/p−loglogx−B, exactly D(a,b)=R(b)−R(a) because a<p≤b. Hence |D(a,b)|≤|R(b)|+|R(a)|≤(3/(8π))(logb/√b+loga/√a). B cancels. This full-domain source is distinct from the more specialized weighted short-interval theorem.",
+      "derived_allowance_steps": [
+        "D(a,b)=R(b)−R(a), with exact right-closed prime endpoints.",
+        "Triangle inequality gives|D|≤|R(b)|+|R(a)|.",
+        "Substitute the literal Cor1.3 bounds at both endpoints; no unexplained extra allowance."
+      ],
+      "actual_consumer_and_evidence": [
+        "/data/ivy-rh-frontier-20261128/pnt/sources/lee_nosal_v4.pdf"
+      ],
+      "primary_links": [
+        {
+          "url": "https://arxiv.org/pdf/2312.05628v4#page=3",
+          "locator": "Corollary1.3,Eqs.(4),(5),PDF3"
+        }
+      ],
+      "lean_blueprint_links": [
+        {
+          "node": "MertensRH.v1",
+          "lean_file": "IEANTN/Nodes/MertensRH/v1/Conclusions.lean",
+          "lean_line": 15,
+          "blueprint_metadata": "IEANTN/Nodes/MertensRH/v1/formalization.yaml",
+          "role": "related log-weighted canonical consumer, not an installed copy of the source corollary",
+          "lean_file_sha256": "472ca6c4f79cc528bba89e0329cf8288da7d2172b9fea7ec078c8a3be3cf4352",
+          "blueprint_metadata_sha256": "493cdbfef1adfa3f65565793627d4eb41c0b8ce10bfa5bcde44c4f80c856a618",
+          "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MertensRH/v1/Conclusions.lean#L15",
+          "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/MertensRH/v1/formalization.yaml",
+          "published_repository": "hs-chae/IEANTN_test"
+        }
+      ],
+      "canonical_mapping_note": "This is a newly recovered external comparator, not an assertion that Cor1.3 is currently installed as a canonical node. MertensRH.v1 is the related existing log-weighted consumer; PrimeHarmonic is separately unregistered."
+    }
+  ],
+  "unknowns_are_not_claimed_optimal": true,
+  "canonical_exact_inventory": "OWNER_PNT_FRONTIER.json",
+  "upstream_live_check": "LIVE_UPSTREAM_CHECK_v1.json",
+  "script_sha256": "8943bfedf7452512eb6b83ebbd2a70b7afcc7743b2987e7dded810206ea5ef9d",
+  "base_24_card_view_preserved": "QUANTITATIVE_COMPARISONS.json",
+  "correction_notes": [
+    "Recover Lee–Nosal global Cor1.3, so arbitrary interval coverage is not itself an exclusive advantage.",
+    "Do not attribute the new reciprocal-prime PrimeHarmonic consumer to the different log-weighted MertensRH.v1 node.",
+    "Attach exact Lean/metadata correspondence and primary page links; unsupported paper locators remain explicitly pending."
+  ],
+  "source_link_correction": {
+    "previous_file": "LINKED_COMPARISONS_v2.json",
+    "previous_sha256": "6f22afd2a3fe7883150dba45ac7ea6072cab1ad99dc67c00a174a94f3173c087",
+    "math_changed": false,
+    "all_source_links_absolute": true,
+    "research_commit": "14740ff7ce3534902ceabe76914fea4891d6eb05",
+    "upstream_commit": "e25e4f8ac0da83e02286f835b9c10e9310b4097d",
+    "scope": "All Lean/canonical Blueprint links in all25cards; each local written source exists and is rehashed. This is link verification, not mathematical source-audit completion."
+  }
+}

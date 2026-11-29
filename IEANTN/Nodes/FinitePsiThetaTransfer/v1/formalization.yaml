@@ -1,0 +1,140 @@
+version: v0.4
+node:
+  id: FinitePsiThetaTransfer.v1
+  family: FinitePsiThetaTransfer
+  version: v1
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: FinitePsiThetaTransfer.v1
+  description: A single complete first-block transfer schema for every verified finite psi coefficient,
+    exact update gains and actual theta/Table1 consumers.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: correction_schema
+  declaration: FinitePsiThetaTransfer.v1.correction_schema
+  challenge: FinitePsiThetaTransfer.v1.challenge_correction_schema
+  imports:
+  - node: ButheNumerics.v1
+    conclusion: eq_6_2
+  - node: Buthe.v1
+    conclusion: theorem_2_psi
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiThetaTransfer.correction_schema; private
+      kernel, source-input-use and generic proof-value audit accompanies this proposal. Official graph/package/Comparator
+      acceptance is separate.
+  designated: development-source-proof
+- id: theta_schema
+  declaration: FinitePsiThetaTransfer.v1.theta_schema
+  challenge: FinitePsiThetaTransfer.v1.challenge_theta_schema
+  imports:
+  - node: FinitePsiThetaTransfer.v1
+    conclusion: correction_schema
+  - node: Buthe.v1
+    conclusion: theorem_2_psi
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiThetaTransfer.theta_schema; private kernel,
+      source-input-use and generic proof-value audit accompanies this proposal. Official graph/package/Comparator
+      acceptance is separate.
+  designated: development-source-proof
+- id: table20_schema
+  declaration: FinitePsiThetaTransfer.v1.table20_schema
+  challenge: FinitePsiThetaTransfer.v1.challenge_table20_schema
+  imports:
+  - node: FinitePsiThetaTransfer.v1
+    conclusion: correction_schema
+  - node: Buthe.v1
+    conclusion: table_1_interval_bounds
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiThetaTransfer.table20_schema; private
+      kernel, source-input-use and generic proof-value audit accompanies this proposal. Official graph/package/Comparator
+      acceptance is separate.
+  designated: development-source-proof
+- id: exact_update
+  declaration: FinitePsiThetaTransfer.v1.exact_update
+  challenge: FinitePsiThetaTransfer.v1.challenge_exact_update
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiThetaTransfer.exact_update; private kernel,
+      source-input-use and generic proof-value audit accompanies this proposal. Official graph/package/Comparator
+      acceptance is separate.
+  designated: development-source-proof
+- id: strict_update_schema
+  declaration: FinitePsiThetaTransfer.v1.strict_update_schema
+  challenge: FinitePsiThetaTransfer.v1.challenge_strict_update_schema
+  imports:
+  - node: FinitePsiThetaTransfer.v1
+    conclusion: theta_schema
+  - node: FinitePsiThetaTransfer.v1
+    conclusion: exact_update
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiThetaTransfer.strict_update_schema; private
+      kernel, source-input-use and generic proof-value audit accompanies this proposal. Official graph/package/Comparator
+      acceptance is separate.
+  designated: development-source-proof
+- id: current_theta
+  declaration: FinitePsiThetaTransfer.v1.current_theta
+  challenge: FinitePsiThetaTransfer.v1.challenge_current_theta
+  imports:
+  - node: FinitePsiThetaTransfer.v1
+    conclusion: theta_schema
+  - node: FinitePsiSource.v1
+    conclusion: psi_08033
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Prepared exact typed proof RHFrontier.NetworkFinitePsiThetaTransfer.current_theta; private kernel,
+      source-input-use and generic proof-value audit accompanies this proposal. Official graph/package/Comparator
+      acceptance is separate.
+  designated: development-source-proof
+sources:
+- id: ParametricFirstBlock20261129
+  title: Parametric source-independent finite-band first-block theta transport
+  authors:
+  - OpenAI (Codex)
+  type: original-proof
+  relationship: other
+  note: Project-original universal transfer schema. Numerical provider predicates remain explicit arguments;
+    no new coefficient or paper theorem is asserted.
+limitations:
+- FiniteBand gamma is exactly the all-real101..12000 psi error specification. Each actual new numerical
+  provider must prove this predicate; the generic schema does not assert it for any unverified coefficient.
+- All first-block terms and1e10..12000^3 domain are unchanged. The exact update gain is(gamma_old-gamma_new)*x^(1/6).
+- The old reviewed five .8033-specific conclusions and their four-module/31-root proof manifest are unchanged.
+  Current_theta separately instantiates the new schema with the actual existing finite source node.
+- 'The two original published psi inputs are unchanged named assumptions with their original domains:
+  Buthe Eq6.2 and Theorem2 Eq1.5. The separately refuted all-real theta premise is absent.'
+- No RH, QRH, new axiom, sorry, native numerical axiom, new source program output, optimality or best-known
+  claim is introduced.
+- Generic proofs are kernel mathematics independent of a particular source program. Only a complete source-first
+  program proof supplies a provider labelled PV; kernel-only providers remain separately labelled.
+- Private compiled source-associated development evidence and source-cold definition cones are separate
+  from official Comparator acceptance.

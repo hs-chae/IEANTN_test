@@ -1,0 +1,71 @@
+version: v0.4
+node:
+  id: RHCubeOccupancy.v1
+  family: RHCubeOccupancy
+  version: v1
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: RHCubeOccupancy.v1
+  description: Uniform four-prime occupancy for every real subwindow of integer cube
+    intervals from9, with exact nonattained length threshold42/271.
+  authors:
+  - IEANTN contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+conclusions:
+- id: four_prime_profile
+  declaration: RHCubeOccupancy.v1.four_prime_profile
+  challenge: RHCubeOccupancy.v1.challenge_four_prime_profile
+  imports:
+  - node: CMSExplicitInputs.v1
+    conclusion: strip_regularity
+  - node: CMSExplicitInputs.v1
+    conclusion: guinand_weil
+  - node: CMSExplicitInputs.v1
+    conclusion: digamma_integral
+  - node: CMSExplicitInputs.v1
+    conclusion: real_eta_integral
+  - node: CMSExplicitInputs.v1
+    conclusion: zero_counting
+  - node: CMSExplicitInputs.v1
+    conclusion: montgomery_vaughan
+  - node: CMSExplicitInputs.v1
+    conclusion: historical_finite_gap
+  - node: RH.v1
+    conclusion: hypothesis
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: CubeOccupancyCanonical proves the exact proposition with two standard-axiom
+      roots and six actual source/math edges. The original external historical-gap
+      input remains explicit; official Comparator absent.
+  designated: local-completed-consumer
+sources:
+- id: internal-occupancy-propagation
+  title: Verified finite cube occupancy and original population/history bridge
+  authors:
+  - IEANTN contributors
+  type: other
+  relationship: independently-proves
+  note: Exact header/import-only extraction of the already accepted D28 four-prime
+    branch. No new optimization or replacement source premise.
+limitations:
+- Six original analytic predicates, RH and the literal external historical-gap input
+  remain explicit.
+- The historical input is not a new source-first verification of prime enumeration
+  through4e18.
+- Finite computations are kernel-only. No theta or unproved integer-theta hypothesis
+  is used.
+- The exact threshold42/271 is excluded; the interval(887,929) contains only three
+  strict primes.
+- Original experimental outcomes and censoring remain unchanged.

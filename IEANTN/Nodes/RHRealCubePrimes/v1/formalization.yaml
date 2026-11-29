@@ -1,0 +1,89 @@
+version: v0.4
+node:
+  id: RHRealCubePrimes.v1
+  family: RHRealCubePrimes
+  version: v1
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: RHRealCubePrimes.v1
+  description: Actual all-real four-prime cube characterization, quantitative .781
+    mesh density and a fourth-successor prime-index consumer.
+  authors:
+  - IEANTN contributors
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+conclusions:
+- id: four_prime_iff
+  declaration: RHRealCubePrimes.v1.four_prime_iff
+  challenge: RHRealCubePrimes.v1.challenge_four_prime_iff
+  imports:
+  - node: PrimeInterval.v4
+    conclusion: optimized_strict_family
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: CubeMeshCanonical proves the exact proposition; a closed wrapper instantiates
+      the actual existing octic node from original RH+Green+Nicolas+BPTOffOrdinate.
+      Eight standard-axiom roots and13 actual graph edges audited. Official Comparator
+      absent.
+  designated: local-completed-consumer
+- id: mesh_density
+  declaration: RHRealCubePrimes.v1.mesh_density
+  challenge: RHRealCubePrimes.v1.challenge_mesh_density
+  imports:
+  - node: PrimeInterval.v4
+    conclusion: optimized_strict_family
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: CubeMeshCanonical proves the exact proposition; a closed wrapper instantiates
+      the actual existing octic node from original RH+Green+Nicolas+BPTOffOrdinate.
+      Eight standard-axiom roots and13 actual graph edges audited. Official Comparator
+      absent.
+  designated: local-completed-consumer
+- id: fourth_successor
+  declaration: RHRealCubePrimes.v1.fourth_successor
+  challenge: RHRealCubePrimes.v1.challenge_fourth_successor
+  imports:
+  - node: RHRealCubePrimes.v1
+    conclusion: four_prime_iff
+  imports_status: identified
+  justifications:
+  - id: local-completed-consumer
+    kind: lean-noncompliant
+    note: CubeMeshCanonical proves the exact proposition; a closed wrapper instantiates
+      the actual existing octic node from original RH+Green+Nicolas+BPTOffOrdinate.
+      Eight standard-axiom roots and13 actual graph edges audited. Official Comparator
+      absent.
+  designated: local-completed-consumer
+sources:
+- id: internal-cube-mesh-propagation
+  title: Finite cube certificates and actual octic-mesh propagation
+  authors:
+  - IEANTN contributors
+  type: other
+  relationship: independently-proves
+  note: Original locked B25 nine-source proof re-instantiated by import/header-only
+    transforms; new generic cardinality-to-fourth-successor corollary.
+limitations:
+- The actual octic source node retains original RH, GreenSmooth, Nicolas and BPTOffOrdinate
+  inputs; no desired interval result is assumed in the closed wrapper.
+- No theta, unproved integer-theta or historical-gap premise is used.
+- Finite Lucas certificates and octic quadrature are kernel-only; this node is not
+  a new C-PV program.
+- All cube endpoints are strict. The .781 mesh starts at the cube variable z>=exp8,
+  not at z^3>=exp8.
+- Zero-based prime-index consequence applies to any base prime at or below the lower
+  cube; no assertion that all four successors lie above that cube is added.
+- Original experiment outcomes remain unchanged; no global record or optimality claim.

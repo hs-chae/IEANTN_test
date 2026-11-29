@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "scope": "SOURCE_FIRST_FINITE_PSI_TO_COMPLETE_FIRST_BLOCK_THETA_TRANSFER",
+  "psi_prefix_manifest": "Solutions/RHFrontier.v1/pv/PSI_SOURCE_MANIFEST.json",
+  "psi_prefix_manifest_sha256": "6bc4f713977eba4bb07dc3316512d288699d52a79b3724d69c676b3c1b4f0a98",
+  "psi_prefix_modules": 28,
+  "new_canonical_modules": 6,
+  "new_math_modules": 4,
+  "new_roots": 31,
+  "modules": [
+    {
+      "module": "IEANTN.Vocabulary.PrimeCounting",
+      "source": "IEANTN/Vocabulary/PrimeCounting.lean",
+      "sha256": "2863183b4c78aa1abd3be714dceeef534d6f3141c20a8df10c47b13aa38731d5",
+      "roots": [],
+      "imports": [
+        "Mathlib.NumberTheory.PrimeCounting",
+        "Mathlib.MeasureTheory.Integral.Bochner.Set",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic"
+      ]
+    },
+    {
+      "module": "IEANTN.Vocabulary.ErrorTerms",
+      "source": "IEANTN/Vocabulary/ErrorTerms.lean",
+      "sha256": "8027fc677653f3d86229a586404f9d4ab2ca6c8404d8ccc18df056b22c2e01bc",
+      "roots": [],
+      "imports": [
+        "Mathlib.NumberTheory.Chebyshev",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "IEANTN.Vocabulary.PrimeCounting"
+      ]
+    },
+    {
+      "module": "IEANTN.Vocabulary.Numerics",
+      "source": "IEANTN/Vocabulary/Numerics.lean",
+      "sha256": "6dda8dda76515740e4ebb87af352f5eb4712f3b0038e84d2138b445d3be5b736",
+      "roots": [],
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real"
+      ]
+    },
+    {
+      "module": "IEANTN.Nodes.Buthe.v1.Tables",
+      "source": "IEANTN/Nodes/Buthe/v1/Tables.lean",
+      "sha256": "a5e96d99d74c6bb472792ac8cd689d09015e4de760d797659a4ceac7ddc79e92",
+      "roots": [],
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms"
+      ]
+    },
+    {
+      "module": "IEANTN.Nodes.Buthe.v1.Conclusions",
+      "source": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+      "sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+      "roots": [],
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms",
+        "IEANTN.Nodes.Buthe.v1.Tables"
+      ]
+    },
+    {
+      "module": "IEANTN.Nodes.ButheNumerics.v1.Conclusions",
+      "source": "IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean",
+      "sha256": "5d36915d0d8aca0f4dffef3f5513eab818608ba57b6533364d3838709af67bc4",
+      "roots": [],
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms",
+        "IEANTN.Vocabulary.PrimeCounting",
+        "IEANTN.Vocabulary.Numerics"
+      ]
+    },
+    {
+      "module": "FinitePsiThetaChildren",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiThetaChildren.lean",
+      "sha256": "eef1fb5679fd5e9f2ee5401cfbe3ce798c68891f30e2e94d8ff8dd64adde9d1f",
+      "roots": [
+        "RHFrontier.PNT.FinitePsiTheta.child_domains",
+        "RHFrontier.PNT.FinitePsiTheta.published_lower",
+        "RHFrontier.PNT.FinitePsiTheta.actual_mass_lower",
+        "RHFrontier.PNT.FinitePsiTheta.previous_mass_lower",
+        "RHFrontier.PNT.FinitePsiTheta.exact_mass_gain",
+        "RHFrontier.PNT.FinitePsiTheta.mass_gain_positive",
+        "RHFrontier.PNT.FinitePsiTheta.actual_theta_deviation",
+        "RHFrontier.PNT.FinitePsiTheta.actual_signed_row",
+        "RHFrontier.PNT.FinitePsiTheta.actual_theta_strict_previous"
+      ],
+      "imports": [
+        "Mathlib.NumberTheory.Chebyshev",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "FinitePsiThetaSourceConsumer",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiThetaSourceConsumer.lean",
+      "sha256": "853a86635dfb07b3a1361eb64b0af4027f531692df75db9b77c9e5f2749b0ce2",
+      "roots": [
+        "RHFrontier.PNT.FinitePsiTheta.Source.published_band_same",
+        "RHFrontier.PNT.FinitePsiTheta.Source.source_finite",
+        "RHFrontier.PNT.FinitePsiTheta.Source.root_sqrt_three",
+        "RHFrontier.PNT.FinitePsiTheta.Source.actual_source_mass",
+        "RHFrontier.PNT.FinitePsiTheta.Source.actual_source_theta",
+        "RHFrontier.PNT.FinitePsiTheta.Source.exact_deviation_gain",
+        "RHFrontier.PNT.FinitePsiTheta.Source.actual_source_table_row",
+        "RHFrontier.PNT.FinitePsiTheta.Source.actual_source_table20"
+      ],
+      "imports": [
+        "FinitePsiThetaChildren",
+        "FinitePsiSourceFinal",
+        "IEANTN.Nodes.Buthe.v1.Conclusions",
+        "IEANTN.Nodes.ButheNumerics.v1.Conclusions",
+        "Lean"
+      ]
+    },
+    {
+      "module": "PrimePowerFirstBlock",
+      "source": "Solutions/RHFrontier.v1/pnt/PrimePowerFirstBlock.lean",
+      "sha256": "9c1708c7c44cc2d347b5f141d55acc95dd20871c3c001d778914525255f1be33",
+      "roots": [
+        "RHFrontier.PNT.FirstBlock.root_antitone",
+        "RHFrontier.PNT.FirstBlock.b_antitone",
+        "RHFrontier.PNT.FirstBlock.psi_pow_eq",
+        "RHFrontier.PNT.FirstBlock.sum_b_eq",
+        "RHFrontier.PNT.FirstBlock.corrected_CP"
+      ],
+      "imports": [
+        "FinitePsiThetaChildren"
+      ]
+    },
+    {
+      "module": "FinitePsiThetaFirstBlock",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiThetaFirstBlock.lean",
+      "sha256": "6113cba65c048f22e10cd19d2fd3d2f970545babf214714db9aff511c92c2d5d",
+      "roots": [
+        "RHFrontier.PNT.FinitePsiTheta.Complete.seventh_domain",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.seventh_lower",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.previous_complete_mass",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.actual_complete_mass",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.exact_complete_gain",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.full_stronger_than_loose",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.actual_complete_theta",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.actual_complete_table_row",
+        "RHFrontier.PNT.FinitePsiTheta.Complete.actual_complete_table20"
+      ],
+      "imports": [
+        "PrimePowerFirstBlock",
+        "FinitePsiThetaSourceConsumer"
+      ]
+    }
+  ],
+  "exact_domain": {
+    "lower_x": 10000000000,
+    "upper_x": "12000^3=1728000000000",
+    "real_all_points": true
+  },
+  "new_coefficient": [
+    8033,
+    10000
+  ],
+  "old_stronger_published_child_coefficient": [
+    81,
+    100
+  ],
+  "exact_gain_coefficient": [
+    67,
+    10000
+  ],
+  "claim": "Complete psi\u2212theta and x\u2212theta envelopes improve pointwise by(67/10000)x^(1/6), retaining the seventh-root term and theta(root5)\u2212theta(root6). Actual source-first finite psi output is consumed, not a free numerical premise.",
+  "literature_hypotheses": [
+    "ButheNumerics.v1.eq_6_2, only100<=child<=5e10",
+    "Buthe.v1.theorem_2_psi, only11<child/main<=1e19",
+    "Buthe.v1.table_1_interval_bounds for actual signed-row consumers only"
+  ],
+  "excluded_hypotheses": [
+    "Buthe.v1.theorem_2_theta (refuted all-real1.95)",
+    "RH",
+    "QRH",
+    "new numerical output premise"
+  ],
+  "compiler_runtime_trust": "Original finite C/AST/checked-execution model and generic pinned Lean/C compiler/runtime/OS/hardware trust unchanged; physical execution is source-associated, not a verified C compiler or physical hardware model.",
+  "random_seed": "none; deterministic arithmetic and proofs"
+}

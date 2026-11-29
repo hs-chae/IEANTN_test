@@ -1,0 +1,235 @@
+{
+  "schema": "PNT_FINAL_SOURCE_FINDING_DATA_EN_KO_V1",
+  "cards": [
+    {
+      "id": "BUTHE-THETA-REAL-1426P5",
+      "category": "source-side false statement, faithfully transcribed",
+      "verdict": "confirmed_new_Lean_counterexample",
+      "written": {
+        "file": "IEANTN/Nodes/Buthe/v1/Conclusions.lean",
+        "declaration": "Buthe.v1.theorem_2_theta",
+        "line": 39,
+        "source_sha256": "06118da7c74732c2c063c0d7b6e8ea9eaf4249faed3207df4601ae4022831244",
+        "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/Conclusions.lean#L39",
+        "blueprint_file": "IEANTN/Nodes/Buthe/v1/formalization.yaml",
+        "blueprint_sha256": "a3aac7cf53dca4e75b54d23721619218f5db21e3104e4cb30e76ee7936ec43e1",
+        "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v1/formalization.yaml",
+        "blueprint_kind": "Canonical per-node annotation; no separate traditional Blueprint theorem label."
+      },
+      "blueprint_locator": "conclusions.theorem_2_theta; designated paper input, Theorem2 equation(1.6)",
+      "lean_statement": "∀ real x, 1423≤x≤10¹⁹ → x−θ(x)≤1.95√x",
+      "primary": {
+        "title": "Büthe, An analytic method for bounding ψ(x), Math.Comp.87(2018)",
+        "identity": "actual accepted journal PDF",
+        "sha256": "1f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189",
+        "locator": "Theorem2 Eq.(1.6), printed1992/PDF2; θ definition Eq.(1.4) on the same page",
+        "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2",
+        "statement": "θ(x)=Σp≤x logp; x−θ(x)≤1.95√x for1423≤x≤10¹⁹. No integer restriction is printed."
+      },
+      "trigger": "x=2853/2=1426.5; θ(x)≤1352.83 and1.95√x<x−θ(x). This is inside the stated real interval.",
+      "before_vs_correct": "Printed all-real1.95 bound: formally false. New population repair: assume ONLY the explicitly unproved integer restriction, then derive the real allowance1.95√x+1 by floor interpolation.",
+      "impact_en": "The paper and Lean agree, but their all-real statement is false. The old population proof uses the upper estimate at a later right endpoint, so this counterexample does not refute its final prime count. New repaired count/index proofs preserve their coefficients and onsets only conditional on an explicitly UNPROVED integer-θ input; that input is neither a verified numerical fact nor established by RH alone.",
+      "impact_ko": "논문과 Lean의 식은 일치하지만 모든 실수에 대한 명제는 거짓입니다. 기존 소수 개수 증명은 더 큰 오른쪽 끝점에서 상한을 쓰므로 이 반례가 최종 소수 개수를 반박하지는 않습니다. 수정한 개수·지표 증명은 계수와 시작점을 보존하지만, 아직 증명하지 않은 정수 θ 가정을 명시적으로 필요로 합니다. 이 가정은 검증된 수치 사실이나 RH만의 결론이 아닙니다.",
+      "proof": {
+        "level": "Lean kernel, Std3 only",
+        "source": "Solutions/RHFrontier.v1/pnt/ButheRealThetaCounter.lean",
+        "sha256": "8fdd26c6efe4f44f6644788ddd045b5c2a225848b01ac917882461606b8d718f",
+        "receipt": "/data/ivy-rh-frontier-20261128/pnt/theta-counter-build-v1/RESULT.json",
+        "receipt_sha256": "b2eef7ff3e5dfd29c9e62151f708c2888a11f8ae12afc7afeddbbc19110a832c"
+      },
+      "independent_second_pass": "/data/ivy-rh-frontier-20261128/pnt/source-audit/BUTHE_REAL_THETA_CONFIRMED_FINDING_v1.json"
+    },
+    {
+      "id": "FKS2-NU-OLD-CAP",
+      "category": "known source-side numerical error; upstream remedy already exists",
+      "verdict": "confirmed_exact_formula_error_known_upstream_named_journal_VOR_verified",
+      "written": {
+        "file": "IEANTN/Nodes/FKS2Numerics/v1/Conclusions.lean",
+        "declaration": "FKS2Numerics.v1.nu_asymp_e30_le",
+        "line": 128,
+        "source_sha256": "3e37c240dd4f8951483acac4925d33a1cfdca64da496398167a0ba1f5a736cff",
+        "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2Numerics/v1/Conclusions.lean#L128",
+        "blueprint_file": "IEANTN/Nodes/FKS2Numerics/v1/formalization.yaml",
+        "blueprint_sha256": "9f6f74670fb821a2710ea5312b7ee092c17ff9278c500c7ac8557cb53425cc66",
+        "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/FKS2Numerics/v1/formalization.yaml",
+        "blueprint_kind": "Canonical per-node annotation; no separate traditional Blueprint theorem label."
+      },
+      "blueprint_locator": "conclusions.nu_asymp_e30_le; proof of Corollary14, displayed ν cap",
+      "lean_statement": "ν_asymp(e³⁰)≤6.3376·10⁻⁷ (margin0=1)",
+      "primary": {
+        "title": "Fiori–Kadiri–Swidinsky, Sharper bounds for the error term in the prime number theorem, Res.NumberTheory9(2023),63",
+        "identity": "Actual named Springer version of record, Research in Number Theory9:63(2023), downloaded directly from the publisher;19pages; DOI header and Springer metadata verified.",
+        "locator": "Proposition13 Eq.(27) and proof of Corollary14 Eq.(28), journal PDFp12/Page12of19; small-range continuationp13.",
+        "url": "https://link.springer.com/content/pdf/10.1007/s40993-023-00454-w.pdf#page=12",
+        "statement": "With Aψ=121.096,B=3/2,C=2,R=5.5666305,x₀=e³⁰, the actual journal proof displays ν_asymp(x₀)≤6.3376·10⁻⁷. Proposition13 Eq.(27) gives the same ν formula transcribed by the Lean definition.",
+        "definition": "ν=[(5.5666305/30)³ᐟ²·exp(2√(30/5.5666305))/121.096]·[(1+1.93378·10⁻⁸)·30e⁻¹⁵+a₂(30)·30e⁻²⁰]",
+        "definition_details": [
+          "a₂(b)=(1+1.93378·10⁻⁸)max(f(eᵇ),f(2^(⌊b/log2⌋+1))).",
+          "f(y)=Σk=3..⌊logy/log2⌋ y^(1/k−1/3)."
+        ],
+        "journal_VOR_identity": "confirmed_actual_official_publisher_PDF_bytes; no longer pending",
+        "sha256": "1ba45a7b80dbd5d5cb7b0e4786f9285e1b73e3a41953d1aa33994004d31df368",
+        "earlier_author_primary": "arXiv2206.12557v2 PDFp8 remains a corroborating earlier primary; it was not silently relabelled as VOR. Prior pending views are preserved.",
+        "VOR_fetch_receipt_sha256": "0545ff5e81c1997f655c62950ba8d2666490a10428309ccc7685b3a0508e2b9e",
+        "VOR_extraction_receipt_sha256": "da1d67d5af4902def686a2528663e9dd5379a1a459d245aa522a6f8445394135",
+        "VOR_page12_image_sha256": "7e2f2e3645ab56de9b9f198c4d88d3067723956aa5bdacb9f45a296ea1718e5e"
+      },
+      "trigger": "Exact-rational directed enclosure gives6.33809·10⁻⁷<ν<6.33810·10⁻⁷, above the displayed cap.",
+      "before_vs_correct": "Old cap6.3376·10⁻⁷ is false; live upstream e25 already has FKS2NuAsymp.v1 with corrected6.3381·10⁻⁷ and formal refutation of the old cap.",
+      "impact_en": "This is not a new discovery and is not a Lean-versus-paper mistranscription. Corollary14’s final121.0961 coefficient survives:121.096(1+6.3381·10⁻⁷)<121.0961. A graph path must still consume the corrected leaf rather than retain the false old cap.",
+      "impact_ko": "새로운 발견이나 Lean의 전사 오류가 아닙니다. 상위 저장소에는 이미 수정된 상한과 기존 상한의 형식적 반증이 있습니다. 121.096(1+6.3381·10⁻⁷)<121.0961이므로 따름정리14의 최종 계수는 유지됩니다. 다만 실제 의존 경로가 잘못된 옛 상한 대신 수정된 입력을 사용해야 합니다.",
+      "proof": {
+        "level": "This study: exact-rational Python enclosure, not Lean/PV; upstream independently provides a formal repair/refutation",
+        "receipt": "/data/ivy-rh-frontier-20261128/pnt/FKS_MULTIPLIER_INDEPENDENT_v2_o0.json",
+        "receipt_sha256": "bcf3b5a4cd99faffc83d6055fcce2068f3fd45de97e0481ba41af34295257a8d"
+      },
+      "actual_use": "Solutions/FKS2.v1/Corollary14.lean:26–54 consumes hnu after nuAsymp_e30_eq; this is an actual old proof input. No complete repository caller-absence claim.",
+      "upstream_locator": "https://github.com/teorth/IEANTN/blob/e25e4f8ac0da83e02286f835b9c10e9310b4097d/IEANTN/Nodes/FKS2NuAsymp/v1/Conclusions.lean"
+    },
+    {
+      "id": "BUTHE-EQ614-AUXILIARY",
+      "category": "source-side general Lemma3 counterexample, independently regenerated directed intervals; not Lean/PV",
+      "verdict": "confirmed_named_source_statement_counter_native_interval_only_not_final_pi_theorem_refutation",
+      "written": {
+        "file": "IEANTN/Nodes/Buthe/v2/Conclusions.lean",
+        "declaration": "Buthe.v2.lemma_3_bounds",
+        "line": 87,
+        "source_sha256": "8ac1da78d7810b0aa13f245ffa950f4cbaf7daf0447e0cffcb4e9a623f153720",
+        "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v2/Conclusions.lean#L87",
+        "blueprint_file": "IEANTN/Nodes/Buthe/v2/formalization.yaml",
+        "blueprint_sha256": "a5b7d9e4fc3740118d88d277f177aa4a871456652fce9ea6ae2bf5f93a7c54e3",
+        "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/Buthe/v2/formalization.yaml",
+        "blueprint_kind": "Canonical per-node annotation; no separate traditional Blueprint theorem label."
+      },
+      "blueprint_locator": "conclusions.lemma_3_bounds; the exact canonical annotation attributes Lemma3 and the partial-summation proof Eq.(6.17). Eq.(6.14) is an auxiliary source-proof step, not itself a separate Lean conclusion.",
+      "lean_statement": "Let A(a)=π(a)−li(a)+(a−θ(a))/log(a). Assume b>10⁷,12<a<b,c≤0≤C and, for every real t∈[a,b], c≤(t−θ(t))/√t≤C. Then, for every real x∈[max(a,10⁷),b]: (x−θ(x))/√x + (2c/logx)(1+5/logx) + A(a)logx/√x ≤ (li(x)−π(x))/(√x/logx) ≤ (x−θ(x))/√x + (2C/logx)(1+5/logx) + A(a)logx/√x.",
+      "primary": {
+        "title": "Büthe, Math.Comp.87(2018)",
+        "identity": "actual accepted journal PDF",
+        "sha256": "1f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189",
+        "locator": "Lemma3, printed2007/PDF17; proof Eq.(6.17), printed2008/PDF18. Full Lean and named-source Lemma3 statements agree.",
+        "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=17",
+        "statement": "Let A(a)=π(a)−li(a)+(a−θ(a))/log(a). Assume b>10⁷,12<a<b,c≤0≤C and, for every real t∈[a,b], c≤(t−θ(t))/√t≤C. Then, for every real x∈[max(a,10⁷),b]: (x−θ(x))/√x + (2c/logx)(1+5/logx) + A(a)logx/√x ≤ (li(x)−π(x))/(√x/logx) ≤ (x−θ(x))/√x + (2C/logx)(1+5/logx) + A(a)logx/√x.",
+        "lemma3_statement": "Let A(a)=π(a)−li(a)+(a−θ(a))/log(a). Assume b>10⁷,12<a<b,c≤0≤C and, for every real t∈[a,b], c≤(t−θ(t))/√t≤C. Then, for every real x∈[max(a,10⁷),b]: (x−θ(x))/√x + (2c/logx)(1+5/logx) + A(a)logx/√x ≤ (li(x)−π(x))/(√x/logx) ≤ (x−θ(x))/√x + (2C/logx)(1+5/logx) + A(a)logx/√x.",
+        "lemma3_locator": "Lemma3, printed2007/PDF17; proof Eq.(6.17), printed2008/PDF18. Full Lean and named-source Lemma3 statements agree.",
+        "lemma3_url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=17",
+        "auxiliary_statement": "0≤∫ₐˣdt/(√t·log²t)≤[2√x/log²x](1+5/logx), for a≥12,x≥10⁷ (with a≤x as in its use).",
+        "auxiliary_locator": "Lemma2 proof Eq.(6.14), printed2006/PDF16; domain continuation printed2007/PDF17; Lemma3 proof refers back to this estimate on printed2008/PDF18"
+      },
+      "trigger": "a=x=10⁷, b=10⁷+1, c=0, C=2. The actual inclusive target includes x=a. Directed intervals give 1.72994392812<(li(a)−π(a))/(√a/loga)<1.72994392813 while the printed upper bound lies in(1.64407580332,1.64407580334); the violation exceeds0.0858.",
+      "derivation": [
+        "Independent full-sieve and odd-only segmented-sieve enumerations both give π(10⁷)=664579 and identical complete prime-indicator SHA256 ab158d028a45c7419316d831fde03f2b164a2e31c28826083c339b83dcef43f6.",
+        "The endpoint b=10000001=11·909091 is composite. No integer lies strictly between a and b, hence θ is constant on the whole closed interval[a,b].",
+        "For r(t)=(t−θ(a))/√t, r′(t)=(t+θ(a))/(2t^(3/2))>0. Directed endpoint enclosures give 1.52443354<r(a)<r(b)<1.52474970<2; thus every actual θ-band hypothesis holds with c=0,C=2.",
+        "The principal-value convention is li(a)=Ei(loga). The directed intervals enclose A(a) in(−40.319955139,−40.319955138).",
+        "At x=a the actual printed upper expression is below1.64407580334, whereas its left-hand observable exceeds1.72994392812. Their difference is greater than0.0858.",
+        "Both computations use the same python-flint/Arb interval backend at256 and512bits, respectively. Prime enumeration and li evaluation entry points differ; this is not backend-independent or blinded verification."
+      ],
+      "before_vs_correct": "The actual Lean/Blueprint and named journal Lemma3 agree on the two +A(a) terms and inclusive endpoint. The displayed upper conclusion fails in-domain under all its actual hypotheses. A corrected statement/proof is required. The older Eq.(6.14) counterexample remains a separate supporting proof-error diagnosis.",
+      "impact_en": "This independently regenerated directed-interval counterexample contradicts the actual general Lemma3 statement, faithfully transcribed by Lean. It is a native numerical and written-monotonicity diagnosis, not a Lean refutation or source-first PV. It does not refute the paper’s final numerical π Theorem2 or Table2; those conclusions require their own proof-route assessment. No source-mistranscription finding is claimed.",
+      "impact_ko": "실제 Lean·Blueprint와 논문의 보조정리3은 +A(a) 항과 닫힌 왼쪽 끝점을 동일하게 사용합니다. 모든 가정을 만족하는 구간에서 두 번 독립적으로 재생성한 방향 반올림 구간 계산이 일반 보조정리3의 상한을 반박합니다. 이는 네이티브 수치 계산과 단조성 논증이며 Lean 반증이나 소스 우선 PV가 아닙니다. 논문의 최종 π 정리2 또는 표2까지 반박한 것은 아니며 해당 결론은 별도로 검토해야 합니다.",
+      "proof": {
+        "level": "Two independently regenerated native prime enumerations and256/512-bit directed Arb intervals, plus written proof of the whole-real-interval premise; NOTLean,NOTsource-firstPV.",
+        "root_receipt_sha256": "b64b3721575ef1dce1373e73aced7ab6e51375bf9ac64e445f758781374e557e",
+        "independent_receipt_sha256": "568d807bab725d9b9a6e4df7a6ed80563615888972355a7124958ef32fd6fac2",
+        "independent_receipt": "BUTHE_GENERAL_LEMMA3_INDEPENDENT_COUNTER_v1.json",
+        "same_interval_backend": true,
+        "blinded": false,
+        "formal_numerical_counterproof": "pending; no numerical fact introduced into verified network",
+        "formal_algebraic_endpoint_obstruction": "Separate parent kernel proof in progress; not numerical verification and not included as accepted here."
+      },
+      "independent_primary_images": "/data/ivy-rh-frontier-20261128/pnt/final-source-card-evidence-v1/EXTRACTION_RECEIPT.json",
+      "source_comparison_order": [
+        "Actual canonical Lean/Blueprint: full signed Lemma3 formula, A(a), every hypothesis, inclusive target.",
+        "Actual named journal Lemma3, printed2007/PDF17: identical full formula; proofEq6.17 onPDF18.",
+        "Concrete in-domain[a,b]=[10⁷,10⁷+1],x=a counterexample; every real-interval hypothesis checked and both directed numerical computations disclosed."
+      ],
+      "historical_card_id_retained": "The historical auxiliary-estimate card is strengthened by an independent directed numerical counterexample to actual Lemma3; the original auxiliary proof and all previous views remain preserved.",
+      "auxiliary_history": {
+        "trigger": "a=e³,x=e³⁰. After dividing by2e¹⁵/900, a rigorous lower bound is336599/288000>7/6=1+5/30; the exact excess is599/288000.",
+        "derivation": [
+          "Define F(t)=2√t·Σj=0..4[2ʲ(j+1)!/(logt)^(j+2)].",
+          "F′(t)=1/(√t log²t)−23040/(√t log⁷t)≤1/(√t log²t), t>1.",
+          "The integral over[e³,e³⁰] is at least F(e³⁰)−F(e⁶).",
+          "The positive Taylor sum proves e¹²>160000. Therefore the normalized integral exceeds3947/3375−25(127/27)/160000=336599/288000>7/6."
+        ],
+        "proof": {
+          "level": "Written derivative/telescoping argument plus exact Fraction arithmetic; not Lean or source-first PV",
+          "receipt": "/data/ivy-rh-frontier-20261128/pnt/BUTHE_EQ614_COUNTER_v1.json",
+          "receipt_sha256": "c27e79aef1218a8965e4377593da6b3bc62c81d5cf7839ef9eae074ea52e8700"
+        }
+      }
+    },
+    {
+      "id": "BUTHE-A10-SIGN",
+      "category": "faithfully transcribed printed finite assertion; trusted native diagnostic contradicts it",
+      "verdict": "confirmed_primary_transcription_native_counterdiagnostic_Lean_refutation_pending",
+      "written": {
+        "file": "IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean",
+        "declaration": "ButheNumerics.v1.lemma_3_constant_gt_at_10",
+        "line": 118,
+        "source_sha256": "5d36915d0d8aca0f4dffef3f5513eab818608ba57b6533364d3838709af67bc4",
+        "lean_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheNumerics/v1/Conclusions.lean#L118",
+        "blueprint_file": "IEANTN/Nodes/ButheNumerics/v1/formalization.yaml",
+        "blueprint_sha256": "21a77b742d410fe2a27b1dbcf31384f2c6781446f5cf19d7271885d79c50f20a",
+        "blueprint_link": "https://github.com/hs-chae/IEANTN_test/blob/14740ff7ce3534902ceabe76914fea4891d6eb05/IEANTN/Nodes/ButheNumerics/v1/formalization.yaml",
+        "blueprint_kind": "Canonical per-node annotation; no separate traditional Blueprint theorem label."
+      },
+      "blueprint_locator": "conclusions.lemma_3_constant_gt_at_10; source Buthe, proof of Lemma3 positivity clause, choice a=10",
+      "lean_statement": "1/10<π(10)−li(10)+(10−θ(10))/log10, where li is the unoffset principal-value integral.",
+      "primary": {
+        "title": "Büthe, Math.Comp.87(2018)",
+        "identity": "actual accepted journal PDF",
+        "sha256": "1f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189",
+        "locator": "Proof of Lemma3 after Eq.(6.17), printed2008/PDF18; A definition and both signed bounds printed2007/PDF17",
+        "url": "https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=18",
+        "statement": "The paper explicitly prints π(10)−li(10)+(10−θ(10))/log10>0.1. The integer is10, not1500."
+      },
+      "trigger": "Directed256-bit Arb evaluation with principal li=Ei(logx):π10=4,θ10≈5.3471075307,li10≈6.1655995048;−.146<A(10)<−.143.",
+      "before_vs_correct": "Printed and Lean assertion:A(10)>.1. Trusted directed interval diagnosis:A(10)<−.143. No replacement numerical theorem is promoted into the verified network.",
+      "impact_en": "The actual printed A10 claim and Lean match; directed native intervals contradict it. Its numerical Lean counterproof is pending. Separately, the general Lemma3 upper conclusion now has its own independently regenerated in-domain directed-interval counterexample (the separate Lemma3 card); this does not refute final paper pi Theorem2.",
+      "impact_ko": "실제 논문의 A10 부등식과 Lean은 일치하지만 방향 반올림 네이티브 구간 계산은 이를 반박합니다. 이 수치 반례의 Lean 증명은 미완료입니다. 일반 보조정리3의 상한에는 별도 카드에 기록한 독립적인 구간 계산 반례가 있으며, 이로부터 최종 π 정리2까지 거짓이라고 결론내리지는 않습니다.",
+      "proof": {
+        "level": "Trusted python-flint/Arb0.9.0,256-bit directed native interval diagnostic; not Lean, not source-first PV",
+        "receipt": "/data/ivy-rh-frontier-20261128/pv/audit/BUTHE_INTERVAL_DIAGNOSTIC_v2.json",
+        "receipt_sha256": "729dfa755561a09539fa2ec85fda57d681025593bbbe46d4b09800a1ace059a1"
+      },
+      "actual_use": "Canonical IEANTN/Nodes/Buthe/v1/Challenge.lean:51–56 names this finite input for Buthe.v1.challenge_theorem_2_li_gt_pi; this generated challenge is an obligation stub, not an accepted proof. Current source-backed frontier theta proofs do not consume it. A full repository proof-use audit is not inferred from textual search."
+    }
+  ],
+  "scope": "Four displayed source/math findings, not an exhaustive strict issue count. Exact frozen owner frontier snapshot has827written identities/629quantitative rows; complete original-source comparison of all rows has not passed the final gate. New release delta remains separate.",
+  "source_alignment_rule": "All four displayed findings are faithful to the actual named journal statement or proof step. Actual Büthe journal and recovered FKS2 publisher VOR identities are now pinned for these four cards. This does not establish the entire629-row source audit or turn written/native diagnoses into Lean refutations.",
+  "integer_repair_rule_en": "All1423/153 repaired population/index conclusions remain conditional on an explicitly UNPROVED integer-θ restriction. Source faithfulness and logical weakening do not establish that predicate as a true numerical fact or an RH-only consequence.",
+  "integer_repair_rule_ko": "1423/153에서 시작하는 수정된 개수·지표 결론은 아직 증명하지 않은 정수 θ 조건을 명시적으로 가정합니다. 원문과의 관계나 논리적 약화만으로 그 조건의 참 또는 RH만의 결론이 증명되는 것은 아닙니다.",
+  "math_rendering": "All human-facing formulas here use static Unicode; no raw TeX or external renderer is required.",
+  "independent_checker": "frontier_pnt; actual current source and canonical YAML re-read, named journal pages16–18 visually re-read, existing independent theta pass reused with exact hashes; root second passes remain separate.",
+  "link_correction": {
+    "prior_file": "PNT_FINAL_SOURCE_FINDINGS_EN_KO.json",
+    "prior_sha256": "920b9bee4045d5b78cd0e44ef77b04258356eb6e11ae5753a4bd8cb624833408",
+    "published_repository": "hs-chae/IEANTN_test",
+    "published_commit": "14740ff7ce3534902ceabe76914fea4891d6eb05",
+    "math_unchanged": true
+  },
+  "formula_correction": {
+    "prior_file": "PNT_FINAL_SOURCE_FINDINGS_EN_KO_v2.json",
+    "prior_sha256": "6f350fb7dc5671112a41350ffb5c32b754daa8a165a5ffe56aa909764376a777",
+    "change": "Display complete actual signed Lemma3 expression, all hypotheses and exact A definition before discussing auxiliaryEq6.14; mathematical finding unchanged."
+  },
+  "journal_identity_recovery": {
+    "prior_view": "PNT_FINAL_SOURCE_FINDINGS_EN_KO_v3.json",
+    "prior_sha256": "44579b57225ddc367f375ca0f99fa8e5fc6ed057dfbfd251ae5d57785925efa6",
+    "new_official_VOR_sha256": "1ba45a7b80dbd5d5cb7b0e4786f9285e1b73e3a41953d1aa33994004d31df368",
+    "download_method": "Ordinary unauthenticated official publisher HTTPS request;no access restriction bypass or purchase.",
+    "frozen_primary_outcomes_unchanged": true,
+    "mathematical_claims_unchanged": true,
+    "root_independent_release_review": "pending parent final source gate"
+  },
+  "revision": {
+    "prior": "PNT_FINAL_SOURCE_FINDINGS_EN_KO_v4.json",
+    "prior_sha256": "b2cfae6c21724bb8063b71797d57aa7d201a80bfa29becf298a3c01245180cc9",
+    "upgrade": "General actual-θ Lemma3 native counterexample, not merely auxiliary proof gap.",
+    "all_original_experimental_outcomes_unchanged": true,
+    "original_core_statements_unchanged": true,
+    "full_source_census_complete": false
+  }
+}
