@@ -1,0 +1,43 @@
+from pathlib import Path
+import json,hashlib,re,sys
+B=Path(__file__).resolve().parent
+
+def need(value,message):
+ if not value:raise ValueError(message)
+
+def main():
+ d=json.loads((B/'report_data.json').read_text());s=(B/'render_report.py').read_text();h=(B/'IEANTN_RH_FRONTIER_REPORT.html').read_text()
+ counts=d['exposure']['counts'];need(counts['admitted_final']==6 and counts['original_censored']==26 and counts['terminal']==32,'Original exposure outcomes changed')
+ need(counts['independently_valid_selected_math_scopes_including_A04_dominated_gap']==12,'Current v10 accepted scope count changed')
+ need(r'\#Q>.098\sqrt a' in s and r'\#Q>.098\sqrt b' not in s,'Unproved right-pocket strengthening returned')
+ need('Two residual atanh terms (linear and cubic)' in s and 'Two nonlinear residual terms' not in s,'D30 source term count wording changed')
+ need('integer' in h and 'UNPROVED' in h,'Integer-theta guard absent')
+ need('200,205,444KiB' in h and '1,824' in h,'Resource/source reconstruction qualification absent')
+ need(not re.search(r'https://github\.com/hs-chae/IEANTN/',h),'Wrong published repository URL returned')
+ need(not re.search(r'\\(?:frac|sqrt|vartheta|psi|begin)\b|\$\$',h),'Raw TeX in rendered report')
+ need(len(d['D28_profile']['rows'])==39 and d['D28_profile']['rows'][3]==[4,42,271],'Exact D28 profile identity changed')
+ need(len(d['source_findings']['cards'])==4,'Source finding identities changed')
+ need('actual official Springer version-of-record PDF' in h and '1ba45a7b80db' in h,'Recovered named FKS VOR identity missing')
+ need('0.0858' in h and 'NOT a formal numerical Lean counterproof' in h,'General Lemma3 native numerical boundary missing')
+ need('153≤x≤1423' not in (B/'render_report.py').read_text() and '153≤x<1423' in (B/'render_report.py').read_text(),'Finite C23 endpoint changed')
+ need('This is <strong>not</strong> a PV-free control' in h,'D13 old-C retention distinction missing')
+ need('Source publication commit: <strong>'+d['publication']['release_commit'] in h,'Actual source publication commit missing')
+ need('1.885 is the additive secondary constant' in h and r'\log x+377/200' in s,'Finite population window secondary constant/domain distinction missing')
+ need('2000 ≤ x &lt; 12001' in h and '.712121' in h and 'C checker still verifies the .8032351 criterion and prints status0' in h,'Restricted source-state trust/domain distinction missing')
+ need('WindowRationalBridge ended with exit137/signal9' in h and 'concurrently, WindowSource succeeded' in h,'Actual OOM cause/successful concurrent source stage missing')
+ need('104.179' in str(d['late_mertens']) or d['late_mertens']['source_cold']['Std3_roots']==49,'Current late Mertens49-root replay missing')
+ need('692bound is NOT the strongest count' in h and r'\frac{\sqrt{x}}{125\log x}' in s,'C16 stronger-count Pareto correction missing')
+ need(d['C16_count_comparator']['primary32_or_selected12_scopes_changed']is False,'Comparator changed primary scope')
+ external=d['external_RH_verification_announcement'];need(external['assumptions_discharged']is False and external['GRH_imported']is False and external['independent_external_replay_or_port']is False,'External announcement promoted into our proof')
+ need('RH remains an explicit assumption of our pinned theorems' in h and 'external grh-lean commit72fead10' in h,'Attributed current-source announcement scope missing')
+ intervention=d['D13_intervention_precision'];need(intervention['facts']==3 and intervention['use_sites']==2 and intervention['files']==['Center','FapSlabs'] and intervention['old_scalar_C_provider_retained']is True,'Three-fact/two-use-site intervention changed')
+ need('same THREE moment-C facts at exactly TWO use sites/files' in h,'D13 intervention precision absent from human report')
+ control=d['matched_psi_kernel_control_scope'];need(control['coefficient']=='712121/1000000' and control['real_domain']=='2000<=t<12001' and control['same_ledger_and_finite_blocks']==120 and control['source_PV_exclusive_numerical_conclusion_claimed']is False,'Matched source/kernel numerical control scope changed')
+ need('numerical conclusion is therefore not exclusive to source-first PV' in h,'Equal-statement kernel-control limitation missing')
+ need('id="paper-independent-reader"' in h and 'data:application/json;base64,' in h and d['paper_scientific_read']['scientific_scopes']==11,'Exact offline independent-reader receipt missing')
+ need('The bound −.75√x+M_c(x)≤x−θ(x) consumes the actual signed Table1 row' in h,'Exact Table1-versus-main-psi explanation missing')
+ composed=d['late_mertens']['actual_provider_composition'];need(composed['source_modules']==2 and composed['Std3_roots']==2 and composed['actual_source_proof_arguments']==5 and len(composed['direct_canonical_value_edges'])==2,'Actual Mertens-provider addendum changed')
+ need('separate two-source addendum explicitly applies' in h and 'not retroactively attributed to2443 or the standalone23-source Mertens package' in h,'Registered-graph versus actual Mertens-addendum scope missing')
+ need(h.count('Scoped mathematical acceptance')==12 and 'Finite component accepted; full selected ray remains conditional on unproved integer-theta' in h,'C23 finite component conflated with12selectedscopecount')
+ print(json.dumps({'status':'PASS_FINAL_LITERAL_CLAIM_REGRESSION_GATE','python_optimization':sys.flags.optimize,'html_sha256':hashlib.sha256(h.encode()).hexdigest(),'scope':'Presentation regression checks after independent source/math review, not a theorem proof or final release gate.'}))
+if __name__=='__main__':main()

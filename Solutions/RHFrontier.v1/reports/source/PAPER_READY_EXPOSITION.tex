@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{3em}
+\tolerance=9999
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\tht}{\vartheta}
+\newcommand{\RH}{\mathrm{RH}}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Nopen}[2]{\#\{p\in\PP:#1<p<#2\}}
+\title{Source-linked Chebyshev bounds and verified downstream evolution in IEANTN}
+\author{IEANTN RH frontier study}
+\date{29 November 2026: accepted components; final combined release gates pending}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a restricted source-linked bound for the Chebyshev function, transport it through
+an already proved complete prime-power block, derive a finite density-one interval from
+source-faithful published Chebyshev data, and combine two explicit paper interfaces to
+obtain a reciprocal-prime Mertens bound with a strictly improved full comparison curve.
+The numerical source-state theorem covers every real point, not merely an integer grid.
+Source-first program verification, kernel-only postprocessing, literature inputs and
+compiled-program trust are distinguished. These are posthoc mathematical completions;
+the original controlled experiment retains six admitted finals and 26 censored sessions.
+No optimality, universal prime-gap record or overall exposure advantage is claimed.
+\end{abstract}
+
+\section{Statements and explicit inputs}
+We use
+\[
+ \psi(x)=\sum_{p^k\le x}\log p,\qquad
+ \tht(x)=\sum_{p\le x}\log p,\qquad L=\log x.
+\]
+All interval endpoints below are real. Prime intervals displayed with parentheses are
+strict at both ends. Principal-value $\operatorname{li}$ is not silently replaced by
+$\operatorname{Li}_2(x)=\operatorname{li}(x)-\operatorname{li}(2)$.
+
+Two \emph{new literal paper interfaces} are used for the global reciprocal-prime result:
+Lee--Nosal's RH-conditional theta bound~\eqref{eq:LN}, and BFKNW Proposition~15,
+Eq.~(59)--(63), displayed in full in~\eqref{eq:P15}. They remain explicit literature-backed
+hypotheses, not analytic theorems locally formalized by this study. The existing
+BFKNW Lemma~21 square-mass input is retained unchanged. The finite Chebyshev and population
+branches separately retain B\"uthe's Theorem~2 psi bound and Table~1, with the exact source
+domains; they do not use the refuted all-real theta1.95 assertion or its still-unproved
+integer restriction.
+
+\begin{theorem}[Restricted actual-source-state postcondition]\label{thm:psi}
+For every real $t$ with $2000\le t<12001$,
+\[
+ |\psi(t)-t|\le\frac{712121}{1000000}\sqrt t.
+\]
+No RH or external analytic predicate is a hypothesis of this numerical theorem.
+\end{theorem}
+The underlying fixed scalar-C source is \texttt{finite\_psi2.c}. Its SHA-256 is
+\begin{center}\small\texttt{f08af46f52cf31a8132b001e6ae4651d5}\allowbreak\texttt{f9d386353d01fa461078d1e5ab3a234}\end{center}
+It uses two residual atanh terms, namely the linear and cubic terms, eight mantissa
+anchors, scale $10^9$, and a directed 320-unit upper allowance per log.
+Its original checker and verified bound $0.8032351$ on $101\le t<12001$ are unchanged.
+The main program prints checker status0, not a numerical coefficient.
+Theorem~\ref{thm:psi} is a new kernel postcondition on its \emph{actual initialized
+intermediate words}, followed by kernel-only endpoint postprocessing. It is not a new
+C checker or a claim that the program checks the $0.712121$ criterion. It is not extended below 2000.
+
+The source-to-AST theorem uses the independently specified supported syntax; source
+execution, application initialization, all 120 original execution blocks, and 120 new
+postprocessing blocks are consumed. The real-cell transfer uses the appropriate left
+and right endpoint normalizations and the exact constancy of$\psi$ between integer
+prime-power events. Thus a sampled-grid assertion is not substituted for the real theorem.
+
+\section{Complete prime-power transport}
+For a numerical child coefficient$c$, put
+\begin{align*}
+ M_c(x)={}&x^{1/2}+x^{1/3}-.81x^{1/4}-cx^{1/6}
+             +x^{1/7}-.94x^{1/14}\\
+          &+\tht(x^{1/5})-\tht(x^{1/6}).
+\end{align*}
+The retained published finite inputs are B\"uthe Eq.(6.2), printed2004/PDF~14,
+\[
+ -.8\le\frac{u-\psi(u)}{\sqrt u}\le .81
+ \quad(100\le u\le5\cdot10^{10}),
+\]
+and Theorem~2's psi bound $|\psi(u)-u|\le .94\sqrt u$ on $11<u\le10^{19}$.
+The third line below, with$-.75\sqrt x+M_c(x)$, uses the actual signed
+Table~1 row at$2\cdot10^{10}$. The second line instead uses the main-argument
+psi.94 bound; the seventh-root allowance remains.94 in both transfers.
+
+\begin{theorem}[Actual restricted-child consumers]\label{thm:theta}
+Assume the named finite inputs just stated. With$c=712121/1000000$,
+\begin{align*}
+ M_c(x)&\le\psi(x)-\tht(x),
+       &&10^{10}\le x\le12000^3,\\
+ M_c(x)-.94\sqrt x&\le x-\tht(x),
+       &&10^{10}\le x\le12000^3,\\
+ -.75\sqrt x+M_c(x)&\le x-\tht(x),
+       &&2\cdot10^{10}\le x\le4\cdot10^{10}.
+\end{align*}
+For every$x\ge0$, the exact whole-block gains are
+\begin{align*}
+ M_c(x)-M_{.81}(x)&=.097879x^{1/6},\\
+ M_c(x)-M_{.8032351}(x)&=.0911141x^{1/6},\\
+ M_c(x)-M_{.8}(x)&=.087879x^{1/6}.
+\end{align*}
+They are strictly positive throughout the main domain of the theorem.
+\end{theorem}
+\paragraph{Proof sketch.}
+The previously proved prime-power grouping inequality is
+\[
+ \psi(x^{1/2})+\psi(x^{1/3})+\psi(x^{1/7})
+ +\tht(x^{1/5})-\tht(x^{1/6})\le\psi(x)-\tht(x)
+ \quad(x\ge1).
+\]
+Its proof groups the remaining prime powers in blocks and uses monotonicity; it is
+not a naive disjointness claim. The existing child-domain lemma proves
+$2000\le x^{1/3}\le12000$ on $[10^{10},12000^3]$. Instantiate the existing restricted
+cube-child schema with Theorem~\ref{thm:psi}, and the published psi allowances at the
+square and seventh roots. The remaining terms are unchanged. The signed Table~1 row
+or the retained main-argument psi bound gives the two theta conclusions.
+Finally, the already proved generic update identity
+$M_{c_{\rm new}}-M_{c_{\rm old}}=(c_{\rm old}-c_{\rm new})x^{1/6}$ gives all gains.
+No analytic proof is rewritten for the new coefficient.
+
+The$.8$ comparator is a kernel-only punctured finite provider, usable at the actual
+cube child; it is not a true$.8$ bound on all$101\ldots12000$.
+The source and kernel-only comparators keep their distinct domains and trust tiers.
+Theorem~\ref{thm:theta} is a matched complete-block improvement, not a globally strongest
+published theta envelope.
+
+\section{A finite density-one consequence}
+The source-faithful shared interface derived from B\"uthe's psi.94 and all 31 Table~1 rows is
+\begin{equation}\label{eq:safe}
+ .060825\sqrt u\le u-\tht(u)\le1.940785\sqrt u,
+ \qquad10^{10}\le u\le10^{19}.
+\end{equation}
+This interface is independently derived from the named data. The paper's false
+all-real1.95 assertion is not an input.
+\begin{theorem}[Finite recovery of population slack]\label{thm:population}
+Assume the published psi/Table~1 inputs supplying~\eqref{eq:safe}. Then
+\[
+ \Nopen{x}{x+\sqrt x(\log x+377/200)}>\sqrt x,
+ \qquad10^{10}\le x\le10^{18}.
+\]
+No RH, integer-theta, historical-prime-gap or analytic-tail premise is required.
+For every$x\ge10^{10}$, its endpoint is strictly smaller than
+\[
+ x+\frac{343827}{160000}\sqrt x\log x-\frac{189}{40}\sqrt x.
+\]
+This comparison has the same strict count objective$>\sqrt x$.
+\end{theorem}
+\paragraph{Proof sketch.}
+Writing$y=x+\sqrt x(L+377/200)$, the formal range proof gives$y\le10^{19}$.
+The two directional bounds~\eqref{eq:safe} imply
+\[
+ \tht(y)-\tht(x)\ge y-x-1.940785\sqrt y+.060825\sqrt x.
+\]
+Every counted prime has logarithm at most$\log y$. Passing from$(x,y]$ to$(x,y)$
+costs the full one-prime allowance, so
+\[
+ \Nopen{x}{y}\ge
+ \frac{y-x-1.940785\sqrt y+.060825\sqrt x}{\log y}-1.
+\]
+Elementary bounds on the specified finite range make this strictly greater than
+$\sqrt x$. The endpoint comparison reduces to a positive affine expression in$L$.
+The constant$1.885$ is \emph{added to$\log x$}; the width is not$1.885\sqrt x$.
+This is a finite result, not an eventual or uniform record. Other retained all-ray
+population/index implications have their own explicit source and RH/tail inputs;
+the earlier153ray still has an unproved integer-theta premise.
+
+\section{A reciprocal-prime Mertens consumer}
+Define the actual observable and constant, as in BFKNW Eq.~(1),(5), PDF~1,
+\[
+ \lambda(x)=\sum_{p\le x}\frac1p,\qquad
+ M=\gamma+\sum_p\left(\log(1-1/p)+1/p\right).
+\]
+The sums below run over both signs of all nontrivial zeta zeros
+$\rho=\beta+i\gamma_\rho$, with their actual multiplicities$m_\rho$:
+\[
+ J_j(x)=\sum_\rho\frac{m_\rho x^{\beta-1}}{|\gamma_\rho|^{j+1}}
+ \quad(j=1,2),\qquad a_1=.04620999,\quad a_2=.0014591.
+\]
+The existing Lemma~21 input supplies summability and
+$\sum_\rho m_\rho/\gamma_\rho^2\le a_1$.
+The value$a_2$ is granted only to the stronger old comparison curve below; the new
+theorem does not assume it as a numerical premise. Put
+\begin{align*}
+ r_1(x)&=2x^{-1/2}+\tfrac32x^{-2/3}+\tfrac54x^{-4/5},\\
+ r_2(x)&=\tfrac43x^{-3/4}+\tfrac65x^{-5/6}+\tfrac{10}{9}x^{-9/10},\\
+ R(x)&=\frac{L+1}{L^2}\left(1.00000002r_1(x)+.94r_2(x)\right)
+                    +\frac{2.18}{xL}.
+\end{align*}
+The exact literal external Proposition~15 input is
+\begin{equation}\label{eq:P15}
+ \left|\lambda(x)-\log\log x-M\right|
+ \le\frac{|\tht(x)-x|}{xL}+\frac{L+1}{L^2}J_1(x)
+                      +\frac{L+4}{L^3}J_2(x)+R(x),\qquad x\ge2.
+\end{equation}
+The new literal Lee--Nosal interface is
+\begin{equation}\label{eq:LN}
+ \RH\Longrightarrow
+ |\tht(x)-x|\le\frac{\sqrt x\,L(L-\log L)}{8\pi},\qquad x\ge2657.
+\end{equation}
+Both are named paper hypotheses; no new Lean axiom is declared for them.
+
+\paragraph{No extra zero-spacing premise.}
+For an integer multiplicity$m$, the kernel proves
+\[
+ \frac{m}{y^2}<1\quad\Longrightarrow\quad
+ \frac{m}{|y|^3}\le\frac{m}{y^2}.
+\]
+The proof separately handles$y=0$ and$m=0$. In the remaining case$m\ge1$ and
+$1\le |y|$. A nonnegative summand is bounded by the total square mass$<1$;
+termwise domination therefore yields cubic summability and cubic mass at most$a_1$.
+Under RH and$x>0$ this gives
+\[
+ J_1(x)\le a_1/\sqrt x,\qquad J_2(x)\le a_1/\sqrt x.
+\]
+Thus the new consumer adds no unverified numerical premise.
+
+Write
+\begin{align*}
+ H(x)&=\frac{L+1}{L^2}\frac{a_1}{\sqrt x}
+          +\frac{L+4}{L^3}\frac{a_1}{\sqrt x}+R(x),\\
+ E_d(x)&=\frac{L-d}{8\pi\sqrt x}+H(x),\\
+ B_{\rm old}(x)&=\frac{L-2}{8\pi\sqrt x}
+       +\frac{L+1}{L^2}\frac{a_1}{\sqrt x}
+       +\frac{L+4}{L^3}\frac{a_2}{\sqrt x}+R(x).
+\end{align*}
+The benchmark uses refined Schoenfeld Theorem~10, Eq.(6.1), printed 337,
+$|\tht(x)-x|<\sqrt x L(L-2)/(8\pi)$ for$x\ge23\cdot10^8$, rather than the
+weaker$L^2$ version. The direct Lee--Nosal Corollary~1.3, Eq.(5), gives
+$3L/(8\pi\sqrt x)$ for$x\ge24.4$.
+
+\begin{theorem}[Reciprocal-prime bounds and strict comparison]
+Assume RH,~\eqref{eq:P15},~\eqref{eq:LN}, and the existing Lemma~21 input. Then
+\[
+ |\lambda(x)-\log\log x-M|\le E_{\log L}(x),\qquad x\ge2657.
+\]
+For every$x\ge e^{35}$,
+\begin{align*}
+ B_{\rm old}(x)-E_{\log L}(x)
+ &=\frac1{\sqrt x}\left\{\frac{\log L-2}{8\pi}
+                   -(a_1-a_2)\frac{L+4}{L^3}\right\}>0,\\
+ E_{\log L}(x)&<\min\left\{B_{\rm old}(x),\frac{3L}{8\pi\sqrt x}\right\}.
+\end{align*}
+In particular,
+\[
+ |\lambda(x)-\log\log x-M|<\frac{\log x}{8\pi\sqrt x},\qquad x\ge e^{256}.
+\]
+If~\eqref{eq:safe} is supplied instead of~\eqref{eq:LN}, while RH, Proposition~15
+and the mass input remain, then
+\[
+ |\lambda(x)-\log\log x-M|\le
+ \frac{1.940785}{\sqrt x\log x}+H(x)<E_{\log L}(x),
+ \quad10^{10}\le x\le10^{19}.
+\]
+\end{theorem}
+\paragraph{Proof sketch.}
+Insert the theta and zero-mass bounds into the full Proposition~15 formula. Every
+remainder survives. The displayed difference is an exact identity; positivity is
+proved on the complete$L\ge35$ray. A proved coarse estimate
+$H(x)\le24/(\sqrt x L)$ and$24/L<\log L/(8\pi)$ for$L\ge256$ give the clean corollary.
+Its enclosure radius is more than three times smaller than the direct LN radius;
+this is not a ratio of actual errors. The leading-method gain comes from the BFKNW
+explicit-zero-sum method; the newer LN theta bound gives the secondary improvement.
+The finite branch genuinely consumes the same safe-theta node used by population.
+No strongest-published claim is made, including for all BFKNW finite tables or all
+possible theta-derived portfolios. A signed Mertens transfer of the separate C-derived
+theta upper gain is a future lead, not a completed result.
+
+\section{Verification, controls and reproducibility}
+The formal pipeline separates mathematical claims, actual source text, independently
+specified syntax/execution/arithmetic, and actual compiled execution. Generic pinned
+compiler/runtime, OS/API and hardware correctness remain trusted. The application
+initialization and numerical data flow are proved; a correct initial application state
+or desired output is not assumed as a generic platform fact. The scalar-C model covers
+the actual supported fragment and fixed input range; no verified compiler or full ISO-C
+semantic adequacy theorem is claimed.
+
+The restricted provider has 39 fresh application source files in a generic-only replay,
+425.264 seconds. The two theta adapters and actual canonical aliases/Solution entrypoints
+were subsequently compiled against that fresh provider and recursively source-matched
+current-study imports:35.579 seconds,12 canonical standard-axiom roots, three actual
+source-node-to-theta consumers and six checked proof-value edges. This is modular
+verification, not a fictional single 65-module cold run. The Mertens package has23 fresh
+sources and49 exact standard-axiom roots, with complete normal/$-O$/$-OO$replays.
+The finite population package has11 fresh sources and seven roots, also in all three
+modes and after archive relocation. Conditional paper inputs are visible arguments;
+standard-axiom audits do not remove them.
+
+The downstream archive preserves 663 written Lean entries.658 belong to the eight
+accepted consumer closures; five archival unused files are preserved but not compiled
+by that run: the three common finite-log/model helpers, A26\texttt{PopScalars}, and
+C16\texttt{Count}. The latter's extra count is not an accepted headline of that replay. A separate posthoc
+comparator addendum now independently verifies that original Count with actual old
+source-first scalar facts and the proved C19 norm identity: this is a kernel
+mathematical transfer with inherited source-first scalar facts, requiring no new PV
+support. It is not an entirely PV-free chain. Only the same six named analytic
+inputs and RH remain, with no extra norm, history or theta premise. The six are
+\texttt{SourceBRFourierNormStrip}, \texttt{SourceCMSGuinandWeil},
+\texttt{SourceDLMFDigammaIntegral}, \texttt{SourceCMSZeroCounting},
+\texttt{SourceDLMFRealEtaIntegral} and \texttt{SourceMontgomeryVaughan}. It gives
+\[
+ \Nopen{x}{x+.8\sqrt x\log x}>\frac{\sqrt x}{125\log x}-1,
+ \qquad e^{42}\le x\le e^{188}.
+\]
+The displayed leading expression is strictly stronger than the D13 denominator692
+on this overlap. D13's692versus1000improvement remains valid on its longer
+$[e^{42},e^{192}]$range, but is not the strongest count on$[e^{42},e^{188}]$.
+This addendum has four standard-axiom roots and12actual provider/norm edges,
+39.948seconds, and does not change the original eight-route658-context map or primary
+outcomes; its portable mode checks are separate.
+There are475 contexts with measured individual RSS, including 65 fresh modules, and 183
+serial-prefix contexts whose individual RSS is unavailable. Only 65 objects are fresh
+in that final recovery epoch; the other 593 are validated current-study producer
+contexts, including three explicitly associated heavy targets. Missing peaks are not
+inferred. The eight-route pipeline completed in 1244.68 seconds with no new OOM; the
+resource history retains one earlier actual 64 GiB OOM. Later recovery is separate.
+
+The controlled study has eight tasks crossed with four conditions, one session per cell.
+All 32 original outcomes remain six admitted finals and 26 output-admission censored sessions.
+Independent posthoc mathematics does not retroactively uncensor a primary run.
+The exact fixed last eligible prefix, rather than the best-looking prefix, is preserved.
+The operational selection implementation was frozen after launch and before censored
+content grading, after three admitted candidates had already been inspected; it is not
+fully preregistered. One cell per task/arm and extensive censoring preclude establishing an overall causal exposure advantage from this study.
+
+The D13 matched source-versus-kernel intervention replaces support for the same
+three moment-C facts at exactly two use sites/files, Center and FapSlabs, while
+retaining identical numerical facts and the old scalar-C provider. It is not a
+PV-free control and does not show that discovery would have been unchanged without PV.
+Kernel-only numerical comparators likewise are not relabelled source-first PV. The
+matched psi kernel-only control proves exactly
+\[
+ |\psi(t)-t|\le(712121/1000000)\sqrt t,\qquad2000\le t<12001,
+\]
+using the same ledger and120finite blocks. Its audited type/value closure excludes
+\texttt{Psi2.Source}, \texttt{Psi2.Run}, \texttt{Psi2.Verified}, the actual C
+initialization/state/source-state paths and \texttt{GoldbachDirect}. Thus the
+numerical statement is not exclusive to the source-first proof route. The latter
+additionally verifies the actual C program's initialized execution and its
+correspondence to the mathematical ledger; that application claim is absent from
+the kernel-only control. Neither comparison establishes a discovery advantage.
+The all 32 source payload retains 332 exact locked files and reproduces fixed selection and
+six/26scalar accounting in 24 normal/$-O$/$-OO$and relocated-archive CLI routes, without
+executing submitted programs or rerunning stochastic LLM discovery. Posthoc proof sources
+are packaged separately. The earlier one-TiB RAM threshold imposed on128GiB jobs was a conservative
+coordinator policy, not an owner requirement; the corrected smaller-run policy
+preserves256GiB for the host, while300GiB retains the owner's one-TiB condition.
+Full combined FFT/math replay, current canonical publication and
+official Comparator/repository identity gates are distinct final release obligations.
+
+
+\paragraph{External verification announcement; not an imported result.}
+Andrew Sutherland's MIT verification page, updated27November2026, reports
+machine-checked Lean proofs of RH and Dirichlet-GRH from the external
+\texttt{grh-lean} repository at commit\texttt{72fead10}, and a derived
+Schoenfeld bound. It reports Lean4.35.0 and Mathlib\texttt{56a00585}; this
+study is pinned to Lean4.34.0-rc2 and Mathlib\texttt{71a80585}.
+We have read the primary announcement, not independently replayed, ported or used
+those external proof objects. We make no assertion beyond what that page reports.
+RH remains an explicit assumption of our pinned theorems: no assumption is
+discharged here, no GRH result is imported, and every locked statement and source
+input is unchanged. See\url{https://math.mit.edu/~drew/shortgrh/}.
+
+\begin{thebibliography}{9}
+\bibitem{buthe} J.B\"uthe, Math.Comp.87(2018), Theorem~2,Table~1 and Eq.(6.2).
+\url{https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/}
+\bibitem{bfknw} S.Broadbent, A.Fiori, H.Kadiri, N.Ng and K.Wilk,
+\emph{Bounds for Mertens Sums}, arXiv2608.01498v1(2August2026),
+Proposition~15,Eq.~(59)--(63),PDF~13;Lemma~21,Eq.(85)--(90),PDF~19.
+\url{https://arxiv.org/abs/2608.01498v1}
+\bibitem{ln} E.S.Lee and P.Nosal,
+\emph{Sharper bounds for the error in the prime number theorem assuming the Riemann Hypothesis},
+arXiv2312.05628v4,Theorem~1.2,Eq.(3),PDF~2;Corollary~1.3,Eq.(5),PDF~3.
+\url{https://arxiv.org/abs/2312.05628v4}
+\bibitem{schoenfeld} L.Schoenfeld, \emph{Sharper bounds for the Chebyshev functions
+$\vartheta(x)$ and$\psi(x)$.II}, Math.Comp.30(1976),337--360,
+Theorem~10,Eq.(6.1),printed 337.
+\url{https://www.ams.org/journals/mcom/1976-30-134/S0025-5718-1976-0457374-X/}
+\end{thebibliography}
+\end{document}
