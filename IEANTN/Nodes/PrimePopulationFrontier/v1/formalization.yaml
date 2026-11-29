@@ -1,0 +1,110 @@
+version: v0.4
+node:
+  id: PrimePopulationFrontier.v1
+  family: PrimePopulationFrontier
+  version: v1
+  kind: pipeline
+  status: awaiting-verification
+project:
+  name: PrimePopulationFrontier.v1
+  description: Earlier explicit strict real population windows and actual prime-index consumers, retaining
+    the source inputs and mathematical count.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+conclusions:
+- id: full_family_exp10
+  declaration: PrimePopulationFrontier.v1.full_family_exp10
+  challenge: PrimePopulationFrontier.v1.challenge_full_family_exp10
+  imports:
+  - node: Buthe.v1
+    conclusion: theorem_2_theta
+  - node: Buthe.v1
+    conclusion: theorem_2_theta_lower
+  - node: PrimeInterval.v4
+    conclusion: optimized_strict_family
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/PrimePopulationFrontier.v1/Solution.lean
+      via CanonicalPopulationFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+- id: small_family1423
+  declaration: PrimePopulationFrontier.v1.small_family1423
+  challenge: PrimePopulationFrontier.v1.challenge_small_family1423
+  imports:
+  - node: Buthe.v1
+    conclusion: theorem_2_theta
+  - node: Buthe.v1
+    conclusion: theorem_2_theta_lower
+  - node: PrimePopulationFrontier.v1
+    conclusion: full_family_exp10
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/PrimePopulationFrontier.v1/Solution.lean
+      via CanonicalPopulationFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+- id: density_one1423
+  declaration: PrimePopulationFrontier.v1.density_one1423
+  challenge: PrimePopulationFrontier.v1.challenge_density_one1423
+  imports:
+  - node: PrimePopulationFrontier.v1
+    conclusion: small_family1423
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/PrimePopulationFrontier.v1/Solution.lean
+      via CanonicalPopulationFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+- id: shifted_sqrt1423
+  declaration: PrimePopulationFrontier.v1.shifted_sqrt1423
+  challenge: PrimePopulationFrontier.v1.challenge_shifted_sqrt1423
+  imports:
+  - node: PrimePopulationFrontier.v1
+    conclusion: small_family1423
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/PrimePopulationFrontier.v1/Solution.lean
+      via CanonicalPopulationFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+sources:
+- id: frontier-original-early-population
+  title: Earlier-onset directional-theta population transfer and strict prime indices
+  authors:
+  - IEANTN RH frontier research team
+  type: original-proof
+  relationship: independently-proves
+  note: New derivation is in Solutions/RHFrontier.v1/pnt/PopulationEarlier.lean and integration/PopulationSmall1423.lean/PopulationPrimeIndices.lean.
+    The external finite theta bounds are exactly Buthe.v1 theorem_2_theta/theorem_2_theta_lower, named
+    arXiv1511.02032v2 Theorem2; the existing tail remains PrimeInterval.v4.
+limitations:
+- The old analytic tail, ordinary RH and any named inputs it uses remain visible through the existing
+  tail node.
+- Finite theta source bounds remain named literature/computation-backed imports, not new source-first
+  verification of Buthe original software.
+- Explicit window coefficient343827/160000 and eventual new coefficient2.0637 have different onset/attainment
+  claims.
+- No official Comparator receipt or world-record claim.

@@ -1,4 +1,97 @@
-# RH frontier campaign — active research checkpoint
+# RH frontier campaign
+
+Branch: `research/rh-frontier-prime-gaps-pnt-pv-20261128` in
+`hs-chae/IEANTN_test`. This is an ongoing continuation; the final campaign report
+and evidence bundle are not yet complete. Original studies and numerical sources
+remain preserved. The earlier component checkpoint is `85f0bfe7`; this revision adds the verified mathematical/source-program and canonical-node checkpoint.
+
+## Completed mathematics in the current workspace
+
+- **Finite strict prime intervals:** coefficient0.8 through exp(179),0.74 through
+  exp(66), and0.75 through exp(75), with the original real lower endpoints4,11,11.
+  Actual original C FFT and new C signed-moment outputs are consumed. The named
+  analytic inputs, historical finite-gap input and ordinary RH are unchanged.
+- **Finite Chebyshev computation:** actual C source-first proof of
+  |ψ(x)−x|≤0.8033√x at every real101≤x≤12000, unconditionally. Prime-power jumps,
+  logarithm errors and the separate right-endpoint normalization are proved.
+  A directional θ upper bound consumes this new numerical node.
+- **Population and prime indices:** the original full width-family starts at
+  exp(10) instead of exp(24); the smaller family and density-one width start at1423.
+  Recovering the count slack shortens the window by4.725√x and supplies an actual
+  growing block of successor primes. These use both named Büthe finite θ bounds
+  and the original analytic tail; they do not reverify Büthe's historical software.
+- **New population program:** the new400-node C FFT main, its3-limb output,
+ 100-unit rounding allowance and Fourier transfer prove the eventual coefficient
+  0.9438+1.1199α. Atα=1 this gives2.0637, improving the selected prior2.107635.
+  A proved minimum retains older curves outside the strict improvement region.
+  This eventual theorem has no asserted explicit onset1423.
+- **PNT estimates:** signed actual π/prime-power corrections and a local Li₂
+  cancellation improve the installed envelopes; latest GM primitive and BW
+  four-branch zero-count estimates feed actual ψ/weighted-zero consumers.
+  Published source propositions remain explicit where not formalized.
+
+All selected new theorem audits currently use only `propext`, `Classical.choice`
+and `Quot.sound`. Source-first PV means actual C source syntax, modeled execution,
+mathematical correctness and theorem consumption. Matched kernel-only numerical
+controls are labeled separately. Pinned compiler, runtime/stdio, OS and hardware
+contracts remain trusted; no general C compiler verification is claimed.
+
+## Verification and experiments still being completed
+
+The final PNT replay compiled82 application modules and audited80 roots from
+source, reusing only pinned generic libraries. The finite ψ28-module source replay
+also completed; its first aggregate writer encountered an unavailable kernel peak
+counter. Exact raw results were independently reconciled and a corrected fresh
+replay is running. Actual maximum child RSS and sampled aggregate lower bounds
+are reported separately; no unavailable exact memory peak is invented.
+
+The new population source-to-ANT proof is kernel complete with source-associated
+older dependencies. A723-module source-cold standalone replay is running. A separate
+1815-module replay covers the full updated envelope, including older numerical
+providers. These scopes must not be confused with one another or with official
+Comparator approval. No official approval receipt has been supplied.
+
+The frozen32-session matched exposure experiment has started. All32 assigned
+runtime fixtures and all8 optimized representative fixtures passed actual Lean/C
+checks. A/B/C/D share the exact mathematical facts, papers and C bytes; D adds only
+the selected original moment source-first implementation proofs. Its frozen
+comparator is the selected BR3/Gaussian portfolio, rather than an exhaustive
+whole-repository frontier. Known results are reconstruction controls. No overall
+causal advantage or unperformed experimental success is claimed.
+
+The separate source audit retains its frozen535-selected/207-upstream broad
+registry census. Semantic owner-exclusions are being reconciled by exact written
+identity; the original family-name filter did not establish a fully checked
+nonexcluded universe. New network conclusions receive a separate release audit.
+Audit-worker proposals do not themselves constitute accepted source findings.
+
+## Canonical network integration
+
+New supporting propositions and conditional consumers are in the core node
+families `FapSignedLogMoment.v1`, `FinitePsiSource.v1`,
+`RHFiniteAffineIntervals.v3`, `PrimePopulationFrontier.v1`,
+`RHPrimeIndexFrontier.v1`, `RHPrimeCounting.v7`,
+`BellottiWongZeroCount.v2`, and `GMPrimitiveLatest.v1`.
+Their solution entry points are in the corresponding `Solutions/<node>/`
+packages. The conditional wrappers genuinely consume the new upstream results;
+new source-first population norm/envelope nodes are being prepared separately.
+Local `lean-noncompliant` metadata explicitly records the missing official
+verification receipt. Existing node statements and old outcomes remain unchanged.
+
+The shared Lake package declares37 generated `PopulationForest` modules under
+`pv/generated/population17`; regenerate their exact CSV data/source before a
+clean Lake build. The source-based drivers under `pv/` and `pnt/` pin parameters,
+dependencies, source and artifact hashes. `pnt/reproduce_math.py --help`,
+`pv/reproduce_psi.py --help`, and `pv/reproduce_population_source.py --help` give
+explicit inputs. Complete clean-environment instructions and checked evidence
+are being assembled; a successful `--help` invocation is not a completed replay.
+
+## Preserved checkpoint1 description and reproduction
+
+The text below records only what was accepted at the published component
+checkpoint85f0bfe7. Its earlier pending items are historical, superseded by the
+explicit current status above; the original evidence and commands are preserved.
+
 
 This new research branch starts at `885fe8681ffc986305a703297bdaebbdcb1b00d5`.
 The completed RH080 study, its numerical sources, prior outcomes and proof

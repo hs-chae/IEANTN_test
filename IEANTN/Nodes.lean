@@ -14,6 +14,7 @@ import IEANTN.Nodes.BKLNWNumerics.v1.Challenge
 import IEANTN.Nodes.BPTOffOrdinate.v1.Challenge
 import IEANTN.Nodes.BRFourierInput.v1.Challenge
 import IEANTN.Nodes.BellottiWongZeroCount.v1.Challenge
+import IEANTN.Nodes.BellottiWongZeroCount.v2.Challenge
 import IEANTN.Nodes.BoxMellinInputs.v1.Challenge
 import IEANTN.Nodes.BoxMellinInputs.v2.Challenge
 import IEANTN.Nodes.Brown1967.v1.Challenge
@@ -83,7 +84,10 @@ import IEANTN.Nodes.FapFourierNorm.v1.Tables
 import IEANTN.Nodes.FapFourierNorm.v1.Challenge
 import IEANTN.Nodes.FapFourierNorm.v2.Tables
 import IEANTN.Nodes.FapFourierNorm.v2.Challenge
+import IEANTN.Nodes.FapSignedLogMoment.v1.Challenge
 import IEANTN.Nodes.FiniteLogSquaredPrimeGaps.v1.Challenge
+import IEANTN.Nodes.FinitePsiSource.v1.Challenge
+import IEANTN.Nodes.GMPrimitiveLatest.v1.Challenge
 import IEANTN.Nodes.GammaAsymptotics.v1.Challenge
 import IEANTN.Nodes.GammaAsymptotics.v2.Challenge
 import IEANTN.Nodes.GaussianFourierWitness.v1.Challenge
@@ -138,6 +142,7 @@ import IEANTN.Nodes.PrimeKernelInputs.v1.Challenge
 import IEANTN.Nodes.PrimeKernelInputs.v2.Challenge
 import IEANTN.Nodes.PrimeKernelInputs.v3.Challenge
 import IEANTN.Nodes.PrimeKernelInputs.v4.Challenge
+import IEANTN.Nodes.PrimePopulationFrontier.v1.Challenge
 import IEANTN.Nodes.PrimePowerPopulation.v1.Challenge
 import IEANTN.Nodes.PrimePowerPopulation.v2.Challenge
 import IEANTN.Nodes.PrimeQuantile.v1.Challenge
@@ -167,6 +172,7 @@ import IEANTN.Nodes.RHAsymptoticGaussian.v3.Challenge
 import IEANTN.Nodes.RHAsymptoticGaussian.v4.Challenge
 import IEANTN.Nodes.RHFiniteAffineIntervals.v1.Challenge
 import IEANTN.Nodes.RHFiniteAffineIntervals.v2.Challenge
+import IEANTN.Nodes.RHFiniteAffineIntervals.v3.Challenge
 import IEANTN.Nodes.RHGlobalAffineIntervals.v1.Challenge
 import IEANTN.Nodes.RHOnePrimeEvolution.v1.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v1.Challenge
@@ -175,6 +181,8 @@ import IEANTN.Nodes.RHPrimeCounting.v3.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v4.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v5.Challenge
 import IEANTN.Nodes.RHPrimeCounting.v6.Challenge
+import IEANTN.Nodes.RHPrimeCounting.v7.Challenge
+import IEANTN.Nodes.RHPrimeIndexFrontier.v1.Challenge
 import IEANTN.Nodes.RHSmoothing.v1.Challenge
 import IEANTN.Nodes.RHSmoothing.v2.Challenge
 import IEANTN.Nodes.RHSmoothing.v3.Challenge

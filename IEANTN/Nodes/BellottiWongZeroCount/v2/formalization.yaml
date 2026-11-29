@@ -1,0 +1,143 @@
+version: v0.4
+node:
+  id: BellottiWongZeroCount.v2
+  family: BellottiWongZeroCount
+  version: v2
+  kind: paper
+  status: awaiting-verification
+project:
+  name: BellottiWongZeroCount.v2
+  description: Latest v2 Corollary1.3 with all4logarithmic branches, source-correct signed closed
+    zero-count envelope and actual arbitrary-C1 weighted zero-sum consumers, including a strict finite-band
+    matched Rosser improvement.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: corollary_1_3
+  declaration: BellottiWongZeroCount.v2.corollary_1_3
+  challenge: BellottiWongZeroCount.v2.challenge_corollary_1_3
+  imports: []
+  imports_status: none
+  justifications:
+  - id: published-source
+    kind: literature
+    source: BW2025v2
+    locator: Corollary1.3, PDFp3, arXiv2412.15470v2
+    note: Original statement/domain/constants independently read. This is an explicit published input,
+      not a locally proved source theorem or verified execution premise.
+  designated: published-source
+- id: signed_envelope
+  declaration: BellottiWongZeroCount.v2.signed_envelope
+  challenge: BellottiWongZeroCount.v2.challenge_signed_envelope
+  imports: &id001
+  - node: ZeroCount.v1
+    conclusion: rvm_error_bound
+  - node: BellottiWongZeroCount.v1
+    conclusion: bound_first
+  - node: BellottiWongZeroCount.v1
+    conclusion: bound_second
+  - node: BellottiWongZeroCount.v2
+    conclusion: corollary_1_3
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.bw_signed_envelope in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: corollary_strict_gain
+  declaration: BellottiWongZeroCount.v2.corollary_strict_gain
+  challenge: BellottiWongZeroCount.v2.challenge_corollary_strict_gain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.bw_corollary_strict_gain in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: weighted_zero
+  declaration: BellottiWongZeroCount.v2.weighted_zero
+  challenge: BellottiWongZeroCount.v2.challenge_weighted_zero
+  imports: *id001
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.bw_weighted_zero in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: weighted_budget_gain
+  declaration: BellottiWongZeroCount.v2.weighted_budget_gain
+  challenge: BellottiWongZeroCount.v2.challenge_weighted_budget_gain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.bw_weighted_budget_gain in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: weighted_improves
+  declaration: BellottiWongZeroCount.v2.weighted_improves
+  challenge: BellottiWongZeroCount.v2.challenge_weighted_improves
+  imports:
+  - node: BellottiWongZeroCount.v2
+    conclusion: weighted_zero
+  - node: BellottiWongZeroCount.v2
+    conclusion: weighted_budget_gain
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.bw_weighted_improves in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+sources:
+- id: BW2025v2
+  title: Improved estimates for the argument and zero-counting function of the Riemann zeta-function
+  authors:
+  - Chiara Bellotti
+  - Peng-Jie Wong
+  type: paper
+  relationship: formalizes
+  url: https://arxiv.org/pdf/2412.15470v2
+  note: Exact Corollary1.3 PDFp3, all four branches. Center omits7/8; closed multiplicity count.
+    Actual latest source SHA9299073e0fbb836ca744790e5ac2c03a496df3194409aaa87832ba6161ead3b5. Only
+    corollary_1_3 is a literal published source statement; all other conclusions are original proved
+    transfers/comparisons.
+- id: RHFrontier20261128
+  title: Signed prime-power PNT and latest-source zero/primitive frontier
+  authors:
+  - OpenAI (Codex)
+  type: original-proof
+  relationship: other
+  note: Original conditional derivations in Solutions/RHFrontier.v1/pnt. Exact current source-associated
+    development proofs and axiom audits are separate from official Comparator acceptance. Frozen
+    experimental results and baseline source-audit scope are unchanged.
+limitations:
+- Published Corollary1.3 and old Rosser/Theorem1.1 numerical bounds remain explicit literature-backed
+  source inputs; no analytic or numerical derivation of the paper constants is claimed.
+- No RH is needed or added. The signed center uses literal7/8; weighted sums count a<Im rho<=b with
+  actual meromorphic-order multiplicity.
+- Weights may oscillate; the derivative is continuous and endpoint weights satisfy the stated sign
+  guards. The strict weighted gain requires positive final weight and20<=log b<=25.
+- This is ordinary kernel mathematics, not source-first PV.
+- Official Comparator receipt is pending. Development source/type/axiom acceptance and published-source
+  hypotheses are disclosed separately.

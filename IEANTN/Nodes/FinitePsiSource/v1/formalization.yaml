@@ -1,0 +1,71 @@
+version: v0.4
+project:
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+  name: FinitePsiSource.v1
+  description: Actual unsigned-C endpoint checker proves the unconditional all-real .8033 sqrt(x)
+    Chebyshev psi bound on101..12000, then feeds a directional theta bound.
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI (Codex)
+node:
+  id: FinitePsiSource.v1
+  family: FinitePsiSource
+  version: v1
+  kind: computation
+  status: awaiting-verification
+conclusions:
+- id: psi_08033
+  declaration: FinitePsiSource.v1.psi_08033
+  challenge: FinitePsiSource.v1.challenge_psi_08033
+  imports: []
+  imports_status: none
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/FinitePsiSource.v1/Solution.lean
+      via CanonicalFiniteFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+- id: theta_upper_08033
+  declaration: FinitePsiSource.v1.theta_upper_08033
+  challenge: FinitePsiSource.v1.challenge_theta_upper_08033
+  imports:
+  - node: FinitePsiSource.v1
+    conclusion: psi_08033
+  imports_status: identified
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/FinitePsiSource.v1/Solution.lean
+      via CanonicalFiniteFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+sources:
+- id: frontier-original-finite-psi
+  title: Finite endpoint Chebyshev source program and proof
+  authors:
+  - IEANTN RH frontier research team
+  type: original-proof
+  relationship: independently-proves
+  note: Solutions/RHFrontier.v1/pv/finite_psi_endpoints.c; pv/lean/FinitePsiSourceFinal.lean and exact14-term
+    logarithm/prime-power/cell proofs. No RH or external analytic hypothesis.
+limitations:
+- The bound is finite and does not assert .8033 on the infinite ray.
+- PV is source-first; kernel-only matched control and physical C observations are separately labeled.
+- Pinned compiler/unsigned-C model/ABI/stdio/OS/hardware applicability is trusted; no official Comparator
+  receipt.

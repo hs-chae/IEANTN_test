@@ -1,0 +1,137 @@
+version: v0.4
+node:
+  id: GMPrimitiveLatest.v1
+  family: GMPrimitiveLatest
+  version: v1
+  kind: paper
+  status: awaiting-verification
+project:
+  name: GMPrimitiveLatest.v1
+  description: Exact latest GMv5 rational-field primitive source, finite-Mangoldt/integral identification,
+    conservative oldv4 recovery, actual psi finite-difference transport and strict fixed-algorithm
+    improvement.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+conclusions:
+- id: primitive_bound
+  declaration: GMPrimitiveLatest.v1.primitive_bound
+  challenge: GMPrimitiveLatest.v1.challenge_primitive_bound
+  imports: []
+  imports_status: none
+  justifications:
+  - id: published-source
+    kind: literature
+    source: GM2015v5
+    locator: Theorem1.1, Q special case, PDFp3, arXiv1312.4465v5
+    note: Original statement/domain/constants independently read. This is an explicit published input,
+      not a locally proved source theorem or verified execution premise.
+  designated: published-source
+- id: primitive_identity
+  declaration: GMPrimitiveLatest.v1.primitive_identity
+  challenge: GMPrimitiveLatest.v1.challenge_primitive_identity
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.gm_primitive_identity in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: recovers_v4
+  declaration: GMPrimitiveLatest.v1.recovers_v4
+  challenge: GMPrimitiveLatest.v1.challenge_recovers_v4
+  imports:
+  - node: GMPrimitiveLatest.v1
+    conclusion: primitive_bound
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.gm_recovers_v4 in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: psi_upper
+  declaration: GMPrimitiveLatest.v1.psi_upper
+  challenge: GMPrimitiveLatest.v1.challenge_psi_upper
+  imports:
+  - node: GMPrimitiveLatest.v1
+    conclusion: primitive_bound
+  - node: RH.v1
+    conclusion: hypothesis
+  imports_status: identified
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.gm_psi_upper in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: primitive_gain
+  declaration: GMPrimitiveLatest.v1.primitive_gain
+  challenge: GMPrimitiveLatest.v1.challenge_primitive_gain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.gm_primitive_gain in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+- id: psi_transport_gain
+  declaration: GMPrimitiveLatest.v1.psi_transport_gain
+  challenge: GMPrimitiveLatest.v1.challenge_psi_transport_gain
+  imports: []
+  imports_status: none
+  justifications:
+  - id: development-source-proof
+    kind: lean-noncompliant
+    note: Actual typed proof RHFrontier.NetworkPNT.gm_psi_transport_gain in Solutions/RHFrontier.v1/pnt/PNTNetworkSolutions.lean,
+      current development compile and exact Std3 root audit passed. Full fresh closure replay is
+      recorded separately. Official Comparator acceptance remains pending; no receipt fabricated.
+  designated: development-source-proof
+sources:
+- id: GM2015v5
+  title: Explicit smoothed prime ideals theorems under GRH
+  authors:
+  - Loic Grenie
+  - Giuseppe Molteni
+  type: paper
+  relationship: formalizes
+  url: https://arxiv.org/pdf/1312.4465v5
+  note: Theorem1.1, rational-field special case, PDFp3; source date17Sep2015; actual PDF SHA1ad0682b0569638911411f998ab3f87d1b2ca378d4e177c3386463ec7a49afe7.
+    primitive_bound alone is the literal published input. Other conclusions are original kernel derivations.
+    The source states its Q-specialization separately; do not substitute the generic K!=Q expression.
+- id: RHFrontier20261128
+  title: Signed prime-power PNT and latest-source zero/primitive frontier
+  authors:
+  - OpenAI (Codex)
+  type: original-proof
+  relationship: other
+  note: Original conditional derivations in Solutions/RHFrontier.v1/pnt. Exact current source-associated
+    development proofs and axiom audits are separate from official Comparator acceptance. Frozen
+    experimental results and baseline source-audit scope are unchanged.
+limitations:
+- The published latest GM source is a named proposition, not a new axiom or a replay of the external
+  analytic/computational proof.
+- The Q-specialization uses ordinary Riemann Hypothesis. Actual psi_upper separately consumes that
+  same RH hypothesis; no QRH/GRH substitution.
+- The original v4 source and downstream consumers remain unchanged. The newest bound conservatively
+  recovers the old provider.
+- Source-derived fixed-height numerical budget comparison is not itself source-first C program verification
+  or an optimality claim.
+- Official Comparator receipt is pending. Development source/type/axiom acceptance and published-source
+  hypotheses are disclosed separately.

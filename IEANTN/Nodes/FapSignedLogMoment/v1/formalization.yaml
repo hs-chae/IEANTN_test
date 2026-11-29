@@ -1,0 +1,56 @@
+version: v0.4
+project:
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+  name: FapSignedLogMoment.v1
+  description: Source-first C signed moments and continuous quartic analysis yield a stronger signed
+    logarithmic moment for the unchanged Fap window.
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N05
+  - 11M26
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI (Codex)
+node:
+  id: FapSignedLogMoment.v1
+  family: FapSignedLogMoment
+  version: v1
+  kind: computation
+  status: awaiting-verification
+conclusions:
+- id: signed_log_cap
+  declaration: FapSignedLogMoment.v1.signed_log_cap
+  challenge: FapSignedLogMoment.v1.challenge_signed_log_cap
+  imports: []
+  imports_status: none
+  justifications:
+  - id: local-kernel-source-proof
+    kind: lean-noncompliant
+    note: Complete exact canonical Lean proof and Std3 axiom audit are supplied in Solutions/FapSignedLogMoment.v1/Solution.lean
+      via CanonicalFiniteFrontier. New graph inputs are genuinely consumed. Local source-associated
+      builds and source-cold replay evidence are distinguished. The official Comparator/repository-identity
+      verification has not supplied an approval receipt; no receipt is fabricated.
+  designated: local-kernel-source-proof
+sources:
+- id: frontier-original-moment-proof
+  title: Actual C Fap signed-moment program and quartic integral proof
+  authors:
+  - IEANTN RH frontier research team
+  type: original-proof
+  relationship: independently-proves
+  note: Solutions/RHFrontier.v1/pv/fap_signed_moments.c and integration/FapTaylorSignedLog.lean; original
+    fixed input is FapFourierNorm.v2.Tables. No unproved numerical premise.
+limitations:
+- Fixed original input and supported unsigned-C fragment only; successful compiler/ABI/stdio/OS/hardware
+  contracts remain trusted.
+- Source-associated component evidence and a complete source-cold replay are recorded separately.
+  No official Comparator receipt.

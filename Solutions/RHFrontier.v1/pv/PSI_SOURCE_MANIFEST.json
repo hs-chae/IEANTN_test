@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "scope": "COMPLETE_FIXED_INPUT_SOURCE_PSI_08033_N12000_WITH_MATCHED_KERNEL_CONTROL",
+  "theorem": "RHFrontier.FinitePsiEndpointPV.source_first_psi_08033",
+  "control": "RHFrontier.FinitePsiPV.KernelControl.kernel_only_psi_08033",
+  "interval": [
+    101,
+    12000
+  ],
+  "coefficient": [
+    8033,
+    10000
+  ],
+  "C_source": "Solutions/RHFrontier.v1/pv/finite_psi_endpoints.c",
+  "C_source_sha256": "aaad77bdcd7ffc22460f84e1345f8aa21caa2e285c4169919ad7f0bb14ea1bcf",
+  "module_order": [
+    "GoldbachDirect.Syntax",
+    "GoldbachDirect.Correspondence.Lexical",
+    "GoldbachDirect.SourceCheck",
+    "GoldbachDirect.Correspondence.Expressions",
+    "GoldbachDirect.Correspondence.Statements",
+    "GoldbachDirect.Correspondence.StatementsProofs",
+    "GoldbachDirect.Correspondence.Preprocessing",
+    "GoldbachDirect.Correspondence.Specification",
+    "FinitePsiEndpointAST",
+    "FinitePsiEndpointSource",
+    "FinitePsiEndpointExecution",
+    "FinitePsiEndpointNumerics",
+    "FinitePsiModel",
+    "FinitePsiCheckModel",
+    "FinitePsiCheckSound",
+    "FinitePsiCheckedCells",
+    "FinitePsiBudgets",
+    "PrimePowerBaseCorrect",
+    "FinitePsiPrefixBounds",
+    "FinitePsiCells",
+    "FinitePsiConsumer",
+    "FinitePsiEndpointCells",
+    "FinitePsiArithmetic",
+    "FiniteLogBounds",
+    "ScalarHost",
+    "FinitePsiSourceFinal",
+    "FinitePsiKernelControl",
+    "FinitePsiTrustAudit"
+  ],
+  "modules": [
+    {
+      "module": "GoldbachDirect.Syntax",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Syntax.lean",
+      "sha256": "cedf8c83f3e0701ec3ca39c205ba0a5d8bc731fc63395193cbf8d26520bf38e7",
+      "imports": [
+        "Mathlib.Data.List.Defs"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Lexical",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Lexical.lean",
+      "sha256": "96b059cbc8cd3c0d2d08b2955727ab1db5470e053d890b37b34dd65f636a4677",
+      "imports": [
+        "Mathlib.Data.List.Basic"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.SourceCheck",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/SourceCheck.lean",
+      "sha256": "4cf9208ac9d9e6629819cd35e0e47282094a190ac312f7cc22e6c4b646306745",
+      "imports": [
+        "GoldbachDirect.Syntax",
+        "GoldbachDirect.Correspondence.Lexical",
+        "Mathlib.Tactic.Basic"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Expressions",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Expressions.lean",
+      "sha256": "02d7d08cf8876ec985bba5fd4a942a17e3c18946fb0ee43f2ead96d78f83ceca",
+      "imports": [
+        "GoldbachDirect.SourceCheck"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Statements",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Statements.lean",
+      "sha256": "0b0b7429878e6866789305d91771389c48a0d543ead8c6222bc97e66d87d09ae",
+      "imports": [
+        "GoldbachDirect.Correspondence.Expressions"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.StatementsProofs",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/StatementsProofs.lean",
+      "sha256": "251b5acc37e1880c15fb8cd9ac94f2e5e07ace85294e3aca0f847c89b5c0fb4d",
+      "imports": [
+        "GoldbachDirect.Correspondence.Statements"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Preprocessing",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Preprocessing.lean",
+      "sha256": "cff0ae176c02b4e24e1714edcd83f714991d62ad0811f6378dfddda9ccd5ead1",
+      "imports": [
+        "Mathlib.Data.List.Basic",
+        "Mathlib.Tactic.Basic"
+      ]
+    },
+    {
+      "module": "GoldbachDirect.Correspondence.Specification",
+      "source": "Solutions/RH080Study.v1/pv/lean/GoldbachDirect/Correspondence/Specification.lean",
+      "sha256": "d9cc12573d198553819d4cad3a5ce68ae4e34d0f19a96b0e3cd57e8fa769f74b",
+      "imports": [
+        "GoldbachDirect.Correspondence.StatementsProofs",
+        "GoldbachDirect.Correspondence.Preprocessing"
+      ]
+    },
+    {
+      "module": "FinitePsiEndpointAST",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiEndpointAST.lean",
+      "sha256": "7d6a71b66394b5fb43d65b17be8b6e5a372f8dd63570fa7e5249e9f03aa3ba77",
+      "imports": [
+        "GoldbachDirect.Correspondence.Specification"
+      ]
+    },
+    {
+      "module": "FinitePsiEndpointSource",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiEndpointSource.lean",
+      "sha256": "b84f7dc4b5c350e55a3bc4843628e29517ce229398fc5e09e98224e95f1706ee",
+      "imports": [
+        "FinitePsiEndpointAST"
+      ]
+    },
+    {
+      "module": "FinitePsiEndpointExecution",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiEndpointExecution.lean",
+      "sha256": "4f577dc9c37ad7743a7f65f276788f5778ae71fa23619077c7e19efe10792834",
+      "imports": [
+        "FinitePsiEndpointAST",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "FinitePsiEndpointNumerics",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiEndpointNumerics.lean",
+      "sha256": "8b4b3a6e8abb0a0072c35b6bb190899508c20cfb53e4fe9f31bd447d0e565f31",
+      "imports": [
+        "FinitePsiEndpointExecution"
+      ]
+    },
+    {
+      "module": "FinitePsiModel",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiModel.lean",
+      "sha256": "a5c154c96a6f947d1b5bd8379415bc1bc86efa731eb4aaf0286a92376eb48045",
+      "imports": [
+        "Mathlib"
+      ]
+    },
+    {
+      "module": "FinitePsiCheckModel",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiCheckModel.lean",
+      "sha256": "9584782c73b4e22ba47f995c46695869c168af170c82846b0bef8db8b2e293ea",
+      "imports": [
+        "FinitePsiModel"
+      ]
+    },
+    {
+      "module": "FinitePsiCheckSound",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiCheckSound.lean",
+      "sha256": "f0a3a1f662cec747e3afdb05a518b224514c2825a55376608b2565b0f8a054c5",
+      "imports": [
+        "FinitePsiCheckModel"
+      ]
+    },
+    {
+      "module": "FinitePsiCheckedCells",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiCheckedCells.lean",
+      "sha256": "f9fa39e9191713adfcc2e49db850c70cebc2e2afd0e483dcbea53ffeffc26a5b",
+      "imports": [
+        "FinitePsiCheckModel"
+      ]
+    },
+    {
+      "module": "FinitePsiBudgets",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiBudgets.lean",
+      "sha256": "2f38a3def274f4c7490b8371580f3fbf97aa6e0a2dcb351fe9fb7d216f2eca8b",
+      "imports": [
+        "FinitePsiCheckSound",
+        "FinitePsiCheckedCells"
+      ]
+    },
+    {
+      "module": "PrimePowerBaseCorrect",
+      "source": "Solutions/RHFrontier.v1/pnt/PrimePowerBaseCorrect.lean",
+      "sha256": "1a89ffce5a086731abe6ceeb7c2a85791436b4994028d6bff44c0cc40fc4e488",
+      "imports": [
+        "FinitePsiModel",
+        "Mathlib.NumberTheory.Chebyshev",
+        "Mathlib.Data.Nat.Factorization.PrimePow"
+      ]
+    },
+    {
+      "module": "FinitePsiPrefixBounds",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiPrefixBounds.lean",
+      "sha256": "6ce7ed0d09f28d16ba758837652206eafd4574273114349ad8b4e60edd68ff32",
+      "imports": [
+        "PrimePowerBaseCorrect",
+        "FinitePsiCheckModel",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "FinitePsiCells",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiCells.lean",
+      "sha256": "b5fd4cb797893a961f2ba5952fedfaab2f507d75a08997ef934917c83ec990e1",
+      "imports": [
+        "Mathlib.NumberTheory.Chebyshev",
+        "Mathlib.Tactic"
+      ]
+    },
+    {
+      "module": "FinitePsiConsumer",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiConsumer.lean",
+      "sha256": "fe9415a278c7bbd79f32e1d45ca0215f31b4dc1be9043292fdaad0e11ecd8d0b",
+      "imports": [
+        "FinitePsiCells"
+      ]
+    },
+    {
+      "module": "FinitePsiEndpointCells",
+      "source": "Solutions/RHFrontier.v1/pnt/FinitePsiEndpointCells.lean",
+      "sha256": "d787d01773a0da82af7f420219d0e30fa304aa9fbefded8e6a19085e307b0841",
+      "imports": [
+        "FinitePsiConsumer"
+      ]
+    },
+    {
+      "module": "FinitePsiArithmetic",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiArithmetic.lean",
+      "sha256": "b6dbba38f3fe558b3801945a6d75e64a1327302ac06ef9443aff4179c014b6da",
+      "imports": [
+        "FinitePsiModel"
+      ]
+    },
+    {
+      "module": "FiniteLogBounds",
+      "source": "Solutions/RHFrontier.v1/integration/FiniteLogBounds.lean",
+      "sha256": "2f88a6babbece8a9197bd50f2137cf8c4e13124d6b35b74e0a5750dd659d00a4",
+      "imports": [
+        "FinitePsiArithmetic"
+      ]
+    },
+    {
+      "module": "ScalarHost",
+      "source": "Solutions/RH080Next.v1/pv/lean/ScalarHost.lean",
+      "sha256": "c5faab9bd4b2ee126618f93c16738c848f8c8e5702a49c04db63bfc15649fee8",
+      "imports": [
+        "GoldbachDirect.Syntax"
+      ]
+    },
+    {
+      "module": "FinitePsiSourceFinal",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiSourceFinal.lean",
+      "sha256": "ed1a46ee112f6a63b79b494f9e0aae50ef22ed59ece0f79d208905586e219ee1",
+      "imports": [
+        "FinitePsiEndpointSource",
+        "FinitePsiEndpointNumerics",
+        "FinitePsiBudgets",
+        "FinitePsiPrefixBounds",
+        "FinitePsiEndpointCells",
+        "FiniteLogBounds",
+        "ScalarHost"
+      ]
+    },
+    {
+      "module": "FinitePsiKernelControl",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiKernelControl.lean",
+      "sha256": "651d6a70516de9946af850a1d00f27cc16047e001ec1098630695f30998b4e5d",
+      "imports": [
+        "FinitePsiBudgets",
+        "FinitePsiPrefixBounds",
+        "FinitePsiEndpointCells",
+        "FiniteLogBounds"
+      ]
+    },
+    {
+      "module": "FinitePsiTrustAudit",
+      "source": "Solutions/RHFrontier.v1/pv/lean/FinitePsiTrustAudit.lean",
+      "sha256": "a3c45649e91f202af2757bccf666be5a80bfdd4737ed85c358a5a2689580a519",
+      "imports": [
+        "FinitePsiSourceFinal",
+        "FinitePsiKernelControl",
+        "Lean"
+      ]
+    }
+  ],
+  "unverified_execution_axioms_permitted": false,
+  "native_mutation_tests_imported": false
+}
