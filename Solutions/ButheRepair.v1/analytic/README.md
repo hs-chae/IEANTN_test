@@ -33,12 +33,16 @@ Its finite contracts use coefficients 1.79 on [2657,3000), 1.82 on [3000,3200),
 large enough. This removes Table 1 and equation (6.2) from this selected bridge.
 The bridge does not prove the RH tail of the full Lee–Nosal theorem.
 
-The Axler conclusion improves the onset of the selected analytic transfer from
-34,485,879,392 to 22,560,200,000. It does not improve or reprove the full published
-Theorem 1 onset 19,035,709,163: that theorem additionally needs its lower finite
-bridge and its analytic tail. The onset reduction is about 34.6%; the length of
-the remaining direct-check window starting at 19,035,709,163 falls by about 77.2%.
-These are different quantities.
+The Axler conclusion proves the selected conditional analytic transfer from
+22,560,200,000. The actual published proof (p. 6, equation (2.3)) already uses
+its stronger estimate from 29,946,085,320, then checks primes in the lower window
+[19,035,709,163, 29,946,085,320). Thus the new analytic threshold is 24.66394%
+lower and the potential remaining lower window is 67.69597% shorter, with exact
+reduction 7385885320/10910376157. These are interval-length comparisons, not
+measured runtime or prime-check workload savings. The separate 1.95-based step
+at 34,485,879,392 is a weaker comparison baseline. Our richer signed psi/Table 1
+inputs remain explicit; this does not improve or reprove the complete published
+Theorem 1 onset, its lower finite bridge, or its analytic tail.
 
 ## Exact packed numerical provider
 

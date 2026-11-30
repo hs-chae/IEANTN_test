@@ -1,0 +1,78 @@
+{
+  "status": "PASS_USED_BKLNW_JOURNAL_ARXIV_NODE_SOURCE_CONTRACT_COMPARISON",
+  "scope": "Exactly the one current BKLNW.v5.corollary_11_2_k2 declaration; not a full-paper or whole-network audit.",
+  "reviewer": "/root/buthe_finite_pv",
+  "repository_commit": "76ef4b1022b679e62d5add78fbba954a38c36637",
+  "identity": {
+    "file": "IEANTN/Nodes/BKLNW/v5/Conclusions.lean",
+    "decl_line": "12",
+    "lean_name": "BKLNW.v5.corollary_11_2_k2"
+  },
+  "current_lean_source_sha256": "e311353010e3428d0314cacea38ef576233b37582c674403c6dcff957371b601",
+  "actual_lean_declaration": "def corollary_11_2_k2 : Prop := ∀ x : ℝ, 2 ≤ x →\n  |Chebyshev.theta x-x| < (793/200 : ℝ)*x/Real.log x^2",
+  "blueprint_correspondence": {
+    "standalone_label": "No standalone Blueprint/TeX or docs/nodes/BKLNW-v5.md exists in this checkout.",
+    "node_specification": "IEANTN/Nodes/BKLNW/v5/formalization.yaml: conclusions[0], declaration BKLNW.v5.corollary_11_2_k2; source DOI and arXivv2 locator.",
+    "node_specification_sha256": "51e68f3a4a590485f318b4f45458b43e44421992c9697b1fd5fd220c8a3d4d94",
+    "checked_boundary": "Actual declaration/docstring, complete15-line Conclusions module, complete formalization.yaml source-owned node metadata, docs/ and GRAPH.md references; GRAPH.md only has prior v1/v2 nodes, not a substitute claim for newv5."
+  },
+  "recoverable_primary_claim": {
+    "formula": "For x ≥ X₀: |ϑ(x) − x| < M_k · x / (log x)^k.",
+    "selected_row": {
+      "k": 2,
+      "M_k": "3.965",
+      "X_0": 2
+    },
+    "instantiation": "For every real x ≥ 2: |θ(x) − x| < 3.965 · x / (log x)^2.",
+    "theta_normalization": "θ(x) = sum of log p over primes p ≤ x; stated on journal p2281 and arXiv p1; Chebyshev.theta is the same floor-based prime sum on x≥2.",
+    "inequality": "strict < in source and Lean",
+    "domain": "all real x≥2; no RH premise or additional hypothesis in the Corollary11.2 statement"
+  },
+  "journal": {
+    "url": "https://www.ams.org/journals/mcom/2021-90-331/S0025-5718-2021-03643-1/S0025-5718-2021-03643-1.pdf",
+    "actual_final_url": "https://www.ams.org/journals/mcom/2021-90-331/S0025-5718-2021-03643-1/S0025-5718-2021-03643-1.pdf",
+    "http_status": 200,
+    "sha256": "8a48485da16c51b675ba1830974df2a7d1d68d895d7e805367048cf9add4f97f",
+    "bytes": 496815,
+    "pages": 35,
+    "publication_header": "Mathematics of Computation, Volume90 Number331 September2021, pp2281–2315; DOI10.1090/mcom/3643; electronically published June15,2021.",
+    "exact_locator": "Printed p2297, PDF page17, Corollary11.2, equation(3.39), first table fourth data column k2/M3.965/X0=2.",
+    "statement_extracted_to": "journal-corollary-page.txt",
+    "distribution": "Pinned local research copy; institutional license footer says restrictions may apply to redistribution. Do not include full journal PDF in the public focused bundle."
+  },
+  "arxiv": {
+    "url": "https://arxiv.org/pdf/2002.11068v2",
+    "sha256": "4260869785b9c77294519851a520429a2870aaa513813585e67b985a59b76bb8",
+    "bytes": 431861,
+    "pages": 33,
+    "exact_locator": "PDF p16, Corollary11.2,(3.39), first table fourth data column k2/M3.965/X0=2.",
+    "version_header": "arXiv:2002.11068v2 [math.NT] 27Jan2021.",
+    "statement_extracted_to": "arxiv-corollary-page.txt"
+  },
+  "comparison": {
+    "formula": "identical absolute theta error, x numerator and logarithm power",
+    "constants": "k=2, M=3.965, X0=2 in both primary versions; 3.965=793/200 exactly",
+    "quantifiers_and_endpoints": "x real, x≥2 inclusive, strict absolute-error inequality; aligned",
+    "normalization": "same Chebyshev θ=sum_{prime p≤x}log p; glyphϑ in corollary is its theta notation",
+    "current_node_verdict": "external_verified for the exact used original mathematical statement; no Lean/node edit required",
+    "full_version_identity_claimed": false
+  },
+  "unavailable_or_unproved_obligations": [
+    "The source-to-source comparison covers only the selected original claim and its definition, not byteidentity or every result in the35-page journal.",
+    "No source-first re-verification of BKLNW analytic/numerical computations is established by reading the journal. This remains the named original literature premise."
+  ],
+  "fetch_failure_distinction": {
+    "web_route": "web tool returned403 for officialPDF and issue page; direct officialPDF fetch succeeded200. This is a route failure, not sourceabsence.",
+    "publisher_home_and_DOI_routes": "Both returned403; preserved HTTPerrorbody hashes inFETCH_RECEIPTS.json.",
+    "xml_candidate": "Returned200 text/html, notXML and not a usable full Corollary extraction; do not label it a pinnedXMLarticle."
+  },
+  "primary_fetch_receipt_sha256": "fa42b6cae00b34d94d95f18e5351bf7821aefc292a2921f90560c0b51f0e0353",
+  "review_does_not_change_proof_sources": true,
+  "independent_source_pass": {
+    "status": "PASS_INDEPENDENT_SCOPED_READBACK",
+    "reviewer": "buthe_analytic",
+    "public_receipt_file": "INDEPENDENT_READBACK.json",
+    "public_receipt_sha256": "c44668e20accae3eaafed9aeaaf29746f02fa54562036c884eaf646d83272b83",
+    "no_mathematical_mismatch_found": true
+  }
+}
