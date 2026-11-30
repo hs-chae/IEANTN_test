@@ -4,7 +4,7 @@ node:
   family: ButheIntegerInput
   version: v1
   kind: paper
-  status: awaiting-solution
+  status: active
 project:
   name: ButheIntegerInput.v1
   description: Integer restriction of the published theta bound, separated from the false all-real version.
@@ -30,15 +30,27 @@ conclusions:
   - id: integer-restriction-literature
     kind: literature
     source: buthe2018-theorem2
-    note: 'Integer restriction of printed Theorem2 equation(1.6). NOT a newly verified numerical theorem: historical
-      finite computation remains an explicit premise. Printed all-real claim is formally refuted at1426.5; correct
-      real interpolation has a+1 allowance. Source-side defect does not independently prove the integer fragment.'
+    note: 'Integer restriction of printed Theorem2 equation(1.6). NOT a newly verified numerical theorem:
+      historical finite computation remains an explicit premise. Printed all-real claim is formally refuted
+      at1426.5; correct real interpolation has a+1 allowance. Source-side defect does not independently
+      prove the integer fragment.'
   - id: unverified-integer-fragment
     kind: none-yet
-    note: The restriction to every integer1423<=n<=1e19 has no independent proof or verified numerical provider
-      here. The printed all-real source statement is false. Its literature assertion remains recorded as an alternative,
-      but does not discharge this pending input.
-  designated: unverified-integer-fragment
+    note: The restriction to every integer1423<=n<=1e19 has no independent proof or verified numerical
+      provider here. The printed all-real source statement is false. Its literature assertion remains
+      recorded as an alternative, but does not discharge this pending input.
+  - id: repaired-source-first-bridge
+    kind: bridged
+    from:
+    - ButheRepair.v1.global_upper_195
+    - ButheRepair.v1.optimum_bracket
+    bridge: IEANTN/Bridges/ButheRepair/ToIntegerInput.lean
+    note: Proved bridge preserves the original integer statement, including1423..1426 by their common
+      theta prefix and the proved optimum bracket; the corrected all-real provider handles n>=1427. Actual
+      providers are composed in Solutions/ButheRepair.v1/integration/IntegerActual.lean. Both proofs compiled
+      and audited; the corrected global provider retains its listed psi/table inputs. Original unverified
+      alternatives remain historical.
+  designated: repaired-source-first-bridge
 sources:
 - id: buthe2018-theorem2
   title: An analytic method for bounding psi(x)
@@ -47,12 +59,14 @@ sources:
   type: paper
   relationship: adapts
   url: https://www.ams.org/journals/mcom/2018-87-312/S0025-5718-2017-03264-6/S0025-5718-2017-03264-6.pdf#page=2
-  note: Math.Comp.87(2018),1991–2009,Theorem2 equation(1.6), printed1992/PDF2; theta defined by equation(1.4) as
-    sum over p<=x. Published PDF SHA2561f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189. This node
-    restricts x to integers.
+  note: Math.Comp.87(2018),1991–2009,Theorem2 equation(1.6), printed1992/PDF2; theta defined by equation(1.4)
+    as sum over p<=x. Published PDF SHA2561f9550ddc62fd86507d532836513b653b50f438acc554e0f27197ad269c4c189.
+    This node restricts x to integers.
 limitations:
-- Literature/computation-backed input; no new full integer-case verification or source-first PV of historical code.
-- The all-real antecedent is false; do not restore it or erase the counterexample.
-- Integer premise supplies a real bound with+1 slack consumed by repaired population proofs.
-- 'The designated input is pending, not source-accepted: the preserved paper assertion alone does not establish
-  the restricted fragment after its all-real theorem failed.'
+- The designated bridge is now proved from the corrected global real bound and source-verified coefficient
+  bracket; previous pending/literature alternatives record the baseline history.
+- The original all-real antecedent is false and remains excluded; this proof does not restore it.
+- The bridge inherits only the corrected provider's explicit high-range numerical literature roots; source-first
+  re-verification of those original tables remains open.
+- Existing downstream conclusions and their original mathematical statements/outcomes are unchanged; declared
+  fanout alone is not a new replay of every descendant.

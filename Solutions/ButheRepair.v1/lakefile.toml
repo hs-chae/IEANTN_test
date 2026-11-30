@@ -1,0 +1,86 @@
+# Focused registration of the frozen final source-map application modules.
+# Build evidence: reproduction/reproduce_all_v2.py, not an unrecorded Lake run.
+name = "ButheRepair"
+version = "0.1.0"
+moreLeanArgs = ["-j1"]
+defaultTargets = ["Solution"]
+
+[[require]]
+name = "RHFrontier"
+path = "../RHFrontier.v1"
+
+# Packed sieve/count and the independent scalar grammar are reused directly.
+[[require]]
+name = "RamanujanSourcePV"
+path = "../RamanujanSourcePV.v1"
+
+[[lean_lib]]
+name = "Solution"
+srcDir = "."
+roots = ["Solution"]
+
+[[lean_lib]]
+name = "ButheRepairThetaSource"
+srcDir = "pv/lean"
+roots = ["ButheThetaAST", "ButheThetaConsumer", "ButheThetaExecution", "ButheThetaMath", "ButheThetaModel", "ButheThetaPost", "ButheThetaPostVerified", "ButheThetaSigned", "ButheThetaSignedSourceAPI", "ButheThetaSignedVerified", "ButheThetaSource", "ButheThetaSourceAPI", "ButheThetaTrace", "ButheThetaTraceAppend", "ButheThetaVerified"]
+
+[[lean_lib]]
+name = "ButheRepairThetaTraces"
+srcDir = "pv/generated/theta_trace"
+roots = ["ButheThetaChunk000", "ButheThetaChunk001", "ButheThetaChunk002", "ButheThetaChunk003", "ButheThetaChunk004", "ButheThetaChunk005", "ButheThetaChunk006", "ButheThetaChunk007", "ButheThetaChunk008", "ButheThetaChunk009", "ButheThetaChunk010", "ButheThetaChunk011", "ButheThetaChunk012", "ButheThetaChunk013", "ButheThetaChunk014", "ButheThetaChunk015", "ButheThetaChunk016", "ButheThetaChunk017", "ButheThetaChunk018", "ButheThetaChunk019", "ButheThetaChunk020", "ButheThetaChunk021", "ButheThetaChunk022", "ButheThetaChunk023", "ButheThetaChunk024", "ButheThetaChunk025", "ButheThetaChunk026", "ButheThetaChunk027", "ButheThetaChunk028", "ButheThetaChunk029", "ButheThetaChunk030", "ButheThetaChunk031", "ButheThetaChunk032", "ButheThetaChunk033", "ButheThetaChunk034", "ButheThetaChunk035", "ButheThetaChunk036", "ButheThetaChunk037", "ButheThetaChunk038", "ButheThetaChunk039", "ButheThetaChunk040", "ButheThetaChunk041", "ButheThetaChunk042", "ButheThetaChunk043", "ButheThetaChunk044", "ButheThetaChunk045", "ButheThetaChunk046", "ButheThetaChunk047", "ButheThetaChunk048", "ButheThetaChunk049", "ButheThetaChunk050", "ButheThetaChunk051", "ButheThetaChunk052", "ButheThetaChunk053", "ButheThetaChunk054", "ButheThetaChunk055", "ButheThetaChunk056", "ButheThetaChunk057", "ButheThetaChunk058", "ButheThetaChunk059", "ButheThetaChunk060", "ButheThetaChunk061", "ButheThetaChunk062", "ButheThetaChunk063", "ButheThetaChunk064", "ButheThetaChunk065", "ButheThetaChunk066", "ButheThetaChunk067", "ButheThetaChunk068", "ButheThetaChunk069", "ButheThetaChunk070", "ButheThetaChunk071", "ButheThetaChunk072", "ButheThetaChunk073", "ButheThetaChunk074", "ButheThetaChunk075", "ButheThetaChunk076", "ButheThetaChunk077", "ButheThetaChunk078", "ButheThetaChunk079", "ButheThetaChunk080", "ButheThetaChunk081", "ButheThetaChunk082", "ButheThetaChunk083", "ButheThetaChunk084", "ButheThetaChunk085", "ButheThetaChunk086", "ButheThetaChunk087", "ButheThetaChunk088", "ButheThetaChunk089", "ButheThetaChunk090", "ButheThetaChunk091", "ButheThetaChunk092", "ButheThetaChunk093", "ButheThetaChunk094", "ButheThetaChunk095", "ButheThetaChunk096", "ButheThetaChunk097", "ButheThetaChunk098", "ButheThetaChunk099", "ButheThetaChunk100", "ButheThetaChunk101", "ButheThetaChunk102", "ButheThetaChunk103", "ButheThetaChunk104", "ButheThetaChunk105", "ButheThetaChunk106", "ButheThetaChunk107", "ButheThetaChunk108", "ButheThetaChunk109", "ButheThetaChunk110", "ButheThetaChunk111", "ButheThetaChunk112", "ButheThetaChunk113", "ButheThetaChunk114", "ButheThetaChunk115", "ButheThetaChunk116", "ButheThetaChunk117", "ButheThetaChunk118", "ButheThetaChunk119", "ButheThetaChunk120", "ButheThetaChunk121", "ButheThetaChunk122", "ButheThetaChunk123", "ButheThetaChunk124", "ButheThetaChunk125"]
+
+[[lean_lib]]
+name = "ButheRepairThetaPost"
+srcDir = "pv/generated/theta_post"
+roots = ["ButheThetaPostChunk0", "ButheThetaPostChunk1", "ButheThetaPostChunk2", "ButheThetaPostChunk3"]
+
+[[lean_lib]]
+name = "ButheRepairThetaSigned"
+srcDir = "pv/generated/theta_signed"
+roots = ["ButheThetaSignedChunk0", "ButheThetaSignedChunk1", "ButheThetaSignedChunk2", "ButheThetaSignedChunk3"]
+
+[[lean_lib]]
+name = "ButheRepairMoments"
+srcDir = "pv/moments/lean"
+roots = ["ButheMomentAST", "ButheMomentCorrect", "ButheMomentExecution", "ButheMomentFuel", "ButheMomentPrimeProof", "ButheMomentRelational", "ButheMomentSource", "ButheMomentSourceAPI"]
+
+[[lean_lib]]
+name = "ButheRepairLogs"
+srcDir = "pv/logs/lean"
+roots = ["ButheLogAST", "ButheLogAtanh", "ButheLogBinary", "ButheLogExecution", "ButheLogFuel", "ButheLogMath", "ButheLogRelational", "ButheLogSource", "ButheLogSourceAPI"]
+
+[[lean_lib]]
+name = "ButheRepairAnalytic"
+srcDir = "analytic"
+roots = ["ButheAnalyticTransfer", "ButheAxlerBridge", "ButheBooleanPrimeMath", "ButheHighRange", "ButheLeeBridge", "ButhePackedMomentDecode", "ButhePackedMomentMath", "ButhePackedMoments", "ButhePrimeLeft", "ButheTail196"]
+
+[[lean_lib]]
+name = "ButheRepairPackedGrid"
+srcDir = "analytic/packed-grid"
+roots = ["ButhePackedGrid000", "ButhePackedGrid001", "ButhePackedGrid002", "ButhePackedGrid003", "ButhePackedGrid004", "ButhePackedGrid005", "ButhePackedGrid006", "ButhePackedGrid007", "ButhePackedGrid008", "ButhePackedGrid009", "ButhePackedGrid010", "ButhePackedGrid011", "ButhePackedGrid012", "ButhePackedGrid013", "ButhePackedGrid014", "ButhePackedGrid015", "ButhePackedGrid016", "ButhePackedGrid017", "ButhePackedGrid018", "ButhePackedGrid019", "ButhePackedGrid020", "ButhePackedGrid021", "ButhePackedGrid022", "ButhePackedGrid023", "ButhePackedGrid024", "ButhePackedGrid025", "ButhePackedGrid026", "ButhePackedGrid027", "ButhePackedGrid028", "ButhePackedGrid029", "ButhePackedGrid030", "ButhePackedGrid031", "ButhePackedGrid032", "ButhePackedGrid033", "ButhePackedGrid034", "ButhePackedGrid035", "ButhePackedGrid036", "ButhePackedGrid037", "ButhePackedGrid038", "ButhePackedGrid039", "ButhePackedGrid040", "ButhePackedGrid041", "ButhePackedGrid042", "ButhePackedGrid043", "ButhePackedGrid044", "ButhePackedGrid045", "ButhePackedGrid046", "ButhePackedGrid047", "ButhePackedGrid048", "ButhePackedGrid049", "ButhePackedGrid050", "ButhePackedGrid051", "ButhePackedGrid052", "ButhePackedGrid053", "ButhePackedGrid054", "ButhePackedGrid055", "ButhePackedGrid056", "ButhePackedGrid057", "ButhePackedGrid058", "ButhePackedGrid059", "ButhePackedGrid060", "ButhePackedGrid061", "ButhePackedGrid062", "ButhePackedGrid063", "ButhePackedGrid064", "ButhePackedGrid065", "ButhePackedGrid066", "ButhePackedGrid067", "ButhePackedGrid068", "ButhePackedGrid069", "ButhePackedGrid070", "ButhePackedGrid071", "ButhePackedGrid072", "ButhePackedGrid073", "ButhePackedGrid074", "ButhePackedGrid075", "ButhePackedGrid076", "ButhePackedGrid077", "ButhePackedGrid078", "ButhePackedGrid079", "ButhePackedGrid080", "ButhePackedGrid081", "ButhePackedGrid082", "ButhePackedGrid083", "ButhePackedGrid084", "ButhePackedGrid085", "ButhePackedGrid086", "ButhePackedGrid087", "ButhePackedGrid088", "ButhePackedGrid089", "ButhePackedGrid090", "ButhePackedGrid091", "ButhePackedGrid092", "ButhePackedGrid093", "ButhePackedGrid094", "ButhePackedGrid095", "ButhePackedGrid096", "ButhePackedGrid097", "ButhePackedGrid098", "ButhePackedGrid099", "ButhePackedGrid100", "ButhePackedGrid101", "ButhePackedGrid102", "ButhePackedGrid103", "ButhePackedGrid104"]
+
+[[lean_lib]]
+name = "ButheRepairConsumers"
+srcDir = "consumers"
+roots = ["FanAbelTransfer", "FanAllRange", "FanBuchstabTransfer", "FanExactBudget", "FanFiniteActual", "FanFiniteArithmetic", "FanFiniteCheckerDefinitions", "FanFiniteCheckerSoundness", "FanFiniteOrderFreeSoundness", "FanIterationArithmetic", "FanPhiIteration", "FanPhiIterationBudget", "FanPhiReal", "FanPomeranceRepair", "FanPrimeCountCoverage", "FanPsiOnly", "FanPsiOnlyAudit", "FanScaledAbelTransfer", "FanSourceWords", "LichtmanPomeranceActual", "LichtmanPomeranceIntegralBudget", "LichtmanPomeranceRepair", "LichtmanPomeranceSigmaHalf"]
+
+[[lean_lib]]
+name = "ButheRepairFanNumerical"
+srcDir = "consumers/generated"
+roots = ["FanFiniteChunk000", "FanFiniteChunk001", "FanFiniteChunk002", "FanFiniteChunk003", "FanFiniteChunk004", "FanFiniteChunk005", "FanFiniteChunk006", "FanFiniteChunk007", "FanFiniteChunk008", "FanFiniteChunk009", "FanFiniteChunk010", "FanFiniteChunk011", "FanFiniteChunk012", "FanFiniteChunk013", "FanFiniteChunk014", "FanFiniteChunk015", "FanFiniteChunk016", "FanFiniteChunk017", "FanFiniteChunk018", "FanFiniteChunk019", "FanFiniteChunk020", "FanFiniteChunk021", "FanFiniteChunk022", "FanFiniteChunk023", "FanFiniteChunk024", "FanFiniteChunk025", "FanFiniteChunk026", "FanFiniteChunk027", "FanFiniteChunk028", "FanFiniteChunk029", "FanFiniteChunk030", "FanFiniteChunk031", "FanFiniteChunk032", "FanFiniteChunk033", "FanFiniteChunk034", "FanFiniteChunk035", "FanFiniteChunk036", "FanFiniteChunk037", "FanFiniteChunk038", "FanFiniteData", "FanFinitePartition", "FanFiniteRecords"]
+
+[[lean_lib]]
+name = "ButheRepairIntegration"
+srcDir = "integration"
+roots = ["AxlerPrimeInterval", "AxlerPrimeIntervalActual", "AxlerPrimeIntervalActualAudit", "CanonicalAudit", "FanCanonical", "FanPsiOnlyCanonical", "FinalAdaptersAudit", "IntegerActual", "LeeActual", "PsiOnlyAudit", "PsiOnlyTheta", "ThetaBlockChain", "ThetaBlockNumeric", "ThetaBlockSource", "ThetaCoefficientGeometry", "ThetaEventGeometry", "ThetaExactFinite", "ThetaFinite", "ThetaGlobal", "ThetaLogChord", "ThetaSignedTail"]
+
+[[lean_lib]]
+name = "ButheRepairThetaGrid"
+srcDir = "integration/theta-grid"
+roots = ["ButheThetaGrid000", "ButheThetaGrid001", "ButheThetaGrid002", "ButheThetaGrid003", "ButheThetaGrid004", "ButheThetaGrid005", "ButheThetaGrid006", "ButheThetaGrid007", "ButheThetaGrid008", "ButheThetaGrid009", "ButheThetaGrid010", "ButheThetaGrid011", "ButheThetaGrid012", "ButheThetaGrid013", "ButheThetaGrid014", "ButheThetaGrid015", "ButheThetaGrid016", "ButheThetaGrid017", "ButheThetaGrid018", "ButheThetaGrid019", "ButheThetaGrid020", "ButheThetaGrid021", "ButheThetaGrid022", "ButheThetaGrid023", "ButheThetaGrid024", "ButheThetaGrid025", "ButheThetaGrid026", "ButheThetaGrid027", "ButheThetaGrid028", "ButheThetaGrid029", "ButheThetaGrid030", "ButheThetaGrid031", "ButheThetaGrid032", "ButheThetaGrid033", "ButheThetaGrid034", "ButheThetaGrid035", "ButheThetaGrid036", "ButheThetaGrid037", "ButheThetaGrid038", "ButheThetaGrid039", "ButheThetaGrid040", "ButheThetaGrid041", "ButheThetaGrid042", "ButheThetaGrid043", "ButheThetaGrid044", "ButheThetaGrid045", "ButheThetaGrid046", "ButheThetaGrid047", "ButheThetaGrid048", "ButheThetaGrid049", "ButheThetaGrid050", "ButheThetaGrid051", "ButheThetaGrid052", "ButheThetaGrid053", "ButheThetaGrid054", "ButheThetaGrid055", "ButheThetaGrid056", "ButheThetaGrid057", "ButheThetaGrid058", "ButheThetaGrid059", "ButheThetaGrid060", "ButheThetaGrid061", "ButheThetaGrid062", "ButheThetaGrid063", "ButheThetaGrid064", "ButheThetaGrid065", "ButheThetaGrid066", "ButheThetaGrid067", "ButheThetaGrid068", "ButheThetaGrid069", "ButheThetaGrid070", "ButheThetaGrid071", "ButheThetaGrid072", "ButheThetaGrid073", "ButheThetaGrid074", "ButheThetaGrid075", "ButheThetaGrid076", "ButheThetaGrid077", "ButheThetaGrid078", "ButheThetaGrid079", "ButheThetaGrid080", "ButheThetaGrid081", "ButheThetaGrid082", "ButheThetaGrid083", "ButheThetaGrid084", "ButheThetaGrid085", "ButheThetaGrid086", "ButheThetaGrid087", "ButheThetaGrid088", "ButheThetaGrid089", "ButheThetaGrid090", "ButheThetaGrid091", "ButheThetaGrid092", "ButheThetaGrid093", "ButheThetaGrid094", "ButheThetaGrid095", "ButheThetaGrid096", "ButheThetaGrid097", "ButheThetaGrid098", "ButheThetaGrid099", "ButheThetaGrid100", "ButheThetaGrid101", "ButheThetaGrid102", "ButheThetaGrid103", "ButheThetaGrid104", "ButheThetaGridFull"]
+
+# Optional finite adversarial source checks; outside final theorem imports.
+[[lean_lib]]
+name = "ButheRepairMomentMutationTests"
+srcDir = "pv/moments/lean"
+roots = ["ButheMomentMutationTests"]

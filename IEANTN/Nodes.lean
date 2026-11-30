@@ -11,6 +11,7 @@ import IEANTN.Nodes.BKLNW.v1.Challenge
 import IEANTN.Nodes.BKLNW.v2.Challenge
 import IEANTN.Nodes.BKLNW.v3.Challenge
 import IEANTN.Nodes.BKLNW.v4.Challenge
+import IEANTN.Nodes.BKLNW.v5.Challenge
 import IEANTN.Nodes.BKLNWNumerics.v1.Challenge
 import IEANTN.Nodes.BPTOffOrdinate.v1.Challenge
 import IEANTN.Nodes.BRFourierInput.v1.Challenge
@@ -26,6 +27,7 @@ import IEANTN.Nodes.Buthe2016.v1.Tables
 import IEANTN.Nodes.Buthe2016.v1.Challenge
 import IEANTN.Nodes.ButheIntegerInput.v1.Challenge
 import IEANTN.Nodes.ButheNumerics.v1.Challenge
+import IEANTN.Nodes.ButheRepair.v1.Challenge
 import IEANTN.Nodes.CH2.v1.Challenge
 import IEANTN.Nodes.CH2.v10.Challenge
 import IEANTN.Nodes.CH2.v2.Challenge
@@ -82,6 +84,7 @@ import IEANTN.Nodes.FKS2Numerics.v5.Challenge
 import IEANTN.Nodes.FKS2Numerics.v6.Challenge
 import IEANTN.Nodes.FKS2Numerics.v7.Challenge
 import IEANTN.Nodes.FKSComputationLed.v1.Challenge
+import IEANTN.Nodes.FanPomeranceInputs.v1.Challenge
 import IEANTN.Nodes.FapFourierNorm.v1.Tables
 import IEANTN.Nodes.FapFourierNorm.v1.Challenge
 import IEANTN.Nodes.FapFourierNorm.v2.Tables

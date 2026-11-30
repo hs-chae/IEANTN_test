@@ -1,0 +1,81 @@
+version: v0.4
+node:
+  id: FanPomeranceInputs.v1
+  family: FanPomeranceInputs
+  version: v1
+  kind: paper
+  status: active
+project:
+  name: Original Fan-Pomerance base and large-u inputs
+  description: Preserves precisely the source base c3 and large-u branches, separately
+    from the now proved repaired iteration.
+  authors:
+  - OpenAI (Codex)
+  license: Apache-2.0
+  responsible_maintainers:
+  - hschae
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11N25
+  - 11N05
+conclusions:
+- id: base_c3
+  declaration: FanPomeranceInputs.v1.base_c3
+  challenge: FanPomeranceInputs.v1.challenge_base_c3
+  imports: []
+  imports_status: traced
+  justifications:
+  - id: fan-published
+    kind: literature
+    source: FanPomerance2024
+    locator: Published pp179 and181, Section5 displays; p181 equation19
+    note: The source proves strict .56404 on241<=y<=1100 and strict .57163 fory>=1100,
+      both ony^2<=x<y^3. Their combined nonstrict .57163 restriction is the exported
+      sufficient input; no equality atx=y^3 is assumed. Original numerical and analytic
+      inputs remain in the primary-source chain; they are not newly source-first verified
+      here.
+  designated: fan-published
+- id: large_u
+  declaration: FanPomeranceInputs.v1.large_u
+  challenge: FanPomeranceInputs.v1.challenge_large_u
+  imports: []
+  imports_status: traced
+  justifications:
+  - id: fan-published
+    kind: literature
+    source: FanPomerance2024
+    locator: Published pp174-179, Section4 opening and its final conclusion
+    note: The source establishes Theorem1 foru=logx/logy>=7.5 andy>=241. Its final
+      .5995 display applies to the last subcase, not uniformly to every preceding
+      subcase; the exported uniform source conclusion is strict .6. Original numerical
+      and analytic inputs remain in the primary-source chain; they are not newly source-first
+      verified here.
+  designated: fan-published
+sources:
+- id: FanPomerance2024
+  title: An inequality related to the sieve of Eratosthenes
+  authors:
+  - Kai (Steve) Fan
+  - Carl Pomerance
+  type: paper
+  url: https://doi.org/10.1016/j.jnt.2023.07.005
+  relationship: adapts
+  note: Published JNT254(2024),169-183; primary PDF pinned in the campaign source
+    ledger.
+automation:
+  methods:
+  - method: manual
+    role: Primary-source contract extraction; sufficient weakening explicitly identified.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI (Codex)
+limitations:
+- Original literature roots only. The numerical/combinatorial proofs of Sections4
+  and5 are not re-formalized by this input node.
+- The input base_c3 is the stated nonstrict weakening of the source strict bound,
+  with x<y^3. Endpoint closure is proved in the repaired solution, not silently assumed.

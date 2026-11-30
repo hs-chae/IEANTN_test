@@ -1,0 +1,30 @@
+{
+  "AxlerPrimeIntervalActualAudit": {
+    "sha256": "912d8fbc337a96f2100c8252852eed7c9bf2bbbf04637e4fbacfb0b4134bf15f",
+    "review": "Independently inspected complete source: valueClosure reads theorem/definition values, run_cmd reads the current environment and rejects missing required source/correctness constants or nonstandard axioms. It contains no environment mutation, addDecl, unsafe/elab proof construction, or kernel-option setter. Backtick sorryAx/ofReduceBool/trustCompiler names occur solely in the forbidden-dependency vector."
+  },
+  "GoldbachDirect.Correspondence.Statements": {
+    "sha256": "0b0b7429878e6866789305d91771389c48a0d543ead8c6222bc97e66d87d09ae",
+    "review": "The token initialize occurs solely as the constructor name of the declarative StatementSyntax relation. It is data describing C initialization syntax, not a Lean initialize command or proof-environment modification."
+  },
+  "GoldbachDirect.Correspondence.StatementsProofs": {
+    "sha256": "251b5acc37e1880c15fb8cd9ac94f2e5e07ace85294e3aca0f847c89b5c0fb4d",
+    "review": "The token StatementSyntax.initialize is an application of the declarative syntax constructor in a formal proof. It does not initialize Lean state or add any declaration."
+  },
+  "CanonicalAudit": {
+    "sha256": "6878fa9b4d5ad9551e179d44f0f49f53bc3ee20d062e7fe1d891e77d8b886977",
+    "review": "Independently read the complete source. run_cmd reads the current environment and asserts the Challenge module is absent. importModules returns a SEPARATE environment used only to obtain expected theorem types; its admitted values never enter the current proof environment. Meta.isDefEq compares types, collectAxioms checks actual proofs, and dependencyClosure traverses both types and theorem/definition values. All numerical and source-edge loops reject missing edges; no addDecl, setEnv, modifyEnv, unsafe proof construction, kernel-option setter or admitted proof injection occurs. Forbidden proof constant names are solely rejection-list data."
+  },
+  "PsiOnlyAudit": {
+    "sha256": "60a4e527e4f071cecea82910df5d0c15e167e70c01671cc503000d5e382f9408",
+    "review": "Independently read the complete source. run_cmd only reads the current environment, traverses types and theorem/definition proof values, checks collectAxioms against Std3, verifies required source/provider edges and rejects listed unwanted assumptions. It never modifies the environment, adds a theorem, constructs an admission or changes kernel options. sorryAx/ofReduceBool/trustCompiler occur solely as forbidden-name rejection data."
+  },
+  "FanPsiOnlyAudit": {
+    "sha256": "e7f1e800689e8a79c0e600195d775f0c7de0677a4498cc58e384f6840e5cefd1",
+    "review": "Independently read the complete source. run_cmd only reads the current environment, traverses types and theorem/definition proof values, checks collectAxioms against Std3, verifies required source/provider edges and rejects listed unwanted assumptions. It never modifies the environment, adds a theorem, constructs an admission or changes kernel options. sorryAx/ofReduceBool/trustCompiler occur solely as forbidden-name rejection data."
+  },
+  "FinalAdaptersAudit": {
+    "sha256": "aae73b7a5811adb90c2f9334d521d9beaf477864373799c3d536771c55ae3821",
+    "review": "Independently read the complete source. run_cmd only reads the current environment, traverses types and theorem/definition proof values, checks collectAxioms against Std3, verifies required source/provider edges and rejects listed unwanted assumptions. It never modifies the environment, adds a theorem, constructs an admission or changes kernel options. sorryAx/ofReduceBool/trustCompiler occur solely as forbidden-name rejection data."
+  }
+}
