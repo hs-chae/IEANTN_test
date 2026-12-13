@@ -5,3 +5,6 @@ import FreshFP.StrictReturn
 
 import FreshFP.FFTComplete
 import FreshFP.Rounding
+import FreshFP.FoldedFrame
+import FreshFP.ScalarComplete
+import FreshFP.ScalarInventory

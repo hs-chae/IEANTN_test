@@ -1,0 +1,573 @@
+symbol	address	word	visits	assembly
+fftw_coefficient	00400000	f100401f	0	cmp x0, #16
+fftw_coefficient	00400004	54000069	0	b.ls #12
+fftw_coefficient	00400008	aa1f03e0	0	mov x0, xzr
+fftw_coefficient	0040000c	d65f03c0	0	ret
+fftw_coefficient	00400010	d102c3ff	0	sub sp, sp, #176
+fftw_coefficient	00400014	a9097bfd	0	stp x29, x30, [sp, #144]
+fftw_coefficient	00400018	a90a4ff4	0	stp x20, x19, [sp, #160]
+fftw_coefficient	0040001c	910243fd	0	add x29, sp, #144
+fftw_coefficient	00400020	aa0003f3	0	mov x19, x0
+fftw_coefficient	00400024	910023e0	0	add x0, sp, #8
+fftw_coefficient	00400028	910023f4	0	add x20, sp, #8
+fftw_coefficient	0040002c	94000007	0	bl #28
+fftw_coefficient	00400030	f8737a80	0	ldr x0, [x20, x19, lsl #3]
+fftw_coefficient	00400034	a94a4ff4	0	ldp x20, x19, [sp, #160]
+fftw_coefficient	00400038	a9497bfd	0	ldp x29, x30, [sp, #144]
+fftw_coefficient	0040003c	9102c3ff	0	add sp, sp, #176
+fftw_coefficient	00400040	d65f03c0	0	ret
+fftw_output	00400044	14000001	1	b #4
+mt_compute	00400048	a9bd7bfd	1	stp x29, x30, [sp, #-48]!
+mt_compute	0040004c	f9000bfc	1	str x28, [sp, #16]
+mt_compute	00400050	a9024ff4	1	stp x20, x19, [sp, #32]
+mt_compute	00400054	910003fd	1	mov x29, sp
+mt_compute	00400058	d14007ff	1	sub sp, sp, #1, lsl #12
+mt_compute	0040005c	d10103ff	1	sub sp, sp, #64
+mt_compute	00400060	6f00e400	1	movi v0.2d, #0000000000000000
+mt_compute	00400064	9130c3e8	1	add x8, sp, #3120
+mt_compute	00400068	d2856469	1	mov x9, #11043
+mt_compute	0040006c	91002101	1	add x1, x8, #8
+mt_compute	00400070	f2a4bf29	1	movk x9, #9721, lsl #16
+mt_compute	00400074	912083f4	1	add x20, sp, #2080
+mt_compute	00400078	f2d74c09	1	movk x9, #47712, lsl #32
+mt_compute	0040007c	aa0003f3	1	mov x19, x0
+mt_compute	00400080	9130c3e0	1	add x0, sp, #3120
+mt_compute	00400084	f2f80009	1	movk x9, #49152, lsl #48
+mt_compute	00400088	912083e2	1	add x2, sp, #2080
+mt_compute	0040008c	91002283	1	add x3, x20, #8
+mt_compute	00400090	3c808100	1	stur q0, [x8, #8]
+mt_compute	00400094	3c818100	1	stur q0, [x8, #24]
+mt_compute	00400098	3c828100	1	stur q0, [x8, #40]
+mt_compute	0040009c	3c838100	1	stur q0, [x8, #56]
+mt_compute	004000a0	3c848100	1	stur q0, [x8, #72]
+mt_compute	004000a4	3c858100	1	stur q0, [x8, #88]
+mt_compute	004000a8	3c868100	1	stur q0, [x8, #104]
+mt_compute	004000ac	3c878100	1	stur q0, [x8, #120]
+mt_compute	004000b0	3c888100	1	stur q0, [x8, #136]
+mt_compute	004000b4	3c898100	1	stur q0, [x8, #152]
+mt_compute	004000b8	3c8a8100	1	stur q0, [x8, #168]
+mt_compute	004000bc	3c8b8100	1	stur q0, [x8, #184]
+mt_compute	004000c0	3c8c8100	1	stur q0, [x8, #200]
+mt_compute	004000c4	3c8d8100	1	stur q0, [x8, #216]
+mt_compute	004000c8	3c8e8100	1	stur q0, [x8, #232]
+mt_compute	004000cc	3c8f8100	1	stur q0, [x8, #248]
+mt_compute	004000d0	d2e7fe08	1	mov x8, #4607182418800017408
+mt_compute	004000d4	f9061be8	1	str x8, [sp, #3120]
+mt_compute	004000d8	d29ad6a8	1	mov x8, #54965
+mt_compute	004000dc	f2bcf848	1	movk x8, #59330, lsl #16
+mt_compute	004000e0	ad080020	1	stp q0, q0, [x1, #256]
+mt_compute	004000e4	f2d13a28	1	movk x8, #35281, lsl #32
+mt_compute	004000e8	ad090020	1	stp q0, q0, [x1, #288]
+mt_compute	004000ec	f2e7fb48	1	movk x8, #16346, lsl #48
+mt_compute	004000f0	ad0a0020	1	stp q0, q0, [x1, #320]
+mt_compute	004000f4	ad0b0020	1	stp q0, q0, [x1, #352]
+mt_compute	004000f8	ad0c0020	1	stp q0, q0, [x1, #384]
+mt_compute	004000fc	ad0d0020	1	stp q0, q0, [x1, #416]
+mt_compute	00400100	ad0e0020	1	stp q0, q0, [x1, #448]
+mt_compute	00400104	ad0f0020	1	stp q0, q0, [x1, #480]
+mt_compute	00400108	ad100020	1	stp q0, q0, [x1, #512]
+mt_compute	0040010c	ad110020	1	stp q0, q0, [x1, #544]
+mt_compute	00400110	ad120020	1	stp q0, q0, [x1, #576]
+mt_compute	00400114	ad130020	1	stp q0, q0, [x1, #608]
+mt_compute	00400118	ad140020	1	stp q0, q0, [x1, #640]
+mt_compute	0040011c	ad150020	1	stp q0, q0, [x1, #672]
+mt_compute	00400120	ad160020	1	stp q0, q0, [x1, #704]
+mt_compute	00400124	ad170020	1	stp q0, q0, [x1, #736]
+mt_compute	00400128	ad180020	1	stp q0, q0, [x1, #768]
+mt_compute	0040012c	ad190020	1	stp q0, q0, [x1, #800]
+mt_compute	00400130	ad1a0020	1	stp q0, q0, [x1, #832]
+mt_compute	00400134	ad1b0020	1	stp q0, q0, [x1, #864]
+mt_compute	00400138	ad1c0020	1	stp q0, q0, [x1, #896]
+mt_compute	0040013c	ad1d0020	1	stp q0, q0, [x1, #928]
+mt_compute	00400140	ad1e0020	1	stp q0, q0, [x1, #960]
+mt_compute	00400144	ad1f0020	1	stp q0, q0, [x1, #992]
+mt_compute	00400148	f90623e9	1	str x9, [sp, #3136]
+mt_compute	0040014c	d29a4729	1	mov x9, #53817
+mt_compute	00400150	f9062be8	1	str x8, [sp, #3152]
+mt_compute	00400154	d2887c48	1	mov x8, #17378
+mt_compute	00400158	f2a565e9	1	movk x9, #11055, lsl #16
+mt_compute	0040015c	f2b60d88	1	movk x8, #45164, lsl #16
+mt_compute	00400160	f2d990e9	1	movk x9, #52359, lsl #32
+mt_compute	00400164	f9081fff	1	str xzr, [sp, #4152]
+mt_compute	00400168	f2c2b188	1	movk x8, #5516, lsl #32
+mt_compute	0040016c	f2e80269	1	movk x9, #16403, lsl #48
+mt_compute	00400170	f2f80048	1	movk x8, #49154, lsl #48
+mt_compute	00400174	f90633e9	1	str x9, [sp, #3168]
+mt_compute	00400178	d29b9a49	1	mov x9, #56530
+mt_compute	0040017c	f9063be8	1	str x8, [sp, #3184]
+mt_compute	00400180	d28d12e8	1	mov x8, #26775
+mt_compute	00400184	f2a65149	1	movk x9, #12938, lsl #16
+mt_compute	00400188	f2a0ca08	1	movk x8, #1616, lsl #16
+mt_compute	0040018c	f2c580e9	1	movk x9, #11271, lsl #32
+mt_compute	00400190	f2cf6dc8	1	movk x8, #31598, lsl #32
+mt_compute	00400194	f2f80429	1	movk x9, #49185, lsl #48
+mt_compute	00400198	f2e80368	1	movk x8, #16411, lsl #48
+mt_compute	0040019c	f90643e9	1	str x9, [sp, #3200]
+mt_compute	004001a0	d293a8e9	1	mov x9, #40263
+mt_compute	004001a4	f9064be8	1	str x8, [sp, #3216]
+mt_compute	004001a8	d28dee68	1	mov x8, #28531
+mt_compute	004001ac	f2a57fc9	1	movk x9, #11262, lsl #16
+mt_compute	004001b0	f2ad3ea8	1	movk x8, #27125, lsl #16
+mt_compute	004001b4	f2d48589	1	movk x9, #42028, lsl #32
+mt_compute	004001b8	f2c19068	1	movk x8, #3203, lsl #32
+mt_compute	004001bc	f2e806c9	1	movk x9, #16438, lsl #48
+mt_compute	004001c0	f2f80368	1	movk x8, #49179, lsl #48
+mt_compute	004001c4	f90653e9	1	str x9, [sp, #3232]
+mt_compute	004001c8	d284a129	1	mov x9, #9481
+mt_compute	004001cc	f9065be8	1	str x8, [sp, #3248]
+mt_compute	004001d0	d288a088	1	mov x8, #17668
+mt_compute	004001d4	f2a5fb69	1	movk x9, #12251, lsl #16
+mt_compute	004001d8	f2a2b548	1	movk x8, #5546, lsl #16
+mt_compute	004001dc	f2c39309	1	movk x9, #7320, lsl #32
+mt_compute	004001e0	f2c4d508	1	movk x8, #9896, lsl #32
+mt_compute	004001e4	f2f80929	1	movk x9, #49225, lsl #48
+mt_compute	004001e8	f2e80408	1	movk x8, #16416, lsl #48
+mt_compute	004001ec	f90663e9	1	str x9, [sp, #3264]
+mt_compute	004001f0	d29d0649	1	mov x9, #59442
+mt_compute	004001f4	f9066be8	1	str x8, [sp, #3280]
+mt_compute	004001f8	d285a028	1	mov x8, #11521
+mt_compute	004001fc	f2b72be9	1	movk x9, #47455, lsl #16
+mt_compute	00400200	f2a7d108	1	movk x8, #16008, lsl #16
+mt_compute	00400204	f2df1609	1	movk x9, #63664, lsl #32
+mt_compute	00400208	f2ce8e68	1	movk x8, #29811, lsl #32
+mt_compute	0040020c	f2e80d69	1	movk x9, #16491, lsl #48
+mt_compute	00400210	f2e80fc8	1	movk x8, #16510, lsl #48
+mt_compute	00400214	f90673e9	1	str x9, [sp, #3296]
+mt_compute	00400218	d2923849	1	mov x9, #37314
+mt_compute	0040021c	f9067be8	1	str x8, [sp, #3312]
+mt_compute	00400220	d29756e8	1	mov x8, #47799
+mt_compute	00400224	f2b88229	1	movk x9, #50193, lsl #16
+mt_compute	00400228	f2b92108	1	movk x8, #51464, lsl #16
+mt_compute	0040022c	f2d544c9	1	movk x9, #43558, lsl #32
+mt_compute	00400230	f2d3dfc8	1	movk x8, #40702, lsl #32
+mt_compute	00400234	f2e81049	1	movk x9, #16514, lsl #48
+mt_compute	00400238	f2e80fa8	1	movk x8, #16509, lsl #48
+mt_compute	0040023c	f90683e9	1	str x9, [sp, #3328]
+mt_compute	00400240	d28834a9	1	mov x9, #16805
+mt_compute	00400244	f9068be8	1	str x8, [sp, #3344]
+mt_compute	00400248	d290f6e8	1	mov x8, #34743
+mt_compute	0040024c	f2bc8129	1	movk x9, #58377, lsl #16
+mt_compute	00400250	f2b7f828	1	movk x8, #49089, lsl #16
+mt_compute	00400254	f2d51629	1	movk x9, #43185, lsl #32
+mt_compute	00400258	f2db2388	1	movk x8, #55580, lsl #32
+mt_compute	0040025c	f2e80da9	1	movk x9, #16493, lsl #48
+mt_compute	00400260	f2e809a8	1	movk x8, #16461, lsl #48
+mt_compute	00400264	f90693e9	1	str x9, [sp, #3360]
+mt_compute	00400268	f9069be8	1	str x8, [sp, #3376]
+mt_compute	0040026c	940000cd	1	bl #820
+mt_compute	00400270	912083e0	1	add x0, sp, #2080
+mt_compute	00400274	91002281	1	add x1, x20, #8
+mt_compute	00400278	94000196	1	bl #1624
+mt_compute	0040027c	aa1f03e8	1	mov x8, xzr
+mt_compute	00400280	911043e9	1	add x9, sp, #1040
+mt_compute	00400284	8b08028a	64	add x10, x20, x8
+mt_compute	00400288	6d400540	64	ldp d0, d1, [x10]
+mt_compute	0040028c	8b08012a	64	add x10, x9, x8
+mt_compute	00400290	91004108	64	add x8, x8, #16
+mt_compute	00400294	f900055f	64	str xzr, [x10, #8]
+mt_compute	00400298	f110011f	64	cmp x8, #1024
+mt_compute	0040029c	1e600800	64	fmul d0, d0, d0
+mt_compute	004002a0	1e610821	64	fmul d1, d1, d1
+mt_compute	004002a4	1e612800	64	fadd d0, d0, d1
+mt_compute	004002a8	fd000140	64	str d0, [x10]
+mt_compute	004002ac	54fffec1	64	b.ne #-40
+mt_compute	004002b0	911043e8	1	add x8, sp, #1040
+mt_compute	004002b4	910003f4	1	mov x20, sp
+mt_compute	004002b8	911043e1	1	add x1, sp, #1040
+mt_compute	004002bc	91002100	1	add x0, x8, #8
+mt_compute	004002c0	91002282	1	add x2, x20, #8
+mt_compute	004002c4	910003e3	1	mov x3, sp
+mt_compute	004002c8	940000b6	1	bl #728
+mt_compute	004002cc	91002280	1	add x0, x20, #8
+mt_compute	004002d0	910003e1	1	mov x1, sp
+mt_compute	004002d4	9400017f	1	bl #1532
+mt_compute	004002d8	d2e7f208	1	mov x8, #4580160821035794432
+mt_compute	004002dc	fd4003e1	1	ldr d1, [sp]
+mt_compute	004002e0	fd400be2	1	ldr d2, [sp, #16]
+mt_compute	004002e4	9e670100	1	fmov d0, x8
+mt_compute	004002e8	fd4013e3	1	ldr d3, [sp, #32]
+mt_compute	004002ec	fd401be4	1	ldr d4, [sp, #48]
+mt_compute	004002f0	fd4023e5	1	ldr d5, [sp, #64]
+mt_compute	004002f4	fd402be6	1	ldr d6, [sp, #80]
+mt_compute	004002f8	fd403be7	1	ldr d7, [sp, #112]
+mt_compute	004002fc	1e600821	1	fmul d1, d1, d0
+mt_compute	00400300	1e600842	1	fmul d2, d2, d0
+mt_compute	00400304	1e600863	1	fmul d3, d3, d0
+mt_compute	00400308	1e600884	1	fmul d4, d4, d0
+mt_compute	0040030c	1e6008a5	1	fmul d5, d5, d0
+mt_compute	00400310	1e6008c6	1	fmul d6, d6, d0
+mt_compute	00400314	6d000a61	1	stp d1, d2, [x19]
+mt_compute	00400318	fd4033e1	1	ldr d1, [sp, #96]
+mt_compute	0040031c	fd4043e2	1	ldr d2, [sp, #128]
+mt_compute	00400320	6d011263	1	stp d3, d4, [x19, #16]
+mt_compute	00400324	1e6008e3	1	fmul d3, d7, d0
+mt_compute	00400328	fd404be4	1	ldr d4, [sp, #144]
+mt_compute	0040032c	1e600821	1	fmul d1, d1, d0
+mt_compute	00400330	fd4053e7	1	ldr d7, [sp, #160]
+mt_compute	00400334	1e600842	1	fmul d2, d2, d0
+mt_compute	00400338	6d021a65	1	stp d5, d6, [x19, #32]
+mt_compute	0040033c	1e600884	1	fmul d4, d4, d0
+mt_compute	00400340	fd405be5	1	ldr d5, [sp, #176]
+mt_compute	00400344	1e6008e6	1	fmul d6, d7, d0
+mt_compute	00400348	fd4063e7	1	ldr d7, [sp, #192]
+mt_compute	0040034c	6d030e61	1	stp d1, d3, [x19, #48]
+mt_compute	00400350	1e6008a1	1	fmul d1, d5, d0
+mt_compute	00400354	fd406be3	1	ldr d3, [sp, #208]
+mt_compute	00400358	1e6008e5	1	fmul d5, d7, d0
+mt_compute	0040035c	fd4073e7	1	ldr d7, [sp, #224]
+mt_compute	00400360	6d041262	1	stp d2, d4, [x19, #64]
+mt_compute	00400364	1e600862	1	fmul d2, d3, d0
+mt_compute	00400368	fd407be3	1	ldr d3, [sp, #240]
+mt_compute	0040036c	1e6008e4	1	fmul d4, d7, d0
+mt_compute	00400370	fd4083e7	1	ldr d7, [sp, #256]
+mt_compute	00400374	6d050666	1	stp d6, d1, [x19, #80]
+mt_compute	00400378	1e600861	1	fmul d1, d3, d0
+mt_compute	0040037c	1e6008e0	1	fmul d0, d7, d0
+mt_compute	00400380	6d060a65	1	stp d5, d2, [x19, #96]
+mt_compute	00400384	6d070664	1	stp d4, d1, [x19, #112]
+mt_compute	00400388	fd004260	1	str d0, [x19, #128]
+mt_compute	0040038c	914007ff	1	add sp, sp, #1, lsl #12
+mt_compute	00400390	910103ff	1	add sp, sp, #64
+mt_compute	00400394	a9424ff4	1	ldp x20, x19, [sp, #32]
+mt_compute	00400398	f9400bfc	1	ldr x28, [sp, #16]
+mt_compute	0040039c	a8c37bfd	1	ldp x29, x30, [sp], #48
+mt_compute	004003a0	d65f03c0	1	ret
+n1_8	004003a4	f10004df	2	cmp x6, #1
+n1_8	004003a8	54000fab	2	b.lt #500
+n1_8	004003ac	fc1f0fe8	2	str d8, [sp, #-16]!
+n1_8	004003b0	f90007f3	2	str x19, [sp, #8]
+n1_8	004003b4	9000010a	2	adrp x10, #131072
+n1_8	004003b8	f9400beb	2	ldr x11, [sp, #16]
+n1_8	004003bc	9000010d	2	adrp x13, #131072
+n1_8	004003c0	f941254c	2	ldr x12, [x10, #584]
+n1_8	004003c4	d37df0ea	2	lsl x10, x7, #3
+n1_8	004003c8	fd4001a0	2	ldr d0, [x13]
+n1_8	004003cc	d37df16b	2	lsl x11, x11, #3
+n1_8	004003d0	aa1f03e8	2	mov x8, xzr
+n1_8	004003d4	aa1f03e9	2	mov x9, xzr
+n1_8	004003d8	d37df18c	2	lsl x12, x12, #3
+n1_8	004003dc	910004cd	2	add x13, x6, #1
+n1_8	004003e0	910080ae	2	add x14, x5, #32
+n1_8	004003e4	9100808f	2	add x15, x4, #32
+n1_8	004003e8	a97fc5e5	16	ldp x5, x17, [x15, #-8]
+n1_8	004003ec	8b090010	16	add x16, x0, x9
+n1_8	004003f0	a97ec9e7	16	ldp x7, x18, [x15, #-24]
+n1_8	004003f4	d10005ad	16	sub x13, x13, #1
+n1_8	004003f8	a94119e4	16	ldp x4, x6, [x15, #16]
+n1_8	004003fc	f10005bf	16	cmp x13, #1
+n1_8	00400400	f94005f3	16	ldr x19, [x15, #8]
+n1_8	00400404	fd400203	16	ldr d3, [x16]
+n1_8	00400408	8b0c01ef	16	add x15, x15, x12
+n1_8	0040040c	fc717a04	16	ldr d4, [x16, x17, lsl #3]
+n1_8	00400410	fc727a01	16	ldr d1, [x16, x18, lsl #3]
+n1_8	00400414	fc657a10	16	ldr d16, [x16, x5, lsl #3]
+n1_8	00400418	fc647a02	16	ldr d2, [x16, x4, lsl #3]
+n1_8	0040041c	fc667a06	16	ldr d6, [x16, x6, lsl #3]
+n1_8	00400420	fc677a11	16	ldr d17, [x16, x7, lsl #3]
+n1_8	00400424	1e642865	16	fadd d5, d3, d4
+n1_8	00400428	1e643863	16	fsub d3, d3, d4
+n1_8	0040042c	fc737a14	16	ldr d20, [x16, x19, lsl #3]
+n1_8	00400430	8b090030	16	add x16, x1, x9
+n1_8	00400434	1e622827	16	fadd d7, d1, d2
+n1_8	00400438	1e7028d6	16	fadd d22, d6, d16
+n1_8	0040043c	fc717a15	16	ldr d21, [x16, x17, lsl #3]
+n1_8	00400440	fd400218	16	ldr d24, [x16]
+n1_8	00400444	fc727a19	16	ldr d25, [x16, x18, lsl #3]
+n1_8	00400448	fc647a1a	16	ldr d26, [x16, x4, lsl #3]
+n1_8	0040044c	fc667a1b	16	ldr d27, [x16, x6, lsl #3]
+n1_8	00400450	1e742a37	16	fadd d23, d17, d20
+n1_8	00400454	fc657a1c	16	ldr d28, [x16, x5, lsl #3]
+n1_8	00400458	fc677a1d	16	ldr d29, [x16, x7, lsl #3]
+n1_8	0040045c	1e752b1f	16	fadd d31, d24, d21
+n1_8	00400460	fc737a1e	16	ldr d30, [x16, x19, lsl #3]
+n1_8	00400464	1e7a2b28	16	fadd d8, d25, d26
+n1_8	00400468	1e7038d0	16	fsub d16, d6, d16
+n1_8	0040046c	1e7c2b72	16	fadd d18, d27, d28
+n1_8	00400470	1e7c3b7b	16	fsub d27, d27, d28
+n1_8	00400474	1e743a31	16	fsub d17, d17, d20
+n1_8	00400478	1e7e2bb3	16	fadd d19, d29, d30
+n1_8	0040047c	1e7e3bbc	16	fsub d28, d29, d30
+n1_8	00400480	1e6728bd	16	fadd d29, d5, d7
+n1_8	00400484	1e772ade	16	fadd d30, d22, d23
+n1_8	00400488	1e753b06	16	fsub d6, d24, d21
+n1_8	0040048c	1e7a3b24	16	fsub d4, d25, d26
+n1_8	00400490	1e682bf8	16	fadd d24, d31, d8
+n1_8	00400494	1e773ad6	16	fsub d22, d22, d23
+n1_8	00400498	1e683bf7	16	fsub d23, d31, d8
+n1_8	0040049c	1e7b3a14	16	fsub d20, d16, d27
+n1_8	004004a0	1e7b2a10	16	fadd d16, d16, d27
+n1_8	004004a4	1e6738a5	16	fsub d5, d5, d7
+n1_8	004004a8	1e732a59	16	fadd d25, d18, d19
+n1_8	004004ac	1e7c2a35	16	fadd d21, d17, d28
+n1_8	004004b0	1e713b91	16	fsub d17, d28, d17
+n1_8	004004b4	1e7e2bbb	16	fadd d27, d29, d30
+n1_8	004004b8	1e7e3bba	16	fsub d26, d29, d30
+n1_8	004004bc	1e723a67	16	fsub d7, d19, d18
+n1_8	004004c0	a97fc9c4	16	ldp x4, x18, [x14, #-8]
+n1_8	004004c4	8b080050	16	add x16, x2, x8
+n1_8	004004c8	8b080071	16	add x17, x3, x8
+n1_8	004004cc	1e762af2	16	fadd d18, d23, d22
+n1_8	004004d0	1e623821	16	fsub d1, d1, d2
+n1_8	004004d4	1e793b1c	16	fsub d28, d24, d25
+n1_8	004004d8	1e752a93	16	fadd d19, d20, d21
+n1_8	004004dc	1e792b18	16	fadd d24, d24, d25
+n1_8	004004e0	fc327a1a	16	str d26, [x16, x18, lsl #3]
+n1_8	004004e4	1e763ae2	16	fsub d2, d23, d22
+n1_8	004004e8	1e712a16	16	fadd d22, d16, d17
+n1_8	004004ec	fd00021b	16	str d27, [x16]
+n1_8	004004f0	a94099c7	16	ldp x7, x6, [x14, #8]
+n1_8	004004f4	fc327a3c	16	str d28, [x17, x18, lsl #3]
+n1_8	004004f8	a97ec9c5	16	ldp x5, x18, [x14, #-24]
+n1_8	004004fc	1e753a94	16	fsub d20, d20, d21
+n1_8	00400500	1e642877	16	fadd d23, d3, d4
+n1_8	00400504	1e600a73	16	fmul d19, d19, d0
+n1_8	00400508	fd000238	16	str d24, [x17]
+n1_8	0040050c	1e703a30	16	fsub d16, d17, d16
+n1_8	00400510	1e643863	16	fsub d3, d3, d4
+n1_8	00400514	fc327a32	16	str d18, [x17, x18, lsl #3]
+n1_8	00400518	1e6738b2	16	fsub d18, d5, d7
+n1_8	0040051c	8b0a0129	16	add x9, x9, x10
+n1_8	00400520	fc267a22	16	str d2, [x17, x6, lsl #3]
+n1_8	00400524	1e6728a2	16	fadd d2, d5, d7
+n1_8	00400528	1e6138c5	16	fsub d5, d6, d1
+n1_8	0040052c	1e600ac7	16	fmul d7, d22, d0
+n1_8	00400530	1e6128c1	16	fadd d1, d6, d1
+n1_8	00400534	1e600a86	16	fmul d6, d20, d0
+n1_8	00400538	fc267a12	16	str d18, [x16, x6, lsl #3]
+n1_8	0040053c	1e733af1	16	fsub d17, d23, d19
+n1_8	00400540	1e600a04	16	fmul d4, d16, d0
+n1_8	00400544	fc327a02	16	str d2, [x16, x18, lsl #3]
+n1_8	00400548	1e732ae2	16	fadd d2, d23, d19
+n1_8	0040054c	f9400dd2	16	ldr x18, [x14, #24]
+n1_8	00400550	8b0b0108	16	add x8, x8, x11
+n1_8	00400554	8b0c01ce	16	add x14, x14, x12
+n1_8	00400558	1e6738b2	16	fsub d18, d5, d7
+n1_8	0040055c	fc277a11	16	str d17, [x16, x7, lsl #3]
+n1_8	00400560	1e6728a5	16	fadd d5, d5, d7
+n1_8	00400564	fc257a02	16	str d2, [x16, x5, lsl #3]
+n1_8	00400568	1e663822	16	fsub d2, d1, d6
+n1_8	0040056c	1e662821	16	fadd d1, d1, d6
+n1_8	00400570	fc277a32	16	str d18, [x17, x7, lsl #3]
+n1_8	00400574	fc257a25	16	str d5, [x17, x5, lsl #3]
+n1_8	00400578	1e643865	16	fsub d5, d3, d4
+n1_8	0040057c	fc327a22	16	str d2, [x17, x18, lsl #3]
+n1_8	00400580	1e642862	16	fadd d2, d3, d4
+n1_8	00400584	fc247a21	16	str d1, [x17, x4, lsl #3]
+n1_8	00400588	fc327a05	16	str d5, [x16, x18, lsl #3]
+n1_8	0040058c	fc247a02	16	str d2, [x16, x4, lsl #3]
+n1_8	00400590	54fff2c8	16	b.hi #-424
+n1_8	00400594	f94007f3	2	ldr x19, [sp, #8]
+n1_8	00400598	fc4107e8	2	ldr d8, [sp], #16
+n1_8	0040059c	d65f03c0	2	ret
+mt_fftw_direct	004005a0	d10083ff	2	sub sp, sp, #32
+mt_fftw_direct	004005a4	a9017bfd	2	stp x29, x30, [sp, #16]
+mt_fftw_direct	004005a8	910043fd	2	add x29, sp, #16
+mt_fftw_direct	004005ac	90000104	2	adrp x4, #131072
+mt_fftw_direct	004005b0	91002084	2	add x4, x4, #8
+mt_fftw_direct	004005b4	90000105	2	adrp x5, #131072
+mt_fftw_direct	004005b8	910120a5	2	add x5, x5, #72
+mt_fftw_direct	004005bc	52800208	2	mov w8, #16
+mt_fftw_direct	004005c0	52800106	2	mov w6, #8
+mt_fftw_direct	004005c4	52800047	2	mov w7, #2
+mt_fftw_direct	004005c8	f90003e8	2	str x8, [sp]
+mt_fftw_direct	004005cc	97ffff76	2	bl #-552
+mt_fftw_direct	004005d0	a9417bfd	2	ldp x29, x30, [sp, #16]
+mt_fftw_direct	004005d4	910083ff	2	add sp, sp, #32
+mt_fftw_direct	004005d8	d65f03c0	2	ret
+t2_8	004005dc	eb0400a8	2	subs x8, x5, x4
+t2_8	004005e0	5400176d	2	b.le #748
+t2_8	004005e4	d10143ff	2	sub sp, sp, #80
+t2_8	004005e8	6d013bef	2	stp d15, d14, [sp, #16]
+t2_8	004005ec	6d0233ed	2	stp d13, d12, [sp, #32]
+t2_8	004005f0	6d032beb	2	stp d11, d10, [sp, #48]
+t2_8	004005f4	6d0423e9	2	stp d9, d8, [sp, #64]
+t2_8	004005f8	5280060a	2	mov w10, #48
+t2_8	004005fc	9000010b	2	adrp x11, #131072
+t2_8	00400600	9000010d	2	adrp x13, #131072
+t2_8	00400604	9b0a088a	2	madd x10, x4, x10, x2
+t2_8	00400608	f941256c	2	ldr x12, [x11, #584]
+t2_8	0040060c	d37df0cb	2	lsl x11, x6, #3
+t2_8	00400610	fd4001a0	2	ldr d0, [x13]
+t2_8	00400614	aa1f03e9	2	mov x9, xzr
+t2_8	00400618	9100806d	2	add x13, x3, #32
+t2_8	0040061c	d37df18c	2	lsl x12, x12, #3
+t2_8	00400620	fd0007e0	2	str d0, [sp, #8]
+t2_8	00400624	6d400941	16	ldp d1, d2, [x10]
+t2_8	00400628	8b09000e	16	add x14, x0, x9
+t2_8	0040062c	6d410d44	16	ldp d4, d3, [x10, #16]
+t2_8	00400630	8b09002f	16	add x15, x1, x9
+t2_8	00400634	6d425947	16	ldp d7, d22, [x10, #32]
+t2_8	00400638	f1000508	16	subs x8, x8, #1
+t2_8	0040063c	f9400db0	16	ldr x16, [x13, #24]
+t2_8	00400640	a97fc9b1	16	ldp x17, x18, [x13, #-8]
+t2_8	00400644	1e640825	16	fmul d5, d1, d4
+t2_8	00400648	1e630846	16	fmul d6, d2, d3
+t2_8	0040064c	9100c14a	16	add x10, x10, #48
+t2_8	00400650	1e640852	16	fmul d18, d2, d4
+t2_8	00400654	1e630833	16	fmul d19, d1, d3
+t2_8	00400658	fc7079da	16	ldr d26, [x14, x16, lsl #3]
+t2_8	0040065c	1e670837	16	fmul d23, d1, d7
+t2_8	00400660	1e760858	16	fmul d24, d2, d22
+t2_8	00400664	fc7079fb	16	ldr d27, [x15, x16, lsl #3]
+t2_8	00400668	1e760839	16	fmul d25, d1, d22
+t2_8	0040066c	1e67085c	16	fmul d28, d2, d7
+t2_8	00400670	fc7279dd	16	ldr d29, [x14, x18, lsl #3]
+t2_8	00400674	1e6628b4	16	fadd d20, d5, d6
+t2_8	00400678	1e7a08f0	16	fmul d16, d7, d26
+t2_8	0040067c	1e7b0ad1	16	fmul d17, d22, d27
+t2_8	00400680	1e723a75	16	fsub d21, d19, d18
+t2_8	00400684	1e6638bf	16	fsub d31, d5, d6
+t2_8	00400688	1e7b08e5	16	fmul d5, d7, d27
+t2_8	0040068c	1e732a5b	16	fadd d27, d18, d19
+t2_8	00400690	1e782af2	16	fadd d18, d23, d24
+t2_8	00400694	1e7a0ac6	16	fmul d6, d22, d26
+t2_8	00400698	a97e89a3	16	ldp x3, x2, [x13, #-24]
+t2_8	0040069c	fc7279fe	16	ldr d30, [x15, x18, lsl #3]
+t2_8	004006a0	1e760a88	16	fmul d8, d20, d22
+t2_8	004006a4	1e7408fa	16	fmul d26, d7, d20
+t2_8	004006a8	1e7c3b33	16	fsub d19, d25, d28
+t2_8	004006ac	1e7508f8	16	fmul d24, d7, d21
+t2_8	004006b0	1e760aa9	16	fmul d9, d21, d22
+t2_8	004006b4	fc7179dc	16	ldr d28, [x14, x17, lsl #3]
+t2_8	004006b8	fc7179ea	16	ldr d10, [x15, x17, lsl #3]
+t2_8	004006bc	a94091a5	16	ldp x5, x4, [x13, #8]
+t2_8	004006c0	1e7d0bf7	16	fmul d23, d31, d29
+t2_8	004006c4	1e7e0b79	16	fmul d25, d27, d30
+t2_8	004006c8	fc6379cb	16	ldr d11, [x14, x3, lsl #3]
+t2_8	004006cc	1e7e0be7	16	fmul d7, d31, d30
+t2_8	004006d0	1e7d0b76	16	fmul d22, d27, d29
+t2_8	004006d4	fc6279de	16	ldr d30, [x14, x2, lsl #3]
+t2_8	004006d8	1e783918	16	fsub d24, d8, d24
+t2_8	004006dc	1e7c089b	16	fmul d27, d4, d28
+t2_8	004006e0	1e6a089f	16	fmul d31, d4, d10
+t2_8	004006e4	fc6279e4	16	ldr d4, [x15, x2, lsl #3]
+t2_8	004006e8	1e692b5a	16	fadd d26, d26, d9
+t2_8	004006ec	1e6a087d	16	fmul d29, d3, d10
+t2_8	004006f0	1e7c087c	16	fmul d28, d3, d28
+t2_8	004006f4	1e7e0a83	16	fmul d3, d20, d30
+t2_8	004006f8	fc6479c9	16	ldr d9, [x14, x4, lsl #3]
+t2_8	004006fc	1e640aa8	16	fmul d8, d21, d4
+t2_8	00400700	1e7e0ab5	16	fmul d21, d21, d30
+t2_8	00400704	fc6479fe	16	ldr d30, [x15, x4, lsl #3]
+t2_8	00400708	fc6379ec	16	ldr d12, [x15, x3, lsl #3]
+t2_8	0040070c	fc6579ce	16	ldr d14, [x14, x5, lsl #3]
+t2_8	00400710	fc6579ef	16	ldr d15, [x15, x5, lsl #3]
+t2_8	00400714	1e640a94	16	fmul d20, d20, d4
+t2_8	00400718	1e690a4a	16	fmul d10, d18, d9
+t2_8	0040071c	1e792ae4	16	fadd d4, d23, d25
+t2_8	00400720	1e7e0a6d	16	fmul d13, d19, d30
+t2_8	00400724	1e6b0837	16	fmul d23, d1, d11
+t2_8	00400728	1e712a10	16	fadd d16, d16, d17
+t2_8	0040072c	1e6c0859	16	fmul d25, d2, d12
+t2_8	00400730	1e6e0b51	16	fmul d17, d26, d14
+t2_8	00400734	1e7d2b7b	16	fadd d27, d27, d29
+t2_8	00400738	1e6f0b00	16	fmul d0, d24, d15
+t2_8	0040073c	1e7e0a52	16	fmul d18, d18, d30
+t2_8	00400740	1e682863	16	fadd d3, d3, d8
+t2_8	00400744	1e690a73	16	fmul d19, d19, d9
+t2_8	00400748	1e6c083d	16	fmul d29, d1, d12
+t2_8	0040074c	fd4001de	16	ldr d30, [x14]
+t2_8	00400750	1e6b0842	16	fmul d2, d2, d11
+t2_8	00400754	1e6f0b5a	16	fmul d26, d26, d15
+t2_8	00400758	1e6d2941	16	fadd d1, d10, d13
+t2_8	0040075c	1e6e0b18	16	fmul d24, d24, d14
+t2_8	00400760	1e792af7	16	fadd d23, d23, d25
+t2_8	00400764	1e7638e7	16	fsub d7, d7, d22
+t2_8	00400768	1e602a20	16	fadd d0, d17, d0
+t2_8	0040076c	1e6638a5	16	fsub d5, d5, d6
+t2_8	00400770	1e7c3be6	16	fsub d6, d31, d28
+t2_8	00400774	1e753a94	16	fsub d20, d20, d21
+t2_8	00400778	1e733a52	16	fsub d18, d18, d19
+t2_8	0040077c	1e642bd6	16	fadd d22, d30, d4
+t2_8	00400780	1e623ba2	16	fsub d2, d29, d2
+t2_8	00400784	1e7b2a15	16	fadd d21, d16, d27
+t2_8	00400788	fd4001f1	16	ldr d17, [x15]
+t2_8	0040078c	1e783b53	16	fsub d19, d26, d24
+t2_8	00400790	1e612878	16	fadd d24, d3, d1
+t2_8	00400794	1e7b3a10	16	fsub d16, d16, d27
+t2_8	00400798	1e602af9	16	fadd d25, d23, d0
+t2_8	0040079c	1e672a3a	16	fadd d26, d17, d7
+t2_8	004007a0	1e6628bc	16	fadd d28, d5, d6
+t2_8	004007a4	1e722a9d	16	fadd d29, d20, d18
+t2_8	004007a8	1e6638a5	16	fsub d5, d5, d6
+t2_8	004007ac	1e603ae0	16	fsub d0, d23, d0
+t2_8	004007b0	1e673a27	16	fsub d7, d17, d7
+t2_8	004007b4	1e643bc4	16	fsub d4, d30, d4
+t2_8	004007b8	1e723a92	16	fsub d18, d20, d18
+t2_8	004007bc	1e73285f	16	fadd d31, d2, d19
+t2_8	004007c0	1e782ac8	16	fadd d8, d22, d24
+t2_8	004007c4	1e733842	16	fsub d2, d2, d19
+t2_8	004007c8	1e792aa9	16	fadd d9, d21, d25
+t2_8	004007cc	1e783ad6	16	fsub d22, d22, d24
+t2_8	004007d0	1e793ab4	16	fsub d20, d21, d25
+t2_8	004007d4	1e7d2b53	16	fadd d19, d26, d29
+t2_8	004007d8	1e7d3b55	16	fsub d21, d26, d29
+t2_8	004007dc	1e613861	16	fsub d1, d3, d1
+t2_8	004007e0	8b0b0129	16	add x9, x9, x11
+t2_8	004007e4	8b0c01ad	16	add x13, x13, x12
+t2_8	004007e8	1e7f2b86	16	fadd d6, d28, d31
+t2_8	004007ec	1e7c3bf8	16	fsub d24, d31, d28
+t2_8	004007f0	1e603851	16	fsub d17, d2, d0
+t2_8	004007f4	1e693917	16	fsub d23, d8, d9
+t2_8	004007f8	1e652a1c	16	fadd d28, d16, d5
+t2_8	004007fc	1e69291b	16	fadd d27, d8, d9
+t2_8	00400800	1e622800	16	fadd d0, d0, d2
+t2_8	00400804	1e653a02	16	fsub d2, d16, d5
+t2_8	00400808	1e723890	16	fsub d16, d4, d18
+t2_8	0040080c	1e722884	16	fadd d4, d4, d18
+t2_8	00400810	fc3279d7	16	str d23, [x14, x18, lsl #3]
+t2_8	00400814	1e662a77	16	fadd d23, d19, d6
+t2_8	00400818	1e663a66	16	fsub d6, d19, d6
+t2_8	0040081c	1e783ad3	16	fsub d19, d22, d24
+t2_8	00400820	1e7c3a39	16	fsub d25, d17, d28
+t2_8	00400824	1e712b83	16	fadd d3, d28, d17
+t2_8	00400828	fd0001db	16	str d27, [x14]
+t2_8	0040082c	1e782ac5	16	fadd d5, d22, d24
+t2_8	00400830	1e6138f6	16	fsub d22, d7, d1
+t2_8	00400834	1e6128e1	16	fadd d1, d7, d1
+t2_8	00400838	fd0001f7	16	str d23, [x15]
+t2_8	0040083c	fd4007f7	16	ldr d23, [sp, #8]
+t2_8	00400840	fc3279e6	16	str d6, [x15, x18, lsl #3]
+t2_8	00400844	1e742aa6	16	fadd d6, d21, d20
+t2_8	00400848	fc2479d3	16	str d19, [x14, x4, lsl #3]
+t2_8	0040084c	1e602853	16	fadd d19, d2, d0
+t2_8	00400850	1e603840	16	fsub d0, d2, d0
+t2_8	00400854	1e770b31	16	fmul d17, d25, d23
+t2_8	00400858	1e770863	16	fmul d3, d3, d23
+t2_8	0040085c	1e743aa2	16	fsub d2, d21, d20
+t2_8	00400860	fc2279c5	16	str d5, [x14, x2, lsl #3]
+t2_8	00400864	fc2279e6	16	str d6, [x15, x2, lsl #3]
+t2_8	00400868	1e770a66	16	fmul d6, d19, d23
+t2_8	0040086c	1e770800	16	fmul d0, d0, d23
+t2_8	00400870	fc2479e2	16	str d2, [x15, x4, lsl #3]
+t2_8	00400874	1e713a05	16	fsub d5, d16, d17
+t2_8	00400878	1e633ad2	16	fsub d18, d22, d3
+t2_8	0040087c	1e712a02	16	fadd d2, d16, d17
+t2_8	00400880	1e632ac3	16	fadd d3, d22, d3
+t2_8	00400884	fc3079c5	16	str d5, [x14, x16, lsl #3]
+t2_8	00400888	1e663885	16	fsub d5, d4, d6
+t2_8	0040088c	fc2579f2	16	str d18, [x15, x5, lsl #3]
+t2_8	00400890	fc3179c2	16	str d2, [x14, x17, lsl #3]
+t2_8	00400894	1e603822	16	fsub d2, d1, d0
+t2_8	00400898	1e602820	16	fadd d0, d1, d0
+t2_8	0040089c	fc2379e3	16	str d3, [x15, x3, lsl #3]
+t2_8	004008a0	1e662883	16	fadd d3, d4, d6
+t2_8	004008a4	fc2579c5	16	str d5, [x14, x5, lsl #3]
+t2_8	004008a8	fc3079e2	16	str d2, [x15, x16, lsl #3]
+t2_8	004008ac	fc2379c3	16	str d3, [x14, x3, lsl #3]
+t2_8	004008b0	fc3179e0	16	str d0, [x15, x17, lsl #3]
+t2_8	004008b4	54ffeb81	16	b.ne #-656
+t2_8	004008b8	6d4423e9	2	ldp d9, d8, [sp, #64]
+t2_8	004008bc	6d432beb	2	ldp d11, d10, [sp, #48]
+t2_8	004008c0	6d4233ed	2	ldp d13, d12, [sp, #32]
+t2_8	004008c4	6d413bef	2	ldp d15, d14, [sp, #16]
+t2_8	004008c8	910143ff	2	add sp, sp, #80
+t2_8	004008cc	d65f03c0	2	ret
+mt_fftw_twiddle	004008d0	90000102	2	adrp x2, #131072
+mt_fftw_twiddle	004008d4	91032042	2	add x2, x2, #200
+mt_fftw_twiddle	004008d8	90000103	2	adrp x3, #131072
+mt_fftw_twiddle	004008dc	91022063	2	add x3, x3, #136
+mt_fftw_twiddle	004008e0	aa1f03e4	2	mov x4, xzr
+mt_fftw_twiddle	004008e4	52800105	2	mov w5, #8
+mt_fftw_twiddle	004008e8	52800046	2	mov w6, #2
+mt_fftw_twiddle	004008ec	17ffff3c	2	b #-784
