@@ -7,6 +7,7 @@ class ELF:
     def __init__(self, path):
         self.data = Path(path).read_bytes()
         assert self.data[:6] == b"\x7fELF\x02\x01"
+        assert struct.unpack_from("<HH", self.data,16) == (2,183)
         off = struct.unpack_from("<Q", self.data,40)[0]
         size,count,strings = struct.unpack_from("<HHH", self.data,58)
         self.sections=[struct.unpack_from("<IIQQQQIIQQ",self.data,off+i*size) for i in range(count)]
