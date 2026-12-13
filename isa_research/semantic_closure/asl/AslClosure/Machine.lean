@@ -1,0 +1,119 @@
+import AslClosure.Published
+import ASLLang.Machine
+
+namespace AslClosure
+open Lean Meta Elab Command BinaryLCM
+
+-- Closed operators of the same width as the Core and ORR services.
+noncomputable def add64 := @DDI.binary 64 .add
+noncomputable def and64 := @DDI.binary 64 .band
+noncomputable def or64 := @DDI.binary 64 .bor
+noncomputable def xor64 := @DDI.binary 64 .bxor
+noncomputable def not64 := @DDI.unary 64
+
+theorem add64_eq : add64 = (· + ·) := funext fun x => funext fun y =>
+  (DDI.binary_legacy .add x y).trans (binary_implements .add x y)
+theorem and64_eq : and64 = (· &&& ·) := funext fun x => funext fun y =>
+  (DDI.binary_legacy .band x y).trans (binary_implements .band x y)
+theorem or64_eq : or64 = (· ||| ·) := funext fun x => funext fun y =>
+  (DDI.binary_legacy .bor x y).trans (binary_implements .bor x y)
+theorem xor64_eq : xor64 = (· ^^^ ·) := funext fun x => funext fun y =>
+  (DDI.binary_legacy .bxor x y).trans (binary_implements .bxor x y)
+theorem not64_eq : not64 = (~~~·) := funext fun x => (DDI.unary_legacy x).trans (unary_implements x)
+
+namespace Rewrite
+
+/-- Replace a closed subterm in a kernel value and extend its congruence proof. -/
+private def substitute (value proof old fresh same : Expr) : MetaM (Expr × Expr) := do
+  let replaceBy (t : Expr) := value.replace fun e => if e == old then some t else none
+  withLocalDeclD `operator (← inferType old) fun x => do
+    let context ← mkLambdaFVars #[x] (replaceBy x)
+    let eqv ← mkCongrArg context (← mkEqSymm same)
+    return (replaceBy fresh, ← mkEqTrans proof eqv)
+
+/-- Only primitive applications inside the two independently inventoried ASL evaluators are
+eligible. Every substitution uses a kernel theorem at the actual inferred monomorphic type. -/
+private def substOps (n : Name) (v : Expr) : MetaM (Expr × Expr × Bool) := do
+  let mut value := v
+  let mut eqv ← mkEqRefl v
+  let mut changed := false
+  let core := `BinaryLCM.ASL.CoreLanguage.Expr.eval
+  let orr := `BinaryLCM.LanguageReference.Orr.effect
+  unless core.isPrefixOf (privateToUserName n) || privateToUserName n == orr do
+    return (value,eqv,false)
+  for (op,arity,implementation,justification) in
+    [(``HAdd.hAdd,4,``add64,``add64_eq),(``HAnd.hAnd,4,``and64,``and64_eq),
+     (``HOr.hOr,4,``or64,``or64_eq),(``HXor.hXor,4,``xor64,``xor64_eq),
+     (``Complement.complement,2,``not64,``not64_eq)] do
+    let candidates ← IO.mkRef (#[] : Array Expr)
+    value.forEach' fun e => do
+      if e.getAppFn.isConstOf op && e.getAppNumArgs == arity && !e.hasLooseBVars then
+        candidates.modify (·.push e)
+      return true
+    for e in (← candidates.get) do
+      if !(value.find? (· == e)).isSome then continue
+      let same := mkConst justification
+      let some (_,_,rhs) := (← inferType same).eq? | throwError "expected operator equality"
+      unless ← isDefEq e rhs do continue
+      let (v',h') ← substitute value eqv e (mkConst implementation) same
+      value := v'; eqv := h'; changed := true
+      logInfo m!"source operator: {privateToUserName n} -> {implementation}"
+  return (value,eqv,changed)
+
+private abbrev Memo := NameMap (Option (Name × Name))
+
+private def owned (n : Name) : Bool :=
+  [`BinaryLCM.ASL,`BinaryLCM.Reference,`BinaryLCM.LanguageReference].any
+    (·.isPrefixOf (privateToUserName n))
+
+private partial def rebuild (name : Name) (memo : Memo) : MetaM (Memo × Option (Name × Name)) := do
+  if let some p := memo.find? name then return (memo,p)
+  let mut map := memo.insert name none
+  unless owned name do return (map,none)
+  let .defnInfo ci ← getConstInfo name | return (map,none)
+  if ← isProp ci.type then return (map,none)
+  let (v₀,h₀,c₀) ← substOps name ci.value
+  let mut value := v₀
+  let mut eqv := h₀
+  let mut changed := c₀
+  for child in ci.value.getUsedConstants do
+    let (next,result) ← rebuild child map
+    map := next
+    if let some (fresh,same) := result then
+      let (v',h') ← substitute value eqv (mkConst child) (mkConst fresh) (mkConst same)
+      value := v'; eqv := h'; changed := true
+  unless changed do return (map,none)
+  unless ci.levelParams.isEmpty do throwError "polymorphic replacement unsupported at {name}"
+  let target := Name.str `AslClosure.Image name.toString
+  let equality := target ++ `corresponds
+  addDecl (.defnDecl {ci with name := target, value})
+  addDecl (.thmDecl {
+    name := equality, levelParams := [], type := ← mkEq (mkConst target) (mkConst name)
+    value := ← mkEqSymm eqv })
+  let result := (target,equality)
+  return (map.insert name (some result),some result)
+
+set_option maxRecDepth 32000 in
+set_option maxHeartbeats 16000000 in
+run_cmd liftTermElabM do
+  let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick {} | throwError "no operand replacement"
+
+end Rewrite
+
+/-- Extensional agreement of the complete recursive expression evaluator over every frame,
+including nested operations and leaf-service failure. -/
+theorem expression_equal :
+    Image.«BinaryLCM.ASL.CoreLanguage.Expr.eval» = ASL.CoreLanguage.Expr.eval :=
+  Image.«BinaryLCM.ASL.CoreLanguage.Expr.eval».corresponds
+
+/-- Equality of the entire scoped ORR block interface, including its partial loads and writes. -/
+theorem orr_interface_equal :
+    Image.«BinaryLCM.LanguageReference.Orr.semantics» = LanguageReference.Orr.semantics :=
+  Image.«BinaryLCM.LanguageReference.Orr.semantics».corresponds
+
+noncomputable def tick := Image.«BinaryLCM.LanguageReference.tick»
+
+theorem tick_eq : tick = BinaryLCM.LanguageReference.tick :=
+  Image.«BinaryLCM.LanguageReference.tick».corresponds
+
+end AslClosure
