@@ -18,4 +18,6 @@ The five supplementary IEEE-754-related binary manifests contain 807 distinct in
 | fftw-output.elf | 19 / 0 | 26 / 0 |
 | nu-folded.elf | 3 / 0 | 3 / 0 |
 
+For the folded ν producer, original HOL additionally proves a total-correctness theorem over the complete linked routine: all three instructions return to the caller with Q0 equal to the zero-extended contents of the 64-bit constant address. The linked ELF specializes that constant to `0x3ea54461706c938b`. Arbitrary initial values of the other registers, flags and memory are allowed under the code and data preconditions. Only PC, X8, Q0 and events may change. This result concerns the compiled constant-return function.
+
 The original HOL lane author and replay operator is Codex. The integration coordinator and the post-freeze domain-census author adjudicate the cross-model comparison separately. The original HOL kernel checks the native proof objects. ELF extraction, finite partition arithmetic, result serialization, memory-window parsing and inter-prover translation remain outside that kernel. Exhaustive single-step semantic agreement across models remains open. The FP-image matrix measures decode coverage only.

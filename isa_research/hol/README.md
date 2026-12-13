@@ -27,6 +27,8 @@ The HOL Light kernel checks `decode (word n) = SOME i` or `decode (word n) = NON
 | `broad_steps.tsv.gz`, `memory_windows.tsv.gz` | All 1,368 accepted broad words on two seeds: 2,620 singleton post-states and 116 unrestricted post-state sets. Every singleton has numerical X, Q, PC, SP and NZCV projections, and the complete native update including memory and event writes. The native evaluator directly solves 2,208 memory windows. A parser evaluates the remaining 412 eight-byte windows from the explicit kernel-derived memory writes. |
 | `fp_probes.tsv` | Native decoder verdicts at all 807 distinct raw words in the five supplementary IEANTN ELF images: 454 accepted and 353 rejected, zero unresolved. This table concerns static instruction coverage. |
 
+The optional `fp_folded.tsv` contains an original native total-correctness theorem for the three-instruction `fks2_value` producer. With arbitrary caller registers and return address, the kernel proves Q0 is the zero-extension of the 64 bits loaded at page(PC)+0x20000 and that PC returns to X30. The linked ELF specialization reads the instruction and constant segments from the SHA-pinned `nu-folded.elf`. Loaded at 0x400000, the function returns `0x3ea54461706c938b` in Q0. The only frame exceptions are PC, X8, Q0 and events.
+
 The domain count uses the original decoder's final `NONE` arm, kernel-proved field erasure, and kernel reductions for each remaining Boolean guard. The disjoint mask count, free-field weights, table serialization and summation are audited in `domain_check.py`. A single internal HOL cardinality theorem is outside the evidence supplied here. On the build host, a timed warm single-kernel stride-16 sample of the common probes used 3.469 CPU seconds for 89 accepted words and 5.728 CPU seconds for 392 rejected words. The full-domain result uses field partitioning.
 
 The `ensures` certificate for the dead end quantifies over every state satisfying its byte-loading and register preconditions. Its ELF-to-HOL connection uses the byte extractor and hash check. It establishes an obstruction to executing this routine all the way through the pinned original s2n model. It neither exports a foreign proof to Lean nor certifies DeepMind equivalence.
@@ -50,7 +52,8 @@ eval "$(opam env --switch="$HOL" --set-switch)"
 python3 isa_research/broad/bitmask.py /tmp/hol-logical.tsv
 python3 isa_research/hol/replay.py "$S2N" "$HOL" \
   isa_research/broad/data/probes.tsv /tmp/hol-replay \
-  --logical /tmp/hol-logical.tsv --fp-words isa_research/fp_comparison/words.tsv
+  --logical /tmp/hol-logical.tsv --fp-words isa_research/fp_comparison/words.tsv \
+  --folded-elf isa_research/fp/inputs/nu-folded.elf
 ```
 
 The runner reports output hashes, keeps the HOL transcript under the requested output directory, checks the input/output word order, and requires an explicit completion marker. The broad pass defaults to eight forked kernel processes and synchronously waits for all of them; `ISA_HOL_WORKERS=1` selects a serial run. The theorem-producing rules run in every worker. The CSV/TSV exporters, native executable, XML selection, state normalization, byte extractor and inter-prover comparison belong to the surrounding measurement code.
