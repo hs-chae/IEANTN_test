@@ -1,0 +1,76 @@
+import SemanticFP.Domain
+import SemanticFP.Compare
+import FreshFP.StrictReturn
+
+namespace SemanticFP.Nu
+open FreshFP Strict Arm
+
+def current (im : Image) (code : Array (Option Op)) (s : State) : Option Op :=
+  code[(s.pc-im.textBase).toNat/4]?.join
+
+def valid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
+  match current im code s with
+  | some (.bin op _ n m) => admissible (translate op) s.v[n]! s.v[m]!
+  | some (.cmp n m) => (∃ a, unpack64 s.v[n]! = some a) ∧ (∃ b, unpack64 s.v[m]! = some b)
+  | _ => True
+
+def step (im : Image) (code : Array (Option Op)) (s : State) : Option State := do
+  if s.pc.toNat % 4 != 0 then none else
+  match ← current im code s with
+  | .bin op d n m =>
+    let (bits,ix) ← binary64 (translate op) s.v[n]! s.v[m]!
+    return {s with pc := s.pc+4,v := s.v.set! d bits,fpsr := updateFPSR s.fpsr ix}
+  | .cmp n m =>
+    return {s with pc := s.pc+4,flags := ← compare64 s.v[n]! s.v[m]!}
+  | _ => tick im code s
+
+theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
+    (h : tick im code s = some t) : valid im code s ∧ step im code s = some t := by
+  by_cases al : (s.pc.toNat % 4 != 0) = true
+  · simp [tick,al] at h
+  cases co : current im code s with
+  | none =>
+    have z := co
+    unfold current at z
+    simp [tick,al,z] at h
+  | some op =>
+    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,al,co] using h⟩
+    case bin op d n m =>
+      have ci := co
+      unfold current at ci
+      simp [tick,al,ci] at h
+      rw [operate_eq_reference] at h
+      cases lo : binary64 (translate op) s.v[n]! s.v[m]! with
+      | none => simp [lo] at h
+      | some lv =>
+        obtain ⟨v,ix⟩ := lv
+        have vv := (admitted_iff_return _ _ _).2 ⟨_,lo⟩
+        refine ⟨by simpa [valid,co] using vv,?_⟩
+        cases ix <;> simpa [step,al,co,lo,updateFPSR] using h
+    case cmp n m =>
+      have ci := co
+      unfold current at ci
+      simp [tick,al,ci] at h
+      rw [compare_eq_reference] at h
+      refine ⟨?_,by simpa [step,al,co] using h⟩
+      unfold compare64 at h
+      cases a : unpack64 s.v[n]! <;> cases b : unpack64 s.v[m]! <;> simp [a,b] at h
+      simp [valid,co,a,b]
+
+theorem run_eq (im : Image) (code : Array (Option Op)) (n : ℕ) (s : State) :
+    run (tick im code) n s = trace im code n s := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih => simp only [run,trace]; cases tick im code s <;> simp [ih]
+
+theorem path_of_trace {im : Image} {code : Array (Option Op)} {n : ℕ} {s t : State}
+    (h : trace im code n s = some t) : Path (step im code) (valid im code) n s t :=
+  checkedPath (step_correct im code) ((run_eq ..).trans h)
+
+theorem strictNu :
+    ∃ t, Path (step FreshFP.strictNu (table FreshFP.strictNu))
+      (valid FreshFP.strictNu (table FreshFP.strictNu)) 12245 nuStart t ∧
+      t.pc = 0x430010 ∧ t.v[0]! = 0x3ea54461706c938b ∧ t.fpsr = 0x10 :=
+  ⟨_,path_of_trace completeTrace,strictNuValue⟩
+
+end SemanticFP.Nu
