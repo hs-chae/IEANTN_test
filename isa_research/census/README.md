@@ -44,3 +44,27 @@ actual behavior of the pinned compiled decoder; the bucket labels describe
 outer source masks, not accepted operations in the other decoder. These checks
 give no claim about execution semantics, conformance to Arm, or the other
 decoder's own acceptance.
+
+## Join with original HOL acceptance
+
+The HOL archive used here was produced from s2n-bignum revision
+`aa59eba476b9f08fd1f09b6db5ede656f2f48eb0`. Its `control_table.tsv`
+SHA-256 is `a54caab0b590849e2289a1c389d6289e8ade0ff42f8c7208273bc3950c9d1a0c`.
+The five input file hashes are recorded in `results/joint.json`. To reproduce
+both independent counting algorithms from this directory, run
+
+```sh
+python3 join_hol.py --hol ../hol
+python3 direct_join.py --hol ../hol
+```
+
+For each of the 52,038 control valuations, the first counter uses a decision
+diagram to count actual DeepMind accepts under a raw bit mask. It checks every
+HOL input mask against the independent broad inventory, its disjointness, the
+control table's completeness, per-row margins and the original logical-immediate
+decisions. The second counter uses C to visit all 1,157,923,874 words in those
+masks in ascending order within each mask. It extracts the HOL control fields
+directly and checks the corresponding DeepMind bitmap bit for each word. It
+checks each of the 828 resulting counts and produces least-word witnesses.
+The outside row follows by subtracting the raw row counts from the full bitmap
+cardinalities and applying the original HOL fallback.
