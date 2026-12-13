@@ -14,8 +14,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Export.ml"]
+                  "Coordinates", "Hints", "HintDomain", "Branches"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -86,7 +86,9 @@ let () =
     [CLOSURE_LDR_ALL; CLOSURE_STR_ALL; CLOSURE_STORE_BYTE; CLOSURE_READ_VALUE;
      CLOSURE_DECODED_STEP; CLOSURE_ELEMENT_IFF; CLOSURE_STORE64_BUS; CLOSURE_LOAD64_BUS;
      CLOSURE_PORT_COORDINATES; CLOSURE_NOP_RAW_STEP; CLOSURE_BTI_RAW_STEP;
-     CLOSURE_HINT_DOMAIN; CLOSURE_HINT_STEP];
+     CLOSURE_HINT_DOMAIN; CLOSURE_HINT_STEP; CLOSURE_B_RAW; CLOSURE_BL_RAW;
+     CLOSURE_B_FULL; CLOSURE_BL_FULL; CLOSURE_B_OUTCOME; CLOSURE_BL_OUTCOME;
+     CLOSURE_FETCH_MISALIGNED; CLOSURE_BRANCH_OFFSET_SIGNED];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
