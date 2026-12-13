@@ -6,7 +6,7 @@ forms="""adrp adr ldr_imm_fpsimd stp_fpsimd movz movk movn str_imm_gen ret
 fadd_float fsub_float fmul_float fdiv_float fcmpe_float fcsel_float fmov_float_imm
 fmov_float_gen fmov_float movi_advsimd b_cond b_uncond bl add_addsub_imm sub_addsub_imm
 subs_addsub_imm subs_addsub_shift add_addsub_shift madd ubfm orr_log_shift and_log_imm
-ldr_imm_gen ldr_reg_fpsimd str_imm_fpsimd str_reg_fpsimd stp_gen ldp_gen ldp_fpsimd
+ldr_imm_gen ldr_reg_fpsimd str_imm_fpsimd str_reg_fpsimd stur_fpsimd stp_gen ldp_gen ldp_fpsimd
 fadd_advsimd fmul_advsimd_vec ld1_advsimd_sngl ld2_advsimd_mult st2_advsimd_mult
 dup_advsimd_gen nop""".split()
 with tarfile.open(args.archive) as t:
