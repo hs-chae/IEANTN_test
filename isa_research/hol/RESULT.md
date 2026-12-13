@@ -1,9 +1,21 @@
-# Original s2n-bignum results
+# Original s2n-bignum findings
 
-Original HOL Light proves that PrimeCover, on its historical numerical inputs and arbitrary scratch state, must reach its first UDIV after 15 native steps and has no successor there. It proves no decode for both complete 65,536-encoding UDIV and SDIV cubes. The 41-site study has 38 supported sites and three UDIV sites; the 82 isolated seed cases give 76 singleton outcomes and six empty outcome sets.
+The pinned original AArch64 decoder accepts **987,435,042 of 4,294,967,296 encodings** and rejects 3,307,532,254. HOL Light derives a universal support predicate for each of its 207 disjoint outer patterns, then evaluates every one of the 52,038 surviving field controls. The native decoder defaults to NONE off those patterns. The external disjointness, packing and weighted sum are reproducible from `domain_check.py` and `control_table.tsv`. There are zero unresolved domain cases.
 
-The pinned native decoder produced 1,368 accepts and 6,324 rejections on the independent common 7,692-word set. Supplemental native decoding gave an accepted witness in every one of the 207 source patterns, covering 341 branch/action alternatives and all 187 directly selected actions. The 229 indexed definitions include aliases and helper actions. All 16 add/sub-immediate control combinations have universal raw-to-action theorems, including both widths, shifted immediates and the flag-setting register-31 rule.
+At PrimeCover's four historical numerical inputs, original HOL proves that every admissible initial state reaches the first UDIV after 15 native steps and has no successor there. Both complete 65,536-encoding UDIV and SDIV cubes are rejected. The 41 linked sites have 38 supported instances and three unsupported UDIVs. Two concrete starts per site give 76 singleton and six empty outcome sets.
 
-The original HOL model equates the rotated and canonical logical immediates 0x1202f000 and 0x1200f000. The concrete result is AND W0,W0,#0x55555555. The same equality is proved for all four W-form logical-immediate opcodes and every register pair. The general native bitmask decoder respects congruence modulo the selected element width.
+The 7,692 common raw probes give 1,368 accepts and 6,324 rejections. On both prescribed seeds, every accepted probe has a determined outcome set: 2,620 singleton updates and 116 all-state outcomes. All scalar and vector register projections and the original updates including side-channel events are retained. Of the 2,620 eight-byte memory windows, the kernel directly reduces 2,208. The 412 remaining windows are evaluated externally from explicit kernel-derived updates. Supplemental native decoding covers every one of the 207 outer patterns and all 341 feasible pattern/action combinations across 187 direct actions. The source inventory contains 229 action definitions including aliases and helpers.
 
-The original-model author and replay operator is Codex's HOL lane. The coordinator independently adjudicates the comparison to original DeepMind. The evidence here uses the original HOL kernel; CSV generation, presentation, state projection and the inter-prover bridge are separate trust boundaries. An exhaustive comparison of allowed outcomes between the two original transition systems remains open.
+The native kernel proves fetched-step laws for every B, BL and RET field, and raw decoding laws for all sixteen add/subtract-immediate control combinations over arbitrary operands. All 16,384 logical-immediate control combinations at the chosen AND registers have checked native decodes. All 6,636 canonical masks and 4,692 rotation aliases agree with the supplied reference masks. All 5,056 reserved combinations are rejected. Native HOL proves rotation congruence and equates the canonical and alias of AND W0,W0,#0x55555555, generalized to every W-form logical opcode and register pair.
+
+The five supplementary IEEE-754-related binary manifests contain 807 distinct instruction words. HOL accepts 454 and rejects 353. The coded images share instruction words, so per-image coverage does not sum to this joint count.
+
+| Image | Unique accepted / rejected | Static sites accepted / rejected |
+|---|---:|---:|
+| fftw-strict.elf | 285 / 250 | 304 / 255 |
+| fftw-scalar.elf | 297 / 243 | 305 / 250 |
+| nu-fenv-strict.elf | 22 / 88 | 34 / 135 |
+| fftw-output.elf | 19 / 0 | 26 / 0 |
+| nu-folded.elf | 3 / 0 | 3 / 0 |
+
+The original HOL lane author and replay operator is Codex. The integration coordinator and the post-freeze domain-census author adjudicate the cross-model comparison separately. The original HOL kernel checks the native proof objects. ELF extraction, finite partition arithmetic, result serialization, memory-window parsing and inter-prover translation remain outside that kernel. Exhaustive single-step semantic agreement across models remains open. The FP-image matrix measures decode coverage only.
