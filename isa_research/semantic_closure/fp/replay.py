@@ -1,7 +1,6 @@
 """Fresh task proofs using the frozen FP and scalar-process replay caches."""
 import argparse
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -23,12 +21,9 @@ AUDITED = {'round_eq_real', 'normalization_terminates', 'normalization_unique',
            'operate_eq_reference','compare_eq_reference','Nu.strictNuError',
            'Nu.actual_thresholds','Process.firstWrite','FFTError.scalarPolynomial','FFTError.vectorPolynomial'}
 
-def git_blob(rev, filename):
-    return subprocess.check_output(['git','show',rev+':'+filename],cwd=ROOT)
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--baseline', required=True, type=Path, help='independent ISA replay output tree')
+    p.add_argument('--baseline', type=Path, help='reuse the frozen independent FP/process olean cache; omit to rebuild from the checkout')
     p.add_argument('--packages', required=True, type=Path, help='package directory at root lake-manifest pins')
     p.add_argument('--archive', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
@@ -39,11 +34,12 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='replay-',dir=out))
     obj = work/'objects'
-    src = work/'source'
-    cache = args.baseline.resolve()
-    dep = [cache/'fp/.lake/build/lib/lean',cache/'fp-process']
-    if not (dep[0]/'FreshFP/StrictReturn.olean').is_file() or not (dep[1]/'ScalarProcess/Result.olean').is_file():
-        raise ValueError('rebuild the frozen FP and scalar-process proof inputs first')
+    dep = []
+    if args.baseline:
+        cache = args.baseline.resolve()
+        dep = [cache/'fp/.lake/build/lib/lean',cache/'fp-process']
+        if not (dep[0]/'FreshFP/StrictReturn.olean').is_file() or not (dep[1]/'ScalarProcess/Result.olean').is_file():
+            raise ValueError('incomplete independent FP/process cache')
     for package in json.loads((ROOT/'lake-manifest.json').read_text())['packages']:
         repo = args.packages.resolve()/package['name']
         rev = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
@@ -52,20 +48,16 @@ def main():
         dep.append(repo/'.lake/build/lib/lean')
     env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str,[obj,*dep])))
     compiler = subprocess.check_output(['elan','which','lean'],cwd=ROOT,text=True).strip()
-    def write(rel, data):
-        dest = src/rel
-        dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.write_bytes(data)
-    fp_bounds = 'CompilerValidation/FPBounds.lean'
-    write(fp_bounds,git_blob(NU_REV,'compiler_validation/fp/source/'+fp_bounds))
-    archive = git_blob(FFT_REV,'compiler_validation/fftw/source-proof.zip')
-    if hashlib.sha256(archive).hexdigest() != FFT_HASH:
-        raise ValueError('foreign FFTW math bundle mismatch')
-    with zipfile.ZipFile(io.BytesIO(archive)) as z:
-        for path in z.namelist():
-            if re.fullmatch(r'FFTWPoly/[A-Za-z0-9_]+\.lean',path):
-                write(path,z.read(path))
-    roots = [src, ROOT/'Solutions/FKS2Numerics.v2/applications/fks2_scalar_fp/lean',ROOT,HERE]
+    numerics = HERE/'numerics'
+    provenance = json.loads((numerics/'PROVENANCE.json').read_text())
+    if provenance['nu_commit'] != NU_REV or provenance['fftw_commit'] != FFT_REV or provenance['fftw_zip_sha256'] != FFT_HASH:
+        raise ValueError('unexpected historical numeric proof source')
+    for rel, entry in provenance['source_files'].items():
+        if hashlib.sha256((numerics/rel).read_bytes()).hexdigest() != entry['sha256']:
+            raise ValueError(f'numeric proof source changed: {rel}')
+    roots = [numerics,ROOT/'Solutions/FKS2Numerics.v2/applications/fks2_scalar_fp/lean',ROOT,HERE]
+    if not args.baseline:
+        roots.extend([ROOT/'isa_research/fp',ROOT/'isa_research/fp_process'])
     checked = set()
     def compile_module(module):
         if module in checked:
