@@ -1,4 +1,6 @@
 import ASLLang.Consumer
+import ASL.Consumer
+import BinaryLCM.Final
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
@@ -28,7 +30,13 @@ private partial def walk (env : Environment) (parents : Array Name) (seen : Path
   return walk env next paths
 
 private def showPaths (root : Name) (required forbidden : List Name) : CommandElabM Unit := do
-  let graph := walk ((← getEnv).setExporting false) #[root] (({} : Paths).insert root [root])
+  let env := (← getEnv).setExporting false
+  let some rootInfo := env.find? root | throwError "missing graph root: {root}"
+  unless (rootInfo.value? true).isSome do throwError "graph root has no value: {root}"
+  for target in required ++ forbidden do
+    unless env.contains target do throwError "unknown queried declaration: {target}"
+  logInfo m!"RESOLVED {root} and {required.length} required, {forbidden.length} forbidden declarations"
+  let graph := walk env #[root] (({} : Paths).insert root [root])
   for target in required do
     let some path := graph.get? target | throwError "required value path absent: {root} -> {target}"
     logInfo m!"VALUE {String.intercalate " -> " (path.reverse.map fun n => (privateToUserName n).toString)}"
