@@ -30,9 +30,12 @@ private def checkPaths (fromName : Name) (toNames : List Name) : CommandElabM Un
 
 run_cmd do
   checkPaths ``tick [``add64,``or64,``and64,``xor64,``not64,``Source.primitive,``Source.dispatch,
-    ``DDI.Input.andBits,``DDI.Input.orBits,``DDI.Input.notBits,``DDI.Input.addBits,``Source.functionCall,``BinaryLCM.LanguageReference.ACL.loadedRules,``BinaryLCM.ASL.XML.decode]
-  checkPaths ``tick_eq [``binary_implements,``unary_implements,``typed_binary,``DDI.rule_binding,``DDI.legacy_satisfies,``DDI.unique,``legacy_read,``acl_read]
-  for root in [``expression_equal,``orr_interface_equal,``DDI.mixed_add,``tick_eq,``typed_binary,``unequal_width,``binary_implements,``unary_implements] do
+    ``Legacy.call,``Legacy.run,``Legacy.invoke,``Legacy.usesBody,``Legacy.primitiveNames,`AslClosure.Legacy.select._f,``Legacy.parse,``Legacy.readEnum,
+    ``Legacy.Input.callBody,``Legacy.Input.caseStmt,``BinaryLCM.ASL.XML.sharedBody,``DDI.Input.andBits,``DDI.Input.orBits,``DDI.Input.notBits,``DDI.Input.addBits,``Source.functionCall,``BinaryLCM.LanguageReference.ACL.loadedRules,``BinaryLCM.ASL.XML.decode]
+  checkPaths ``tick_eq [``Legacy.library_bound,``Legacy.read_checked,``Legacy.table_call,``Legacy.body_dispatch,``Legacy.ordered_returns,``Legacy.shift_all,``Legacy.extend_all,
+    ``binary_implements,``unary_implements,``typed_binary,``DDI.rule_binding,``DDI.legacy_satisfies,``DDI.unique,``legacy_read,``acl_read]
+  for root in [``Legacy.ordered_returns,``Legacy.sourceCalls_equal,``Legacy.library_bound,
+    ``Legacy.assign_outer,``expression_equal,``orr_interface_equal,``DDI.mixed_add,``tick_eq,``typed_binary,``unequal_width,``binary_implements,``unary_implements] do
     let axs ← Lean.collectAxioms root
     unless axs.all ([`propext,`Classical.choice,`Quot.sound].contains ·) do
       throwError "{root} has unexpected axioms: {axs}"
