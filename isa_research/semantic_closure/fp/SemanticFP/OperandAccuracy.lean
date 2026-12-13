@@ -112,4 +112,21 @@ def CorrectWord (op : Operator) (x y : UInt64) := WordAccurate op x y ∧ TieEve
 theorem correct_word (op : Operator) (x y : UInt64) : CorrectWord op x y :=
   ⟨word_accurate op x y,tie_even_word op x y⟩
 
+/-- A nonvacuous operation witness: the same four values appearing in both
+unpacks and the actual source return must satisfy nearest and ties-to-even. -/
+def ProducedWord (op : Operator) (x y : UInt64) : Prop :=
+  ∃ a b w ix, unpack64 x=some a ∧ unpack64 y=some b ∧ sourceBinary op x y=some (w,ix) ∧
+    (∀ other : UInt64, ((unpack other false).cls=.zero ∨ (unpack other false).cls=.nonzero) →
+      |exactBinary op a b-(unpack w false).value| ≤ |exactBinary op a b-(unpack other false).value|) ∧
+    (let m := |exactBinary op a b|
+     let u : ℚ := (m/pow2 (exponent m))*2^52
+     0<m → u-(⌊u⌋₊:ℕ)=1/2 → w.toNat%2=0)
+
+theorem produced_word (op : Operator) (x y : UInt64) (h : admissible op x y) : ProducedWord op x y := by
+  obtain ⟨⟨w,ix⟩,hw⟩ := (admitted_iff_return op x y).1 h
+  rw [binary_source_agrees] at hw
+  obtain ⟨a,b,hx,hy,_⟩ := h
+  obtain ⟨near,even⟩ := correct_word op x y
+  exact ⟨a,b,w,ix,hx,hy,hw,near a b w ix hx hy hw,even a b w ix hx hy hw⟩
+
 end SemanticFP

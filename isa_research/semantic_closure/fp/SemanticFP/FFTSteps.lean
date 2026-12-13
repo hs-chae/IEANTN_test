@@ -17,8 +17,8 @@ def formatValid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
 def roundingValid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
   match current l code s with
   | some (.bin op _ n m both) =>
-    CorrectWord (translate op) s.lo[n]! s.lo[m]! ∧
-    (both = true → CorrectWord (translate op) s.hi[n]! s.hi[m]!)
+    ProducedWord (translate op) s.lo[n]! s.lo[m]! ∧
+    (both = true → ProducedWord (translate op) s.hi[n]! s.hi[m]!)
   | _ => True
 
 def valid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
@@ -82,9 +82,14 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
   obtain ⟨input,stepEq⟩ := format_step_correct _ _ _ _ h
   refine ⟨⟨input,?_⟩,stepEq⟩
   unfold roundingValid
-  cases current l code s with
+  cases co : current l code s with
   | none => trivial
-  | some op => cases op <;> simp [correct_word]
+  | some ins =>
+    cases ins <;> try trivial
+    case bin op d n m both =>
+      have z := input
+      simp only [formatValid,co] at z
+      exact ⟨produced_word _ _ _ z.1,fun h => produced_word _ _ _ (z.2 h)⟩
 
 theorem run_eq (l : Layout) (code : Array (Option Instr)) (n : ℕ) (s : S) :
     run (tickIn l code) n s = traceIn l code n s := by

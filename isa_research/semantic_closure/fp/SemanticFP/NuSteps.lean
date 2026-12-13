@@ -19,7 +19,7 @@ def formatValid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
 
 def roundingValid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
   match current im code s with
-  | some (.bin op _ n m) => CorrectWord (translate op) s.v[n]! s.v[m]!
+  | some (.bin op _ n m) => ProducedWord (translate op) s.v[n]! s.v[m]!
   | _ => True
 
 def valid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
@@ -84,9 +84,13 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
   obtain ⟨input,stepEq⟩ := format_step_correct _ _ _ _ h
   refine ⟨⟨input,?_⟩,stepEq⟩
   unfold roundingValid
-  cases current im code s with
+  cases co : current im code s with
   | none => trivial
-  | some op => cases op <;> simp [correct_word]
+  | some ins =>
+    cases ins <;> try trivial
+    case bin op d n m =>
+      apply produced_word
+      simpa [formatValid,co] using input
 
 theorem run_eq (im : Image) (code : Array (Option Op)) (n : ℕ) (s : State) :
     run (tick im code) n s = trace im code n s := by

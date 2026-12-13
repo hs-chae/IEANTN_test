@@ -17,6 +17,7 @@ import Lean.Util.FoldConsts
 #check SemanticFP.FFTError.vectorPolynomial
 #print axioms SemanticFP.returned_word_is_nearest
 #print axioms SemanticFP.returned_word_tie_even
+#print axioms SemanticFP.produced_word
 #print axioms SemanticFP.correct_word
 #print axioms SemanticFP.nearest_even_grid
 #print axioms SemanticFP.OperandBody.special_according_to_source
@@ -74,7 +75,7 @@ private def audit (root : Name) (targets : List Name) (excluded : List Name) : M
 
 run_cmd liftTermElabM do
   let arithmetic := [
-    `SemanticFP.correct_word,`SemanticFP.returned_word_is_nearest,`SemanticFP.nearest_all_normal_binades,
+    `SemanticFP.produced_word,`SemanticFP.correct_word,`SemanticFP.returned_word_is_nearest,`SemanticFP.nearest_all_normal_binades,
     `SemanticFP.returned_word_tie_even,`SemanticFP.rounded_word_value,`SemanticFP.nearest_even_grid,
     `SemanticFP.OperandBody.select_eq,`SemanticFP.OperandBody.source_guards,`SemanticFP.OperandBody.body_fields,
     `SemanticFPInput.rowsFPAdd,`SemanticFPInput.rowsFPSub,`SemanticFPInput.rowsFPMul,`SemanticFPInput.rowsFPDiv,
