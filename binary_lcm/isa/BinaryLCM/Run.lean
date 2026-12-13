@@ -2,7 +2,7 @@ import BinaryLCM.Simulation
 namespace BinaryLCM
 open Arm64
 
-private theorem layout_emit {m : Ram} (h : Layout m) (e : Option Store)
+theorem layout_emit {m : Ram} (h : Layout m) (e : Option Store)
     (valid : ∀ w ∈ e.toList, ∃ i : Fin 512, w.1 = slot i) :
     Writable m e ∧ Layout (e.toList.foldl applyStore m) := by
   cases e with

@@ -94,7 +94,7 @@ private theorem stores_valid {xs : List Nat} {start : Nat} (h : start + xs.lengt
 def readback (s : Cpu) : List Nat :=
   (List.range (s.regs.regs 0#5).toNat).map (fun i => (s.mem.read64 (slot i)).toNat)
 
-private theorem readback_eq {s t : Cpu}
+theorem readback_eq {s t : Cpu}
     (hc : t.regs.regs 0#5 = 454#64)
     (hm : t.mem = storeResult s.mem (sequentialStores reference)) :
     readback t = reference := by
@@ -126,6 +126,16 @@ def Returned (t : Cpu) : Prop := Success initialCpu t
 /-- Every output word in the witnessed call is architecturally readable after the return. -/
 theorem Returned.readable {t : Cpu} (h : Returned t) (i : Fin 512) :
     t.mem.canRead (slot i) 8 = true := Success.readable h i
+
+/-- Reuse the original certified execution prefix with a second operational semantics.
+The store bound and entry representation are conclusions for every valid caller. -/
+theorem valid_trace {s : Cpu} (h : ValidEntry s) :
+    ∃ f, Represents s f ∧ Layout s.mem ∧ Trace f (sequentialStores reference) Hints.returned ∧
+      ∀ w ∈ sequentialStores reference, ∃ i : Fin 512, w.1 = slot i := by
+  have trace := entry_trace (scratchOf s)
+  rw [stores_eq_reference] at trace
+  exact ⟨_, valid_rep h, layout_of_valid h, trace,
+    stores_valid (by rw [reference_length_eq]; decide)⟩
 
 /-- Every ABI-valid call of the selected instance terminates in the same success case,
     with the full chronological store footprint and the entire returned output list. -/
