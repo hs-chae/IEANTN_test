@@ -1,4 +1,5 @@
 import SemanticFP.RangeBounds
+import SemanticFP.ExceptionalGuards
 import SemanticFPInput.Operators
 
 namespace SemanticFP.Arm
@@ -14,15 +15,14 @@ versus temporary assignment come from the fetched, parsed ASL lines. -/
 def finiteBody (op : Operator) (a b : Value) : Option (UInt64 × Bool) :=
   match statement op with
   | .value expr =>
-    let sameZero := a.magnitude=0 ∧ b.magnitude=0 ∧
-      (if op=.sub then a.sign != b.sign else a.sign == b.sign)
-    if sameZero then some (zeroBits a.sign,false) else
+    if Guard.finite op a b = some 3 then some (zeroBits a.sign,false) else
     let r := expr.eval a.real b.real
     if r=0 then some (zeroBits false,false)
     else round64 (decide (r<0)) |r|
   | .round expr =>
-    if op=.div ∧ b.magnitude=0 then none
-    else if a.magnitude=0 ∨ b.magnitude=0 then some (zeroBits (xor a.sign b.sign),false)
+    let choice := Guard.finite op a b
+    if choice = some 0 ∨ choice = some 1 then none
+    else if choice = some 2 then some (zeroBits (xor a.sign b.sign),false)
     else
       let r := expr.eval a.real b.real
       round64 (decide (r<0)) |r|
@@ -62,37 +62,41 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
     (ha : 0 ≤ a.magnitude) (hb : 0 ≤ b.magnitude) : finiteBody op a b = calculate op a b := by
   cases op with
   | add =>
-    simp only [finiteBody,statement,addStatement,calculate,Clause.Formula.eval,
-      decide_false,Bool.xor_false,Value.real,beq_iff_eq,reduceCtorEq,ite_false]
+    have selected : (Guard.finite .add a b = some 3) ↔
+        a.magnitude=0 ∧ b.magnitude=0 ∧ a.sign=b.sign := by
+      rw [Guard.finite_add]; split <;> simp_all
+    simp only [finiteBody,selected,statement,addStatement,calculate,Clause.Formula.eval,
+      decide_false,Bool.xor_false,Value.real,reduceCtorEq]
     exact add_cases _ _ _ _ ha hb
   | sub =>
-    simp only [finiteBody,statement,subStatement,calculate,Clause.Formula.eval,
-      decide_true,Bool.xor_true,Value.real,ite_true]
+    have selected : (Guard.finite .sub a b = some 3) ↔
+        a.magnitude=0 ∧ b.magnitude=0 ∧ (a.sign != b.sign) := by
+      rw [Guard.finite_sub]; split <;> simp_all
+    simp only [finiteBody,selected,statement,subStatement,calculate,Clause.Formula.eval,
+      decide_true,Bool.xor_true,Value.real]
     have sign : signed (!b.sign) b.magnitude = -signed b.sign b.magnitude := by
       cases h : b.sign <;> simp [signed]
     have cond : (a.sign != b.sign) = true ↔ a.sign = !b.sign := by
       cases a.sign <;> cases b.sign <;> decide
     simpa only [cond,sign,sub_eq_add_neg] using add_cases a.sign (!b.sign) _ _ ha hb
   | mul =>
-    simp only [finiteBody,statement,mulStatement,calculate,Clause.Formula.eval,reduceCtorEq,
-      false_and,ite_false,Value.real]
+    simp only [finiteBody,Guard.finite_mul,statement,mulStatement,calculate,Clause.Formula.eval,Value.real]
     by_cases ax : a.magnitude=0
     · simp [ax,round64]
     by_cases bx : b.magnitude=0
     · simp [bx,round64]
     obtain ⟨⟨sg,ab⟩,_⟩ := signed_arithmetic a.sign b.sign _ _ ha hb ax bx
-    simp only [ax,bx,false_or,ite_false,ab]
-    congr 1
+    simp [ax,bx,ab]
+    all_goals congr 1
   | div =>
-    simp only [finiteBody,statement,divStatement,calculate,Clause.Formula.eval,
-      true_and,Value.real]
+    simp only [finiteBody,Guard.finite_div,statement,divStatement,calculate,Clause.Formula.eval,Value.real]
     by_cases bx : b.magnitude=0
     · simp [bx]
     by_cases ax : a.magnitude=0
     · simp [ax,bx,round64]
     obtain ⟨_,sg,ab⟩ := signed_arithmetic a.sign b.sign _ _ ha hb ax bx
-    simp only [ax,bx,false_or,ite_false,ab]
-    congr 1
+    simp [ax,bx,ab]
+    all_goals congr 1
 
 theorem binary_source_agrees (op : Operator) (x y : UInt64) :
     binary64 op x y = sourceBinary op x y := by

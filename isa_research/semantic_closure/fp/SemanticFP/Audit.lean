@@ -14,6 +14,8 @@ import Lean.Util.FoldConsts
 #check SemanticFP.Nu.actual_thresholds
 #check SemanticFP.FFTError.scalarPolynomial
 #check SemanticFP.FFTError.vectorPolynomial
+#print axioms SemanticFP.Guard.source_parses
+#print axioms SemanticFP.Arm.binary_source_agrees
 #print axioms SemanticFP.exact_range_of_admissible
 #print axioms SemanticFP.round_eq_real
 #print axioms SemanticFP.normalization_terminates
@@ -51,7 +53,9 @@ private def audit (root : Name) (targets : List Name) (excluded : List Name) : M
     logInfo m!"VALUE {root} excludes {t}"
 
 run_cmd liftTermElabM do
-  let arithmetic := [`SemanticFP.Arm.binary_source_agrees,`SemanticFP.Arm.finiteBody,
+  let arithmetic := [
+    `SemanticFP.Guard.selection,`SemanticFP.Guard.parse,`SemanticFPInput.addGuardLines,
+    `SemanticFPInput.subGuardLines,`SemanticFPInput.mulGuardLines,`SemanticFPInput.divGuardLines,`SemanticFP.Arm.binary_source_agrees,`SemanticFP.Arm.finiteBody,
     `SemanticFPInput.addLine,`SemanticFPInput.subLine,`SemanticFPInput.mulLine,`SemanticFPInput.divLine,
     `SemanticFP.Clause.parseArithmetic,`SemanticFP.operate_eq_reference,`SemanticFP.round_eq_reference,
     `SemanticFP.normalized_leading,`SemanticFPInput.rawRoundingAssignment,

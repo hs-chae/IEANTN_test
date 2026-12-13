@@ -97,4 +97,16 @@ if __name__ == '__main__':
         dst = args.emit/'SemanticFPInput/Operators.lean'
         dst.write_text('import SemanticFP.Clause\nnamespace SemanticFPInput\n'+'\n'.join(statements)
                        +'\nend SemanticFPInput\n')
+        # Preserve raw, ordered outer branches. The guard language in Lean parses the
+        # original lexical condition including if/elsif and its trailing then.
+        gates = []
+        for name, op in [('FPAdd','add'),('FPSub','sub'),('FPMul','mul'),('FPDiv','div')]:
+            helper, = [e for e in xml.iter('ps') if e.get('name','').endswith('/'+name)]
+            body_lines = ''.join(helper.find('pstext').itertext()).splitlines()
+            guards = [l.strip() for l in body_lines if l.startswith(('        if ','        elsif '))]
+            if not guards or not guards[0].startswith('if ') or any(not line.startswith('elsif ') for line in guards[1:]):
+                raise ValueError(f'wrong guard order in {name}')
+            gates.append(f'def {op}GuardLines : List String := ['+', '.join(map(json.dumps,guards))+']')
+        (args.emit/'SemanticFPInput/Guards.lean').write_text('import SemanticFP.Guards\nnamespace SemanticFPInput\n'
+            +'\n'.join(gates)+'\nend SemanticFPInput\n')
     print(f'{len(INSNS)} instruction files and {len(HELPERS)} shared helper names matched')
