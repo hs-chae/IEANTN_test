@@ -63,6 +63,7 @@ let () = try
   loadt {mlpath(HERE/"fp_folded.ml")};
   loadt {mlpath(HERE/"observations.ml")};
   loadt {mlpath(HERE/"broad_steps.ml")};
+  loadt {mlpath(HERE/"windows.ml")};
   loadt {mlpath(HERE/"prefix.ml")};
   {logical_load}
   loadt {mlpath(HERE/"add_immediate.ml")};
@@ -85,6 +86,7 @@ let () = try
   isa_domain_count {mlpath(out/"domain.tsv")} {mlpath(out/"domain_facts.tsv")};
   isa_broad_steps {mlpath(out/"probes.tsv")} {mlpath(out/"broad_pre.tsv")} [0;1];
   isa_repair_overlaps {mlpath(out/"broad_pre.tsv")} {mlpath(out/"broad_steps.tsv")};
+  isa_complete_windows {mlpath(out/"broad_steps.tsv")} {mlpath(out/"window_proofs.tsv")};
   print_endline "ISA_REPLAY_DONE"
 with exn -> prerr_endline (Printexc.to_string exn); exit 1;;
 exit 0;;
@@ -108,11 +110,16 @@ if len(rows(out/"broad_steps.tsv")) != 2 * sum(r["status"] == "accepted" for r i
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 subprocess.run([sys.executable,HERE/"memory_windows.py",out/"broad_steps.tsv",out/"memory_windows.tsv"],check=True)
+windows = {(r["word"],r["seed"]):r["probe_bytes64_decimal"] for r in rows(out/"memory_windows.tsv")
+           if r["normalization"] == "parsed kernel update"}
+checked_windows = {(r["word"],r["seed"]):r["probe_bytes64_decimal"] for r in rows(out/"window_proofs.tsv")}
+if windows != checked_windows:
+    raise SystemExit("Memory window numeral differs from the original HOL projection")
 with (out/"domain_summary.json").open("w") as summary:
     raw = [out/"probes.tsv",out/"supplement_results.tsv"] + ([out/"logical.tsv"] if args.logical else [])
     subprocess.run([sys.executable,HERE/"domain_check.py",out,*raw],stdout=summary,check=True)
 result_names = ["domain.tsv","domain_facts.tsv","control_table.tsv","raw_branches.tsv",
-                "memory_windows.tsv","domain_summary.json","probes.tsv","families.tsv","observations.tsv","symbolic.tsv","broad_steps.tsv",
+                "memory_windows.tsv","window_proofs.tsv","domain_summary.json","probes.tsv","families.tsv","observations.tsv","symbolic.tsv","broad_steps.tsv",
                 "prefix.tsv","add_immediate.tsv","supplement_results.tsv"]
 if args.logical:
     logical, matrix = rows(out/"logical.tsv"), rows(args.logical)
