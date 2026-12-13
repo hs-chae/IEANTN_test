@@ -19,6 +19,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 prepare_helpers.py "$ASL_LEGACY" "$ASL_PREDECE
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/HelperInputs.olean AslClosure/HelperInputs.lean)
 PYTHONDONTWRITEBYTECODE=1 python3 prepare_condition.py "$ASL_LEGACY" "$ASL_OUT/AslClosure/ConditionInputs.lean"
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/ConditionInputs.olean AslClosure/ConditionInputs.lean)
-for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition ConditionControls HelperControls Machine Audit; do
+for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource Endian ConditionControls HelperControls Machine Audit; do
   lean -s 65536 -o "$ASL_OUT/AslClosure/$mod.olean" "AslClosure/$mod.lean"
 done
