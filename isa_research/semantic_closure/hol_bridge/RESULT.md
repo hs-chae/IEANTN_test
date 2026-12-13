@@ -55,6 +55,18 @@ The immutable X64 revision `e44dc7ad` passed both original kernels and leancheck
 
 The failed-fetch complement includes a degenerate agreement. On aligned execute-denied running inputs, the halted DM projection equals the SB branch post-state exactly for a zero displacement with either B or a BL whose old X30 already equals PC+4. On misaligned inputs, mutual successor coverage holds exactly when the original DM status is nonrunning and both relations are empty. `unchanged_iff` and `all_outcomes_iff` prove these cases. The full source event observations remain distinct on aligned self-loops.
 
+## Complete native event histories
+
+`EventPorts.ml` proves a two-sided encode/decode bijection on the actual original seven-constructor SB event type and arbitrary lists. Its nested sum-of-products retains every operand of Load, Store, Jump, DIV, X86PEXT, X86POPCNT and X86Opmask, including histories that are possible under the original nondeterministic fault case. `EventPorts.history_isomorphisms`, `memory_event` and `jump_event` identify the same sum-of-products as the simultaneous concrete carrier for the memory and direct-branch histories. The native and Lean constructor coordinate tuples match, and their source kernels each check both inverses.
+
+The immutable all-width memory row revision `b198558f` passed original HOL, Lean and leanchecker in 277.079 seconds. Its complete receipt is retained at `replay-b198558f.json`.
+
+## Complete dm.517/Outside division and reserved-encoding row
+
+For all 3,407,872 physical words in the original DM two-source data processing row outside both the earlier CRC row and the SB variable-shift cube, `CLOSURE_DP_OUTSIDE_TOTAL` proves that SB has no successor, for all alignments and states. `CLOSURE_DIV_PHYSICAL_STUCK` directly consumes the existing original `ISA_UDIV_NONE` and `ISA_SDIV_NONE` kernel theorems for the accepted divisions. Lean `Division.raw_complete`, `outside_fields`, `raw_fields` and `raw_counts` characterize the 52 applicable opcode values and every width/operand tuple. The 131,072 unsigned or signed division encodings execute at matched running, aligned, executable entries. The other 3,276,800 words halt there. `fullStep` gives the original zero-denominator behavior, source/destination overlap, zero register, private/architectural frame, bad-fetch halt and nonrunning empty relation. `fullTrace` gives the original exact fetch-PC and, only for fetched divisions, signedness, width and both width-masked operand values regardless of DIT. `empty_agreement_iff` proves step-support agreement occurs exactly at nonrunning DM states. `primecover_words` binds both distinct raw UDIV words at PCs 0x40003c, 0x400054 and 0x400064. `unsigned64_nat` identifies the actual 64-bit unsigned result with natural division, including zero.
+
+The direct-branch `89f4a050` immutable revision passed both original kernels and leanchecker in 280.293 seconds. Its receipt is `replay-89f4a050.json`.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
