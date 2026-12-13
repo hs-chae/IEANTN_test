@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parent
 ARCHIVE_HASH = '723947251538992fcdfc6ca64223f2b410808df25461b012b42997db45edaa65'
 HELPERS = {'FPAdd', 'FPSub', 'FPDiv', 'FPMul', 'FPZero', 'FPCompare',
            'FPRound', 'FPUnpack', 'FPUnpackBase', 'FPProcessNaNs',
-           'FPProcessException', 'FPRoundingMode'}
+           'FPProcessException', 'FPRoundingMode', 'VFPExpandImm', 'FPDecodeRounding',
+           'ConditionHolds', 'CheckFPAdvSIMDEnabled64', 'FPCRType'}
 INSNS = {'fadd_float', 'fsub_float', 'fmul_float', 'fdiv_float', 'fcmpe_float',
          'fcsel_float', 'fmul_advsimd_vec', 'fadd_advsimd', 'fmov_float_imm',
          'fmov_float_gen', 'movi_advsimd', 'dup_advsimd_gen'}

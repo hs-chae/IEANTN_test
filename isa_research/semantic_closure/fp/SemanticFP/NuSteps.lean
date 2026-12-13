@@ -1,5 +1,6 @@
 import SemanticFP.Domain
 import SemanticFP.Compare
+import SemanticFP.Controls
 import FreshFP.StrictReturn
 
 namespace SemanticFP.Nu
@@ -11,6 +12,7 @@ def current (im : Image) (code : Array (Option Op)) (s : State) : Option Op :=
 def valid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
   match current im code s with
   | some (.bin op _ n m) => admissible (translate op) s.v[n]! s.v[m]!
+  | some (.select _ _ _ c) => c = 4 ∨ c = 9
   | some (.cmp n m) => (∃ a, unpack64 s.v[n]! = some a) ∧ (∃ b, unpack64 s.v[m]! = some b)
   | _ => True
 
@@ -20,6 +22,8 @@ def step (im : Image) (code : Array (Option Op)) (s : State) : Option State := d
   | .bin op d n m =>
     let (bits,ix) ← binary64 (translate op) s.v[n]! s.v[m]!
     return {s with pc := s.pc+4,v := s.v.set! d bits,fpsr := updateFPSR s.fpsr ix}
+  | .select d n m c =>
+    return {s with pc := s.pc+4,v := s.v.set! d (if condHolds c s.flags then s.v[n]! else s.v[m]!)}
   | .cmp n m =>
     return {s with pc := s.pc+4,flags := ← compare64 s.v[n]! s.v[m]!}
   | _ => tick im code s
@@ -47,6 +51,15 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
         have vv := (admitted_iff_return _ _ _).2 ⟨_,lo⟩
         refine ⟨by simpa [valid,co] using vv,?_⟩
         cases ix <;> simpa [step,al,co,lo,updateFPSR] using h
+    case select d n m c =>
+      have ci := co
+      unfold current at ci
+      simp [tick,al,ci] at h
+      cases b : hasCond c s.flags with
+      | none => simp [b] at h
+      | some v =>
+        obtain ⟨domain,truth⟩ := cond_of_success _ _ _ b
+        exact ⟨by simpa [valid,co] using domain,by simpa [step,al,co,truth,b] using h⟩
     case cmp n m =>
       have ci := co
       unfold current at ci
