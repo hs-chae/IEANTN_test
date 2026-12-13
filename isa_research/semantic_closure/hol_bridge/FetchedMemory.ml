@@ -38,3 +38,48 @@ let closure_site_fields load full =
     CONV_TAC(TOP_DEPTH_CONV COMPONENT_READ_OVER_WRITE_CONV) THEN MESON_TAC[]);;
 let CLOSURE_SITE_STR_GRAPH = closure_site_fields false CLOSURE_SITE_STR_FULL;;
 let CLOSURE_SITE_LDR_GRAPH = closure_site_fields true CLOSURE_SITE_LDR_FULL;;
+
+(* Shared quantification and wiring of every address, PC, data and total memory
+   successor. The architecture record constructor is independently onto. *)
+let closure_move_at = new_definition
+ `closure_move_at (address:A->bool) (pc:A->bool) (transfer:A->A->B->bool)
+     (assemble:A->A->A->B->C) (t:C) a p v m <=>
+    address a /\ pc p /\ transfer a v m /\ t = assemble a p v m`;;
+
+let closure_site_certificate load fields =
+  let num = if load then 4167071883 else 4162877579 in
+  let regs = if load then "write (element(word 11)) v (read registers s)" else "read registers s" in
+  let control = if load then "m = read memory s" else "v = read X11 s" in
+  let post = if load then "read memory s" else "m" in
+  let stmt = Printf.sprintf
+    "!s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val(word %d:int32))) ==>
+      (arm s t <=> ?a p v m. closure_move_at (closure_word64_sum (read X4 s) (word_shl (read X0 s) 3))
+       (closure_word64_sum (read PC s) (word 4))
+       (\\a v m. closure_bus (\\i:3 word. word_add a (word_zx i))
+            (\\i:3 word. word(limb 8 (val v) (val i)):byte) (read memory s) (%s) /\\ %s)
+       (\\a p v m. armstate_RECORD p (%s) (read simdregisters s) (read flags s) m
+           (CONS (%s (a,8)) (read events s))) t a p v m)" num post control regs
+       (if load then "EventLoad" else "EventStore") in
+  prove(parse_term stmt, REPEAT GEN_TAC THEN DISCH_TAC THEN ASM_SIMP_TAC[fields; closure_move_at] THEN
+    ONCE_REWRITE_TAC[CLOSURE_ARM_EQUAL] THEN REWRITE_TAC[armstate_COMPONENTS] THEN
+    CONV_TAC(DEPTH_CONV UNWIND_CONV) THEN MESON_TAC[]);;
+let CLOSURE_SITE_STR_CERTIFICATE = closure_site_certificate false CLOSURE_SITE_STR_GRAPH;;
+let CLOSURE_SITE_LDR_CERTIFICATE = closure_site_certificate true CLOSURE_SITE_LDR_GRAPH;;
+
+let CLOSURE_SCALE3 = prove
+ (`!i:int64. val(word_shl i 3) = (val i * 8) MOD 18446744073709551616`,
+  REWRITE_TAC[VAL_WORD_SHL;DIMINDEX_64] THEN CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[MULT_AC]);;
+
+(* Eliminate the raw fetch premise: the four bytes suffice to distinguish
+   the live relational case from the misaligned, empty successor set. *)
+let closure_memory_total cert bytes =
+  let v= `s:armstate` and t= `t:armstate` in
+  let ct = SPECL [v;t] cert and bt = SPECL [v;`read PC s`] bytes in
+  let guard = rhs (concl bt) in
+  let aligned,data = dest_conj guard in
+  let original,g = dest_eq(snd(dest_imp(concl ct))) in
+  let goal = list_mk_forall([v;t],mk_imp(data,mk_eq(original,mk_conj(aligned,g)))) in
+  prove(goal, REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC aligned THEN ASM_REWRITE_TAC[] THENL
+    [MP_TAC ct THEN ASM_REWRITE_TAC[bt]; ASM_MESON_TAC[CLOSURE_FETCH_MISALIGNED]]);;
+let CLOSURE_SITE_STR_TOTAL = closure_memory_total CLOSURE_SITE_STR_CERTIFICATE CLOSURE_SITE_STR_BYTES;;
+let CLOSURE_SITE_LDR_TOTAL = closure_memory_total CLOSURE_SITE_LDR_CERTIFICATE CLOSURE_SITE_LDR_BYTES;;

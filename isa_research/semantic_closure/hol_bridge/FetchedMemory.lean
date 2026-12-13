@@ -89,5 +89,25 @@ theorem trace (p : Program) (s t : State) (b : Bool) (matched : s.mem.read32 s.p
       simp [a,matched,raw_decode,inst_trace,h]
   · simp [a]
 
+def image (b : Bool) (a : Arch) : Prop :=
+  a.bytes a.pc=0x8b ∧ a.bytes (a.pc+1#64)=0x78 ∧
+  a.bytes (a.pc+2#64)=(if b then 0x60 else 0x20) ∧ a.bytes (a.pc+3#64)=0xf8
+
+theorem raw_image (s : CpuState O V) (b : Bool) : s.mem.read32 s.pc=raw b ↔ image b (dm s) := by
+  let mid : BitVec 8 := if b then 0x60 else 0x20
+  have code : raw b = 0xf8#8 ++ mid ++ 0x78#8 ++ 0x8b#8 := by
+    dsimp only [mid]
+    cases b <;> decide +kernel
+  rw [code]
+  change (s.mem.read8 (s.pc+3#64) ++ s.mem.read8 (s.pc+2#64) ++ s.mem.read8 (s.pc+1#64) ++
+    s.mem.read8 (s.pc+0#64) = 0xf8#8 ++ mid ++ 0x78#8 ++ 0x8b#8) ↔ _
+  simp only [BitVec.add_zero,cat_iff]
+  exact ⟨fun ⟨⟨⟨z,y⟩,x⟩,w⟩ => ⟨w,x,y,z⟩,fun ⟨w,x,y,z⟩ => ⟨⟨⟨z,y⟩,x⟩,w⟩⟩
+
+theorem shifted_coordinates (v : BitVec 64) :
+    (v <<< 3).toNat = (v.toNat * 8) % 18446744073709551616 := by
+  rw [BitVec.toNat_shiftLeft,Nat.shiftLeft_eq]
+
+#print axioms raw_image
 #print axioms trace
 end HOLBridge.SiteMemory

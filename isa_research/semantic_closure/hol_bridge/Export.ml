@@ -30,7 +30,7 @@ let rec closure_encode vs = function
 
 let closure_roots = ["seq",",,";"subsumed","subsumed";"cell","closure_cell";"bus","closure_bus";
                      "nop","arm_NOP";"bti","arm_BTI";"digit","closure_digit";"frame","closure_frame";
-                     "ripple","closure_ripple";"finish","closure_finish"];;
+                     "ripple","closure_ripple";"finish","closure_finish";"move","closure_move_at"];;
 let closure_term name = lhs(concl(assoc name closure_definitions));;
 let closure_write path =
   let oc = open_out path in
