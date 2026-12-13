@@ -83,4 +83,13 @@ theorem div64AllStates (d n m : BitVec 5) (s : CpuState Unit Unit) :
   rw [divDecode]
   rfl
 
+theorem div32AllStates (d n m : BitVec 5) (s : CpuState Unit Unit) :
+    (decode (divWord false d n m)).map (fun i => execInstPure i s) =
+      some ((s.writeReg .W32 (Reg.fromZRBits d)
+        (let x := (s.readReg .W32 (Reg.fromZRBits n)).truncate 32
+         let y := (s.readReg .W32 (Reg.fromZRBits m)).truncate 32
+         (if y == 0 then 0 else x / y).zeroExtend 64)).advancePC) := by
+  rw [divDecode]
+  rfl
+
 end ISACampaign.DM

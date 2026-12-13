@@ -37,9 +37,11 @@ class Pattern:
 
 def dm_patterns(src):
     lines = src.splitlines()
-    start = next(i for i, l in enumerate(lines) if l.startswith("def decode ("))
+    start = next(i for i, line in enumerate(lines) if line.startswith("def decode ("))
     end = next(
-        i for i, l in enumerate(lines[start + 1 :], start + 1) if l.startswith("/--")
+        i
+        for i, line in enumerate(lines[start + 1 :], start + 1)
+        if line.startswith("/--")
     )
     rows = []
     for i, line in enumerate(lines[start:end], start):
@@ -73,8 +75,8 @@ def dm_patterns(src):
         ("elem", "def decodeSimdElem (", "def decodeSimdScalar ("),
         ("scalar", "def decodeSimdScalar (", "def decode ("),
     ]:
-        first = next(i for i, l in enumerate(lines) if l.startswith(begin))
-        last = next(i for i, l in enumerate(lines) if l.startswith(finish))
+        first = next(i for i, line in enumerate(lines) if line.startswith(begin))
+        last = next(i for i, line in enumerate(lines) if line.startswith(finish))
         for i, line in enumerate(lines[first:last], first):
             for m in re.finditer(MASK, line):
                 mask, value = (int(x, 16) for x in m.groups())

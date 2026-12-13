@@ -1,0 +1,68 @@
+AXIOMS ISAConsumer.quantitative_positive: [propext, Classical.choice, Quot.sound]
+Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → HistoricalBound n
+AXIOMS ISAConsumer.execution_and_quantitative: [propext, Classical.choice, Quot.sound]
+∀ (s : FreshA64.State),
+  FreshA64.Application.Entry s →
+    ∀ (p : FreshA64.FlatMap),
+      FreshA64.Application.MappingOK p →
+        Dusart2018.v1.proposition_5_4 →
+          ∀ (n : ℕ),
+            10712529 ≤ n →
+              ∃ t,
+                FreshA64.Application.Returned s t ∧
+                  (∃ fuel, FreshA64.runToIn p FreshA64.Application.stop fuel s = some t) ∧ CoverIn t ∧ HistoricalBound n
+AXIOMS ISAConsumer.returned_cover: [propext, Classical.choice, Quot.sound]
+∀ {s t : FreshA64.State}, FreshA64.Application.Returned s t → CoverIn t
+AXIOMS ISAConsumer.expected_checked: []
+BinaryLCM.check 3273 89693 FreshA64.Application.expected = true
+AXIOMS FreshA64.Application.machine_returns: [propext, Classical.choice, Quot.sound]
+∀ (s : FreshA64.State), FreshA64.Application.Entry s → ∃ t, FreshA64.Application.Returned s t
+AXIOMS FreshA64.Application.every_successful_return: [propext, Classical.choice, Quot.sound]
+∀ (s : FreshA64.State),
+  FreshA64.Application.Entry s →
+    ∀ (p : FreshA64.FlatMap),
+      FreshA64.Application.MappingOK p →
+        ∃ t,
+          FreshA64.Application.Returned s t ∧
+            (∃ fuel, FreshA64.runToIn p FreshA64.Application.stop fuel s = some t) ∧
+              (∀ (f : ℕ) (u : FreshA64.State), FreshA64.runToIn p FreshA64.Application.stop f s = some u → u = t) ∧
+                ∀ (i : Fin 454),
+                  FreshA64.read64In p t (FreshA64.Application.slot ↑i) =
+                    some FreshA64.Application.expected[↑i]!.toUInt64
+AXIOMS FreshA64.Application.canonicalEntry_ok: [propext, Quot.sound]
+FreshA64.Application.Entry FreshA64.Application.canonicalEntry
+AXIOMS FreshA64.Application.codeLoaded_of_bytes: [propext, Quot.sound]
+∀ {m : FreshA64.ByteMem}, FreshA64.Application.BytesLoaded m → FreshA64.Application.CodeLoaded m
+AXIOMS FreshA64.Application.exampleMap_ok: []
+FreshA64.Application.MappingOK FreshA64.Application.exampleMap
+VALUE CLOSURE ISAConsumer.quantitative_positive covers 21603 constants across all namespaces
+VALUE ISAConsumer.quantitative_positive reaches ISAConsumer.execution_and_quantitative
+VALUE ISAConsumer.quantitative_positive reaches ISAConsumer.returned_cover
+VALUE ISAConsumer.quantitative_positive reaches ISAConsumer.expected_checked
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.canonicalEntry_ok
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.machine_returns
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.fill_read
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.checked_rows
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.rows_sound
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.readback
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.fetch
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.decode
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.eval
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.stepIn
+VALUE ISAConsumer.quantitative_positive reaches FreshA64.Application.Path.terminatesIn
+VALUE ISAConsumer.quantitative_positive reaches BinaryLCM.covered_of_returned
+VALUE ISAConsumer.quantitative_positive reaches BinaryLCM.quantitative_of_finite
+VALUE ISAConsumer.quantitative_positive reaches BinaryLCM.gap_of_finite
+VALUE ISAConsumer.quantitative_positive reaches E1Tertiary.LcmSurplus.quantitative_of_gap
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.producer_correct
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.realized_cover
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.finite_from_binary
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.quantitative
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.quantitative_positive
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.reference_checked
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.Reference.producer_correct
+VALUE ISAConsumer.quantitative_positive excludes BinaryLCM.LanguageReference.execution_and_quantitative
+VALUE ISAConsumer.quantitative_positive excludes LCMSourcePV.PrimeCover.Math.run
+VALUE ISAConsumer.quantitative_positive excludes Arm64.execInstPure
+VALUE ISAConsumer.quantitative_positive excludes Arm64.decode
+VALUE ISAConsumer.quantitative_positive excludes sorryAx
