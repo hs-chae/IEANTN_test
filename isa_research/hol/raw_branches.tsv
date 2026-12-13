@@ -1,0 +1,6 @@
+ISA_RAW_B	forall imm26. decode (word (335544320 + val imm26)) = SOME (arm_B (word (val imm26 * 4)))
+ISA_FETCHED_B	forall imm26 s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val (word (335544320 + val imm26)))) ==> (arm s t <=> t = write events (CONS (EventJump (read PC s, word_add (read PC s) (word_sx (word (val imm26 * 4))), true)) (read events s)) (write PC (word_add (read PC s) (word_sx (word (val imm26 * 4)))) s))
+ISA_RAW_BL	forall imm26. decode (word (2483027968 + val imm26)) = SOME (arm_BL (word (val imm26 * 4)))
+ISA_FETCHED_BL	forall imm26 s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val (word (2483027968 + val imm26)))) ==> (arm s t <=> t = write events (CONS (EventJump (read PC s, word_add (read PC s) (word_sx (word (val imm26 * 4))), true)) (read events s)) (write PC (word_add (read PC s) (word_sx (word (val imm26 * 4)))) (write X30 (word_add (read PC s) (word 4)) (write PC (word_add (read PC s) (word 4)) s))))
+ISA_RAW_RET	forall rn. decode (word (3596550144 + val rn * 2 EXP 5)) = SOME (arm_RET (XREG' rn))
+ISA_FETCHED_RET	forall rn s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val (word (3596550144 + val rn * 2 EXP 5)))) ==> (arm s t <=> t = write events (CONS (EventJump (read PC s,read (XREG' rn) s,true)) (read events s)) (write PC (read (XREG' rn) s) s))
