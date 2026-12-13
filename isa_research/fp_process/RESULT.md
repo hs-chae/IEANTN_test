@@ -47,3 +47,7 @@ At 18:21 UTC QEMU's own register dump showed FPCR=0 throughout and FPSR changing
 from 0 at entry to 16 at the first return, still 16 at the second entry/return
 and syscall. Its entry NZCV=4 and naturally allocated process SP differ from
 the concrete proof entry; the emulator comparison checks the later observations.
+
+The clean 12-worker replay completed at 18:22:45 UTC in approximately 138 seconds.
+All 46 new modules rebuilt and passed separate leanchecker replay. Re-extracted
+ELF data and regenerated checkpoint proof sources matched byte-for-byte.
