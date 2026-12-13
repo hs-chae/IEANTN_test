@@ -49,6 +49,12 @@ The immutable X64 revision `e44dc7ad` passed both original kernels and leancheck
 
 `HOLBridge.RegisterOffset.outcomes` proves mutual inclusion of all successors on matched runnable, permitted, SP-valid aligned inputs. `normal_iff` binds every byte of both original memory graphs through the checked typed term. `matched_entries` gives the exact common-domain image at each width, including the original W^X store exclusion for four or eight bytes. `native_total`, `fullStep`, `fullTrace`, `events`, `rejectedSP` and `excluded_mismatch` give the complete success/failure and event cases for all 262,144 encodings. Lean's private CPU fields and byte permissions have no native counterparts. Common events agree on direction, address and width; full native histories prepend the access, and original DM traces additionally record the PC and DIT-dependent data.
 
+## Whole direct B/BL row
+
+`CLOSURE_B_TOTAL` and `CLOSURE_BL_TOTAL` characterize complete original HOL steps for each of the 134,217,728 immediate branch words, using physical input bytes, alignment, target PC, optional link-register write, every other register/flag/memory frame and the full jumped event. Their 64-bit sums and frame assembly use the source-checked typed roots. The Lean namespace `HOLBridge.DirectBranch` contains `raw_complete` and `raw_fields` for the full `0x7c000000 = 0x14000000` mask, and `all_outcomes_iff` classifies bidirectional architectural agreement on every related pair with those bytes. Every aligned shared input is represented by `representatives` with freely chosen VM/CPU seed information. `fullTrace` and `events` show native SB prepends Jump(old PC, target, true) while original DM always yields one fetch-PC observation.
+
+The failed-fetch complement includes a degenerate agreement. On aligned execute-denied running inputs, the halted DM projection equals the SB branch post-state exactly for a zero displacement with either B or a BL whose old X30 already equals PC+4. On misaligned inputs, mutual successor coverage holds exactly when the original DM status is nonrunning and both relations are empty. `unchanged_iff` and `all_outcomes_iff` prove these cases. The full source event observations remain distinct on aligned self-loops.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.

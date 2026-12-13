@@ -139,8 +139,7 @@ let CLOSURE_FETCH32_BYTES = prove
               WORD_RULE `word_add (word_add p (word 1)) (word 2):int64 = word_add p (word 3)`;
               WORD_RULE `word_add (word_add p (word 2)) (word 1):int64 = word_add p (word 3)`]);;
 
-let closure_family_total cert =
-  let vars = [`n:5 word`;`m:5 word`;`d:5 word`] in
+let closure_fetched_total vars cert =
   let ct = SPECL (vars @ [`s:armstate`;`t:armstate`]) cert in
   let premise,concl0 = dest_imp(concl ct) in
   let raw = rand(rand(rand premise)) in
@@ -152,6 +151,7 @@ let closure_family_total cert =
   prove(goal, REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC aligned THEN ASM_REWRITE_TAC[] THENL
     [MP_TAC ct THEN ASM_REWRITE_TAC[bt];
      MP_TAC(SPECL [`s:armstate`;`t:armstate`] CLOSURE_FETCH_MISALIGNED) THEN ASM_REWRITE_TAC[DIVIDES_MOD]]);;
+let closure_family_total = closure_fetched_total [`n:5 word`;`m:5 word`;`d:5 word`];;
 let CLOSURE_FAMILY_STR0_TOTAL = closure_family_total CLOSURE_FAMILY_STR0_CERT;;
 let CLOSURE_FAMILY_STR3_TOTAL = closure_family_total CLOSURE_FAMILY_STR3_CERT;;
 let CLOSURE_FAMILY_LDR0_TOTAL = closure_family_total CLOSURE_FAMILY_LDR0_CERT;;
