@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import tarfile
+from source_rows import emit_rows
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
@@ -79,6 +80,7 @@ if __name__ == '__main__':
               '(by rw [raw_parses]; rfl)\n'
               'theorem clause_eq : roundClause = SemanticFP.Clause.tieEven := '
               'by simp [roundClause,raw_parses]\nend SemanticFPInput\n')
+        emit_rows(xml, args.emit/'SemanticFPInput/Procedures.lean')
         statements = []
         for name, op in [('FPAdd','add'),('FPSub','sub'),('FPMul','mul'),('FPDiv','div')]:
             helper, = [e for e in xml.iter('ps') if e.get('name','').endswith('/'+name)]
