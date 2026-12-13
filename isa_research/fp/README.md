@@ -11,3 +11,5 @@ lake env leanchecker -v FreshFP.Flat
 ```
 
 For folded FKS2, run `python3 tools/images.py nu`, `lake build FreshFP.Nu`, and `lake env leanchecker -v FreshFP.Nu`. The source form for the scalar load is LDR_D_ldst_pos from ldr_imm_fpsimd.xml in the same pinned Arm archive; the other two encodings are shared with the FFTW theorem.
+
+For the strict run, regenerate the raw images with `python3 tools/strict_images.py`, build `lake build FreshFP.Strict`, then run `python3 tools/strict_certificate.py` to regenerate untrusted checkpoint constants. Build the certificate modules in groups if memory is limited, then `lake build FreshFP.StrictReturn FreshFP.FFTStrict` and `lake env lean audit/StrictAxioms.lean`.
