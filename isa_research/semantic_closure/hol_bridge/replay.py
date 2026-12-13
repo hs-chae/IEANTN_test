@@ -14,8 +14,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "Export.ml"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -129,7 +129,10 @@ let () =
      CLOSURE_FAMILY_WSTR0_TOTAL; CLOSURE_FAMILY_WSTR2_TOTAL;
      CLOSURE_FAMILY_WLDR0_TOTAL; CLOSURE_FAMILY_WLDR2_TOTAL; CLOSURE_B_TOTAL; CLOSURE_BL_TOTAL;
      CLOSURE_EVENT_LIST_ISO; CLOSURE_EVENT_LIST_PORTS; ISA_UDIV_NONE; ISA_SDIV_NONE;
-     CLOSURE_DIV_PHYSICAL_STUCK; CLOSURE_DP_OUTSIDE_NONE; CLOSURE_DP_OUTSIDE_TOTAL];
+     CLOSURE_DIV_PHYSICAL_STUCK; CLOSURE_DP_OUTSIDE_NONE; CLOSURE_DP_OUTSIDE_TOTAL;
+     CLOSURE_LSL_BITS; CLOSURE_LSR_BITS; CLOSURE_ASR_BITS; CLOSURE_ROR_BITS;
+     CLOSURE_WLSLV_TOTAL; CLOSURE_WLSRV_TOTAL; CLOSURE_WASRV_TOTAL; CLOSURE_WRORV_TOTAL;
+     CLOSURE_XLSLV_TOTAL; CLOSURE_XLSRV_TOTAL; CLOSURE_XASRV_TOTAL; CLOSURE_XRORV_TOTAL];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
