@@ -107,8 +107,7 @@ def main():
     if args.negative:
         mutants = work/'mutant'
         shutil.copytree(obj/'SemanticFP',mutants/'SemanticFP')
-        (mutants/'FreshFP').mkdir()
-        (mutants/'SemanticFPInput').mkdir()
+        shutil.copytree(obj/'SemanticFPInput',mutants/'SemanticFPInput')
         menv = dict(env,LEAN_PATH=os.pathsep.join([str(mutants),env['LEAN_PATH']]))
         def mutate_run(name, expected_pass):
             stem = Path(*name.split('.'))
@@ -162,6 +161,7 @@ def main():
         shutil.copy(HERE/'SemanticFP/RegisterSource.lean',mutants/'SemanticFP')
         mutate_run('SemanticFP.RegisterSource',False)
         shutil.copy(obj/'SemanticFPInput/Registers.olean',mutants/'SemanticFPInput')
+        (mutants/'FreshFP').mkdir()
         impl = (ROOT/'isa_research/fp/FreshFP/Binary64.lean').read_text()
         if impl.count('q%2 == 1') != 1:
             raise ValueError('ambiguous frozen rounding tie rule')
