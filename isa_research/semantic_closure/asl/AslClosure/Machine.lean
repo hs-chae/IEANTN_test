@@ -1,5 +1,6 @@
 import AslClosure.Published
 import AslClosure.Procedures
+import AslClosure.Condition
 import ASLLang.Machine
 
 namespace AslClosure
@@ -99,6 +100,7 @@ set_option maxHeartbeats 16000000 in
 run_cmd liftTermElabM do
   let prior := `BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.StaticHelpers.sourceCall»
   let links : Memo := ({} : Memo).insert prior (some (``Legacy.sourceCalls,``Legacy.sourceCalls_equal))
+  let links := links.insert ``LanguageReference.condition (some (``Legacy.Condition.sourced,``Legacy.Condition.sourced_equal))
   let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick links | throwError "no replacements"
 
 end Rewrite

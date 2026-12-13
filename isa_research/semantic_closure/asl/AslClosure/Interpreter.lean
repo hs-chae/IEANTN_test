@@ -98,6 +98,8 @@ inductive Value where
   | bits (width value : Nat)
   | enum (domain name : String) (ordinal : Nat)
   | bool (b : Bool)
+  | uninitialized
+  | recordBits (fields : List (String × (Nat × Nat)))
   deriving DecidableEq, Repr
 
 inductive Ty | bits (width : Nat) | enum (domain : String) | bool deriving DecidableEq, Repr
@@ -132,15 +134,42 @@ def Env.assign (s : Env) (x : String) (v : Value) : Option Env := do
   if (s.constants.lookup x).isSome then return {s with constants := (x,v)::s.constants}
   none
 
-inductive Expr | var (x : String) | lit (v : Value) deriving Repr
+inductive Expr
+  | var (x : String) | lit (v : Value)
+  | field (base : Expr) (name : String) | slice (base : Expr) (high low : Nat)
+  | eqBits (unequal : Bool) (left right : Expr)
+  | boolNot (a : Expr) | boolAnd (left right : Expr)
+  deriving Repr
 
 def Expr.eval (r : Rules) (s : Env) : Expr → Option Value
   | .var x => s.find r x | .lit v => some v
+  | .field base key => do
+    let .recordBits fields ← base.eval r s | none
+    let (w,n) ← fields.lookup key
+    return .bits w n
+  | .slice base high low => do
+    let .bits w n ← base.eval r s | none
+    guard (low ≤ high && high < w)
+    let k := high + 1 - low
+    return .bits k (n / 2^low % 2^k)
+  | .eqBits unequal left right => do
+    let .bits w n ← left.eval r s | none
+    let .bits w' n' ← right.eval r s | none
+    guard (w == w')
+    return .bool ((n == n') != unequal)
+  | .boolNot a => do
+    let .bool b ← a.eval r s | none
+    return .bool (!b)
+  | .boolAnd left right => do
+    let .bool b ← left.eval r s | none
+    if b then right.eval r s else return .bool false
 
 mutual
 inductive Stmt
   | skip | unmatched | unpred | ret (v : Expr) | decl (t : Ty) (x : String) (v : Expr)
   | set (x : String) (v : Expr) | seq (left right : Stmt)
+  | declareBool (x : String)
+  | branch (test : Expr) (yes no : Stmt)
   | block (body : Stmt) | onCase (selector : Expr) (arms : Arms)
 inductive Arms
   | none | otherwise (body : Stmt)
@@ -170,6 +199,11 @@ def run (r : Rules) (s : Env) : Stmt → Outcome
   | .set x e => ((e.eval r s).bind (s.assign x) |>.map Outcome.next).getD (.fault s)
   | .seq p q => match run r s p with
     | .next t => run r t q | t => t
+  | .declareBool x => ((s.declare x .uninitialized).map Outcome.next).getD (.fault s)
+  | .branch e yes no => match e.eval r s with
+    | some (.bool true) => exitScope (run r (child s) yes)
+    | some (.bool false) => exitScope (run r (child s) no)
+    | _ => .fault s
   | .block p => exitScope (run r (child s) p)
   | .onCase e arms => match e.eval r s with | some v => select r s v arms | none => .fault s
 
