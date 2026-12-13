@@ -2,7 +2,7 @@ import ISAIndependent.Decode
 
 namespace FreshA64
 
-def negative (x : Word) : Bool := (x >>> 63) == 1
+def negative (x : Word) : Bool := decide (0x8000000000000000 ≤ x)
 
 /-- AddWithCarry(x, NOT y, 1) specialized to subtraction. -/
 def subFlags (x y : Word) : Flags :=
