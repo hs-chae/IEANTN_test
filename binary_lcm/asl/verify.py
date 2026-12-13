@@ -34,6 +34,9 @@ def checked(label, args, cwd, log, env):
 def replay(args):
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Generated sources may live outside the checkout. Pin the same compiler
+    # for every cwd, including the independent mutation experiments.
+    env["ELAN_TOOLCHAIN"] = (REPO / "lean-toolchain").read_text().strip()
     baseline = LCM / ".build"
     baseline.mkdir(exist_ok=True)
     default_parent = baseline / "asl-replays"
@@ -74,7 +77,7 @@ def replay(args):
              upstream / "arm64-semantics/Arm64/.lake/build/lib/lean"]
     roots += [packages / item["name"] / ".lake/build/lib/lean" for item in pkgs]
     env["LEAN_PATH"] = os.pathsep.join(map(str,roots))
-    version = subprocess.check_output(["lean","--version"],cwd=REPO,text=True).strip()
+    version = subprocess.check_output(["lean","--version"],cwd=REPO,env=env,text=True).strip()
     sources = {}
     for p in sorted([*(HERE / "ASL").glob("*.lean"), *gen.glob("*.lean")]):
         if p.stem in sources:
