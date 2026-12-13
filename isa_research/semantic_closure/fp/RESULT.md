@@ -32,4 +32,6 @@ python3 replay.py --archive /path/to/A64_ISA_xml_v86A-2019-12.tar.gz \
   --packages /path/to/pinned/.lake/packages --out /tmp/fp-closure-proof --negative
 ```
 
+The [replay record](evidence/replay.json) identifies the proof commit, source archive, cold source builds and shallow-clone checks. The [kernel audit](evidence/kernel-audit.txt) lists 13 axiom results and the declaration-value paths from all three end-user roots. The [negative controls](evidence/negative-controls.txt) preserve the failing goals for edits to the raw Arm tie bit, the FPSub signed-zero guard, and the frozen integer tie rule.
+
 Passing `--baseline` with a previous independent ISA replay directory reuses the frozen workload proof objects. Omitting it rebuilds them from checkout. Both modes always compile task-owned proofs and the numerical proof dependencies and audit the actual application roots. The compiler-research branch and its object cache are unnecessary. Auditor identities: closure_fp authored and compiled this lane; the parent orchestrator and its independent reviewer maintain the separate integrated review record.
