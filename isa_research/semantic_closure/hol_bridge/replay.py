@@ -83,6 +83,7 @@ loadt {json.dumps(str(HERE.parent / "OriginalClosure/HintOutside.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTMask.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTBranch.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/RegisterComplement.ml"))};;
+loadt {json.dumps(str(HERE.parent / "OriginalClosure/Return.ml"))};;
 let () =
   logical_check_endpoints ();
   let write_results file ths =
@@ -90,6 +91,7 @@ let () =
     List.iter (fun th -> if hyp th <> [] then failwith "open native result";
       output_string ch (string_of_term(concl th)^"\\n")) ths;
     close_out ch in
+  write_results {json.dumps(str(out / "native-return.txt"))} [ISA_RET_FRAME];
   write_results {json.dumps(str(out / "native-dispatch.txt"))} [CLOSURE_HINT_CERTIFICATE; CLOSURE_NOP_TOTAL; CLOSURE_BTI_TOTAL; CLOSURE_REG_UNSUPPORTED; CLOSURE_REG_ABSENT];
   write_results {json.dumps(str(out / "native-fftbranch.txt"))} [FFT_CMP_FULL; FFT_CMP_SIGNED; FFT_TWO_FINITE; FFT_BLE_OUTCOME];
   write_results {json.dumps(str(out / "native-fftmask.txt"))} [FFT_MASK_RAW; FFT_MASK_STEP; FFT_MASK_FINITE];

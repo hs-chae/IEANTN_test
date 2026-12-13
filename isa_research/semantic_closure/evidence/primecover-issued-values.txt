@@ -1,0 +1,33 @@
+CHECKED LCMClosure.NativeStore.each_write: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ (i : Fin FreshA64.Application.expected.length),
+      ∃ before after,
+        LCMClosure.Prefix LCMClosure.NativeStore.tick a before ∧
+          before.pc = 4194440 ∧
+            before.mem.fetch32 before.pc = HOLBridge.SiteMemory.raw false ∧
+              before.readX 4 = 4325384 ∧
+                before.readX 0 = BitVec.ofNat 64 ↑i ∧
+                  before.readX 11 = BitVec.ofNat 64 FreshA64.Application.expected[↑i] ∧
+                    LCMClosure.NativeStore.tick before = some after ∧
+                      HOLBridge.SiteMemory.graph false (LCMClosure.NativeStore.entry before)
+                          (LCMClosure.NativeStore.result before) ∧
+                        after.mem.byte = (LCMClosure.NativeStore.result before).arch.bytes ∧
+                          (LCMClosure.NativeStore.result before).history =
+                              [Sum.inl (HOLBridge.SiteMemory.access false (BinaryLCM.slot ↑i))] ∧
+                            HOLBridge.DeepMind.storeGraph (BinaryLCM.slot ↑i)
+                                (BitVec.ofNat 64 FreshA64.Application.expected[↑i]) before.mem.byte after.mem.byte ∧
+                              after.mem.read64 (BinaryLCM.slot ↑i) = BitVec.ofNat 64 FreshA64.Application.expected[↑i]
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.NativeStore.each_write covers 21529 constants across all namespaces
+VALUE LCMClosure.NativeStore.each_write reaches LCMClosure.Issued.each
+VALUE LCMClosure.NativeStore.each_write reaches FreshA64.Application.checked_rows
+VALUE LCMClosure.NativeStore.each_write reaches LCMClosure.prefix_from_path
+VALUE LCMClosure.NativeStore.each_write reaches LCMClosure.NativeStore.footprint
+VALUE LCMClosure.NativeStore.each_write reaches HOLBridge.SiteMemory.graph_iff
+VALUE LCMClosure.NativeStore.each_write reaches HOLBridge.SiteMemory.raw_outcomes
+VALUE LCMClosure.NativeStore.each_write reaches HOLBridge.DeepMind.write64_graph
+VALUE LCMClosure.NativeStore.each_write reaches HOLBridge.DeepMind.read64_graph
+VALUE LCMClosure.NativeStore.each_write reaches LCMClosure.NativeStore.edge
+VALUE LCMClosure.NativeStore.each_write excludes LCMSourcePV.prime_cover_checked
+VALUE LCMClosure.NativeStore.each_write excludes LCMClosure.NativeStore.historical
+VALUE LCMClosure.NativeStore.each_write excludes LCMClosure.quantitative

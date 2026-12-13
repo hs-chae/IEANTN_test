@@ -1,0 +1,55 @@
+CHECKED OriginalClosure.Return.raw_cell: ∀ (w : BitVec 32),
+  w &&& 4294966303#32 = 3596550144#32 ↔ ∃! r, w = HOLBridge.DeepMind.regBranchWord 2 r
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Return.readTarget: ∀ {O V : Type} (s : Arm64.CpuState O V) (r : BitVec 5),
+  OriginalClosure.Return.target (HOLBridge.StatePorts.dm s) r = s.readReg64 (Arm64.Reg.fromZRBits r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Return.image: ∀ {O V : Type} (s : Arm64.CpuState O V) (w : BitVec 32),
+  OriginalClosure.Return.instructionAt (HOLBridge.StatePorts.dm s) w ↔ s.mem.read32 s.pc = w
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Return.graph_iff: ∀ {E : Type}
+  (s t : HOLBridge.StatePorts.NativeFields (OriginalClosure.Return.History E)) (r : BitVec 5),
+  OriginalClosure.Return.graph s t r ↔ t = OriginalClosure.Return.after s r
+AXIOMS [propext]
+CHECKED OriginalClosure.Return.full: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (d u : Arm64.CpuState O V) (r : BitVec 5),
+  OriginalClosure.Return.instructionAt (HOLBridge.StatePorts.dm d) (HOLBridge.DeepMind.regBranchWord 2 r) →
+    (Arm64.Step p d u ↔
+      d.status = Arm64.ExecStatus.Running ∧
+        u =
+          if d.pc.toNat % 4 = 0 ∧ d.mem.canExec d.pc 4 = true then
+            d.setPC (OriginalClosure.Return.target (HOLBridge.StatePorts.dm d) r)
+          else
+            { regs := d.regs, vregs := d.vregs, sp := d.sp, pc := d.pc, pstate := d.pstate, mem := d.mem,
+              tpidrEl0 := d.tpidrEl0, fpsr := d.fpsr, dit := d.dit, exclFails := d.exclFails,
+              status := Arm64.ExecStatus.Halted, os := d.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Return.outcomes: ∀ {V O E : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields (OriginalClosure.Return.History E)) (d : Arm64.CpuState O V) (r : BitVec 5),
+  HOLBridge.StatePorts.Related s d →
+    OriginalClosure.Return.instructionAt s.arch (HOLBridge.DeepMind.regBranchWord 2 r) →
+      d.status = Arm64.ExecStatus.Running →
+        d.pc.toNat % 4 = 0 →
+          d.mem.canExec d.pc 4 = true →
+            (∀ (t : HOLBridge.StatePorts.NativeFields (OriginalClosure.Return.History E)),
+                OriginalClosure.Return.graph s t r → ∃ u, Arm64.Step p d u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O V),
+                Arm64.Step p d u → ∃ t, OriginalClosure.Return.graph s t r ∧ HOLBridge.StatePorts.Related t u
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Return.events: ∀ {E : Type} (p : Arm64.Program) (d u : Arm64.State)
+  (s t : HOLBridge.StatePorts.NativeFields (OriginalClosure.Return.History E)) (r : BitVec 5),
+  HOLBridge.StatePorts.Related s d →
+    OriginalClosure.Return.instructionAt s.arch (HOLBridge.DeepMind.regBranchWord 2 r) →
+      OriginalClosure.Return.graph s t r →
+        t.history = Sum.inl (d.pc, OriginalClosure.Return.target (HOLBridge.StatePorts.dm d) r) :: s.history ∧
+          Arm64.stepEffects p d u =
+            Arm64.Effect.pc d.pc ::
+              if d.pc.toNat % 4 = 0 ∧ d.mem.canExec d.pc 4 = true ∧ d.dit = false then
+                [Arm64.Effect.nonDit [OriginalClosure.Return.target (HOLBridge.StatePorts.dm d) r]]
+              else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Return.coverage: ∀ {E O V : Type}
+  (s : HOLBridge.StatePorts.NativeFields (OriginalClosure.Return.History E)) (seed : Arm64.CpuState O V) (vm : V),
+  seed.status = Arm64.ExecStatus.Running →
+    ∃ d, HOLBridge.StatePorts.Related s d ∧ d.status = Arm64.ExecStatus.Running ∧ d.mem.canExec s.arch.pc 4 = true
+AXIOMS [propext, Quot.sound]

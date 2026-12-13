@@ -1,0 +1,33 @@
+CHECKED LCMClosure.NativeStore.edge: ∀ (p : Arm64.CpuProgram) (i : Fin 41) (s : BinaryLCM.Cpu),
+  s.pc Unit Unit = BinaryLCM.site ↑i →
+    (s.mem Unit Unit).read32 (s.pc Unit Unit) = BinaryLCM.loadedWord ↑i →
+      (s.mem Unit Unit).canExec (s.pc Unit Unit) 4 = true →
+        (↑i = 34 →
+            ∃ k,
+              Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 4) + Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 0) <<< 3 =
+                  BinaryLCM.slot ↑k ∧
+                (s.mem Unit Unit).canWrite (BinaryLCM.slot ↑k) 8 = true) →
+          LCMClosure.NativeStore.tick (BinaryLCM.Reference.project s) =
+            some (BinaryLCM.Reference.project (Arm64.execInstPure (FreshTransfer.dmInstr ↑i) s))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.NativeStore.caller: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a → LCMClosure.Buffer LCMClosure.NativeStore.tick a
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.NativeStore.executed_cover: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a → LCMClosure.Certified LCMClosure.NativeStore.tick a
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.NativeStore.historical: ∀ (p : Arm64.CpuProgram),
+  Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.NativeStore.historical covers 33516 constants across all namespaces
+VALUE LCMClosure.NativeStore.historical reaches LCMClosure.NativeStore.executed_cover
+VALUE LCMClosure.NativeStore.historical reaches LCMClosure.NativeStore.returned_arch
+VALUE LCMClosure.NativeStore.historical reaches LCMClosure.NativeStore.result_native
+VALUE LCMClosure.NativeStore.historical reaches HOLBridge.SiteMemory.raw_outcomes
+VALUE LCMClosure.NativeStore.historical reaches HOLBridge.SiteMemory.graph_iff
+VALUE LCMClosure.NativeStore.historical reaches LCMClosure.reference_edge
+VALUE LCMClosure.NativeStore.historical reaches LCMClosure.Store.raw_project_iff
+VALUE LCMClosure.NativeStore.historical reaches BinaryLCM.covered_of_returned
+VALUE LCMClosure.NativeStore.historical reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.NativeStore.historical excludes LCMClosure.quantitative
+VALUE LCMClosure.NativeStore.historical excludes LCMSourcePV.prime_cover_checked

@@ -1,0 +1,10 @@
+forall r s t.
+    bytes_loaded s (read PC s)
+    (bytelist_of_num 4 (val (word (3596550144 + val r * 2 EXP 5))))
+    ==> (arm s t <=>
+         4 divides val (read PC s) /\
+         closure_frame (read PC t) (read (XREG' r) s) (write PC (word 0) t)
+         (write events
+          (CONS (EventJump (read PC s,read (XREG' r) s,true))
+          (read events s))
+         (write PC (word 0) s)))

@@ -64,41 +64,69 @@ theorem reference_edge (i : Fin 41) (s : Cpu) (hp : s.pc = BinaryLCM.site i)
     simp only [dispatch,nonm,no,Bool.false_eq_true,ite_false]
     exact CoreLanguage.sites_agree i (hc.mpr ⟨m,fun h => p (.inl h),fun h => p (.inr h)⟩) d dec s
 
-/-- Lift the independent raw first-return path, step for step, into the source-language
-    evaluator. The final reference state is the projection of the same returning machine. -/
-theorem follow {a b : FreshA64.State}
-    (h : FreshTransfer.SitePath FreshA64.Application.stop a b)
-    (s : Cpu) (rel : FreshTransfer.project s = a) (g : FreshTransfer.Grants s.mem) :
-    ∃ t : Cpu, Reference.FirstReturn AslClosure.tick (Reference.project t)
-      (some (Reference.project s)) ∧ FreshTransfer.project t = b ∧
-      FreshTransfer.extra t = FreshTransfer.extra s ∧ t.mem.perm = s.mem.perm := by
+abbrev Edge (f : Reference.State → Option Reference.State) := ∀ (i : Fin 41) (s : Cpu),
+  s.pc = BinaryLCM.site i → s.mem.read32 s.pc = loadedWord i → s.mem.canExec s.pc 4 = true →
+  (i.val = 34 → ∃ k : Fin 512, s.readReg64 (.gpr 4) + (s.readReg64 (.gpr 0) <<< 3) = BinaryLCM.slot k ∧
+    s.mem.canWrite (BinaryLCM.slot k) 8 = true) →
+  f (Reference.project s) = some (Reference.project (execInstPure (FreshTransfer.dmInstr i) s))
+
+abbrev Flow (f : Reference.State → Option Reference.State) := ∀ {a b : FreshA64.State},
+  FreshTransfer.SitePath FreshA64.Application.stop a b →
+  ∀ s : Cpu, FreshTransfer.project s = a → FreshTransfer.Grants s.mem →
+    ∃ t : Cpu, Reference.FirstReturn f (Reference.project t) (some (Reference.project s)) ∧
+      FreshTransfer.project t = b ∧ FreshTransfer.extra t = FreshTransfer.extra s ∧ t.mem.perm = s.mem.perm
+
+/-- One raw edge, including the independent architectural result and the
+    permission frame needed for all subsequent instructions. -/
+theorem projected_next (f : Reference.State → Option Reference.State) (edge : Edge f)
+    (i : Fin 41) (s : Cpu) (g : FreshTransfer.Grants s.mem)
+    (pc : (FreshTransfer.project s).pc = FreshTransfer.site i)
+    (image : FreshA64.fetch (FreshTransfer.project s).mem (FreshTransfer.project s).pc = FreshTransfer.raw i)
+    (store : i.val = 34 → ∃ k : Fin 512,
+      (FreshTransfer.project s).regs 4 + ((FreshTransfer.project s).regs 0 <<< 3) = FreshTransfer.slot k) :
+    f (Reference.project s) = some (Reference.project (execInstPure (FreshTransfer.dmInstr i) s)) ∧
+      FreshTransfer.AgreeAt i s := by
+  have pc' : s.pc = (FreshTransfer.site i).toBitVec := congrArg UInt64.toBitVec pc
+  have raw : s.mem.read32 s.pc = loadedWord i :=
+    (FreshTransfer.fetch_bytes s.mem s.pc).trans ((congrArg UInt32.toBitVec image).trans (words i))
+  have acc : s.mem.canExec s.pc 4 = true := pc' ▸ g.code i
+  have bound : i.val = 34 → ∃ k : Fin 512,
+      s.readReg64 (.gpr 4) + (s.readReg64 (.gpr 0) <<< 3) = BinaryLCM.slot k ∧
+      s.mem.canWrite (BinaryLCM.slot k) 8 = true := by
+    intro hv
+    obtain ⟨k,hk⟩ := store hv
+    exact ⟨k,(congrArg UInt64.toBitVec hk).trans (slots k), (slots k) ▸ g.output k⟩
+  have ok : FreshTransfer.StoreOK i s := by
+    intro h
+    obtain ⟨k,eq,grant⟩ := bound h
+    exact eq ▸ grant
+  have agrees : FreshTransfer.AgreeAt i s := by
+    by_cases st : i.val = 34
+    · exact st ▸ Store.primecover_store s (st ▸ ok)
+    · exact FreshTransfer.agree_at i s ok
+  exact ⟨edge i s (pc'.trans (sites i)) raw acc bound, agrees⟩
+
+/-- Lift the independent raw first-return path through any independently proved
+    family of all 41 local instruction edges. -/
+theorem follow_edges (f : Reference.State → Option Reference.State) (edge : Edge f) : Flow f := by
+  intro a b h s rel g
   induction h generalizing s with
   | done a hit =>
     exact ⟨s, .here (congrArg UInt64.toBitVec ((congrArg FreshA64.State.pc rel).trans hit)),rel,rfl,rfl⟩
   | next i live pc image store tail ih =>
     subst_vars
-    have pc' : s.pc = (FreshTransfer.site i).toBitVec := congrArg UInt64.toBitVec pc
-    have raw : s.mem.read32 s.pc = loadedWord i :=
-      (FreshTransfer.fetch_bytes s.mem s.pc).trans ((congrArg UInt32.toBitVec image).trans (words i))
-    have acc : s.mem.canExec s.pc 4 = true := pc' ▸ g.code i
-    have bound : i.val = 34 → ∃ k : Fin 512,
-        s.readReg64 (.gpr 4) + (s.readReg64 (.gpr 0) <<< 3) = BinaryLCM.slot k ∧
-        s.mem.canWrite (BinaryLCM.slot k) 8 = true := by
-      intro hv
-      obtain ⟨k,hk⟩ := store hv
-      exact ⟨k,(congrArg UInt64.toBitVec hk).trans (slots k), (slots k) ▸ g.output k⟩
-    have ok : FreshTransfer.StoreOK i s := by
-      intro h
-      obtain ⟨k,eq,grant⟩ := bound h
-      exact eq ▸ grant
-    have agrees : FreshTransfer.AgreeAt i s := by
-      by_cases st : i.val = 34
-      · exact st ▸ Store.primecover_store s (st ▸ ok)
-      · exact FreshTransfer.agree_at i s ok
-    obtain ⟨e,extra,perm⟩ := agrees
+    obtain ⟨step,e,extra,perm⟩ := projected_next f edge i s g pc image store
     obtain ⟨t,rest,final,frame,protection⟩ := ih _ e (g.transport perm)
     refine ⟨t,.step _ (fun eq => live (congrArg UInt64.ofBitVec eq)) ?_,final,frame.trans extra,protection.trans perm⟩
-    rw [reference_edge i s (pc'.trans (sites i)) raw acc bound]
+    rw [step]
     exact rest
+
+theorem follow {a b : FreshA64.State}
+    (h : FreshTransfer.SitePath FreshA64.Application.stop a b)
+    (s : Cpu) (rel : FreshTransfer.project s = a) (g : FreshTransfer.Grants s.mem) :
+    ∃ t : Cpu, Reference.FirstReturn AslClosure.tick (Reference.project t)
+      (some (Reference.project s)) ∧ FreshTransfer.project t = b ∧
+      FreshTransfer.extra t = FreshTransfer.extra s ∧ t.mem.perm = s.mem.perm :=
+  follow_edges AslClosure.tick reference_edge h s rel g
 
 end LCMClosure
