@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Arm pseudocode to the historical LCM theorem</title>
+<style>
+:root{font-family:"Source Sans 3",system-ui,sans-serif;color:#172d31;background:#f7f7f1}
+*{box-sizing:border-box}body{margin:0}main{max-width:59rem;margin:auto;padding:clamp(1.2rem,5vw,4rem)}
+header{border-top:4px solid #14665a;padding-top:1.15rem}h1,h2,.formula{font-family:"Source Serif 4",Georgia,serif}
+h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.035em;max-width:16em;margin:.4em 0}
+h2{font-size:1.55rem;line-height:1.2;margin:1.7em 0 .4em}p,li,td,th{line-height:1.55}
+p{margin:.5em 0 .85em}.meta,footer{color:#46565a;font-size:.9em}.lead{font-size:1.15rem}
+.formula{font-size:1.3rem;color:#124c45;margin:.6rem 0 1em;padding:.75rem 1rem;border-left:3px solid #14665a;background:#e9f0e9}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.95rem}
+td,th{border-bottom:1px solid #c4cfca;padding:.58rem .6rem;vertical-align:top}th{color:#26433e}
+thead th{background:#e5ede6}code{font-family:ui-monospace,monospace;font-size:.89em;overflow-wrap:anywhere}
+.cmd{display:block;background:#e8ede7;padding:.65rem .9rem}footer{margin-top:2rem;border-top:1px solid #c4cfca;padding-top:1rem}
+@media(max-width:36rem){td,th{padding:.5rem .25rem}table{font-size:.88rem}main{padding:1.15rem}}
+@media print{:root{background:white}main{padding:0}tbody tr{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><div class="meta">IEANTN · PrimeCover · local branch <code>binary</code> · proof revision <code>864bce23ba44</code></div>
+<h1>From Arm pseudocode to the historical LCM theorem</h1>
+<p class="lead">Lean proves that the unchanged 164-byte AArch64 routine returns 454 primes in order, from 3299 to 90281, under the stated Arm reference semantics. The historical LCM bound follows from the primes in that returned buffer.</p></header>
+<h2>What the returned primes prove</h2>
+<p>For every real <i>x</i> with 3273 ≤ <i>x</i> &lt; 89693, the buffer contains a prime <i>p</i> strictly between <i>x</i> and <i>x</i> + <i>x</i>/125. The historical six-prime construction uses this finite cover. With Dusart 2018 Proposition 5.4 as its explicit analytic input, it gives the following bound.</p>
+<div class="formula">For every <i>n</i> ≥ 10,712,529, there exists 0 &lt; <i>m</i> &lt; <i>L</i><sub>n</sub> such that σ(<i>m</i>) &gt; (1 + 1/(10<i>n</i>)) σ(<i>L</i><sub>n</sub>).</div>
+<p>Here <i>L</i><sub>n</sub> = lcm(1,…,<i>n</i>) and σ is the sum of divisors. In Lean, <code>BinaryLCM.Reference.execution_and_quantitative</code> exhibits the reference return state, its cover, and the positive witness together.</p>
+<h2>What was checked</h2>
+<table><thead><tr><th scope="col">Gate</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><th scope="row">Baseline</th><td>The replay rebuilt the 13,064-byte ELF, checked all routine bytes, ran it under QEMU, and rebuilt the original producer and mathematical endpoints.</td></tr>
+<tr><th scope="row">Reference</th><td>Official Arm A64 v8.6-A XML, December 2019. The selected PE implements Armv8.0-A at AArch64 EL0 under EL1 with 48-bit physical addresses and little-endian normal memory.</td></tr>
+<tr><th scope="row">Source meaning</th><td>Kernel checks connect selected XML passages to ASLv0 interpretation and specialization. The source registry resolves all 57 consumed helper bindings. The conservative source inventory includes 33 instruction passages and 274 shared bodies.</td></tr>
+<tr><th scope="row">Decoded words</th><td><code>xml_decode_parameters</code> covers 41 sites, 38 distinct raw words and 16 encodings. Each word selects its Arm page, operands, Decode/Postdecode result and Execute body.</td></tr>
+<tr><th scope="row">State and effects</th><td>The proof relates the reference registers, flags, PC, bytes and permissions to the original machine. It covers arithmetic flags, the 32-bit write, indexed store and return.</td></tr>
+<tr><th scope="row">Reachability</th><td><code>initialEntry</code> supplies a concrete caller. <code>step_agrees</code> and trace induction cover the unique next step until first return. Stores preserve executable bytes.</td></tr>
+<tr><th scope="row">Return and output</th><td><code>producer_correct</code> and <code>actual_termination</code> apply to every valid caller at the fixed inputs (3273, 89693, 125, 512). Initial scratch values, flags and buffer contents may vary. The result includes the exact memory writes and ABI frame.</td></tr>
+<tr><th scope="row">LCM consumer</th><td><code>realized_cover</code> uses readback from the final state. The historical consumer takes that finite cover and the named Dusart argument.</td></tr>
+<tr><th scope="row">Proof audit</th><td>All 11 audited roots passed the axiom check. The quantitative proof reaches the actual reference steps, returned buffer and historical argument. The audit rejects the old finite-provider shortcut.</td></tr>
+<tr><th scope="row">Clean replay</th><td>72 ASL modules compiled from source. The combined replay took 921.549 seconds wall time, including 269.243 seconds for the original LCM verification and 59.593 seconds for the kernel mutation checks.</td></tr>
+</tbody></table>
+<h2>Where trust remains</h2>
+<table><thead><tr><th scope="col">Tier</th><th scope="col">Scope</th></tr></thead><tbody>
+<tr><th scope="row">Proved</th><td>For this routine and platform, correspondence through decoding, state transitions, termination, output, the finite cover and the conditional historical result. The transitive kernel-axiom set is contained in <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</td></tr>
+<tr><th scope="row">Tested</th><td>Archive and input hashes, physical ELF reconstruction and QEMU output. Mutating an actual opcode, arithmetic carry or an input helper invalidated the relevant checks. The valid controls passed.</td></tr>
+<tr><th scope="row">Assumed</th><td>Lean's proof-checking foundations, the adequacy of the new workload-scoped ASLv0 language formalization, and physical XML/file loading. The platform supplies stable stage-one mappings, a physical byte-memory primitive, one PE, observationally irrelevant hint/MPAM metadata and no asynchronous events. FullTranslate and TranslateAddress are interpreted above that boundary.</td></tr>
+<tr><th scope="row">Not established</th><td>Independent validation of the new formalization against the full language, physical CPU or Linux correctness, timing, speculation, concurrency, and runs with other arguments.</td></tr>
+</tbody></table>
+<h2>Reproduce</h2>
+<code class="cmd">python3 binary_lcm/asl/verify.py</code>
+<p>Run from the repository root using the pinned Lean 4.34.0-rc2 and the documented QEMU/toolchain setup. The project downloads the official release or verifies a copy supplied with <code>--archive</code>. The tracked source lock lists the exact member and archive hashes. Arm's licensed text stays in the build cache. <a href="https://developer.arm.com/-/media/developer/products/architecture/armv8-a-architecture/2019-12/A64_ISA_xml_v86A-2019-12.tar.gz">Official Arm archive</a> (SHA-256 <code>723947251538992fcdfc6ca64223f2b410808df25461b012b42997db45edaa65</code>).</p>
+<p>See <code>binary_lcm/asl/RESULT.md</code>, <code>coverage.csv</code> and <code>evidence/</code> for declarations, word-level coverage, command details, proof ancestry and measurements.</p>
+<p>The application uses the pinned DeepMind model. Existing s2n-bignum proofs relate Sail-exported semantics to HOL Light and informed the arithmetic review here. This Lean proof follows the Arm XML directly. <a href="https://github.com/google-deepmind/code-verification/tree/72cffaefbd014bdc9dea1765251eb851cf02914a/arm64-semantics">DeepMind model</a> · <a href="https://github.com/awslabs/s2n-bignum/blob/aa59eba476b9f08fd1f09b6db5ede656f2f48eb0/tools/sail/docs/CLAIMS.md">s2n-bignum claims</a>.</p><footer>Codex source/decoder, arithmetic/language and architecture workers, with integration review by the same model team. No independent external mathematical or hardware audit was performed.</footer>
+</main></body></html>

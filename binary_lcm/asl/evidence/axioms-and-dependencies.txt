@@ -1,0 +1,84 @@
+BinaryLCM.ASL.xml_decode_parameters : ∀ (i : Fin 41),
+  ∃ d st,
+    ASL.XML.decode ASL.Documents.tree0 ASL.Documents.document (loadedWord ↑i).toNat = some d ∧
+      ASL.toInstr d = some (instruction ↑i) ∧
+        ASL.DocumentInput.state d = some st ∧
+          ASL.Local.Terminates st (ASL.Local.frozenEnv ↑i) ∧
+            ASL.DocumentInput.executeBytes d = ASL.OperationSource.raw d.file
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.initialEntry : Reference.ValidEntry (Reference.project initialCpu)
+axioms = [propext, Quot.sound]
+BinaryLCM.Reference.empty_library_faults : ∀ (s : Reference.State),
+  Reference.linkedTick (ASL.XML.Element.element "instructionsection" [] "" "" 0 0 (some [])) s = none
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.step_agrees : Reference.LiveAgreement Reference.tick
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.producer_correct : ∀ (s : Reference.State),
+  Reference.ValidEntry s → ∃ t, Reference.Post Reference.tick s t ∧ Reference.readback t = reference
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.fixed_output_eq : ∃ t,
+  Reference.Post Reference.tick (Reference.project initialCpu) t ∧ Reference.readback t = reference
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.actual_termination : ∀ (s : Reference.State),
+  Reference.ValidEntry s →
+    ∃ t n,
+      Reference.runCall Reference.tick n (some s) = some t ∧
+        Reference.Post Reference.tick s t ∧ Reference.readback t = reference
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.realized_cover : ∃ t,
+  Reference.Post Reference.tick (Reference.project initialCpu) t ∧
+    Reference.readback t = LCMSourcePV.PrimeCover.Math.run 125 512 3273 89693 ∧
+      ∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.execution_and_quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ t,
+        Reference.Post Reference.tick (Reference.project initialCpu) t ∧
+          (∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125) ∧
+            ∃ m,
+              0 < m ∧
+                m < n.lcmUpto ∧
+                  (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m < n.lcmUpto,
+        (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.Reference.quantitative_positive : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m,
+        0 < m ∧
+          m < n.lcmUpto ∧
+            (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+quantitative reaches BinaryLCM.Reference.execution_and_quantitative
+quantitative reaches BinaryLCM.Reference.realized_cover
+quantitative reaches BinaryLCM.Reference.fixed_output_eq
+quantitative reaches BinaryLCM.Reference.producer_correct
+quantitative reaches BinaryLCM.Reference.step_agrees
+quantitative reaches BinaryLCM.Reference.tick
+quantitative reaches BinaryLCM.Reference.executeWord
+quantitative reaches BinaryLCM.ASL.SharedBindings.resolves_official
+quantitative reaches BinaryLCM.ASL.XML.decode
+quantitative reaches BinaryLCM.ASL.SourceLocals.Terminates
+quantitative reaches BinaryLCM.ASL.CoreLanguage.specialise_sound
+quantitative reaches BinaryLCM.ASL.Multiply.exec_iff
+quantitative reaches BinaryLCM.ASL.Carry.official_dm64
+quantitative reaches BinaryLCM.ASL.Control.condition_agreement
+quantitative reaches BinaryLCM.ASL.Platform.branchTo
+quantitative reaches BinaryLCM.ASL.Platform.fetch
+quantitative reaches BinaryLCM.ASL.Platform.runSTR
+quantitative reaches BinaryLCM.ASL.Platform.runRET
+quantitative reaches BinaryLCM.Reference.codeImage_write_slot
+quantitative reaches BinaryLCM.entry_trace
+quantitative reaches BinaryLCM.readback_eq
+quantitative reaches BinaryLCM.returned_checked
+quantitative reaches BinaryLCM.covered_of_returned
+quantitative reaches BinaryLCM.gap_of_finite
+quantitative reaches E1Tertiary.LcmSurplus.quantitative_of_gap
+quantitative reaches E1Tertiary.LcmTail.gap
+Reference-to-historical proof dependency checks passed.

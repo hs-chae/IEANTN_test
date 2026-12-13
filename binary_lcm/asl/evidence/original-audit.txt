@@ -1,0 +1,48 @@
+BinaryLCM.fixed_output_eq : ∃ t, BinaryLCM.Returned t ∧ BinaryLCM.readback t = BinaryLCM.reference
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.realized_cover : ∃ t,
+  BinaryLCM.Returned t ∧
+    BinaryLCM.readback t = LCMSourcePV.PrimeCover.Math.run 125 512 3273 89693 ∧
+      ∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ BinaryLCM.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.finite_from_binary : BinaryLCM.FiniteCover
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m < n.lcmUpto,
+        (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.quantitative_positive : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m,
+        0 < m ∧
+          m < n.lcmUpto ∧
+            (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+quantitative reaches BinaryLCM.finite_from_binary
+quantitative reaches BinaryLCM.realized_cover
+quantitative reaches BinaryLCM.fixed_output_eq
+quantitative reaches BinaryLCM.entry_trace
+quantitative reaches BinaryLCM.Hints.afterFirst
+quantitative reaches BinaryLCM.trace_sound
+quantitative reaches BinaryLCM.model_step
+quantitative reaches BinaryLCM.initialCpu_valid
+quantitative reaches BinaryLCM.producer_correct
+quantitative reaches BinaryLCM.stores_eq_reference
+quantitative reaches BinaryLCM.output_readback
+quantitative reaches BinaryLCM.initial_fetch
+quantitative reaches BinaryLCM.Image.bytes
+quantitative reaches Arm64.CpuProgram.fetchMem
+quantitative reaches Arm64.decode
+quantitative reaches Arm64.execInstPure
+quantitative reaches BinaryLCM.returned_checked
+quantitative reaches BinaryLCM.covered_of_returned
+quantitative reaches BinaryLCM.greedy_output
+quantitative reaches BinaryLCM.reference_checked
+quantitative reaches BinaryLCM.gap_of_finite
+quantitative reaches E1Tertiary.LcmSurplus.quantitative_of_gap
+quantitative reaches E1Tertiary.LcmTail.gap
+453 suffix store proofs and the symbolic first-store proof are reachable.
+Historical finite-provider bypass check passed.

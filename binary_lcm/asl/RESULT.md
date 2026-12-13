@@ -6,7 +6,7 @@ For every real **3273 ≤ x < 89693**, the returned buffer contains a prime **x 
 
 ## What the reference executes
 
-The release is Arm's A64 v8.6-A XML of December 2019 (ISA 31.05b). The modeled PE implements Armv8.0-A at AArch64 EL0 under EL1, with 48-bit physical addressing, little-endian normal memory, stable mappings, one thread, and no asynchronous events. The package includes later instructions and other control paths. For this executable the verification covers **41 sites and 16 selected encodings**. The 33 core sites, six multiply/divide sites, indexed store and return account for all 41. [Source and license](source/README.md) · [Platform and configuration](PLATFORM.md) · [Per-word coverage](coverage.csv).
+The release is Arm's A64 v8.6-A XML of December 2019 (ISA 31.05b). The modeled PE implements Armv8.0-A at AArch64 EL0 under EL1, with 48-bit physical addressing, little-endian normal memory, stable mappings, one thread, and no asynchronous events. The package includes later instructions and other control paths. For this executable the verification covers **41 sites, 38 distinct raw words and 16 selected encodings**. The 33 core sites, six multiply/divide sites, indexed store and return account for all 41. [Source and license](source/README.md) · [Platform and configuration](PLATFORM.md) · [Per-word coverage](coverage.csv).
 
 `Reference.tick` links the source library, fetches the actual bytes via the Arm memory-read procedure, walks the official XML decoder, runs Decode/Postdecode, checks the Execute body, and applies its interpreted state transition. The source index inventories 33 decode/postdecode/execute passages and 274 conservatively reached shared bodies. The checked linker resolves the 57 shared-source bindings used by the interpreters. Each reached conditional takes the branch determined by the decoded fields, caller state or stated platform. The coverage proof maintains executable bytes across output writes. Each live step has exactly one successful successor, and finite trace induction proves the first return. [Source interpretation](source/README.md) · [Integer and flag meanings](ARITHMETIC.md).
 
@@ -31,3 +31,19 @@ The four proof roots are in [DecodeEndpoint](ASL/DecodeEndpoint.lean), [Producer
 Run `python3 binary_lcm/asl/verify.py` in a clean checkout. See [replay instructions](README.md) and the [upstream pins and prior work](PRIMARY_SOURCES.md). The first unmodified branch replay took 267.176 seconds. A separate checkout with the baseline trace accessors rebuilt in 279.231 seconds. The final result and costs are recorded below.
 
 Codex implemented and reviewed this work. The source/decoder, architecture and arithmetic/language workers and the integration reviewer belong to the same model team. The arithmetic worker cross-read the platform and endpoint proof and checked the 32-bit MOVZ and full NZCV behavior. No independent human or external mathematical auditor participated. [Platform review](PLATFORM_REVIEW.md) · [Endpoint review](ENDPOINT_REVIEW.md).
+
+### Final clean replay
+
+The combined command passed at proof revision `864bce23ba44d4d2ba9006089c5d0b919bb59923`. It rebuilt the original task proofs in 269.243 seconds and compiled 72 ASL modules in fresh output. The entire run took **921.549 seconds** wall time with 12 parallel modules. The kernel mutation suite took 59.593 seconds. All 11 audited roots used only `propext`, `Classical.choice` and `Quot.sound` or a subset. The checked dependency list reaches the helper linker, reference steps, trace, readback, finite cover and historical LCM argument. The earlier native byte-load proof was replaced by bitvector lemmas checked by the kernel.
+
+The final replay used the SHA-256-pinned local Arm archive and QEMU executable documented in the image manifest. `LCM_PACKAGE_DIR` and `UPSTREAM_DIR` supplied the pinned generic dependencies and DeepMind checkout. Exact invocation from the clean detached checkout:
+
+```sh
+LCM_PACKAGE_DIR=/ryu/hyunsik/playground/independence/codex/jason/ieantn_binary/.lake/packages \
+UPSTREAM_DIR=/tmp/lcm-isa-upstream-1212 \
+QEMU_AARCH64=/tmp/ieantn-lcm-binary-image-tools/x/usr/bin/qemu-aarch64-static \
+python3 binary_lcm/asl/verify.py --archive /tmp/A64_ISA_xml_v86A-2019-12.tar.gz \
+  --out /tmp/ieantn-lcm-asl-audited --jobs 12
+```
+
+[Standalone report](REPORT.html) · [Timings and proof revision](evidence/replay.json) · [Elaborated types and dependencies](evidence/axioms-and-dependencies.txt) · [Original image and output](evidence/original-image.txt) · [Kernel mutations](evidence/kernel-mutations.txt) · [Decoder mutations](evidence/decoder-negatives.txt).
