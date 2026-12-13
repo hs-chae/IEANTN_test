@@ -1,6 +1,7 @@
 import SemanticFP.Reals
 import SemanticFP.FFTError
 import SemanticFP.NuError
+import Lean.Util.FoldConsts
 
 #check SemanticFP.round_eq_real
 #check SemanticFP.operate_eq_reference
@@ -22,3 +23,47 @@ import SemanticFP.NuError
 #print axioms SemanticFP.Process.firstWrite
 #print axioms SemanticFP.FFTError.scalarPolynomial
 #print axioms SemanticFP.FFTError.vectorPolynomial
+
+
+namespace SemanticFP.Audit
+open Lean Meta Elab Command
+
+/-- Only declaration values are traversed. A named theorem appearing solely in a
+declaration's type or import list does not satisfy this audit. -/
+private partial def closure (env : Environment) (pending : List Name) (seen : NameSet) : NameSet :=
+  match pending with
+  | [] => seen
+  | n :: rest =>
+    if seen.contains n then closure env rest seen
+    else
+      let children := ((env.find? n).bind fun info => info.value? true).map Expr.getUsedConstants
+      closure env ((children.getD #[]).toList ++ rest) (seen.insert n)
+
+private def audit (root : Name) (targets : List Name) (excluded : List Name) : MetaM Unit := do
+  let reached := closure ((← getEnv).setExporting false) [root] {}
+  for t in targets do
+    unless reached.contains t do throwError "no proof-value path: {root} to {t}"
+    logInfo m!"VALUE {root} reaches {t}"
+  for t in excluded do
+    if reached.contains t then throwError "unwanted proof-value path: {root} to {t}"
+    logInfo m!"VALUE {root} excludes {t}"
+
+run_cmd liftTermElabM do
+  let arithmetic := [`SemanticFP.operate_eq_reference,`SemanticFP.round_eq_reference,
+    `SemanticFP.normalized_leading,`SemanticFPInput.rawRoundingAssignment,
+    `SemanticFPInput.raw_parses,`SemanticFP.Clause.parse]
+  let fft := [`SemanticFP.FFTError.enclosures,`SemanticFP.FFTError.polynomial,
+    `SemanticFP.FFT.step_correct,`FFTWPoly.ExactEndpoint.all17_enclosed]
+  let reject := [`FFTWPoly.ExactEndpoint.mathematical_endpoint,`sorryAx]
+  audit `SemanticFP.FFTError.scalarPolynomial (arithmetic ++ fft ++
+    [`SemanticFP.Process.firstWrite,`SemanticFP.Process.writeArgumentsAtFirst,
+     `ScalarProcess.processTrace]) reject
+  audit `SemanticFP.FFTError.vectorPolynomial (arithmetic ++ fft ++
+    [`SemanticFP.FFT.vectorBody,`FreshFP.FFTCore.strictFFTBody]) reject
+  audit `SemanticFP.Nu.actual_thresholds (arithmetic ++ [`SemanticFP.Nu.firstReturn,
+    `SemanticFP.Nu.readback,`SemanticFP.Nu.return_error,`SemanticFP.compare_eq_reference,
+    `SemanticFP.Arm.cond_of_success,`FreshFP.Strict.completeTrace,
+    `CompilerValidation.FPSource.Certified.forward_error])
+    [`FKS2Scalar.forward_error,`FKS2Scalar.poc_upper_bound,
+     `FKS2Scalar.original_threshold_discrepancy,`sorryAx]
+end SemanticFP.Audit

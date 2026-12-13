@@ -27,7 +27,7 @@ theorem mantissa_and_flag (a b : ℕ) (hb : 0 < b) :
     rw [← sub_eq_zero,decomp,div_eq_zero_iff]
     simp [ne_of_gt bpos]
   constructor
-  · simp only [roundMantissa,Rat.natFloor_natCast_div_natCast,decomp,gt,eq,nearest]
+  · simp only [mantissa_formula,Rat.natFloor_natCast_div_natCast,decomp,gt,eq,nearest]
     split <;> simp_all
   · by_cases hz : a%b=0 <;> simp [Rat.natFloor_natCast_div_natCast,exact_iff,hz]
 
@@ -87,7 +87,7 @@ theorem round_eq_reference (neg : Bool) (n d : ℕ) (e : ℤ) (hd : d ≠ 0) :
   have fmin : 2^52 ≤ ⌊u⌋₊ := (Nat.le_floor_iff (by linarith [bounds.1] : 0 ≤ u)).2 (by exact_mod_cast bounds.1)
   have fmax : ⌊u⌋₊ < 2^53 := (Nat.floor_lt (by linarith [bounds.1] : 0 ≤ u)).2 (by exact_mod_cast bounds.2)
   have mm : 2^52 ≤ nearest p.1 p.2 ∧ nearest p.1 p.2 ≤ 2^53 := by
-    rw [←mant.1]; simp only [roundMantissa]; split <;> omega
+    rw [←mant.1]; simp only [mantissa_formula]; split <;> omega
   have frac : (if nearest p.1 p.2 == 2^53 then nearest p.1 p.2 / 2 else nearest p.1 p.2) - 2^52 =
       (if nearest p.1 p.2 = 2^53 then nearest p.1 p.2 / 2 else nearest p.1 p.2) % 2^52 := by
     split <;> simp_all <;> omega

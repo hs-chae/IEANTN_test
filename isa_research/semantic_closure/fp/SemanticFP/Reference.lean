@@ -1,3 +1,4 @@
+import SemanticFPInput.ArmFP
 import Mathlib.Data.Int.Log
 import Mathlib.Data.Rat.Floor
 
@@ -38,7 +39,14 @@ def exponent (m : ℚ) : ℤ := Int.log 2 m
 def roundMantissa (u : ℚ) : ℕ :=
   let q := ⌊u⌋₊
   let error := u - q
-  if error > 1/2 ∨ (error = 1/2 ∧ q%2=1) then q+1 else q
+  if Clause.eval error q SemanticFPInput.roundClause then q+1 else q
+
+theorem mantissa_formula (u : ℚ) :
+    roundMantissa u =
+      let q := ⌊u⌋₊
+      let error := u - q
+      if error > 1/2 ∨ (error = 1/2 ∧ q%2=1) then q+1 else q := by
+  simp only [roundMantissa,SemanticFPInput.clause_eq,Clause.tieEven_eval,decide_eq_true_eq]
 
 def round64 (neg : Bool) (m : ℚ) : Option (UInt64 × Bool) :=
   if m = 0 then some (zeroBits neg,false)
