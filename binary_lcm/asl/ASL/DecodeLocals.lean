@@ -210,7 +210,8 @@ private def chooseCase (env : Env) (val : Value) (arms : List Line) : Option (Li
       if (← atom env label) == val then return [{arm with tokens := body}]
     | "otherwise" :: body => return [{arm with tokens := body}]
     | _ => none
-  return []
+  -- The implicit default arm of the ASL0 case statement is unreachable.
+  none
 
 structure Config where
   code : List Line
