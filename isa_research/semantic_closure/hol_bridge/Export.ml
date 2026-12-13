@@ -15,6 +15,8 @@ let rec closure_expand tm = match tm with
   | Abs(v,b) -> ABS v (closure_expand b);;
 
 let rec closure_ty = function
+  | Tyvar "STATE" -> failwith "reserved type name"
+  | Tyapp("armstate",[]) -> ["X";"STATE"]
   | Tyvar v -> ["X";v]
   | Tyapp("bool",[]) -> ["B"]
   | Tyapp("fun",[a;b]) -> "F"::(closure_ty a @ closure_ty b)
@@ -26,7 +28,8 @@ let rec closure_encode vs = function
   | Abs(v,b) -> "L"::(closure_ty (type_of v) @ closure_encode (v::vs) b)
   | _ -> failwith "non-primitive residual constant";;
 
-let closure_roots = ["seq",",,";"subsumed","subsumed";"cell","closure_cell";"bus","closure_bus"];;
+let closure_roots = ["seq",",,";"subsumed","subsumed";"cell","closure_cell";"bus","closure_bus";
+                     "nop","arm_NOP";"bti","arm_BTI"];;
 let closure_term name = lhs(concl(assoc name closure_definitions));;
 let closure_write path =
   let oc = open_out path in
@@ -36,6 +39,7 @@ let closure_write path =
   ) closure_roots; close_out oc;;
 
 let rec closure_read_ty = function
+  | "X"::"STATE"::rest -> `:armstate`,rest
   | "X"::v::rest -> mk_vartype v,rest
   | "B"::rest -> bool_ty,rest
   | "F"::rest -> let a,r = closure_read_ty rest in
