@@ -1,0 +1,103 @@
+import SemanticFP.RangeBounds
+import SemanticFPInput.Operators
+
+namespace SemanticFP.Arm
+open SemanticFPInput
+
+private def statement : Operator → Clause.Assign
+  | .add => addStmt | .sub => subStmt | .mul => mulStmt | .div => divStmt
+
+/-- Finite specialization of FPAdd/FPSub/FPMul/FPDiv. Same-signed zero,
+nonzero cancellation, signed product/quotient zero and invalid or zero-divisor
+guards retain their Arm ordering. The exact real expression and round-call
+versus temporary assignment come from the fetched, parsed ASL lines. -/
+def finiteBody (op : Operator) (a b : Value) : Option (UInt64 × Bool) :=
+  match statement op with
+  | .value expr =>
+    let sameZero := a.magnitude=0 ∧ b.magnitude=0 ∧
+      (if op=.sub then a.sign != b.sign else a.sign == b.sign)
+    if sameZero then some (zeroBits a.sign,false) else
+    let r := expr.eval a.real b.real
+    if r=0 then some (zeroBits false,false)
+    else round64 (decide (r<0)) |r|
+  | .round expr =>
+    if op=.div ∧ b.magnitude=0 then none
+    else if a.magnitude=0 ∨ b.magnitude=0 then some (zeroBits (xor a.sign b.sign),false)
+    else
+      let r := expr.eval a.real b.real
+      round64 (decide (r<0)) |r|
+
+def sourceBinary (op : Operator) (x y : UInt64) : Option (UInt64 × Bool) := do
+  let a ← unpack64 x
+  let b ← unpack64 y
+  finiteBody op a b
+
+private theorem signed_arithmetic (s t : Bool) (x y : ℚ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (nx : x≠0) (ny : y≠0) :
+    (decide (signed s x * signed t y < 0) = xor s t ∧
+      |signed s x * signed t y| = x*y) ∧
+    (decide (signed s x / signed t y < 0) = xor s t ∧
+      |signed s x / signed t y| = x/y) := by
+  have a := lt_of_le_of_ne hx (Ne.symm nx)
+  have b := lt_of_le_of_ne hy (Ne.symm ny)
+  have p := mul_pos a b
+  have q := div_pos a b
+  cases s <;> cases t <;> simp [signed,abs_of_pos,p,q,not_lt_of_ge p.le,not_lt_of_ge q.le,
+    neg_div,div_neg]
+
+private theorem add_cases (s t : Bool) (x y : ℚ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (if x=0 ∧ y=0 ∧ s=t then some (zeroBits s,false) else
+      let r := signed s x + signed t y
+      if r=0 then some (zeroBits false,false) else round64 (decide (r<0)) |r|) =
+    (let r := signed s x + signed t y
+     round64 (if r=0 then s && t else decide (r<0)) |r|) := by
+  cases s <;> cases t <;> simp only [signed,Bool.false_eq_true,ite_false,ite_true]
+  all_goals split_ifs <;> first | rfl | simp_all [round64]
+  all_goals
+    have zx : x=0 := by linarith
+    have zy : y=0 := by linarith
+    simp_all
+
+theorem finiteBody_agrees (op : Operator) (a b : Value)
+    (ha : 0 ≤ a.magnitude) (hb : 0 ≤ b.magnitude) : finiteBody op a b = calculate op a b := by
+  cases op with
+  | add =>
+    simp only [finiteBody,statement,addStatement,calculate,Clause.Formula.eval,
+      decide_false,Bool.xor_false,Value.real,beq_iff_eq,reduceCtorEq,ite_false]
+    exact add_cases _ _ _ _ ha hb
+  | sub =>
+    simp only [finiteBody,statement,subStatement,calculate,Clause.Formula.eval,
+      decide_true,Bool.xor_true,Value.real,ite_true]
+    have sign : signed (!b.sign) b.magnitude = -signed b.sign b.magnitude := by
+      cases h : b.sign <;> simp [signed]
+    have cond : (a.sign != b.sign) = true ↔ a.sign = !b.sign := by
+      cases a.sign <;> cases b.sign <;> decide
+    simpa only [cond,sign,sub_eq_add_neg] using add_cases a.sign (!b.sign) _ _ ha hb
+  | mul =>
+    simp only [finiteBody,statement,mulStatement,calculate,Clause.Formula.eval,reduceCtorEq,
+      false_and,ite_false,Value.real]
+    by_cases ax : a.magnitude=0
+    · simp [ax,round64]
+    by_cases bx : b.magnitude=0
+    · simp [bx,round64]
+    obtain ⟨⟨sg,ab⟩,_⟩ := signed_arithmetic a.sign b.sign _ _ ha hb ax bx
+    simp only [ax,bx,false_or,ite_false,ab]
+    congr 1
+  | div =>
+    simp only [finiteBody,statement,divStatement,calculate,Clause.Formula.eval,
+      true_and,Value.real]
+    by_cases bx : b.magnitude=0
+    · simp [bx]
+    by_cases ax : a.magnitude=0
+    · simp [ax,bx,round64]
+    obtain ⟨_,sg,ab⟩ := signed_arithmetic a.sign b.sign _ _ ha hb ax bx
+    simp only [ax,bx,false_or,ite_false,ab]
+    congr 1
+
+theorem binary_source_agrees (op : Operator) (x y : UInt64) :
+    binary64 op x y = sourceBinary op x y := by
+  unfold binary64 sourceBinary
+  cases a : unpack64 x <;> cases b : unpack64 y <;> simp
+  exact (finiteBody_agrees _ _ _ (unpack_magnitude_nonneg a) (unpack_magnitude_nonneg b)).symm
+
+end SemanticFP.Arm

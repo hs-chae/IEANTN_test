@@ -1,4 +1,4 @@
-import SemanticFP.Domain
+import SemanticFP.OperatorSource
 import FreshFP.FFTCore
 
 namespace SemanticFP.FFT
@@ -21,8 +21,8 @@ def step (l : Layout) (code : Array (Option Instr)) (s : S) : Option S := do
   if s.pc.toNat % 4 != 0 then none else
   match ← current l code s with
   | .bin op d n m both =>
-    let (lo,lx) ← binary64 (translate op) s.lo[n]! s.lo[m]!
-    let (hi,hx) ← if both then binary64 (translate op) s.hi[n]! s.hi[m]! else some (0,false)
+    let (lo,lx) ← sourceBinary (translate op) s.lo[n]! s.lo[m]!
+    let (hi,hx) ← if both then sourceBinary (translate op) s.hi[n]! s.hi[m]! else some (0,false)
     let t := vw {s with pc := s.pc+4} d lo hi
     return {t with fpsr := updateFPSR (updateFPSR s.fpsr lx) hx}
   | _ => tickIn l code s
@@ -41,7 +41,7 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
     unfold current at z
     simp [tickIn,al,z] at h
   | some op =>
-    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,al,co] using h⟩
+    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,←binary_source_agrees,al,co] using h⟩
     case bin op d n m both =>
       have ci := co
       unfold current at ci
@@ -55,7 +55,7 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
         cases both with
         | false =>
           refine ⟨by simpa [valid,co] using vlo,?_⟩
-          cases ix <;> simpa [step,al,co,lo,updateFPSR] using h
+          cases ix <;> simpa [step,←binary_source_agrees,al,co,lo,updateFPSR] using h
         | true =>
           simp [lo] at h
           rw [operate_eq_reference] at h
@@ -65,7 +65,7 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
             obtain ⟨high,ixh⟩ := hv
             have vhi := (admitted_iff_return _ _ _).2 ⟨_,hi⟩
             exact ⟨by simpa [valid,co] using And.intro vlo vhi,
-              by cases ix <;> cases ixh <;> simpa [step,al,co,lo,hi,updateFPSR,Nat.or_assoc] using h⟩
+              by cases ix <;> cases ixh <;> simpa [step,←binary_source_agrees,al,co,lo,hi,updateFPSR,Nat.or_assoc] using h⟩
 
 theorem run_eq (l : Layout) (code : Array (Option Instr)) (n : ℕ) (s : S) :
     run (tickIn l code) n s = traceIn l code n s := by

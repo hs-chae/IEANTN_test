@@ -51,7 +51,9 @@ private def audit (root : Name) (targets : List Name) (excluded : List Name) : M
     logInfo m!"VALUE {root} excludes {t}"
 
 run_cmd liftTermElabM do
-  let arithmetic := [`SemanticFP.operate_eq_reference,`SemanticFP.round_eq_reference,
+  let arithmetic := [`SemanticFP.Arm.binary_source_agrees,`SemanticFP.Arm.finiteBody,
+    `SemanticFPInput.addLine,`SemanticFPInput.subLine,`SemanticFPInput.mulLine,`SemanticFPInput.divLine,
+    `SemanticFP.Clause.parseArithmetic,`SemanticFP.operate_eq_reference,`SemanticFP.round_eq_reference,
     `SemanticFP.normalized_leading,`SemanticFPInput.rawRoundingAssignment,
     `SemanticFPInput.raw_parses,`SemanticFP.Clause.parse]
   let fft := [`SemanticFP.FFTError.enclosures,`SemanticFP.FFTError.polynomial,

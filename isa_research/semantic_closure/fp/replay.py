@@ -16,7 +16,7 @@ FFT_REV = '7f0e2cc1ef0f9b544c8c5b829502a460cfe009cc'
 FFT_HASH = '1e01a3d765079511ed281b8e8c7df4af6f498cca261e4b56f6602e7f1296738e'
 FOUNDATIONS = {'propext', 'Classical.choice', 'Quot.sound'}
 MODULES = ['Clause','Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
-           'RangeBounds','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
+           'RangeBounds','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
 AUDITED = {'round_eq_real', 'normalization_terminates', 'normalization_unique',
            'exact_range_of_admissible','operate_eq_reference','compare_eq_reference','Nu.strictNuError',
            'Nu.actual_thresholds','Process.firstWrite','FFTError.scalarPolynomial','FFTError.vectorPolynomial'}
