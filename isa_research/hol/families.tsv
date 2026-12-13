@@ -1,0 +1,19 @@
+ISA_FETCH_SOME	forall w i. decode w = SOME i ==> (forall s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val w)) ==> (arm s t <=> i (write PC (word_add (read PC s) (word 4)) s) t))
+ISA_FETCH_NONE	forall w. decode w = NONE ==> (forall s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val w)) ==> ~arm s t)
+ISA_LOADED_WORD_UNIQUE	forall s pc a b. aligned_bytes_loaded s pc (bytelist_of_num 4 (val a)) ==> aligned_bytes_loaded s pc (bytelist_of_num 4 (val b)) ==> a = b
+ISA_LDP_DUPLICATE	forall rt rn off s t. arm_LDP rt rt rn off s t
+ISA_STR_BAD_SP	forall rt off s t. ~aligned 16 (read SP s) ==> arm_STR rt SP off s t
+ISA_B_TARGET	forall off s t. arm_B off s t <=> (let pc = word_sub (read PC s) (word 4) in let dst = word_add pc (word_sx off) in t = write events (CONS (EventJump (pc,dst,true)) (read events s)) (write PC dst s))
+ISA_BL_TARGET	forall off s t. arm_BL off s t <=> (let next = read PC s in let pc = word_sub next (word 4) in let dst = word_add pc (word_sx off) in t = write events (CONS (EventJump (pc,dst,true)) (read events s)) (write PC dst (write X30 next s)))
+ISA_RET_TARGET	forall rn s t. arm_RET rn s t <=> (let pc = word_sub (read PC s) (word 4) in let dst = read rn s in t = write events (CONS (EventJump (pc,dst,true)) (read events s)) (write PC dst s))
+ISA_ADD_WORD	forall rd rn rm s t. arm_ADD rd rn rm s t <=> t = write rd (word_add (read rn s) (read rm s)) s
+ISA_ADDS_NZCV	forall rd rn rm s t. arm_ADDS rd rn rm s t <=> (let a = read rn s in let b = read rm s in let z = word_add a b in t = write VF (~(ival a + ival b = ival z)) (write CF (~(val a + val b = val z)) (write ZF (val z = 0) (write NF (ival z < &0) (write rd z s)))))
+ISA_FCSEL_BITS	forall rd rn rm cc size s t. arm_FCSEL rd rn rm cc size s t <=> t = write rd (word_subword (if condition_semantics cc s then read rn s else read rm s) (0,size)) s
+ISA_UDIV_FETCH_STUCK	forall w s t. word_and w (word 2145451008) = word 448792576 /\ aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val w)) ==> ~arm s t
+ISA_MISALIGNED_PC_STUCK	forall s t. ~(4 divides val (read PC s)) ==> ~arm s t
+ISA_LDP_XZR_XZR_ANY	forall s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val (word 2839575583))) ==> arm s t
+ISA_FETCH_NOP	forall s t. aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 (val (word 3573751839))) ==> (arm s t <=> write PC (word_add (read PC s) (word 4)) s = t)
+ISA_UDIV_NONE	forall iw. word_and iw (word 2145451008) = word 448792576 ==> decode iw = NONE
+ISA_SDIV_NONE	forall iw. word_and iw (word 2145451008) = word 448793600 ==> decode iw = NONE
+UPSTREAM_BL_DECODE	forall n. decode (word (encode_BL n)) = SOME (arm_BL (word (val (iword (n div &4)) * 4)))
+UPSTREAM_ADD64_DECODE	forall dstreg srcreg imm12. decode (word (encode_ADD_rri64 dstreg srcreg imm12)) = SOME (arm_ADD (XREG_SP dstreg) (XREG_SP srcreg) (rvalue (word (val imm12))))
