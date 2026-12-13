@@ -68,7 +68,7 @@ def make():
         add('G3.form.'+x['form'],'G3',SOURCES[6]+'#'+x['form'],x['form']+'; including data, control and exception branches that the selected binaries exercise')
     for path,tag,key in [(SOURCES[11],'dm','id'),(SOURCES[12],'sb','id')]:
         for x in rows(path):
-            add('G6.'+x[key],'G6',path+'#'+x[key],x['mask']+'/'+x['value']+' '+x['source_or_action'])
+            add('G6.'+x[key]+'.'+x['mask']+'.'+x['value'],'G6',path+'#'+x[key],x['mask']+'/'+x['value']+' '+x['source_or_action'])
     for x in rows(SOURCES[14]):
         pair=x['dm_outer']+'.'+x['sb_outer']
         add('G6.pair.'+pair,'G6',SOURCES[14]+'#'+pair,'Raw outer dispatch cell of '+x['words']+' words; classify both-sided, one-sided and empty decoder outcomes, then all successors.')
