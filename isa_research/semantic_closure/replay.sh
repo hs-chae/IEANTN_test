@@ -48,7 +48,12 @@ for m in NativeStore NativeEndpoint Issued WriteHistory WriteAudit StoredCover; 
 leanchecker -v LCMClosure.NativeStore LCMClosure.NativeEndpoint LCMClosure.Issued LCMClosure.WriteHistory LCMClosure.WriteAudit LCMClosure.StoredCover
 compile . OriginalClosure.OriginalRows
 compile . OriginalClosure.Return
-leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return
+compile . OriginalClosure.MemoryRow
+compile . OriginalClosure.BranchAudit
+compile . LCMClosure.ThreeStores
+compile . LCMClosure.StoreLog
+compile . LCMClosure.LogAudit
+leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"

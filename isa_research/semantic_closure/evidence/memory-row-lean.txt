@@ -1,0 +1,190 @@
+CHECKED HOLBridge.FamilyMemory.row_complete: ∀ (w : BitVec 32),
+  w &&& 3214994432#32 = 3089131520#32 ↔
+    w =
+      HOLBridge.FamilyMemory.rowWord (w.getLsbD 30) (w.getLsbD 22) (BitVec.extractLsb' 5 5 w)
+        (BitVec.extractLsb' 16 5 w) (BitVec.extractLsb' 0 5 w) (BitVec.extractLsb' 12 1 w)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.FamilyMemory.row_fields: ∀ (wide b : Bool) (n m t : BitVec 5) (k : BitVec 1),
+  (HOLBridge.FamilyMemory.rowWord wide b n m t k).getLsbD 30 = wide ∧
+    (HOLBridge.FamilyMemory.rowWord wide b n m t k).getLsbD 22 = b ∧
+      BitVec.extractLsb' 5 5 (HOLBridge.FamilyMemory.rowWord wide b n m t k) = n ∧
+        BitVec.extractLsb' 16 5 (HOLBridge.FamilyMemory.rowWord wide b n m t k) = m ∧
+          BitVec.extractLsb' 0 5 (HOLBridge.FamilyMemory.rowWord wide b n m t k) = t ∧
+            BitVec.extractLsb' 12 1 (HOLBridge.FamilyMemory.rowWord wide b n m t k) = k
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.FamilyMemory.row_count: 2 * 2 * (2 ^ 5) ^ 3 * 2 = 262144
+AXIOMS []
+CHECKED HOLBridge.FamilyMemory.row_decode: ∀ (wide b : Bool) (n m t : BitVec 5) (s : BitVec 1),
+  Arm64.decode (HOLBridge.FamilyMemory.rowWord wide b n m t s) =
+    some
+      (if wide = true then HOLBridge.FamilyMemory.action b n m t (s.getLsbD 0)
+      else HOLBridge.FamilyMemory.w32Action b n m t (s.getLsbD 0))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.normal_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (h : HOLBridge.SiteMemory.History H) (wide b : Bool) (n m d : BitVec 5) (k : Bool)
+  (t : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History H)),
+  HOLBridge.RegisterOffset.normal wide b n m d k { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t =
+      {
+        arch :=
+          HOLBridge.StatePorts.dm
+            (HOLBridge.RegisterOffset.doneState wide b s
+              (HOLBridge.RegisterOffset.address wide k (HOLBridge.StatePorts.dm s) n m) d),
+        history :=
+          Sum.inl
+              (HOLBridge.RegisterOffset.access wide b
+                (HOLBridge.RegisterOffset.address wide k (HOLBridge.StatePorts.dm s) n m)) ::
+            h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.outcomes: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History H)) (y : Arm64.CpuState O V) (wide b : Bool)
+  (n m d : BitVec 5) (k : BitVec 1),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.FamilyMemory.rowWord wide b n m d k) →
+      y.status = Arm64.ExecStatus.Running →
+        y.pc.toNat % 4 = 0 →
+          y.mem.canExec y.pc 4 = true →
+            HOLBridge.FamilyMemory.ready s.arch n →
+              HOLBridge.RegisterOffset.allowed wide b y
+                    (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) s.arch n m) =
+                  true →
+                (∀ (t : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History H)),
+                    HOLBridge.RegisterOffset.nativeStep wide b n m d (k.getLsbD 0) s t →
+                      ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+                  ∀ (u : Arm64.CpuState O V),
+                    Arm64.Step p y u →
+                      ∃ t,
+                        HOLBridge.RegisterOffset.nativeStep wide b n m d (k.getLsbD 0) s t ∧
+                          HOLBridge.StatePorts.Related t u
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.matched_entries: ∀ {O H : Type} (a : HOLBridge.StatePorts.Arch)
+  (seed : Arm64.CpuState O) (h : HOLBridge.SiteMemory.History H) (wide b : Bool) (n m t : BitVec 5) (k : BitVec 1),
+  HOLBridge.FamilyMemory.bytesAt a (HOLBridge.FamilyMemory.rowWord wide b n m t k) →
+    a.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        ((∃ d,
+            HOLBridge.StatePorts.Related { arch := a, history := h } d ∧
+              d.status Unit = Arm64.ExecStatus.Running ∧
+                (d.pc Unit).toNat % 4 = 0 ∧
+                  (d.mem Unit).read32 (d.pc Unit) = HOLBridge.FamilyMemory.rowWord wide b n m t k ∧
+                    (d.mem Unit).canExec (d.pc Unit) 4 = true ∧
+                      Arm64.checkRegSPAligned d (Arm64.Reg.fromSPBits n) = true ∧
+                        HOLBridge.RegisterOffset.allowed wide b d
+                            (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) a n m) =
+                          true) ↔
+          HOLBridge.FamilyMemory.ready a n ∧
+            (b = false →
+              HOLBridge.SiteMemory.separateFor (HOLBridge.RegisterOffset.width wide) a.pc
+                (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) a n m)))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s u : Arm64.CpuState O V) (wide b : Bool) (n m t : BitVec 5) (k : BitVec 1),
+  s.mem.read32 s.pc = HOLBridge.FamilyMemory.rowWord wide b n m t k →
+    (Arm64.Step p s u ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        u =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+            if Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true then
+              if
+                  HOLBridge.RegisterOffset.allowed wide b s
+                      (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm s) n m) =
+                    true then
+                HOLBridge.RegisterOffset.doneState wide b s
+                  (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm s) n m) t
+              else s.setStatus (Arm64.ExecStatus.Exception "permission fault")
+            else s.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.fullTrace: ∀ (p : Arm64.Program) (s u : Arm64.State) (wide b : Bool) (n m t : BitVec 5)
+  (k : BitVec 1),
+  s.mem.read32 s.pc = HOLBridge.FamilyMemory.rowWord wide b n m t k →
+    Arm64.stepEffects p s u =
+      Arm64.Effect.pc s.pc ::
+        if
+            s.pc.toNat % 4 = 0 ∧
+              s.mem.canExec s.pc 4 = true ∧
+                Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true ∧
+                  HOLBridge.RegisterOffset.allowed wide b s
+                      (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm s) n m) =
+                    true then
+          HOLBridge.RegisterOffset.baseEvent wide b
+              (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm s) n m) ::
+            if s.dit = true then []
+            else
+              [Arm64.Effect.nonDit
+                  [HOLBridge.RegisterOffset.packed wide (if b = true then s.mem else u.mem)
+                      (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm s) n m)]]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.events: ∀ {H : Type} (p : Arm64.Program) (y u : Arm64.State)
+  (h : HOLBridge.SiteMemory.History H) (t : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History H))
+  (wide b : Bool) (n m d : BitVec 5) (k : BitVec 1),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm y) (HOLBridge.FamilyMemory.rowWord wide b n m d k) →
+    y.mem.canExec y.pc 4 = true →
+      HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm y) n →
+        HOLBridge.RegisterOffset.allowed wide b y
+              (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm y) n m) =
+            true →
+          HOLBridge.RegisterOffset.nativeStep wide b n m d (k.getLsbD 0)
+              { arch := HOLBridge.StatePorts.dm y, history := h } t →
+            have a := HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm y) n m;
+            t.history = Sum.inl (HOLBridge.RegisterOffset.access wide b a) :: h ∧
+              (Arm64.stepEffects p y u =
+                  Arm64.Effect.pc y.pc ::
+                    HOLBridge.RegisterOffset.baseEvent wide b a ::
+                      if y.dit = true then []
+                      else
+                        [Arm64.Effect.nonDit
+                            [HOLBridge.RegisterOffset.packed wide (if b = true then y.mem else u.mem) a]]) ∧
+                List.filterMap HOLBridge.DeepMind.observe (Arm64.stepEffects p y u) =
+                  [HOLBridge.RegisterOffset.access wide b a]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.excluded_mismatch: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (y : Arm64.CpuState O V) (h : HOLBridge.SiteMemory.History H) (wide b : Bool) (n m d : BitVec 5) (k : BitVec 1),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm y) (HOLBridge.FamilyMemory.rowWord wide b n m d k) →
+    y.pc.toNat % 4 = 0 →
+      ¬(y.status = Arm64.ExecStatus.Running ∧
+            y.mem.canExec y.pc 4 = true ∧
+              HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm y) n ∧
+                HOLBridge.RegisterOffset.allowed wide b y
+                    (HOLBridge.RegisterOffset.address wide (k.getLsbD 0) (HOLBridge.StatePorts.dm y) n m) =
+                  true) →
+        ∃ t,
+          HOLBridge.RegisterOffset.nativeStep wide b n m d (k.getLsbD 0)
+              { arch := HOLBridge.StatePorts.dm y, history := h } t ∧
+            ∀ (u : Arm64.CpuState O V), Arm64.Step p y u → ¬HOLBridge.StatePorts.Related t u
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.rejectedSP: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (y : Arm64.CpuState O V) (h : HOLBridge.SiteMemory.History H) (wide b : Bool) (n m d : BitVec 5) (k : BitVec 1),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm y) (HOLBridge.FamilyMemory.rowWord wide b n m d k) →
+    y.status = Arm64.ExecStatus.Running →
+      y.pc.toNat % 4 = 0 →
+        y.mem.canExec y.pc 4 = true →
+          ¬HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm y) n →
+            (∀ (t : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History H)),
+                HOLBridge.RegisterOffset.nativeStep wide b n m d (k.getLsbD 0)
+                  { arch := HOLBridge.StatePorts.dm y, history := h } t) ∧
+              ∀ (u : Arm64.CpuState O V),
+                Arm64.Step p y u ↔ u = y.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterOffset.native_total: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (wide b : Bool)
+  (n m d : BitVec 5) (k : Bool) (y : Arm64.CpuState O V) (h : HOLBridge.SiteMemory.History H)
+  (t : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History H)),
+  HOLBridge.RegisterOffset.nativeStep wide b n m d k { arch := HOLBridge.StatePorts.dm y, history := h } t ↔
+    y.pc.toNat % 4 = 0 ∧
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm y) n →
+        t =
+          {
+            arch :=
+              HOLBridge.StatePorts.dm
+                (HOLBridge.RegisterOffset.doneState wide b y
+                  (HOLBridge.RegisterOffset.address wide k (HOLBridge.StatePorts.dm y) n m) d),
+            history :=
+              Sum.inl
+                  (HOLBridge.RegisterOffset.access wide b
+                    (HOLBridge.RegisterOffset.address wide k (HOLBridge.StatePorts.dm y) n m)) ::
+                h })
+AXIOMS [propext, Classical.choice, Quot.sound]

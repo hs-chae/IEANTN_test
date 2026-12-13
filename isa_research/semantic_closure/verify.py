@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 
+import shared_rows
 import return_row
 import original_rows
 import hint_row
@@ -33,6 +34,7 @@ def identities(spec, row):
 # Partial theorem receipts are tracked separately so they cannot approve broader claims.
 VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate,
               return_row.KEY: return_row.validate,
+              **dict.fromkeys(shared_rows.CLAIMS, shared_rows.validate),
               **dict.fromkeys(original_rows.KINDS, original_rows.validate)}
 
 

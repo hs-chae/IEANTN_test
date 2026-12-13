@@ -1,0 +1,75 @@
+CHECKED HOLBridge.DirectBranch.raw_complete: ∀ (w : BitVec 32),
+  w &&& 2080374784#32 = 335544320#32 ↔ w = HOLBridge.DeepMind.branchWord (w.getLsbD 31) (BitVec.extractLsb' 0 26 w)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.DirectBranch.raw_fields: ∀ (link : Bool) (imm : BitVec 26),
+  (HOLBridge.DeepMind.branchWord link imm).getLsbD 31 = link ∧
+    BitVec.extractLsb' 0 26 (HOLBridge.DeepMind.branchWord link imm) = imm
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.graph_iff: ∀ {O V H : Type} (s : Arm64.CpuState O V)
+  (h : HOLBridge.DirectBranch.History H) (link : Bool) (imm : BitVec 26)
+  (t : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H)),
+  HOLBridge.DirectBranch.graph link imm { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t =
+      { arch := HOLBridge.StatePorts.dm (HOLBridge.DirectBranch.doneState s link imm),
+        history :=
+          Sum.inl { source := s.pc, destination := s.pc + HOLBridge.DeepMind.branchOffset imm, taken := true } :: h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (link : Bool) (imm : BitVec 26),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.DeepMind.branchWord link imm) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then HOLBridge.DirectBranch.doneState s link imm
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (link : Bool) (imm : BitVec 26),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.DeepMind.branchWord link imm) →
+    Arm64.stepEffects p s t = [Arm64.Effect.pc s.pc]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.outcomes: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H)) (y : Arm64.CpuState O V) (link : Bool)
+  (imm : BitVec 26),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.DeepMind.branchWord link imm) →
+      y.status = Arm64.ExecStatus.Running →
+        y.pc.toNat % 4 = 0 → y.mem.canExec y.pc 4 = true → HOLBridge.DirectBranch.Bidirectional p s y link imm
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.events: ∀ {H : Type} (p : Arm64.Program) (y u : Arm64.State)
+  (h : HOLBridge.DirectBranch.History H) (t : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H))
+  (link : Bool) (imm : BitVec 26),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm y) (HOLBridge.DeepMind.branchWord link imm) →
+    HOLBridge.DirectBranch.nativeStep link imm { arch := HOLBridge.StatePorts.dm y, history := h } t →
+      t.history =
+          Sum.inl { source := y.pc, destination := y.pc + HOLBridge.DeepMind.branchOffset imm, taken := true } :: h ∧
+        Arm64.stepEffects p y u = [Arm64.Effect.pc y.pc]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.representatives: ∀ {V H O : Type} [Arm64.VmMeta V] (a : HOLBridge.StatePorts.Arch)
+  (h : HOLBridge.DirectBranch.History H) (seed : Arm64.CpuState O V) (v : V) (link : Bool) (imm : BitVec 26),
+  HOLBridge.FamilyMemory.bytesAt a (HOLBridge.DeepMind.branchWord link imm) →
+    a.pc.toNat % 4 = 0 →
+      seed.status = Arm64.ExecStatus.Running →
+        ∃ y,
+          HOLBridge.StatePorts.Related { arch := a, history := h } y ∧
+            y.status = Arm64.ExecStatus.Running ∧
+              y.pc.toNat % 4 = 0 ∧
+                y.mem.canExec y.pc 4 = true ∧ y.mem.read32 y.pc = HOLBridge.DeepMind.branchWord link imm
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.unchanged_iff: ∀ {O V : Type} (s : Arm64.CpuState O V) (link : Bool) (imm : BitVec 26),
+  HOLBridge.StatePorts.dm (HOLBridge.DirectBranch.doneState s link imm) = HOLBridge.StatePorts.dm s ↔
+    imm = 0 ∧ (link = true → s.regs.read 30 = s.pc + 4)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DirectBranch.all_outcomes_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H)) (y : Arm64.CpuState O V) (link : Bool)
+  (imm : BitVec 26),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.DeepMind.branchWord link imm) →
+      (HOLBridge.DirectBranch.Bidirectional p s y link imm ↔
+        if y.pc.toNat % 4 = 0 then
+          y.status = Arm64.ExecStatus.Running ∧
+            (y.mem.canExec y.pc 4 = true ∨ imm = 0 ∧ (link = true → y.regs.read 30 = y.pc + 4))
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]

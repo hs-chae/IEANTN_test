@@ -49,3 +49,9 @@ The 6de6e20e PrimeCover integration proves every index reaches the actual write,
 All nine gates remain open. Six ledger rows currently have whole-row validators. Next integrate and classify the full W32/X64 bridge after its clean run, then extend the three-model state and outcome law on common register-offset stores. G1 still needs effectful physical memory and SCTLR system-register binding. FP workers are deriving a nearest-value theorem relative to all finite binary64 competitors. The direct B/BL bridge and full exception/status terms remain active native priorities.
 
 Use ARM_SYSREG_ARCHIVE=/tmp/jason-fp-SysReg-2019-12.tar.gz with the recorded replay variables to reuse the pinned system-register XML without repeating the download.
+
+## Common stores and chronological native evidence
+
+The 0c085056 full replay now completed with all native exports matching, both original kernels passing in 264.390 seconds and overall status 2 solely for the registered open gates. Its successor b519dd34 was pushed, remotely confirmed, and is being independently reviewed. The original W32/X64 register-offset cell and immediate B/BL cell now have whole-row receipt validators, exact raw-mask priority and cardinality checks, complete Lean statements and original HOL exports. Immutable b198558f and 89f4a050 kernel replays completed.
+
+ThreeStores.common constructs unique full outcomes for all three models on every admitted register-offset X64 store. StoreLog.history_and_cover starts the native history at any supplied value, executes all 41 site classes, and appends exactly the 454 native store records in source order. The trace-backed return and the store-witness numerical return are proved equal by determinism and the same first-return test. The history contains addressed accesses. The actual prime value comes from post-store memory on the same execution. Native-only workloads outside the shared scope stay explicitly unsupported.

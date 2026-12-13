@@ -1,0 +1,88 @@
+CHECKED LCMClosure.ThreeStores.common: ∀ {V O E : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (d : Arm64.CpuState O V) (x : FreshA64.State) (h : HOLBridge.SiteMemory.History E),
+  LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+    ∀ (align : Bool) (n m t : BitVec 5) (k : BitVec 1),
+      d.mem.read32 d.pc = LCMClosure.Store.word n m t k →
+        d.status = Arm64.ExecStatus.Running →
+          d.pc.toNat % 4 = 0 →
+            d.pc.toNat + 4 ≤ 2 ^ 48 →
+              d.mem.canExec d.pc 4 = true →
+                n ≠ 31#5 →
+                  align = false ∨ (LCMClosure.Store.address d n m (k.getLsbD 0)).toNat % 8 = 0 →
+                    (LCMClosure.Store.address d n m (k.getLsbD 0)).toNat + 8 ≤ 2 ^ 48 →
+                      d.mem.canWrite (LCMClosure.Store.address d n m (k.getLsbD 0)) 8 = true →
+                        ∃ y z w,
+                          (∀ (t' : Arm64.CpuState O V), Arm64.Step p d t' ↔ t' = y) ∧
+                            (∀ (t' : HOLBridge.StatePorts.NativeFields (HOLBridge.SiteMemory.History E)),
+                                HOLBridge.RegisterOffset.nativeStep true false n m t (k.getLsbD 0)
+                                    { arch := HOLBridge.StatePorts.dm d, history := h } t' ↔
+                                  t' = w) ∧
+                              (∀ (t' : FreshA64.State),
+                                  FreshA64.stepIn (LCMClosure.translatedMap d.mem align) x = some t' ↔ t' = z) ∧
+                                HOLBridge.StatePorts.Related w y ∧
+                                  LCMClosure.ArchitecturalEq (FreshTransfer.project y) z ∧
+                                    w.history =
+                                        Sum.inl
+                                            (HOLBridge.RegisterOffset.access true false
+                                              (LCMClosure.Store.address d n m (k.getLsbD 0))) ::
+                                          h ∧
+                                      y.status = Arm64.ExecStatus.Running ∧
+                                        y.mem.perm = d.mem.perm ∧ FreshTransfer.extra y = FreshTransfer.extra d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.StoreLog.native: ∀ {E : Type} (s : BinaryLCM.Reference.State) (h : HOLBridge.SiteMemory.History E),
+  HOLBridge.SiteMemory.graph false { arch := HOLBridge.StatePorts.dm (BinaryLCM.Reference.realize s), history := h }
+    (LCMClosure.StoreLog.carry s h)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.StoreLog.carry_fields: ∀ {E : Type} (s : BinaryLCM.Reference.State)
+  (h : HOLBridge.SiteMemory.History E),
+  (LCMClosure.StoreLog.carry s h).arch = (LCMClosure.NativeStore.result s).arch ∧
+    (LCMClosure.StoreLog.carry s h).history =
+      Sum.inl (HOLBridge.SiteMemory.access false (HOLBridge.SiteMemory.ea (BinaryLCM.Reference.realize s))) :: h
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.StoreLog.complete: ∀ {E : Type} (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ (h : HOLBridge.SiteMemory.History E),
+      ∃ t,
+        LCMClosure.StoreLog.Returns (a, h)
+            (t, (List.map LCMClosure.StoreLog.record (BinaryLCM.sequentialStores BinaryLCM.reference)).reverse ++ h) ∧
+          t.pc = 4259872#64 ∧ BinaryLCM.Reference.readback t = BinaryLCM.reference
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.StoreLog.history_and_cover: ∀ {E : Type} (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ (h : HOLBridge.SiteMemory.History E),
+      ∃ t,
+        LCMClosure.StoreLog.Returns (a, h)
+            (t, (List.map LCMClosure.StoreLog.record (BinaryLCM.sequentialStores BinaryLCM.reference)).reverse ++ h) ∧
+          (List.map LCMClosure.StoreLog.record (BinaryLCM.sequentialStores BinaryLCM.reference)).length = 454 ∧
+            ∀ {x : ℝ},
+              3273 ≤ x →
+                x < 89693 →
+                  ∃ i before after,
+                    LCMClosure.Prefix LCMClosure.NativeStore.tick a before ∧
+                      before.pc = 4194440 ∧
+                        LCMClosure.NativeStore.tick before = some after ∧
+                          (LCMClosure.NativeStore.result before).history =
+                              [Sum.inl (HOLBridge.SiteMemory.access false (BinaryLCM.slot ↑i))] ∧
+                            have q := (after.mem.read64 (BinaryLCM.slot ↑i)).toNat;
+                            q ∈ BinaryLCM.Reference.readback t ∧ Nat.Prime q ∧ x < ↑q ∧ ↑q < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.StoreLog.history_and_cover covers 25053 constants across all namespaces
+VALUE LCMClosure.StoreLog.history_and_cover reaches LCMClosure.StoreLog.native
+VALUE LCMClosure.StoreLog.history_and_cover reaches LCMClosure.StoreLog.carry_fields
+VALUE LCMClosure.StoreLog.history_and_cover reaches LCMClosure.StoreLog.Returns.forget
+VALUE LCMClosure.StoreLog.history_and_cover reaches LCMClosure.StoreLog.complete
+VALUE LCMClosure.StoreLog.history_and_cover reaches LCMClosure.NativeStore.stored_cover
+VALUE LCMClosure.StoreLog.history_and_cover reaches LCMClosure.NativeStore.each_write
+VALUE LCMClosure.StoreLog.history_and_cover reaches HOLBridge.SiteMemory.graph_iff
+VALUE LCMClosure.StoreLog.history_and_cover reaches HOLBridge.SiteMemory.raw_outcomes
+VALUE LCMClosure.StoreLog.history_and_cover reaches BinaryLCM.valid_trace
+VALUE LCMClosure.StoreLog.history_and_cover excludes LCMSourcePV.prime_cover_checked
+VALUE LCMClosure.StoreLog.history_and_cover excludes LCMClosure.NativeStore.historical
+VALUE LCMClosure.StoreLog.history_and_cover excludes LCMClosure.quantitative
+VALUE CLOSURE LCMClosure.ThreeStores.common covers 4728 constants across all namespaces
+VALUE LCMClosure.ThreeStores.common reaches HOLBridge.RegisterOffset.outcomes
+VALUE LCMClosure.ThreeStores.common reaches HOLBridge.RegisterOffset.native_total
+VALUE LCMClosure.ThreeStores.common reaches LCMClosure.Store.common_successors
+VALUE LCMClosure.ThreeStores.common reaches HOLBridge.RegisterOffset.fullStep
+VALUE LCMClosure.ThreeStores.common reaches LCMClosure.Store.checked_step
+VALUE LCMClosure.ThreeStores.common reaches LCMClosure.Store.original_step

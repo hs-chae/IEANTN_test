@@ -1,0 +1,54 @@
+forall f s t.
+    read memory s (read PC s) = word (val (word (335544320 + val f)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (335544320 + val f)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (335544320 + val f)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word ((val (word (335544320 + val f)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists a p v z.
+              closure_move_at
+              (closure_word64_sum (read PC s) (word_sx (word (val f * 4))))
+              (closure_word64_sum (read PC s) (word 4))
+              (\a v z. v = read PC s /\ z = read memory s)
+              (\a p v z.
+                   armstate_RECORD a (read registers s)
+                   (read simdregisters s)
+                   (read flags s)
+                   z
+                   (CONS (EventJump (v,a,true)) (read events s)))
+              t
+              a
+              p
+              v
+              z))
+forall f s t.
+    read memory s (read PC s) =
+    word (val (word (2483027968 + val f)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (2483027968 + val f)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (2483027968 + val f)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word ((val (word (2483027968 + val f)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists a p v z.
+              closure_move_at
+              (closure_word64_sum (read PC s) (word_sx (word (val f * 4))))
+              (closure_word64_sum (read PC s) (word 4))
+              (\a v z. v = read PC s /\ z = read memory s)
+              (\a p v z.
+                   armstate_RECORD a
+                   (write (element (word 30)) p (read registers s))
+                   (read simdregisters s)
+                   (read flags s)
+                   z
+                   (CONS (EventJump (v,a,true)) (read events s)))
+              t
+              a
+              p
+              v
+              z))

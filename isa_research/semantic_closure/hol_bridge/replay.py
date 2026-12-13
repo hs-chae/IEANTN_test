@@ -91,6 +91,10 @@ let () =
     List.iter (fun th -> if hyp th <> [] then failwith "open native result";
       output_string ch (string_of_term(concl th)^"\\n")) ths;
     close_out ch in
+  write_results {json.dumps(str(out / "native-memory-row.txt"))}
+    [CLOSURE_FAMILY_STR0_TOTAL; CLOSURE_FAMILY_STR3_TOTAL; CLOSURE_FAMILY_LDR0_TOTAL; CLOSURE_FAMILY_LDR3_TOTAL;
+     CLOSURE_FAMILY_WSTR0_TOTAL; CLOSURE_FAMILY_WSTR2_TOTAL; CLOSURE_FAMILY_WLDR0_TOTAL; CLOSURE_FAMILY_WLDR2_TOTAL];
+  write_results {json.dumps(str(out / "native-branch-row.txt"))} [CLOSURE_B_TOTAL; CLOSURE_BL_TOTAL];
   write_results {json.dumps(str(out / "native-return.txt"))} [ISA_RET_FRAME];
   write_results {json.dumps(str(out / "native-dispatch.txt"))} [CLOSURE_HINT_CERTIFICATE; CLOSURE_NOP_TOTAL; CLOSURE_BTI_TOTAL; CLOSURE_REG_UNSUPPORTED; CLOSURE_REG_ABSENT];
   write_results {json.dumps(str(out / "native-fftbranch.txt"))} [FFT_CMP_FULL; FFT_CMP_SIGNED; FFT_TWO_FINITE; FFT_BLE_OUTCOME];

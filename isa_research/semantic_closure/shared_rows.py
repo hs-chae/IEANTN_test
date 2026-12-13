@@ -1,0 +1,62 @@
+"""Bind two original raw cubes, both native successor laws, and retained kernel exports."""
+import json
+from pathlib import Path
+
+import hint_row
+
+HERE = Path(__file__).resolve().parent
+MEM = 'G6.pair.dm.679.sb.339'
+BRANCH = 'G6.pair.dm.363.sb.254'
+CLAIMS = {
+    MEM: ('memory-row', 0xbfa0ec00, 0xb8206800, 262144, [
+        'FamilyDecode.lean','FamilyMemory.ml','Word32Memory.ml','Word32Bus.lean',
+        'MemoryPermissions.lean','MemorySimulation.lean','FamilyAction.lean',
+        'FamilySimulation.lean','RowAction.lean','RowSimulation.lean'],
+        ['CLOSURE_FAMILY_'+k+'_TOTAL' for k in ('STR0','STR3','LDR0','LDR3','WSTR0','WSTR2','WLDR0','WLDR2')],
+        'MemoryRow', 'All W32/X64 UXTX register-offset LDR/STR words. Independent raw register, index, scale, width and direction fields. Full native nondeterministic SP-failure set and all original DeepMind fetch/status/permission cases. Exact common-state and access projection on the matched domain, with differing full traces.'),
+    BRANCH: ('branch-row', 0x7c000000, 0x14000000, 134217728, [
+        'Branches.lean','Branches.ml','BranchSimulation.lean','BranchSimulation.ml','Ripple.ml'],
+        ['CLOSURE_B_TOTAL','CLOSURE_BL_TOTAL'], 'BranchAudit',
+        'Immediate B/BL across both values of link and all signed displacements. Necessary and sufficient common-architecture agreement, including empty/nonrunning and denied-fetch self-loop cases. HOL keeps the exact jump target in history and DeepMind emits the source PC.')}
+COMMON = ['StatePorts.lean','StatePorts.ml','BitPorts.ml','BitPorts.lean','Logic.lean','Terms.lean','Tokens.lean',
+          'terms.cert','Calculus.lean','Preservation.lean','Export.ml']
+
+
+def check_selector(name, wanted, mask, value):
+    for row in hint_row.records(hint_row.DATA/(name+'-patterns.csv')):
+        m, v = (int(row[k],16) for k in ('mask','value'))
+        overlaps = ((v ^ value) & (mask & m)) == 0
+        if row['id'] == wanted:
+            if m & mask == m and overlaps:
+                return
+            break
+        if overlaps:
+            raise ValueError('earlier dispatch rule overlaps the claimed whole cube: '+row['id'])
+    raise ValueError('raw cube is outside its reported outer rule '+wanted)
+
+
+def receipt(key, spec):
+    name, mask, value, count, files, hol, module, domain = CLAIMS[key]
+    _,_,dm,did,sb,sid = key.split('.')
+    dm_name, sb_name = dm+'.'+did, sb+'.'+sid
+    for table, row in [('dm',dm_name),('sb',sb_name)]:
+        check_selector(table,row,mask,value)
+    cells = [r for r in hint_row.records(hint_row.DATA/'dispatch-partition.csv')
+             if (r['dm_outer'],r['sb_outer']) == (dm_name,sb_name)]
+    if len(cells)!=1 or int(cells[0]['words'])!=count or (1 << (32-mask.bit_count()))!=count:
+        raise ValueError('frozen cell size and the exact raw mask disagree')
+    sources = ['hol_bridge/'+f for f in COMMON+files] + ['OriginalClosure/'+module+'.lean']
+    exports = ['evidence/native-'+name+'.txt','evidence/'+name+'-lean.txt']
+    return dict(key=key, original_revisions=spec['original_revisions'], status='PROVED_DISCREPANCY',
+                mask=hex(mask),value=hex(value),raw_words=count,domain=domain,original_hol_roots=hol,
+                sha256={f:hint_row.digest(HERE/f) for f in sources+exports},
+                replay='python3 isa_research/semantic_closure/verify.py --replay')
+
+
+def validate(spec,row):
+    key=row['id']
+    path='evidence/'+CLAIMS[key][0]+'.json'
+    if row['status']!='PROVED_DISCREPANCY' or row['evidence']!=path:
+        raise ValueError('incorrect native shared-cell evidence at '+key)
+    if receipt(key,spec)!=json.loads((HERE/path).read_text()):
+        raise ValueError('native shared-cell statement, selector or kernel source changed at '+key)
