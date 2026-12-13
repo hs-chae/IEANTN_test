@@ -60,5 +60,44 @@ theorem write64_graph {V : Type} [VmMeta V] (m : Mem V) (a v : BitVec 64)
   · rintro rfl
     exact ⟨store_lanes m a v, store_frame m a v⟩
 
+private theorem read_lanes {V : Type} (m : Mem V) (a : BitVec 64) (i : BitVec 3) :
+    laneValue (m.read64 a) i = m.read8 (laneAddress a i) := by
+  rcases lanes_exhaust i with h | h | h | h | h | h | h | h <;> subst i
+  all_goals
+    apply BitVec.eq_of_getLsbD_eq_iff.mpr
+    intro j hj
+    simp (config := { decide := true }) [laneValue, laneAddress, Mem.read64,
+      hj]
+    all_goals
+      simp (disch := omega) only [@BitVec.getLsbD_append 56 8, @BitVec.getLsbD_append 48 8,
+        @BitVec.getLsbD_append 40 8, @BitVec.getLsbD_append 32 8, @BitVec.getLsbD_append 24 8,
+        @BitVec.getLsbD_append 16 8, @BitVec.getLsbD_append 8 8,
+        ite_eq_left (by omega : j < 8), ← BitVec.getLsbD_eq_getElem]
+      all_goals repeat' split
+      all_goals first | rfl | omega | congr 1 <;> omega
+
+private theorem lanes_injective (x y : BitVec 64) (h : ∀ i, laneValue x i = laneValue y i) :
+    x = y := by
+  apply BitVec.eq_of_getLsbD_eq_iff.mpr
+  intro j hj
+  let i := BitVec.ofNat 3 (j / 8)
+  have hi : i.toNat = j / 8 := Nat.mod_eq_of_lt (by omega : j / 8 < 8)
+  have byte := congrArg (fun b : BitVec 8 => b.getLsbD (j % 8)) (h i)
+  simpa [laneValue, BitVec.getLsbD_extractLsb', hi, Nat.mod_lt _ (by decide : 0 < 8),
+    Nat.div_add_mod] using byte
+
+theorem read64_graph {V : Type} (m : Mem V) (a v : BitVec 64) :
+    storeGraph a v m.read8 m.read8 ↔ m.read64 a = v := by
+  unfold storeGraph
+  apply (Logic.bus_iff busTypes (laneAddress a) (laneValue v) m.read8 m.read8).trans
+  change ((∀ i, m.read8 (laneAddress a i) = laneValue v i) ∧
+    ∀ q, (∀ i, q ≠ laneAddress a i) → m.read8 q = m.read8 q) ↔ _
+  constructor
+  · intro h
+    exact lanes_injective _ _ (fun i => (read_lanes m a i).trans (h.1 i))
+  · rintro rfl
+    exact ⟨fun i => (read_lanes m a i).symm, fun _ _ => rfl⟩
+
+#print axioms read64_graph
 #print axioms write64_graph
 end HOLBridge.DeepMind

@@ -1,0 +1,127 @@
+"""Reconstruct the native HOL and Lean endpoints from their original sources."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
+        "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
+        "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
+BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Export.ml"]
+
+
+def check_revision(path, pin):
+    rev = subprocess.check_output(["git", "-C", path, "rev-parse", "HEAD"], text=True).strip()
+    if rev != pin:
+        raise ValueError(f"incorrect revision in {path}")
+    subprocess.run(["git", "-C", path, "diff", "--quiet", pin, "--"], check=True)
+
+
+def build_lean(dm, out):
+    src = dm / "arm64-semantics"
+    target = out / "lean"
+    target.mkdir()
+    env = dict(os.environ, ELAN_TOOLCHAIN="leanprover/lean4:v4.34.0-rc2", LEAN_PATH=str(target))
+    os_env = dict(env)
+    os_env.pop("LEAN_SYSROOT", None)
+    built = set()
+    logpath = out / "lean.log"
+    with logpath.open("w") as log:
+        def build(module):
+            if module in built:
+                return
+            path = Path(*module.split("."))
+            root = src if module.startswith("Arm64.") else HERE
+            file = root / path.with_suffix(".lean")
+            for dep in re.findall(r"^(?:(?:public|private|meta) )*import ([a-zA-Z0-9_.]+)",
+                                  file.read_text(), re.M):
+                if dep.startswith("Arm64.") or dep in BRIDGE_MODULES:
+                    build(dep)
+                elif not (dep.startswith("Init") or dep.startswith("Std") or dep.startswith("Lean")):
+                    raise ValueError(f"unresolved import {dep} in {file}")
+            print(f"compile {module}", file=log, flush=True)
+            dest = target / path.with_suffix(".olean")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["lean", "-R", root, "-o", dest, file], env=os_env, check=True,
+                           stdout=log, stderr=subprocess.STDOUT)
+            built.add(module)
+        for mod in BRIDGE_MODULES:
+            build(mod)
+        subprocess.run(["leanchecker", "-v", *BRIDGE_MODULES], cwd=target, env=os_env, check=True,
+                       stdout=log, stderr=subprocess.STDOUT)
+    output = logpath.read_text()
+    for axs in re.findall(r"depends on axioms:\s*\[([^]]*)\]", output):
+        if set(a.strip() for a in axs.split(",")) - {"propext", "Classical.choice", "Quot.sound"}:
+            raise ValueError(f"unauthorized proof dependency: {axs}")
+    return sorted(built)
+
+
+def build_hol(sb, hol, out):
+    load = "\n".join(f"loadt {json.dumps(str(HERE / f))};;" for f in HOL_FILES)
+    script = f"""
+use_file_raise_failure := true;;
+verbose := false;;
+loadt "arm/proofs/base.ml";;
+{load}
+let proofs = closure_check_lean_tokens {json.dumps(str(HERE / "Tokens.lean"))};;
+closure_write {json.dumps(str(out / "terms.cert"))};;
+let () =
+  if List.length proofs <> 4 then exit 1;
+  List.iter (fun th -> if hyp th <> [] then failwith "open native result")
+    [CLOSURE_LDR_ALL; CLOSURE_STR_ALL; CLOSURE_STORE_BYTE; CLOSURE_READ_VALUE;
+     CLOSURE_DECODED_STEP; CLOSURE_ELEMENT_IFF; CLOSURE_STORE64_BUS; CLOSURE_LOAD64_BUS];
+  print_endline "HOLBRIDGE_NATIVE_CHECKED";;
+exit 0;;
+"""
+    with (out / "hol.log").open("w") as log:
+        subprocess.run([hol / "hol.sh"], input=script, text=True, cwd=sb,
+                       env=dict(os.environ, LINE_EDITOR="env"), stdout=log,
+                       stderr=subprocess.STDOUT, check=True)
+    log = (out / "hol.log").read_text()
+    if "HOLBRIDGE_NATIVE_CHECKED" not in log or "\nException:" in log or "\nError:" in log:
+        raise ValueError(f"kernel replay failed; see {out / 'hol.log'}")
+    cert = out / "terms.cert"
+    if cert.read_bytes() != (HERE / "terms.cert").read_bytes():
+        raise ValueError("original definitions differ from the retained certificate")
+    for generated, flags in (("Tokens.lean", ["--tokens"]), ("Terms.lean", [])):
+        actual = subprocess.check_output([sys.executable, HERE / "emit.py", cert, *flags])
+        if actual != (HERE / generated).read_bytes():
+            raise ValueError(f"unreproducible generated artifact: {generated}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    for name, default in (("hol", "/tmp/isa-hol-light"), ("sb", "/tmp/isa-hol-s2n-source"),
+                          ("dm", "/tmp/lcm-isa-upstream-1212")):
+        p.add_argument("--" + name, type=Path, default=Path(default))
+    p.add_argument("--out", type=Path, required=True, help="fresh output directory")
+    p.add_argument("--only", choices=["lean", "hol"])
+    args = p.parse_args()
+    args.out.mkdir(parents=True, exist_ok=False)
+    started = time.monotonic()
+    receipt = {"revisions": {}, "kernels": []}
+    if args.only != "hol":
+        check_revision(args.dm, PINS["dm"])
+        receipt["lean_modules"] = build_lean(args.dm, args.out)
+        receipt["revisions"]["dm"] = PINS["dm"]
+        receipt["kernels"].append("lean")
+    if args.only != "lean":
+        for name in ("sb", "hol"):
+            check_revision(getattr(args, name), PINS[name])
+            receipt["revisions"][name] = PINS[name]
+        build_hol(args.sb, args.hol, args.out)
+        receipt["kernels"].append("hol")
+    receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
+    receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    print(json.dumps(receipt, indent=2))
+
+
+if __name__ == "__main__":
+    main()
