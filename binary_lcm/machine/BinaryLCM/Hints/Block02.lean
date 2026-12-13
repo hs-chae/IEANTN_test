@@ -1,0 +1,37 @@
+/-
+Copyright (c) 2026 IEANTN contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IEANTN contributors
+-/
+import BinaryLCM.Hints.States
+
+namespace BinaryLCM.Hints
+
+set_option maxRecDepth 65536
+set_option maxHeartbeats 20000000
+
+theorem trace16 : Trace s16 [w16] s17 :=
+  replay_sound (as := [.instructions 22, .divisorEdges 58, .instructions 15]) (by decide +kernel)
+
+theorem trace17 : Trace s17 [w17] s18 :=
+  replay_sound (as := [.instructions 22, .divisorEdges 1, .instructions 18, .divisorEdges 3, .instructions 18, .divisorEdges 27, .instructions 18, .divisorEdges 1, .instructions 18, .divisorEdges 11, .instructions 18, .divisorEdges 58, .instructions 15]) (by decide +kernel)
+
+theorem trace18 : Trace s18 [w18] s19 :=
+  replay_sound (as := [.instructions 22, .divisorEdges 1, .instructions 18, .divisorEdges 5, .instructions 18, .divisorEdges 58, .instructions 15]) (by decide +kernel)
+
+theorem trace19 : Trace s19 [w19] s20 :=
+  replay_sound (as := [.instructions 22, .divisorEdges 1, .instructions 18, .divisorEdges 59, .instructions 15]) (by decide +kernel)
+
+theorem trace20 : Trace s20 [w20] s21 :=
+  replay_sound (as := [.instructions 22, .divisorEdges 3, .instructions 18, .divisorEdges 1, .instructions 18, .divisorEdges 9, .instructions 18, .divisorEdges 21, .instructions 18, .divisorEdges 1, .instructions 18, .divisorEdges 3, .instructions 18, .divisorEdges 17, .instructions 18, .divisorEdges 1, .instructions 18, .divisorEdges 59, .instructions 15]) (by decide +kernel)
+
+theorem trace21 : Trace s21 [w21] s22 :=
+  replay_sound (as := [.instructions 22, .divisorEdges 59, .instructions 15]) (by decide +kernel)
+
+theorem trace22 : Trace s22 [w22] s23 :=
+  replay_sound (as := [.instructions 13, .divisorEdges 59, .instructions 15]) (by decide +kernel)
+
+theorem trace23 : Trace s23 [w23] s24 :=
+  replay_sound (as := [.instructions 13, .divisorEdges 41, .instructions 18, .divisorEdges 1, .instructions 18, .divisorEdges 59, .instructions 15]) (by decide +kernel)
+
+end BinaryLCM.Hints
