@@ -1,0 +1,48 @@
+
+primecover.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .producer:
+
+0000000000400000 <pc_cover>:
+  400000:	aa0003e8 	mov	x8, x0
+  400004:	eb01001f 	cmp	x0, x1
+  400008:	aa1f03e0 	mov	x0, xzr
+  40000c:	540004a2 	b.cs	4000a0 <pc_cover+0xa0>  // b.hs, b.nlast
+  400010:	b4000483 	cbz	x3, 4000a0 <pc_cover+0xa0>
+  400014:	aa1f03e0 	mov	x0, xzr
+  400018:	91000449 	add	x9, x2, #0x1
+  40001c:	9280000a 	mov	x10, #0xffffffffffffffff    	// #-1
+  400020:	f100093f 	cmp	x9, #0x2
+  400024:	540003e3 	b.cc	4000a0 <pc_cover+0xa0>  // b.lo, b.ul, b.last
+  400028:	b40003c8 	cbz	x8, 4000a0 <pc_cover+0xa0>
+  40002c:	9bc87d2b 	umulh	x11, x9, x8
+  400030:	eb0b03ff 	cmp	xzr, x11
+  400034:	54000361 	b.ne	4000a0 <pc_cover+0xa0>  // b.any
+  400038:	9b09290b 	madd	x11, x8, x9, x10
+  40003c:	9ac2096b 	udiv	x11, x11, x2
+  400040:	eb0b011f 	cmp	x8, x11
+  400044:	540002e2 	b.cs	4000a0 <pc_cover+0xa0>  // b.hs, b.nlast
+  400048:	f100117f 	cmp	x11, #0x4
+  40004c:	540001c3 	b.cc	400084 <pc_cover+0x84>  // b.lo, b.ul, b.last
+  400050:	5280004c 	mov	w12, #0x2                   	// #2
+  400054:	9acc096d 	udiv	x13, x11, x12
+  400058:	9b0cadad 	msub	x13, x13, x12, x11
+  40005c:	b40000cd 	cbz	x13, 400074 <pc_cover+0x74>
+  400060:	9100058c 	add	x12, x12, #0x1
+  400064:	9acc096d 	udiv	x13, x11, x12
+  400068:	eb0d019f 	cmp	x12, x13
+  40006c:	54ffff49 	b.ls	400054 <pc_cover+0x54>  // b.plast
+  400070:	14000005 	b	400084 <pc_cover+0x84>
+  400074:	d100056b 	sub	x11, x11, #0x1
+  400078:	eb0b011f 	cmp	x8, x11
+  40007c:	54fffe63 	b.cc	400048 <pc_cover+0x48>  // b.lo, b.ul, b.last
+  400080:	14000008 	b	4000a0 <pc_cover+0xa0>
+  400084:	eb01017f 	cmp	x11, x1
+  400088:	f820788b 	str	x11, [x4, x0, lsl #3]
+  40008c:	91000400 	add	x0, x0, #0x1
+  400090:	54000082 	b.cs	4000a0 <pc_cover+0xa0>  // b.hs, b.nlast
+  400094:	eb03001f 	cmp	x0, x3
+  400098:	aa0b03e8 	mov	x8, x11
+  40009c:	54fffc23 	b.cc	400020 <pc_cover+0x20>  // b.lo, b.ul, b.last
+  4000a0:	d65f03c0 	ret
