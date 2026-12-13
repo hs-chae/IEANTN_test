@@ -26,7 +26,7 @@ compile() {
   modules+=("$module")
 }
 for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions RawStep Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
-compile . OriginalClosure.Logical
+for m in Logical BitMask Periodic; do compile . "OriginalClosure.$m"; done
 compile . LCMClosure.StructuralAudit
 python3 controls.py "$out/controls"
 leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Machine AslClosure.Audit
@@ -38,3 +38,11 @@ python3 hol_bridge/replay.py --out "$out/original-kernels" \
   --dm "${ISA_DM_ROOT:?Set to the pinned DeepMind repository}" \
   --sb "${ISA_SB_ROOT:?Set to the pinned original s2n repository}" \
   --hol "${ISA_HOL_ROOT:?Set to the built pinned HOL Light repository}" > "$out/original-kernels.log" 2>&1 || { tail -35 "$out/original-kernels.log"; exit 1; }
+
+# Include the freshly rebuilt original hint semantics when checking the inverse
+# raw-word coverage and complete native Lean successor law.
+export LEAN_PATH="$out/original-kernels/lean:$LEAN_PATH"
+compile . OriginalClosure.HintCoverage
+compile . OriginalClosure.CoverageAudit
+leanchecker -v OriginalClosure.HintCoverage OriginalClosure.CoverageAudit
+python3 hint_row.py --replayed "$out"

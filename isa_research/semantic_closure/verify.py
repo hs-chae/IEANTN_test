@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 
+import hint_row
 import identity
 import scope
 
@@ -28,7 +29,7 @@ def identities(spec, row):
 
 # A whole-row promotion requires a verifier for that particular frozen target.
 # Partial theorem receipts are tracked separately so they cannot approve broader claims.
-VALIDATORS = {'G0.identity':identities}
+VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate}
 
 
 def partial_evidence(locator):

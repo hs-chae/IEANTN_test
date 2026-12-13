@@ -1,0 +1,53 @@
+CHECKED OriginalClosure.Hint.complete: ∀ (w : BitVec 32),
+  w &&& 4294963231#32 = 3573751839#32 ↔ w = HOLBridge.DeepMind.hintWord (OriginalClosure.Hint.field w)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Hint.outside_iff: ∀ (w : BitVec 32),
+  OriginalClosure.Hint.outside w ↔ ∃! f, w = HOLBridge.DeepMind.hintWord f ∧ f ≠ 0 ∧ f ≠ 34
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Hint.outside_count: (List.filter (fun f => f != 0 && f != 34) (List.range 128)).length = 126
+AXIOMS []
+CHECKED OriginalClosure.Hint.raw_decode: ∀ (w : BitVec 32),
+  w &&& 4294963231#32 = 3573751839#32 →
+    Arm64.decode w =
+      some
+        (if OriginalClosure.Hint.field w = 0 then Arm64.Instr.nop else Arm64.Instr.hint (OriginalClosure.Hint.field w))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Hint.original_steps: ∀ {O V : Type} (p : Arm64.CpuProgram O V) [inst : Arm64.VmMeta V]
+  (s t : Arm64.CpuState O V) (w : BitVec 32),
+  s.mem.read32 s.pc = w →
+    w &&& 4294963231#32 = 3573751839#32 →
+      (Arm64.Step p s t ↔
+        s.status = Arm64.ExecStatus.Running ∧
+          t =
+            if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then s.advancePC
+            else
+              { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+                tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+                status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.DeepMind.hint_state_effects: ∀ (f : BitVec 7) (s t : Arm64.State),
+  (Option.map (fun i => Arm64.execInstPure i s) (Arm64.decode (HOLBridge.DeepMind.hintWord f)) = some t ↔
+      t = Arm64.CpuState.advancePC s) ∧
+    Option.map (Arm64.instEffects s t) (Arm64.decode (HOLBridge.DeepMind.hintWord f)) = some []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Logical.mask_for_all: ∀ (N : Bool) (s r : BitVec 6),
+  OriginalClosure.Logical.allocated true N s = true →
+    Arm64.decodeBitMasksVal N s r = OriginalClosure.Logical.periodicBits N s r
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Logical.periodic_bit: ∀ {j : ℕ},
+  j < 64 →
+    ∀ (N : Bool) (s r : BitVec 6),
+      (OriginalClosure.Logical.periodicBits N s r).getLsbD j =
+        decide
+          ((j + r.toNat) % OriginalClosure.Logical.elementWidth N s ≤
+            s.toNat % OriginalClosure.Logical.elementWidth N s)
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Logical.normalized_action: ∀ (sf : BitVec 1) (op : BitVec 2) (N : BitVec 1) (r s : BitVec 6)
+  (n d : BitVec 5),
+  OriginalClosure.Logical.allocated (sf.getLsbD 0) (N.getLsbD 0) s = true →
+    Arm64.decode (OriginalClosure.Logical.word sf op N (OriginalClosure.Logical.rotation (N.getLsbD 0) s r) s n d) =
+      some
+        (Arm64.Instr.logicalImm (Arm64.RegWidth.ofBool (sf.getLsbD 0)) (Arm64.LogicalOp.ofBits op false)
+          (if (op == 3#2) = true then Arm64.Reg.fromZRBits d else Arm64.Reg.fromSPBits d) (Arm64.Reg.fromZRBits n)
+          (OriginalClosure.Logical.periodicBits (N.getLsbD 0) s r))
+AXIOMS [propext, Classical.choice, Quot.sound]

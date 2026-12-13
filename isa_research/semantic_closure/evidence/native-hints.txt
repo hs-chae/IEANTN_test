@@ -1,0 +1,17 @@
+forall f.
+    decode (word (3573751839 + 32 * val f)) =
+    (if f = word 0
+     then SOME arm_NOP
+     else if f = word 34 then SOME arm_BTI else NONE)
+forall f s t.
+    aligned_bytes_loaded s (read PC s)
+    (bytelist_of_num 4 (val (word (3573751839 + 32 * val f))))
+    ==> (arm s t <=>
+         (f = word 0 \/ f = word 34) /\
+         write PC (word_add (read PC s) (word 4)) s = t)
+forall f s t.
+    ~(f = word 0) /\
+    ~(f = word 34) /\
+    bytes_loaded s (read PC s)
+    (bytelist_of_num 4 (val (word (3573751839 + 32 * val f))))
+    ==> ~arm s t
