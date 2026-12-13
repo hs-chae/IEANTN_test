@@ -1,4 +1,6 @@
 import Terms
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 20000
 
 namespace HOLBridge
 namespace Logic
@@ -78,6 +80,38 @@ theorem bus_iff (φ : String → Type) (a : φ "I" → φ "A") (v : φ "I" → �
   simp only [conj_spec, all_spec, impl_spec, false_spec, imp_false]
 
 #print axioms bus_iff
+theorem frame_iff (φ : String → Type) (p q : φ "A") (f g : φ "B") :
+    frame.eval (Env.nil (φ := φ)) p q f g ↔ p=q ∧ f=g := conj_spec _ _
+
+theorem digit_iff (a b c p q r : Bool) :
+    digit.eval (Env.nil (φ := fun _ => Nat)) False (a=true) (b=true) (c=true) (p=true) (q=true) (r=true) ↔
+    r = (p ^^ q ^^ ((a && b) || ((a || b) && !c))) := by
+  change ((r=true) = (((p=true) = (q=true)) =
+    (((conj (a=true) (b=true)) = (conj (((a=true) = (b=true)) = False) ((c=true) = False))) = False))) ↔ _
+  cases a <;> cases b <;> cases c <;> cases p <;> cases q <;> cases r <;>
+    simp [conj_spec,eq_iff_iff]
+
+theorem ripple_iff (φ : String → Type) (x y s : φ "A" → Prop) (z : Prop)
+    (first : φ "A") (next : φ "A" → φ "A") (hasNext : φ "A" → Prop) :
+    ripple.eval (Env.nil (φ := φ)) x y s z first next hasNext ↔
+    digit.eval (Env.nil (φ := φ)) z z z z (x first) (y first) (s first) ∧
+    ∀ i, hasNext i → digit.eval (Env.nil (φ := φ)) z (x i) (y i) (s i) (x (next i)) (y (next i)) (s (next i)) := by
+  let gate := digit.eval (Env.nil (φ := φ))
+  change conj (gate z z z z (x first) (y first) (s first)) (allP (fun i =>
+    impl (hasNext i) (gate z (x i) (y i) (s i) (x (next i)) (y (next i)) (s (next i))))) ↔ _
+  refine (conj_spec _ _).trans (and_congr_right fun _ => ?_)
+  refine (all_spec _).trans (forall_congr' fun i => ?_)
+  exact impl_spec _ _
+
+theorem finish_iff (φ : String → Type) (total : φ "A" → Prop) (p : φ "A") (f g : φ "B") :
+    finish.eval (Env.nil (φ := φ)) total p f g ↔ ∃ q, total q ∧ frame.eval (Env.nil (φ := φ)) p q f g := by
+  change exP (fun q => conj (total q) (frame.eval (Env.nil (φ := φ)) p q f g)) ↔ _
+  exact (ex_spec _).trans (exists_congr fun q => conj_spec _ _)
+
+#print axioms ripple_iff
+#print axioms finish_iff
+#print axioms digit_iff
+#print axioms frame_iff
 #print axioms cell_iff
 #print axioms seq_iff
 #print axioms subsumed_iff
