@@ -55,6 +55,12 @@ The immutable X64 revision `e44dc7ad` passed both original kernels and leancheck
 
 The failed-fetch complement includes a degenerate agreement. On aligned execute-denied running inputs, the halted DM projection equals the SB branch post-state exactly for a zero displacement with either B or a BL whose old X30 already equals PC+4. On misaligned inputs, mutual successor coverage holds exactly when the original DM status is nonrunning and both relations are empty. `unchanged_iff` and `all_outcomes_iff` prove these cases. The full source event observations remain distinct on aligned self-loops.
 
+## Complete native event histories
+
+`EventPorts.ml` proves a two-sided encode/decode bijection on the actual original seven-constructor SB event type and arbitrary lists. Its nested sum-of-products retains every operand of Load, Store, Jump, DIV, X86PEXT, X86POPCNT and X86Opmask, including histories that are possible under the original nondeterministic fault case. `EventPorts.history_isomorphisms`, `memory_event` and `jump_event` identify the same sum-of-products as the simultaneous concrete carrier for the memory and direct-branch histories. The native and Lean constructor coordinate tuples match, and their source kernels each check both inverses.
+
+The immutable all-width memory row revision `b198558f` passed original HOL, Lean and leanchecker in 277.079 seconds. Its complete receipt is retained at `replay-b198558f.json`.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
