@@ -1,23 +1,24 @@
 (* Symbolic bit-pattern derivation from native SB's actual decoder tree. *)
-let closure_regmem_decode load shifted =
-  let base = 0xf8206800 + (if load then 0x400000 else 0) + (if shifted then 4096 else 0) in
+let closure_regmem_decode_width wide load shifted =
+  let base = (if wide then 0xf8206800 else 0xb8206800) + (if load then 0x400000 else 0) + (if shifted then 4096 else 0) in
   let raw = parse_term (Printf.sprintf
     "word (%d + val(m:5 word) * 65536 + val(n:5 word) * 32 + val(d:5 word)):int32" base) in
   let leaf = hd (snd (snd (get_dt (Array.init 32 (fun i -> Some (base land (1 lsl i) <> 0)))
     (Lazy.force isa_add_pos)))) in
   let b x = if x then `T` else `F` in
   let pat = DISCH_ALL (REWRITE_RULE[arm_ldst] (INST
-    [`T`,`x:bool`;b load,`ld:bool`;b shifted,`S:bool`;`m:5 word`,`Rm:5 word`;
+    [b wide,`x:bool`;b load,`ld:bool`;b shifted,`S:bool`;`m:5 word`,`Rm:5 word`;
      `n:5 word`,`Rn:5 word`;`d:5 word`,`Rt:5 word`] (TRANS (SPEC raw decode) (INST [raw,isa_var] leaf)))) in
-  let target = parse_term (Printf.sprintf "SOME (arm_%s (XREG' d) (XREG_SP n) (%s))"
-    (if load then "LDR" else "STR")
-    (if shifted then "Shiftreg_Offset (XREG' m) 3" else "Register_Offset (XREG' m)")) in
+  let target = parse_term (Printf.sprintf "SOME (arm_%s (%s d) (XREG_SP n) (%s))"
+    (if load then "LDR" else "STR") (if wide then "XREG'" else "WREG'")
+    (if shifted then Printf.sprintf "Shiftreg_Offset (XREG' m) %d" (if wide then 3 else 2) else "Register_Offset (XREG' m)")) in
   let th = prove(mk_eq(mk_comb(`decode`,raw),target), MATCH_MP_TAC pat THEN
     MAP_EVERY SPEC_TAC [`m:5 word`,`m:5 word`;`d:5 word`,`d:5 word`;`n:5 word`,`n:5 word`] THEN
     REWRITE_TAC[FORALL_VAL_GEN;VAL_WORD;CONSPAT_pat_set;NILPAT_pat_set;word1;bitval] THEN
     CONV_TAC(DEPTH_CONV UNWIND_CONV THENC ONCE_DEPTH_CONV DIMINDEX_CONV THENC NUM_REDUCE_CONV) THEN
     IMP_REWRITE_TAC[MOD_LT] THEN ARITH_TAC) in
   GENL [`n:5 word`;`m:5 word`;`d:5 word`] th;;
+let closure_regmem_decode = closure_regmem_decode_width true;;
 let CLOSURE_FAMILY_STR0_RAW = closure_regmem_decode false false;;
 let CLOSURE_FAMILY_STR3_RAW = closure_regmem_decode false true;;
 let CLOSURE_FAMILY_LDR0_RAW = closure_regmem_decode true false;;

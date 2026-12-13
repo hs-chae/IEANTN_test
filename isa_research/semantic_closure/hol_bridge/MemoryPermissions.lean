@@ -25,25 +25,25 @@ theorem allPerm_iff (m : Mem V) (f : Option Perm → Bool) (a : BitVec 64) (n : 
         rw [Nat.add_comm k,BitVec.ofNat_add,BitVec.add_assoc]
       exact eq ▸ h (k+1) (by omega)
 
-def separate (pc a : BitVec 64) : Prop :=
-  ∀ i, i<4 → ∀ j, j<8 → pc+BitVec.ofNat 64 i ≠ a+BitVec.ofNat 64 j
+def separateFor (length : Nat) (pc a : BitVec 64) : Prop :=
+  ∀ i, i<4 → ∀ j, j<length → pc+BitVec.ofNat 64 i ≠ a+BitVec.ofNat 64 j
 
-theorem writable_disjoint (m : Mem V) (pc a : BitVec 64)
-    (fetch : m.canExec pc 4=true) (data : m.canWrite a 8=true) : separate pc a := by
+theorem writable_disjoint_for (length : Nat) (m : Mem V) (pc a : BitVec 64)
+    (fetch : m.canExec pc 4=true) (data : m.canWrite a length=true) : separateFor length pc a := by
   intro i hi j hj eq
   have x := (allPerm_iff m Option.x pc 4).mp fetch i hi
-  have wx := (allPerm_iff m (fun p => p.w && !p.x) a 8).mp data j hj
+  have wx := (allPerm_iff m (fun p => p.w && !p.x) a length).mp data j hj
   rw [eq] at x
   simp [x] at wx
 
 /-- Arbitrary shared byte assignments admit executable fetch and successful
     store precisely when their respective byte sets are disjoint. -/
-theorem store_permission_coverage (a : Arch) (seed : CpuState O Unit) (address : BitVec 64) :
-    (∃ d : CpuState O Unit, dm d = a ∧ d.status=seed.status ∧ d.mem.canExec a.pc 4=true ∧ d.mem.canWrite address 8=true)
-      ↔ separate a.pc address := by
+theorem store_permission_coverage_for (length : Nat) (a : Arch) (seed : CpuState O Unit) (address : BitVec 64) :
+    (∃ d : CpuState O Unit, dm d = a ∧ d.status=seed.status ∧ d.mem.canExec a.pc 4=true ∧ d.mem.canWrite address length=true)
+      ↔ separateFor length a.pc address := by
   constructor
   · rintro ⟨d,_,_,x,w⟩
-    exact writable_disjoint d.mem a.pc address x w
+    exact writable_disjoint_for length d.mem a.pc address x w
   · intro disjoint
     classical
     let here (q : BitVec 64) := ∃ i, i<4 ∧ q=a.pc+BitVec.ofNat 64 i
@@ -51,7 +51,7 @@ theorem store_permission_coverage (a : Arch) (seed : CpuState O Unit) (address :
     let d := realize a seed attrs
     have info := dm_onto a seed attrs
     refine ⟨d,info.1,rfl,(allPerm_iff d.mem Option.x a.pc 4).mpr ?_,
-      (allPerm_iff d.mem (fun p => p.w && !p.x) address 8).mpr ?_⟩
+      (allPerm_iff d.mem (fun p => p.w && !p.x) address length).mpr ?_⟩
     · intro i hi
       have take : here (a.pc+BitVec.ofNat 64 i) := ⟨i,hi,rfl⟩
       change ((realize a seed attrs).mem.perm _).x=true
@@ -65,10 +65,30 @@ theorem store_permission_coverage (a : Arch) (seed : CpuState O Unit) (address :
       rw [info.2.1]
       simp [attrs,skip,Perm.rw]
 
-theorem load_permission_coverage (a : Arch) (seed : CpuState O Unit) (address : BitVec 64) :
-    ∃ d : CpuState O Unit, dm d = a ∧ d.status=seed.status ∧ d.mem.canExec a.pc 4=true ∧ d.mem.canRead address 8=true := by
+theorem load_permission_coverage_for (length : Nat) (a : Arch) (seed : CpuState O Unit) (address : BitVec 64) :
+    ∃ d : CpuState O Unit, dm d = a ∧ d.status=seed.status ∧ d.mem.canExec a.pc 4=true ∧ d.mem.canRead address length=true := by
   let attrs (_ : BitVec 64) : Option (Perm × Unit) := some (Perm.rx,())
-  exact ⟨realize a seed attrs,(dm_onto a seed attrs).1,rfl,rfl,rfl⟩
+  refine ⟨realize a seed attrs,(dm_onto a seed attrs).1,rfl,?_,?_⟩
+  · exact (allPerm_iff _ _ _ _).mpr (fun _ _ => rfl)
+  · rw [Mem.canRead,Bool.and_eq_true]
+    refine ⟨(allPerm_iff _ _ _ _).mpr (fun _ _ => rfl),?_⟩
+    induction length generalizing address with
+    | zero => rfl
+    | succ len ih => exact ih (address+1#64)
+
+abbrev separate := separateFor 8
+theorem writable_disjoint (m : Mem V) (pc a : BitVec 64)
+    (fetch : m.canExec pc 4=true) (data : m.canWrite a 8=true) : separate pc a :=
+  writable_disjoint_for 8 m pc a fetch data
+
+theorem store_permission_coverage (a : Arch) (seed : CpuState O Unit) (address : BitVec 64) :
+    (∃ d : CpuState O Unit, dm d=a ∧ d.status=seed.status ∧ d.mem.canExec a.pc 4=true ∧
+      d.mem.canWrite address 8=true) ↔ separate a.pc address :=
+  store_permission_coverage_for 8 a seed address
+
+theorem load_permission_coverage (a : Arch) (seed : CpuState O Unit) (address : BitVec 64) :
+    ∃ d : CpuState O Unit, dm d=a ∧ d.status=seed.status ∧ d.mem.canExec a.pc 4=true ∧
+      d.mem.canRead address 8=true := load_permission_coverage_for 8 a seed address
 
 #print axioms store_permission_coverage
 #print axioms load_permission_coverage
