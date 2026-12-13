@@ -68,7 +68,7 @@ theorem step_correct (body : Array (Option Instr)) (s t : S)
       (by simpa [ScalarProcess.step,harness,core] using h :
         tickIn Scalar.layout body s = some t)
   refine ⟨?_,by simpa [step,harness,core] using h⟩
-  simp only [valid,harness,core,ite_false,FFT.valid,FFT.current]
+  simp only [valid,harness,core,ite_false,FFT.valid,FFT.formatValid,FFT.roundingValid,FFT.current]
   cases v : executableAccessor.val[(s.pc-Scalar.layout.im.textBase).toNat/4]?.join with
   | none => trivial
   | some ins =>

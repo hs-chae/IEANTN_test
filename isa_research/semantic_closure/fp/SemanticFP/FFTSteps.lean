@@ -1,4 +1,4 @@
-import SemanticFP.OperatorSource
+import SemanticFP.OperandAccuracy
 import FreshFP.FFTCore
 
 namespace SemanticFP.FFT
@@ -7,12 +7,22 @@ open FreshFP FFTCore Arm
 def current (l : Layout) (code : Array (Option Instr)) (s : S) : Option Instr :=
   code[(s.pc-l.im.textBase).toNat/4]?.join
 
-def valid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
+def formatValid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
   match current l code s with
   | some (.bin op _ n m both) =>
     admissible (translate op) s.lo[n]! s.lo[m]! ∧
       (both = true → admissible (translate op) s.hi[n]! s.hi[m]!)
   | _ => True
+
+def roundingValid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
+  match current l code s with
+  | some (.bin op _ n m both) =>
+    CorrectWord (translate op) s.lo[n]! s.lo[m]! ∧
+    (both = true → CorrectWord (translate op) s.hi[n]! s.hi[m]!)
+  | _ => True
+
+def valid (l : Layout) (code : Array (Option Instr)) (s : S) : Prop :=
+  formatValid l code s ∧ roundingValid l code s
 
 /-- Replace arithmetic by rational Arm helpers and update FPSR in architectural
 lane order. The fetch/decode, register projections and non-arithmetic instruction
@@ -31,8 +41,8 @@ theorem lane_flags (f : ℕ) (l h : Bool) :
     f ||| (if l || h then 16 else 0) = updateFPSR (updateFPSR f l) h := by
   cases l <;> cases h <;> simp [updateFPSR,Nat.or_assoc]
 
-theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
-    (h : tickIn l code s = some t) : valid l code s ∧ step l code s = some t := by
+private theorem format_step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
+    (h : tickIn l code s = some t) : formatValid l code s ∧ step l code s = some t := by
   by_cases al : (s.pc.toNat % 4 != 0) = true
   · simp [tickIn,al] at h
   cases co : current l code s with
@@ -41,7 +51,7 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
     unfold current at z
     simp [tickIn,al,z] at h
   | some op =>
-    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,RegisterSource.inexact_eq,←binary_source_agrees,al,co] using h⟩
+    cases op <;> try exact ⟨by simp [formatValid,co],by simpa [step,RegisterSource.inexact_eq,←binary_source_agrees,al,co] using h⟩
     case bin op d n m both =>
       have ci := co
       unfold current at ci
@@ -54,7 +64,7 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
         obtain ⟨low,ix⟩ := lv
         cases both with
         | false =>
-          refine ⟨by simpa [valid,co] using vlo,?_⟩
+          refine ⟨by simpa [formatValid,co] using vlo,?_⟩
           cases ix <;> simpa [step,RegisterSource.inexact_eq,←binary_source_agrees,al,co,lo,updateFPSR] using h
         | true =>
           simp [lo] at h
@@ -64,8 +74,17 @@ theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
           | some hv =>
             obtain ⟨high,ixh⟩ := hv
             have vhi := (admitted_iff_return _ _ _).2 ⟨_,hi⟩
-            exact ⟨by simpa [valid,co] using And.intro vlo vhi,
+            exact ⟨by simpa [formatValid,co] using And.intro vlo vhi,
               by cases ix <;> cases ixh <;> simpa [step,RegisterSource.inexact_eq,←binary_source_agrees,al,co,lo,hi,updateFPSR,Nat.or_assoc] using h⟩
+
+theorem step_correct (l : Layout) (code : Array (Option Instr)) (s t : S)
+    (h : tickIn l code s = some t) : valid l code s ∧ step l code s = some t := by
+  obtain ⟨input,stepEq⟩ := format_step_correct _ _ _ _ h
+  refine ⟨⟨input,?_⟩,stepEq⟩
+  unfold roundingValid
+  cases current l code s with
+  | none => trivial
+  | some op => cases op <;> simp [correct_word]
 
 theorem run_eq (l : Layout) (code : Array (Option Instr)) (n : ℕ) (s : S) :
     run (tickIn l code) n s = traceIn l code n s := by

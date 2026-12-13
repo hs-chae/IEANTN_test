@@ -1,4 +1,4 @@
-import SemanticFP.OperatorSource
+import SemanticFP.OperandAccuracy
 import SemanticFP.Compare
 import SemanticFP.CompareSource
 import SemanticFP.Controls
@@ -10,12 +10,20 @@ open FreshFP Strict Arm
 def current (im : Image) (code : Array (Option Op)) (s : State) : Option Op :=
   code[(s.pc-im.textBase).toNat/4]?.join
 
-def valid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
+def formatValid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
   match current im code s with
   | some (.bin op _ n m) => admissible (translate op) s.v[n]! s.v[m]!
   | some (.select _ _ _ c) => c = 4 ∨ c = 9
   | some (.cmp n m) => (∃ a, unpack64 s.v[n]! = some a) ∧ (∃ b, unpack64 s.v[m]! = some b)
   | _ => True
+
+def roundingValid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
+  match current im code s with
+  | some (.bin op _ n m) => CorrectWord (translate op) s.v[n]! s.v[m]!
+  | _ => True
+
+def valid (im : Image) (code : Array (Option Op)) (s : State) : Prop :=
+  formatValid im code s ∧ roundingValid im code s
 
 def step (im : Image) (code : Array (Option Op)) (s : State) : Option State := do
   if s.pc.toNat % 4 != 0 then none else
@@ -29,8 +37,8 @@ def step (im : Image) (code : Array (Option Op)) (s : State) : Option State := d
     return {s with pc := s.pc+4,flags := ← CompareSource.fixed s.v[n]! s.v[m]!}
   | _ => tick im code s
 
-theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
-    (h : tick im code s = some t) : valid im code s ∧ step im code s = some t := by
+private theorem format_step_correct (im : Image) (code : Array (Option Op)) (s t : State)
+    (h : tick im code s = some t) : formatValid im code s ∧ step im code s = some t := by
   by_cases al : (s.pc.toNat % 4 != 0) = true
   · simp [tick,al] at h
   cases co : current im code s with
@@ -39,7 +47,7 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
     unfold current at z
     simp [tick,al,z] at h
   | some op =>
-    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,RegisterSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co] using h⟩
+    cases op <;> try exact ⟨by simp [formatValid,co],by simpa [step,RegisterSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co] using h⟩
     case bin op d n m =>
       have ci := co
       unfold current at ci
@@ -50,7 +58,7 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
       | some lv =>
         obtain ⟨v,ix⟩ := lv
         have vv := (admitted_iff_return _ _ _).2 ⟨_,lo⟩
-        refine ⟨by simpa [valid,co] using vv,?_⟩
+        refine ⟨by simpa [formatValid,co] using vv,?_⟩
         cases ix <;> simpa [step,RegisterSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co,lo,updateFPSR] using h
     case select d n m c =>
       have ci := co
@@ -60,7 +68,7 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
       | none => simp [b] at h
       | some v =>
         obtain ⟨domain,truth⟩ := cond_of_success _ _ _ b
-        exact ⟨by simpa [valid,co] using domain,by simpa [step,RegisterSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co,truth,b] using h⟩
+        exact ⟨by simpa [formatValid,co] using domain,by simpa [step,RegisterSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co,truth,b] using h⟩
     case cmp n m =>
       have ci := co
       unfold current at ci
@@ -69,7 +77,16 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
       refine ⟨?_,by simpa [step,RegisterSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co] using h⟩
       unfold compare64 at h
       cases a : unpack64 s.v[n]! <;> cases b : unpack64 s.v[m]! <;> simp [a,b] at h
-      simp [valid,co,a,b]
+      simp [formatValid,co,a,b]
+
+theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
+    (h : tick im code s = some t) : valid im code s ∧ step im code s = some t := by
+  obtain ⟨input,stepEq⟩ := format_step_correct _ _ _ _ h
+  refine ⟨⟨input,?_⟩,stepEq⟩
+  unfold roundingValid
+  cases current im code s with
+  | none => trivial
+  | some op => cases op <;> simp [correct_word]
 
 theorem run_eq (im : Image) (code : Array (Option Op)) (n : ℕ) (s : State) :
     run (tick im code) n s = trace im code n s := by
