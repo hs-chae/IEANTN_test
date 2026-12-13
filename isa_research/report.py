@@ -65,7 +65,7 @@ out += section(
             ],
             [
                 "Folded FFTW procedure",
-                "26 steps; all 136 output bytes and outside-memory frame",
+                "26 steps. Fresh Lean and original HOL prove the 17 words and the frame. Original HOL accepts arbitrary LR.",
             ],
             [
                 "Strict FKS2 ν procedure, concrete caller",
@@ -108,7 +108,7 @@ out += section(
         "Among 7,692 common test words, 1,295 decoded in both models. At two initial states per shared word, all 2,590 comparisons matched on PC, SP, X0–X30, the 32 SIMD registers, NZCV and the eight observed memory bytes. HOL Light re-executed the 412 windows initially obtained from an external parser and proved the same numbers. All 2,620 singleton outcomes now have original-kernel memory projections. Event histories and full symbolic updates were retained separately."
     )
     + para(
-        "The separate workload test agreed on all 82 fresh/DeepMind projections with executable code and writable data mapped separately. Original HOL had 76 matching singleton outcomes and six empty outcomes across those same site/seed pairs. On the FP paths, original DeepMind reproduced all scalar FFTW and strict ν output words and the observed inexact flags. A separate QEMU run of the scalar ELF matched all four milestones and emitted the actual 136 reference bytes."
+        "The separate workload test agreed on all 82 fresh/DeepMind projections with executable code and writable data mapped separately. Original HOL had 76 matching singleton outcomes and six empty outcomes across those same site/seed pairs. On the FP paths, original DeepMind reproduced all scalar FFTW and strict ν output words and the observed inexact flags. The original DeepMind model also executed both calls from ELF entry, with all 17 words and the inexact flag at the write boundary. A separate QEMU run of the scalar ELF matched all four milestones and emitted the actual 136 reference bytes."
     ),
 )
 out += section(
@@ -126,7 +126,7 @@ out += section(
 out += section(
     "Unresolved",
     para(
-        "The complete decoder-domain counts do not give universal execution equivalence. The two original models represent events, memory permissions, faults and some unpredictable outcomes differently. A global all-state relation and a proof-producing general HOL-to-Lean bridge remain open. Full IEEE/Arm FP language refinement and arbitrary-input FFTW correctness also remain open. The report and per-form CSV identify the checked subset and remaining obligations."
+        "The complete decoder-domain counts do not give universal execution equivalence. The two original models represent events, memory permissions, faults and some unpredictable outcomes differently. A global all-state relation and a proof-producing general HOL-to-Lean bridge remain open. Full IEEE/Arm FP language refinement and arbitrary-input FFTW correctness also remain open. The first open transition proof concerns shared loads/stores on aligned, permission-matched memory, including events. For floating point, the next formal obligation is to relate the reached nearest-even arithmetic to the normative Arm FP rules. The per-form CSV lists the other open cases."
     ),
 )
 out += (

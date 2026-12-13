@@ -574,6 +574,20 @@ class Replay:
         )
         same(d, HERE / "hol/domain_summary.json")
 
+    def fp_hol(self):
+        directory = self.out / "fp-hol"
+        self.run(
+            "original-hol-folded-fftw",
+            [PY, HERE / "fp_hol/replay.py", self.sb, self.a.hol.resolve(), directory],
+        )
+        receipts = []
+        for p in (directory / "receipt.json", HERE / "fp_hol/receipt.json"):
+            r = json.loads(p.read_text())
+            del r["elapsed_seconds"]
+            receipts.append(r)
+        if receipts[0] != receipts[1]:
+            raise ValueError("original folded FFTW replay differs")
+
     def fp_compare(self):
         directory = HERE / "fp_comparison"
         self.run(
@@ -616,6 +630,19 @@ class Replay:
                 dest,
             )
             same(dest, directory / "runs" / dest.name)
+        process = self.run(
+            "dm-fp-scalar-process",
+            ["lean", "-s", "65536", "--run", "OriginalRun.lean", "fftw-process",
+             HERE / "fp/inputs/fftw-scalar.elf"],
+            directory,
+            self.search,
+        )
+        same(process, directory / "runs/fftw-process.tsv")
+        observation = process.read_text().splitlines()
+        reference = [int(row.split()[-1], 16) for row in
+                     (HERE / "fp/inputs/fftw-fixed-native.txt").read_text().splitlines()]
+        if len(observation) != 5 or list(map(int, observation[-1].split(","))) != reference:
+            raise ValueError("original scalar ELF did not return all 17 expected words")
         hol = self.out / "hol/fp_probes.tsv"
         report = self.run(
             "fp-pairs",
@@ -722,7 +749,7 @@ class Replay:
     def execute(self):
         started = time.monotonic()
         self.prepare()
-        for name in ("fresh", "transfer", "fp", "fp_process", "hol", "broad", "census", "fp_compare"):
+        for name in ("fresh", "transfer", "fp", "fp_process", "hol", "fp_hol", "broad", "census", "fp_compare"):
             if self.a.part in (name, "all"):
                 getattr(self, name)()
         result = dict(
@@ -763,6 +790,7 @@ if __name__ == "__main__":
             "census",
             "fp_compare",
             "fp_process",
+            "fp_hol",
         ],
         default="all",
     )

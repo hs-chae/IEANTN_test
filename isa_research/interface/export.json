@@ -24,5 +24,49 @@
     "nu-fenv-strict.elf": "407f71671ee3f170378d5a005dddb1e22020f19024960a9d71332104700090f9",
     "nu-folded.elf": "f3dd10da9f2b35ac397c054154f26f8cb94a9f35a2c730c671250ee330059330"
   },
-  "compiler_requirements_v2_sha256": "0b61989f8afde2c721f9d254e1bc1790c8f82005257bd630dc6feb1c7c28ff31"
+  "compiler_requirements_v2_sha256": "0b61989f8afde2c721f9d254e1bc1790c8f82005257bd630dc6feb1c7c28ff31",
+  "fp_observations": {
+    "scalar_process": {
+      "name": "ScalarProcess.processFirstWrite",
+      "elf": "fftw-scalar.elf",
+      "entry_pc": "0x430000",
+      "initial_sp": "0x701110",
+      "fpcr": 0,
+      "initial_fpsr": 0,
+      "stop_before_svc_pc": "0x430028",
+      "instructions": 10814,
+      "write_fd": 1,
+      "write_buffer": "0x701070",
+      "bytes": 136,
+      "output_words": 17,
+      "fpsr": 16,
+      "caller": "concrete projected process entry",
+      "replay": "fp_process/README.md"
+    },
+    "scalar_procedure": {
+      "name": "FreshFP.Scalar.scalarFirstReturn",
+      "elf": "fftw-scalar.elf",
+      "instructions": 5395,
+      "entry_pc": "0x400044",
+      "caller": "concrete zero-initialized procedure entry",
+      "outputs": "FreshFP.Scalar.scalarCoefficients"
+    },
+    "strict_nu": {
+      "name": "FreshFP.Strict.strictNuFirstReturn",
+      "elf": "nu-fenv-strict.elf",
+      "instructions": 12245,
+      "fpcr": 0,
+      "fpsr": 16,
+      "d0": "0x3ea54461706c938b",
+      "caller": "concrete"
+    },
+    "vector_fmul_gap": {
+      "name": "IEANTN.OriginalFP.vectorFmulException",
+      "elf": "fftw-strict.elf",
+      "raw": "0x6e62dc44",
+      "pc": "0x210b2c",
+      "original_lean": "documented exception for every input state",
+      "original_hol": "decode NONE"
+    }
+  }
 }
