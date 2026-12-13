@@ -122,7 +122,7 @@ out += section(
 out += section(
     "Unsupported",
     para(
-        "Original HOL necessarily stops after the first 15 PrimeCover instructions, at integer UDIV at PC <code>0x40003c</code>. It also lacks FPCR/FPSR and rejects strict ν’s second instruction. Original DeepMind raises an unsupported vector-FMUL exception at <code>0x210b2c</code> in the separate vectorized FFTW body. These results concern the stated revisions and configurations."
+        "Original HOL necessarily stops after the first 15 PrimeCover instructions, at integer UDIV at PC <code>0x40003c</code>. Original HOL also reaches a missing scalar FFTW load after exactly 177 instructions at <code>0x40040c</code> and rejects strict ν’s second instruction. Its state has no FPCR/FPSR. Original DeepMind raises an unsupported vector-FMUL exception at <code>0x210b2c</code> in the separate vectorized FFTW body. These results concern the stated revisions and configurations."
     ),
 )
 out += section(

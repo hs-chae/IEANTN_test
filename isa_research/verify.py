@@ -529,6 +529,7 @@ class Replay:
                 HERE / "fp_comparison/words.tsv",
                 "--folded-elf", HERE / "fp/inputs/nu-folded.elf",
                 "--strict-nu-elf", HERE / "fp/inputs/nu-fenv-strict.elf",
+                "--scalar-elf", HERE / "fp/inputs/fftw-scalar.elf",
             ],
         )
         for name in (
@@ -546,6 +547,8 @@ class Replay:
             "fp_probes",
             "fp_folded",
             "fp_strict_nu",
+            "fp_scalar",
+            "fp_scalar_path",
             "window_proofs",
             "control_table",
             "domain",
