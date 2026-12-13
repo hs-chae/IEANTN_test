@@ -14,8 +14,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "Export.ml"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -107,7 +107,9 @@ let () =
      CLOSURE_BITS8_INJ; CLOSURE_BITS8_ONTO; CLOSURE_BITS64_INJ; CLOSURE_BITS64_ONTO;
      CLOSURE_ARM_IMAGE; CLOSURE_ARM_EQUAL; CLOSURE_ARM_READS; CLOSURE_HINT_FIELDS;
      CLOSURE_ADD_DIGITS; CLOSURE_SUM_TOTAL; CLOSURE_HINT_GRAPH; CLOSURE_HINT_CERTIFICATE;
-     CLOSURE_BIT_COORDINATE; CLOSURE_NORMALIZED_FRAME; CLOSURE_NOP_TOTAL; CLOSURE_BTI_TOTAL];
+     CLOSURE_BIT_COORDINATE; CLOSURE_NORMALIZED_FRAME; CLOSURE_NOP_TOTAL; CLOSURE_BTI_TOTAL;
+     CLOSURE_SITE_STR_GRAPH; CLOSURE_SITE_LDR_GRAPH;
+     CLOSURE_SITE_STR_BYTES; CLOSURE_SITE_LDR_BYTES];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
