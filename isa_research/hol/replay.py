@@ -21,11 +21,16 @@ parser.add_argument("output", type=Path, help="Directory for the replay and its 
 parser.add_argument("--logical", type=Path, help="Supplementary 16,384-row logical-immediate matrix")
 parser.add_argument("--fp-words", type=Path, help="TSV of actual FP-image raw words")
 parser.add_argument("--folded-elf", type=Path, help="Prove all three nu-folded.elf producer steps at its linked address")
+parser.add_argument("--strict-nu-elf", type=Path, help="Prove the strict nu producer reaches a native decode dead end")
 args = parser.parse_args()
 if args.folded_elf:
     expected = "f3dd10da9f2b35ac397c054154f26f8cb94a9f35a2c730c671250ee330059330"
     if hashlib.sha256(args.folded_elf.read_bytes()).hexdigest() != expected:
         raise SystemExit("Unexpected nu-folded.elf hash")
+if args.strict_nu_elf:
+    expected = "407f71671ee3f170378d5a005dddb1e22020f19024960a9d71332104700090f9"
+    if hashlib.sha256(args.strict_nu_elf.read_bytes()).hexdigest() != expected:
+        raise SystemExit("Unexpected nu-fenv-strict.elf hash")
 s2n, hol, probes, out = (v.resolve() for v in (args.s2n,args.hol,args.probes,args.output))
 if not probes.is_file():
     raise SystemExit("No input TSV")
@@ -45,6 +50,8 @@ with tempfile.TemporaryDirectory() as tmp:
               if args.fp_words else "")
     folded_run = (f"isa_folded_producer {mlpath(args.folded_elf.resolve())} {mlpath(out/'fp_folded.tsv')};"
                   if args.folded_elf else "")
+    strict_nu_run = (f"isa_strict_nu_prefix {mlpath(args.strict_nu_elf.resolve())} {mlpath(out/'fp_strict_nu.tsv')};"
+                     if args.strict_nu_elf else "")
     driver = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -68,6 +75,7 @@ let () = try
   isa_probe {mlpath(HERE/"supplement.tsv")} {mlpath(out/"supplement_results.tsv")};
   {fp_run}
   {folded_run}
+  {strict_nu_run}
   isa_families {mlpath(out/"families.tsv")};
   isa_workload {mlpath(HERE/"sites.tsv")} {mlpath(out/"observations.tsv")} {mlpath(out/"symbolic.tsv")};
   isa_all_add_imm {mlpath(out/"add_immediate.tsv")};
@@ -120,6 +128,8 @@ if args.fp_words:
     result_names.append("fp_probes.tsv")
 if args.folded_elf:
     result_names.append("fp_folded.tsv")
+if args.strict_nu_elf:
+    result_names.append("fp_strict_nu.tsv")
 print(json.dumps({**fp_inputs,"s2n":S2N,"hol":HOLLIGHT,"inputs":len(inputs),"input_sha256":digest(probes),
     "results":{p.name:digest(p) for p in [out/n for n in
         result_names]}},indent=2))

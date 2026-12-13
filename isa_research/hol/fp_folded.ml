@@ -32,3 +32,37 @@ let isa_folded_producer elf output =
   Fun.protect ~finally:(fun () -> close_out out) (fun () ->
     List.iter (isa_closed_row out) ["ISA_FOLDED_BYTES",code;
       "ISA_FOLDED_PRODUCER",generic; "ISA_FOLDED_ELF",concrete]);;
+
+(* The strict producer encounters an undecodable word after one ADRP. *)
+let isa_strict_nu_prefix elf output =
+  let ch = open_in_bin elf in
+  let code,n = Fun.protect ~finally:(fun () -> close_in ch) (fun () ->
+    seek_in ch 0x1000;
+    let code = Bytes.of_string (really_input_string ch 4) in
+    let next = Bytes.of_string (really_input_string ch 4) in
+    code,Int32.to_int (Bytes.get_int32_le next 0)) in
+  if n <> 0x1e6e1002 then failwith "unexpected strict nu word";
+  let prefix = define_word_list "isa_strict_nu_mc" (term_of_bytes code) in
+  let exec = ARM_MK_EXEC_RULE prefix in
+  let length = CONV_RULE (RAND_CONV NUM_REDUCE_CONV) (fst exec) in
+  let target =
+   `!pc tail. ensures arm
+       (\s. aligned_bytes_loaded s (word pc)
+             (APPEND isa_strict_nu_mc
+               (APPEND (bytelist_of_num 4 (val (word 0x1e6e1002:int32))) tail)) /\
+            read PC s = word pc)
+       (\s. read PC s = word(pc + 4) /\ !t. ~(arm s t))
+       (MAYCHANGE [PC;X8])` in
+  let th = prove(target, REPEAT GEN_TAC THEN
+    SIMP_TAC[aligned_bytes_loaded_append; length; LENGTH_BYTELIST_OF_NUM; DIVIDES_REFL; GSYM WORD_ADD] THEN
+    ARM_SIM_TAC ~preprocess_tac:(FIRST_ASSUM(fun th ->
+      if fst (strip_comb (concl th)) = `aligned_bytes_loaded` &&
+         fst (strip_comb (rand (concl th))) = `bytelist_of_num`
+      then MAP_EVERY ASSUME_TAC (CONJUNCTS (REWRITE_RULE [aligned_bytes_loaded; bytes_loaded] th))
+      else failwith "not the second instruction"))
+      exec [1] THEN
+    GEN_TAC THEN MATCH_MP_TAC (MATCH_MP ISA_FETCH_NONE (isa_decode n)) THEN
+    ASM_REWRITE_TAC[aligned_bytes_loaded; bytes_loaded; GSYM WORD_ADD]) in
+  let out = open_out output in
+  Fun.protect ~finally:(fun () -> close_out out) (fun () ->
+    List.iter (isa_closed_row out) ["ISA_STRICT_NU_PREFIX_BYTES",prefix; "ISA_STRICT_NU_STUCK",th]);;
