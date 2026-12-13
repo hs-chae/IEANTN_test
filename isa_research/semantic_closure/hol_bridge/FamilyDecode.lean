@@ -122,12 +122,11 @@ theorem complete (w : BitVec 32) : w &&& 0xffa0ec00#32 = 0xf8206800#32 ↔
         intro h
         cases op : w.getLsbD 22
       all_goals
-        simp (config := {decide := true}) only [word,op,Bool.false_eq_true,↓reduceIte,
+        simp (config := {decide := true}) only [word,op,↓reduceIte,
           @BitVec.getLsbD_append 27 5,@BitVec.getLsbD_append 22 5,@BitVec.getLsbD_append 20 2,
           @BitVec.getLsbD_append 19 1,@BitVec.getLsbD_append 16 3,@BitVec.getLsbD_append 11 5,
           BitVec.getLsbD_extractLsb',BitVec.getLsbD_and, Fin.val_zero,Fin.val_succ,
-          Nat.reduceAdd,Nat.reduceSub,Bool.true_and,Bool.false_and,decide_true,decide_false,
-          ite_true,ite_false] at h ⊢
+          Nat.reduceAdd,Nat.reduceSub,Bool.true_and,Bool.false_and,decide_true] at h ⊢
       all_goals first | rfl | exact h | exact op | (change (_ && true) = _ at h; exact (Bool.and_true _).symm.trans h)
     exact BitVec.eq_of_getLsbD_eq (fun i hi => bits ⟨i,hi⟩ (congrArg (·.getLsbD i) mask))
   · intro h
@@ -139,6 +138,20 @@ theorem word_fields (b : Bool) (n m t : BitVec 5) (k : BitVec 1) :
     (word b n m t k).extractLsb' 12 1 = k := by
   cases b <;> unfold word <;> bv_normalize
 
+theorem word_eq_iff (b c : Bool) (n m t n' m' t' : BitVec 5) (k k' : BitVec 1) :
+    word b n m t k = word c n' m' t' k' ↔ b=c ∧ n=n' ∧ m=m' ∧ t=t' ∧ k=k' := by
+  constructor
+  · intro eq
+    obtain ⟨b0,n0,m0,t0,k0⟩ := word_fields b n m t k
+    rw [eq] at b0 n0 m0 t0 k0
+    obtain ⟨b1,n1,m1,t1,k1⟩ := word_fields c n' m' t' k'
+    exact ⟨b0.symm.trans b1,n0.symm.trans n1,m0.symm.trans m1,t0.symm.trans t1,k0.symm.trans k1⟩
+  · rintro ⟨rfl,rfl,rfl,rfl,rfl⟩
+    rfl
+
+theorem raw_count : 2 * (2^5)^3 * 2 = 131072 := by decide
+
+#print axioms word_eq_iff
 #print axioms word_numeric
 #print axioms complete
 #print axioms word_fields
