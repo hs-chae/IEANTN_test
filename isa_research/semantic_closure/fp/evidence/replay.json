@@ -1,9 +1,10 @@
 {
-  "proof_commit": "75386d51e6bc0fde846d4f6810625971be63eb0f",
-  "proof_directory_tree": "9c432aca5760ab0bd6cec2dd4b28fdccf7f4089e",
+  "proof_commit": "cad99d95f2375bcb523830a0c3d215a1e7601e6f",
+  "proof_directory_tree": "1451f44915dee988e9c5c0fe3d2807967b5a1f9d",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "archive_sha256": "723947251538992fcdfc6ca64223f2b410808df25461b012b42997db45edaa65",
-  "fresh_clone": "local, shallow, detached at proof_commit; exact pinned packages; compiler research git history absent",
+  "a64_archive_sha256": "723947251538992fcdfc6ca64223f2b410808df25461b012b42997db45edaa65",
+  "sysreg_archive_sha256": "0af9c75ba38575142faef9f40a688d7ae18753138164940f8d9447d3df1d6f97",
+  "fresh_clone": "Depth-1 file-protocol clone at proof_commit. The task and numerical dependencies were rebuilt. The frozen workload objects alone were reused from their recorded source builds. The replay verified both physical Arm archives. Compiler research Git history was absent.",
   "task_replay": {
     "checked_modules": [
       "CompilerValidation.FPBounds",
@@ -29,6 +30,7 @@
       "SemanticFP.Audit",
       "SemanticFP.Clause",
       "SemanticFP.Compare",
+      "SemanticFP.CompareSource",
       "SemanticFP.Controls",
       "SemanticFP.Domain",
       "SemanticFP.ExceptionalGuards",
@@ -36,20 +38,140 @@
       "SemanticFP.FFTSteps",
       "SemanticFP.Guards",
       "SemanticFP.Loops",
+      "SemanticFP.ModeSource",
+      "SemanticFP.NaNSource",
+      "SemanticFP.Nearest",
       "SemanticFP.Normalize",
+      "SemanticFP.NormalizeSource",
       "SemanticFP.NuError",
       "SemanticFP.NuSteps",
+      "SemanticFP.Operand",
+      "SemanticFP.OperandAccuracy",
+      "SemanticFP.OperandActions",
+      "SemanticFP.OperandBody",
+      "SemanticFP.OperandFinite",
       "SemanticFP.OperatorSource",
+      "SemanticFP.Procedure",
       "SemanticFP.RangeBounds",
       "SemanticFP.Reals",
       "SemanticFP.Reference",
+      "SemanticFP.RegisterSource",
       "SemanticFP.Round",
+      "SemanticFP.RoundCorrespondence",
+      "SemanticFP.RoundSource",
+      "SemanticFP.SpecialSource",
+      "SemanticFP.StatusSource",
       "SemanticFP.Stops",
+      "SemanticFP.UnpackCorrespondence",
+      "SemanticFP.UnpackSource",
+      "SemanticFP.WordRounding",
       "SemanticFPInput.ArmFP",
       "SemanticFPInput.Guards",
-      "SemanticFPInput.Operators"
+      "SemanticFPInput.Operators",
+      "SemanticFPInput.Procedures",
+      "SemanticFPInput.Registers"
     ],
     "axioms": {
+      "returned_word_is_nearest": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "returned_word_tie_even": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "produced_word": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "correct_word": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nearest_even_grid": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OperandBody.special_according_to_source": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "OperandBody.source_guards": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "RegisterSource.a64_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "RegisterSource.handler_fields": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "UnpackSource.subnormal_range": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "NaNSource.quiet_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "SpecialSource.encode_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "RoundSource.round_agrees": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "NormalizeSource.normalization_total": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "RoundSource.pack_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "UnpackSource.cases64": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "UnpackSource.project_zero": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "UnpackSource.read_status": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "StatusSource.process_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "CompareSource.full_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "Guard.source_parses": [
         "Classical.choice",
         "Quot.sound",
@@ -117,18 +239,41 @@
       ]
     },
     "negative_controls": {
-      "tie_rule_mutation": true,
       "raw_source_tie_mutation": true,
-      "raw_guard_mutation": true
-    }
+      "raw_guard_mutation": true,
+      "unpack_bias_mutation": true,
+      "exception_index_mutation": true,
+      "rounding_carry_mutation": true,
+      "register_field_mutation": true,
+      "division_exception_mutation": true,
+      "tie_rule_mutation": true
+    },
+    "proof_value_roots": [
+      "SemanticFP.FFTError.scalarPolynomial",
+      "SemanticFP.FFTError.vectorPolynomial",
+      "SemanticFP.Nu.actual_thresholds"
+    ],
+    "proof_value_checks": 226
   },
-  "cold_frozen_workloads": {
+  "historical_cold_frozen_build": {
+    "receipt_commit": "592e0de5",
     "FreshFP_modules_rebuilt_from_source": 89,
     "required_ScalarProcess_modules_rebuilt_from_source": 45,
     "ScalarProcess_trace_blocks": 40,
     "scalar_process_audit_rebuilt": true,
     "note": "Frozen FreshFP and base process objects were compiled in the task worktree from the same byte-checked sources. The 40 independent process-block proofs and their root were rebuilt in the shallow clone. The 17 downstream modules including three application roots and Audit were recompiled against these cold objects. The cached and cold projections of the axiom and value-ancestry logs are bytewise identical."
   },
-  "audit_log_sha256": "d3e04b98c7ee8a4f93d8fb0dbccfb94c0cb232d3b8510efe74b0e3e258105446",
-  "negative_log_excerpt_sha256": "6996313dcf1acc133ccb6bdbaa8706667366c2fd42814becfac376c48525cda5"
+  "negative_complete_log_sha256": {
+    "raw_source_tie_mutation": "6f651689ded2ff82493e0d7a2caa43ee88d175a4b7154b4e94c9712f43716908",
+    "raw_guard_mutation": "9803ca7200d1d78f92a5991df33a5ab5ac35b3609bed59f4ad6916c32716b47f",
+    "unpack_bias_mutation": "6d5ae21b9fc8691176d216e4cff4bcdeb156ba901fd5f5ecbaf8d24f3b6f03f3",
+    "exception_index_mutation": "54056be7be4bfc502941cb0af3459f68220366d31f2382ee0e176fb6fbff0162",
+    "rounding_carry_mutation": "f164768e9d3056f9536a9b38e8c95068b86e77a134e5524a6a0690ae80d1b443",
+    "register_field_mutation": "9e5d25045fc8352c86ced02bd1167b49a97a9a2d09bb4fe93edfa90eee2028cd",
+    "division_exception_mutation": "101c0d2eed0f3005844217d06ef5d700604b7acb78fa793ea37552a2ec16fb5f",
+    "tie_rule_mutation": "c530593a834bc89003e5adb819057ff353e502b608dc548d334923b17ec07856"
+  },
+  "complete_audit_log_sha256": "ece54607d3eff6a968fb4d74a131df18f0f1a78d03c4072ab688ff850e908937",
+  "audit_log_sha256": "3913b15e886be329cb88e97500dbfc5119c31914b6b4690e3df4f736e57081e0",
+  "negative_log_excerpt_sha256": "044b1a4c39623875932c04ed6d631ffc706872c5dfe98f9cd4c90b7e1e692942"
 }

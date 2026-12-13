@@ -1,10 +1,10 @@
-SemanticFPInput.ArmFP
-error: unsolved goals
+raw_source_tie_mutation (SemanticFPInput.ArmFP)
+SemanticFPInput/ArmFP.lean:4:103: error: unsolved goals
 ⊢ some (SemanticFP.Clause.Expr.gtHalf.or (SemanticFP.Clause.Expr.eqHalf.and (SemanticFP.Clause.Expr.bit 0 false))) =
     some (SemanticFP.Clause.Expr.gtHalf.or (SemanticFP.Clause.Expr.eqHalf.and (SemanticFP.Clause.Expr.bit 0 true)))
 
-GuardMutation
-error: unsolved goals
+raw_guard_mutation (GuardMutation)
+GuardMutation.lean:3:145: error: unsolved goals
 ⊢ some
       (((Expr.var Variable.zero1).and (Expr.var Variable.zero2)).and
         ((Expr.var Variable.sign1).eq (Expr.var Variable.sign2))) =
@@ -12,8 +12,52 @@ error: unsolved goals
       (((Expr.var Variable.zero1).and (Expr.var Variable.zero2)).and
         ((Expr.var Variable.sign1).eq (Expr.var Variable.sign2).neg))
 
-SemanticFP.Round
-error: Tactic `rfl` failed: The left-hand side
+unpack_bias_mutation (SemanticFP.UnpackSource)
+SemanticFP/UnpackSource.lean:103:86: error: unsolved goals
+⊢ some
+      { ahp := false, signBit := 63, exponent := { high := 62, low := 52 }, fraction := { high := 51, low := 0 },
+        flushOn := true, zeroType := Kind.zero, subType := Kind.nonzero, infType := Kind.infinity,
+        nanOneType := Kind.qnan, nanElseType := Kind.snan, normalType := Kind.nonzero, subExponent := 1022,
+        subFractionShift := 52, infinityExponent := 1000000, nanBit := 51, nanWhen := true, signWhen := true,
+        bias := 1024, fractionShift := 52 } =
+    some
+      { ahp := false, signBit := 63, exponent := { high := 62, low := 52 }, fraction := { high := 51, low := 0 },
+        flushOn := true, zeroType := Kind.zero, subType := Kind.nonzero, infType := Kind.infinity,
+        nanOneType := Kind.qnan, nanElseType := Kind.snan, normalType := Kind.nonzero, subExponent := 1022,
+        subFractionShift := 52, infinityExponent := 1000000, nanBit := 51, nanWhen := true, signWhen := true,
+        bias := 1023, fractionShift := 52 }
+
+exception_index_mutation (SemanticFP.StatusSource)
+SemanticFP/StatusSource.lean:47:81: error: unsolved goals
+⊢ some
+      { invalid := 0, divZero := 1, overflow := 2, underflow := 3, inexact := 3, denorm := 7, enableOffset := 8,
+        trapWhen := true, write32 := true, write64 := true } =
+    some
+      { invalid := 0, divZero := 1, overflow := 2, underflow := 3, inexact := 4, denorm := 7, enableOffset := 8,
+        trapWhen := true, write32 := true, write64 := true }
+
+rounding_carry_mutation (SemanticFP.RoundSource)
+SemanticFP/RoundSource.lean:63:61: error: unsolved goals
+⊢ some { biasAdd := 1, carryExp := 1, carryAdd := 1, carryDiv := 4, cutoffSub := 1 } =
+    some { biasAdd := 1, carryExp := 1, carryAdd := 1, carryDiv := 2, cutoffSub := 1 }
+
+register_field_mutation (SemanticFP.RegisterSource)
+SemanticFP/RegisterSource.lean:62:69: error: unsolved goals
+case inexact
+⊢ some 3 = some 4 ∧ True
+
+division_exception_mutation (SemanticFP.OperandBody)
+SemanticFP/OperandBody.lean:106:99: error: unsolved goals
+case div
+⊢ none =
+    some
+      ([Action.invalid, Action.infinity Sign.eor true, Action.zero Sign.eor],
+        Clause.Assign.round
+          (Clause.Formula.binary Clause.ArithmeticOp.div Clause.Formula.operand1 Clause.Formula.operand2),
+        false, false)
+
+tie_rule_mutation (SemanticFP.Round)
+SemanticFP/Round.lean:53:2: error: Tactic `rfl` failed: The left-hand side
   (if d = 0 then pure none
     else
       if n = 0 then pure (some (UInt64.ofNat (if neg = true then 9223372036854775808 else 0), false))
@@ -24,3 +68,4 @@ error: Tactic `rfl` failed: The left-hand side
                       (FreshFP.Float64.scaleFraction✝ n d (↑d.log2 - ↑n.log2)).1 <
                         (FreshFP.Float64.scaleFraction✝ n d (↑d.log2 - ↑n.log2)).2 then
                     1
+                  else 0) <
