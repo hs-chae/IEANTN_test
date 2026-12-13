@@ -31,6 +31,8 @@ The optional `fp_folded.tsv` contains an original native total-correctness theor
 
 For `nu-fenv-strict.elf`, `fp_strict_nu.tsv` proves that at any aligned address and on every initial register and data-memory state consistent with the first two instruction words, the original model executes one ADRP then reaches an empty transition relation at the second word, `0x1e6e1002`. Only PC and X8 can change.
 
+The optional scalar FFTW proof in `fp_scalar.tsv` uses the 1,420-byte text slice beginning at linked address 0x400044, read from the whole-file SHA-256-pinned scalar ELF. The original native fetched-step relation reaches 0x40040c after exactly 177 steps with SP=X0=0x701070 and LR=0x430018. The next raw word, 0xfc717a04, decodes to NONE. Each of the 177 intermediate PC equalities is checked during the native proof, and `fp_scalar_path.tsv` records the address/action sequence plus the rejected word. The caller can vary the other state components and the data memory. The conditional register branch after CMP X6,#1 falls through because MOV W6,#8 set its value earlier.
+
 The domain count uses the original decoder's final `NONE` arm, kernel-proved field erasure, and kernel reductions for each remaining Boolean guard. The disjoint mask count, free-field weights, table serialization and summation are audited in `domain_check.py`. A single internal HOL cardinality theorem is outside the evidence supplied here. On the build host, a timed warm single-kernel stride-16 sample of the common probes used 3.469 CPU seconds for 89 accepted words and 5.728 CPU seconds for 392 rejected words. The full-domain result uses field partitioning.
 
 The `ensures` certificate for the dead end quantifies over every state satisfying its byte-loading and register preconditions. Its ELF-to-HOL connection uses the byte extractor and hash check. It establishes an obstruction to executing this routine all the way through the pinned original s2n model. It neither exports a foreign proof to Lean nor certifies DeepMind equivalence.
@@ -56,7 +58,8 @@ python3 isa_research/hol/replay.py "$S2N" "$HOL" \
   isa_research/broad/data/probes.tsv /tmp/hol-replay \
   --logical /tmp/hol-logical.tsv --fp-words isa_research/fp_comparison/words.tsv \
   --folded-elf isa_research/fp/inputs/nu-folded.elf \
-  --strict-nu-elf isa_research/fp/inputs/nu-fenv-strict.elf
+  --strict-nu-elf isa_research/fp/inputs/nu-fenv-strict.elf \
+  --scalar-elf isa_research/fp/inputs/fftw-scalar.elf
 ```
 
 The runner reports output hashes, keeps the HOL transcript under the requested output directory, checks the input/output word order, and requires an explicit completion marker. The broad pass defaults to eight forked kernel processes and synchronously waits for all of them; `ISA_HOL_WORKERS=1` selects a serial run. The theorem-producing rules run in every worker. The CSV/TSV exporters, native executable, XML selection, state normalization, byte extractor and inter-prover comparison belong to the surrounding measurement code.
