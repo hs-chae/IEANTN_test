@@ -35,6 +35,7 @@ def term(words, ctx):
     raise ValueError(tag)
 
 sig = {
+    "bus": ".arr (.arr I A) (.arr (.arr I B) (.arr (.arr A B) (.arr (.arr A B) P)))",
     "cell": ".arr A (.arr B (.arr (.arr A B) (.arr (.arr A B) P)))",
     "seq": ".arr (.arr B (.arr C P)) (.arr (.arr C (.arr A P)) (.arr B (.arr A P)))",
     "subsumed": ".arr (.arr A (.arr B P)) (.arr (.arr A (.arr B P)) P)",
@@ -50,7 +51,7 @@ def main():
         print("end HOLBridge")
         return
     print("import Calculus\nimport Tokens\nset_option maxRecDepth 20000\nset_option maxHeartbeats 2000000\nnamespace HOLBridge")
-    for n in "ABC":
+    for n in "ABCI":
         print(f'private abbrev {n} := Ty.atom "{n}"')
     print("private abbrev P := Ty.prop")
     keys = []
@@ -62,7 +63,7 @@ def main():
             raise ValueError("trailing token")
         keys.append(key)
         print(f"def {key} : Term [] ({sig[key]}) :=\n  {expr}")
-    if keys != ["seq", "subsumed", "cell"]:
+    if keys != ["seq", "subsumed", "cell", "bus"]:
         raise ValueError("wrong root set")
     for key in keys:
         print(f"theorem {key}_checked : {key}.tokens = {key}Tokens := rfl")
