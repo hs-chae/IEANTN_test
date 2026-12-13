@@ -2,14 +2,20 @@ import SemanticFP.RangeBounds
 import SemanticFP.ExceptionalGuards
 import SemanticFP.Operand
 import SemanticFP.NaNSource
+import SemanticFP.OperandFinite
 import SemanticFP.RoundCorrespondence
 import SemanticFPInput.Operators
 
 namespace SemanticFP.Arm
 open SemanticFPInput
 
-private def statement : Operator → Clause.Assign
-  | .add => addStmt | .sub => subStmt | .mul => mulStmt | .div => divStmt
+private def statement (op : Operator) := (OperandBody.body op).ordinary
+
+private theorem statement_eq : ∀ op, statement op = (match op with
+    | .add => addStmt | .sub => subStmt | .mul => mulStmt | .div => divStmt) := by
+  intro op
+  rw [statement,OperandBody.stmt_eq]
+  cases op <;> simp [OperandBody.arithmetic,addStatement,subStatement,mulStatement,divStatement]
 
 /-- Finite specialization of FPAdd/FPSub/FPMul/FPDiv. Same-signed zero,
 nonzero cancellation, signed product/quotient zero and invalid or zero-divisor
@@ -18,14 +24,14 @@ versus temporary assignment come from the fetched, parsed ASL lines. -/
 def finiteBody (op : Operator) (a b : Value) : Option (UInt64 × Bool) :=
   match statement op with
   | .value expr =>
-    if Guard.finite op a b = some 3 then some (SpecialSource.encode .zero a.sign,false) else
+    if OperandBody.finiteAction op a b = some (.zero .first) then some (SpecialSource.encode .zero a.sign,false) else
     let r := expr.eval a.real b.real
-    if r=0 then some (SpecialSource.encode .zero false,false)
+    if r=0 then some (SpecialSource.encode .zero (OperandBody.cancelSign op),false)
     else RoundSource.fromDefault (decide (r<0)) |r|
   | .round expr =>
-    let choice := Guard.finite op a b
-    if choice = some 0 ∨ choice = some 1 then none
-    else if choice = some 2 then some (SpecialSource.encode .zero (xor a.sign b.sign),false)
+    let choice := OperandBody.finiteAction op a b
+    if choice = some .invalid ∨ choice = some (.infinity .eor true) then none
+    else if choice = some (.zero .eor) then some (SpecialSource.encode .zero (xor a.sign b.sign),false)
     else
       let r := expr.eval a.real b.real
       RoundSource.fromDefault (decide (r<0)) |r|
@@ -67,17 +73,17 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
     (ha : 0 ≤ a.magnitude) (hb : 0 ≤ b.magnitude) : finiteBody op a b = calculate op a b := by
   cases op with
   | add =>
-    have selected : (Guard.finite .add a b = some 3) ↔
+    have selected : (OperandBody.finiteAction .add a b = some (.zero .first)) ↔
         a.magnitude=0 ∧ b.magnitude=0 ∧ a.sign=b.sign := by
-      rw [Guard.finite_add]; split <;> simp_all
-    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,selected,statement,addStatement,calculate,Clause.Formula.eval,
+      rw [OperandBody.finite_add]; split <;> simp_all
+    simp only [finiteBody,SpecialSource.zero_eq,OperandBody.cancel_eq,RoundSource.abs_agrees,selected,statement_eq,addStatement,calculate,Clause.Formula.eval,
       decide_false,Bool.xor_false,Value.real,reduceCtorEq]
     exact add_cases _ _ _ _ ha hb
   | sub =>
-    have selected : (Guard.finite .sub a b = some 3) ↔
+    have selected : (OperandBody.finiteAction .sub a b = some (.zero .first)) ↔
         a.magnitude=0 ∧ b.magnitude=0 ∧ (a.sign != b.sign) := by
-      rw [Guard.finite_sub]; split <;> simp_all
-    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,selected,statement,subStatement,calculate,Clause.Formula.eval,
+      rw [OperandBody.finite_sub]; split <;> simp_all
+    simp only [finiteBody,SpecialSource.zero_eq,OperandBody.cancel_eq,RoundSource.abs_agrees,selected,statement_eq,subStatement,calculate,Clause.Formula.eval,
       decide_true,Bool.xor_true,Value.real]
     have sign : signed (!b.sign) b.magnitude = -signed b.sign b.magnitude := by
       cases h : b.sign <;> simp [signed]
@@ -85,7 +91,7 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
       cases a.sign <;> cases b.sign <;> decide
     simpa only [cond,sign,sub_eq_add_neg] using add_cases a.sign (!b.sign) _ _ ha hb
   | mul =>
-    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,Guard.finite_mul,statement,mulStatement,calculate,Clause.Formula.eval,Value.real]
+    simp only [finiteBody,SpecialSource.zero_eq,OperandBody.cancel_eq,RoundSource.abs_agrees,OperandBody.finite_mul,statement_eq,mulStatement,calculate,Clause.Formula.eval,Value.real]
     by_cases ax : a.magnitude=0
     · simp [ax,round64]
     by_cases bx : b.magnitude=0
@@ -94,7 +100,7 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
     simp [ax,bx,ab]
     all_goals congr 1
   | div =>
-    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,Guard.finite_div,statement,divStatement,calculate,Clause.Formula.eval,Value.real]
+    simp only [finiteBody,SpecialSource.zero_eq,OperandBody.cancel_eq,RoundSource.abs_agrees,OperandBody.finite_div,statement_eq,divStatement,calculate,Clause.Formula.eval,Value.real]
     by_cases bx : b.magnitude=0
     · simp [bx]
     by_cases ax : a.magnitude=0
@@ -109,12 +115,12 @@ theorem binary_source_agrees (op : Operator) (x y : UInt64) :
   rw [UnpackSource.operand_eq,UnpackSource.operand_eq]
   cases a : unpack64 x with
   | none =>
-    simp only [Option.bind_none,Bind.bind,Option.bind]
+    simp only [Bind.bind,Option.bind]
     split <;> rfl
   | some av =>
     cases b : unpack64 y with
     | none =>
-      simp only [Option.bind_none,Option.bind_some,Bind.bind,Option.bind]
+      simp only [Bind.bind,Option.bind]
       split <;> rfl
     | some bv =>
       rw [NaNSource.process_none_of_admitted _ _ a b]

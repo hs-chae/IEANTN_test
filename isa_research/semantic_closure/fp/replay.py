@@ -17,7 +17,7 @@ FFT_HASH = '1e01a3d765079511ed281b8e8c7df4af6f498cca261e4b56f6602e7f1296738e'
 FOUNDATIONS = {'propext', 'Classical.choice', 'Quot.sound'}
 MODULES = ['Clause','Guards','Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
            'RangeBounds','UnpackCorrespondence','RoundCorrespondence','Operand','CompareSource','ExceptionalGuards','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
-AUDITED = {'RegisterSource.a64_eq','RegisterSource.handler_fields','UnpackSource.subnormal_range','NaNSource.quiet_eq','SpecialSource.encode_eq','RoundSource.round_agrees','NormalizeSource.normalization_total','RoundSource.pack_eq','UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
+AUDITED = {'nearest_even_grid','OperandBody.special_according_to_source','OperandBody.source_guards','RegisterSource.a64_eq','RegisterSource.handler_fields','UnpackSource.subnormal_range','NaNSource.quiet_eq','SpecialSource.encode_eq','RoundSource.round_agrees','NormalizeSource.normalization_total','RoundSource.pack_eq','UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
            'CompareSource.full_eq','Guard.source_parses','Arm.binary_source_agrees','round_eq_real', 'normalization_terminates', 'normalization_unique',
            'exact_range_of_admissible','operate_eq_reference','compare_eq_reference','Nu.strictNuError',
            'Nu.actual_thresholds','Process.firstWrite','FFTError.scalarPolynomial','FFTError.vectorPolynomial'}
@@ -107,8 +107,7 @@ def main():
     if args.negative:
         mutants = work/'mutant'
         shutil.copytree(obj/'SemanticFP',mutants/'SemanticFP')
-        (mutants/'FreshFP').mkdir()
-        (mutants/'SemanticFPInput').mkdir()
+        shutil.copytree(obj/'SemanticFPInput',mutants/'SemanticFPInput')
         menv = dict(env,LEAN_PATH=os.pathsep.join([str(mutants),env['LEAN_PATH']]))
         def mutate_run(name, expected_pass):
             stem = Path(*name.split('.'))
@@ -152,6 +151,8 @@ def main():
             mutate_run('SemanticFP.'+module,False)
         mutate_procedure('"exp64", ")", "-", "1023"', '"exp64", ")", "-", "1024"', 'UnpackSource')
         mutate_procedure('"FPExc_Inexact", "cumul", "=", "4"', '"FPExc_Inexact", "cumul", "=", "3"', 'StatusSource')
+        mutate_procedure('"FPExc_DivideByZero", ",", "fpcr", ")", ";"',
+                         '"FPExc_InvalidOp", ",", "fpcr", ")", ";"', 'OperandBody')
         mutate_procedure('"int_mant", "DIV", "2", ";"', '"int_mant", "DIV", "4", ";"', 'RoundSource')
         shutil.copy(obj/'SemanticFPInput/Procedures.olean',mutants/'SemanticFPInput')
         registers=(source_input/'SemanticFPInput/Registers.lean').read_text()
@@ -162,6 +163,7 @@ def main():
         shutil.copy(HERE/'SemanticFP/RegisterSource.lean',mutants/'SemanticFP')
         mutate_run('SemanticFP.RegisterSource',False)
         shutil.copy(obj/'SemanticFPInput/Registers.olean',mutants/'SemanticFPInput')
+        (mutants/'FreshFP').mkdir()
         impl = (ROOT/'isa_research/fp/FreshFP/Binary64.lean').read_text()
         if impl.count('q%2 == 1') != 1:
             raise ValueError('ambiguous frozen rounding tie rule')
@@ -174,6 +176,7 @@ def main():
     receipt = dict(checked_modules=sorted(checked),axioms=seen,tie_rule_mutation=args.negative,raw_source_tie_mutation=args.negative, raw_guard_mutation=args.negative,
                    unpack_bias_mutation=args.negative, exception_index_mutation=args.negative,
                    rounding_carry_mutation=args.negative, register_field_mutation=args.negative,
+                   division_exception_mutation=args.negative,
                    audit_log=str(work/'SemanticFP.Audit.log'),scope='selected FP helpers and fixed workloads')
     (out/'fp-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(out/'fp-receipt.json')

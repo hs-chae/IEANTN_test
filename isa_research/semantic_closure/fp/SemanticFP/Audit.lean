@@ -1,4 +1,5 @@
 import SemanticFP.Reals
+import SemanticFP.Nearest
 import SemanticFP.RangeBounds
 import SemanticFP.FFTError
 import SemanticFP.NuError
@@ -14,6 +15,9 @@ import Lean.Util.FoldConsts
 #check SemanticFP.Nu.actual_thresholds
 #check SemanticFP.FFTError.scalarPolynomial
 #check SemanticFP.FFTError.vectorPolynomial
+#print axioms SemanticFP.nearest_even_grid
+#print axioms SemanticFP.OperandBody.special_according_to_source
+#print axioms SemanticFP.OperandBody.source_guards
 #print axioms SemanticFP.RegisterSource.a64_eq
 #print axioms SemanticFP.RegisterSource.handler_fields
 #print axioms SemanticFP.UnpackSource.subnormal_range
@@ -67,6 +71,8 @@ private def audit (root : Name) (targets : List Name) (excluded : List Name) : M
 
 run_cmd liftTermElabM do
   let arithmetic := [
+    `SemanticFP.OperandBody.select_eq,`SemanticFP.OperandBody.source_guards,`SemanticFP.OperandBody.body_fields,
+    `SemanticFPInput.rowsFPAdd,`SemanticFPInput.rowsFPSub,`SemanticFPInput.rowsFPMul,`SemanticFPInput.rowsFPDiv,
     `SemanticFP.RegisterSource.a64_eq,`SemanticFP.RegisterSource.handler_fields,
     `SemanticFP.RegisterSource.controls_eq,`SemanticFPInput.fieldsFPCR,`SemanticFPInput.fieldsFPSR,
     `SemanticFP.NaNSource.process_none_of_admitted,`SemanticFP.UnpackSource.accepted_value,

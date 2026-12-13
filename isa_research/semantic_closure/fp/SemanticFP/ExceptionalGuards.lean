@@ -31,7 +31,7 @@ private theorem parse_div : divGuardLines.mapM parse = some divGuards := by cbv
 
 private def lines : Operator → List String
   | .add => addGuardLines | .sub => subGuardLines | .mul => mulGuardLines | .div => divGuardLines
-private def body : Operator → List Expr
+def body : Operator → List Expr
   | .add => sumGuards false | .sub => sumGuards true | .mul => mulGuards | .div => divGuards
 theorem source_parses (op : Operator) : (lines op).mapM parse = some (body op) := by
   cases op

@@ -19,7 +19,7 @@ def rows(body):
 
 def emit_rows(xml, target):
     data = []
-    for name in ['FPUnpack','FPUnpackBase','FPProcessException','FPRoundingMode','FPDecodeRounding','FPRound','FPZero','FPProcessNaNs','FPProcessNaN','FPDefaultNaN','FPInfinity','FPMaxNormal','FPCompare']:
+    for name in ['FPUnpack','FPUnpackBase','FPProcessException','FPRoundingMode','FPDecodeRounding','FPRound','FPZero','FPAdd','FPSub','FPMul','FPDiv','FPProcessNaNs','FPProcessNaN','FPDefaultNaN','FPInfinity','FPMaxNormal','FPCompare']:
         ps, = [p for p in xml.iter('ps') if p.get('name','').endswith('/'+name)]
         body = ''.join(ps.find('pstext').itertext())
         raw = rows(body)
