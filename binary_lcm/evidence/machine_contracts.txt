@@ -1,0 +1,78 @@
+structure BinaryLCM.ValidEntry (s : BinaryLCM.Cpu) : Prop
+number of parameters: 1
+fields:
+  BinaryLCM.ValidEntry.running : s.status Unit Unit = Arm64.ExecStatus.Running
+  BinaryLCM.ValidEntry.pc : s.pc Unit Unit = 4194304#64
+  BinaryLCM.ValidEntry.lr : (s.regs Unit Unit).regs 30#5 = 4259872#64
+  BinaryLCM.ValidEntry.x0 : (s.regs Unit Unit).regs 0#5 = 3273#64
+  BinaryLCM.ValidEntry.x1 : (s.regs Unit Unit).regs 1#5 = 89693#64
+  BinaryLCM.ValidEntry.x2 : (s.regs Unit Unit).regs 2#5 = 125#64
+  BinaryLCM.ValidEntry.x3 : (s.regs Unit Unit).regs 3#5 = 512#64
+  BinaryLCM.ValidEntry.x4 : (s.regs Unit Unit).regs 4#5 = 4325384#64
+  BinaryLCM.ValidEntry.code : ∀ (i : Fin 41),
+      (s.mem Unit Unit).read32 (BinaryLCM.site ↑i) = Arm64.Mem.read32 BinaryLCM.initialMemory (BinaryLCM.site ↑i)
+  BinaryLCM.ValidEntry.execute : ∀ (i : Fin 41), (s.mem Unit Unit).canExec (BinaryLCM.site ↑i) 4 = true
+  BinaryLCM.ValidEntry.writable : ∀ (i : Fin 512), (s.mem Unit Unit).canWrite (BinaryLCM.slot ↑i) 8 = true
+  BinaryLCM.ValidEntry.readable : ∀ (i : Fin 512), (s.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true
+constructor:
+  BinaryLCM.ValidEntry.mk {s : BinaryLCM.Cpu} (running : s.status Unit Unit = Arm64.ExecStatus.Running)
+    (pc : s.pc Unit Unit = 4194304#64) (lr : (s.regs Unit Unit).regs 30#5 = 4259872#64)
+    (x0 : (s.regs Unit Unit).regs 0#5 = 3273#64) (x1 : (s.regs Unit Unit).regs 1#5 = 89693#64)
+    (x2 : (s.regs Unit Unit).regs 2#5 = 125#64) (x3 : (s.regs Unit Unit).regs 3#5 = 512#64)
+    (x4 : (s.regs Unit Unit).regs 4#5 = 4325384#64)
+    (code :
+      ∀ (i : Fin 41),
+        (s.mem Unit Unit).read32 (BinaryLCM.site ↑i) = Arm64.Mem.read32 BinaryLCM.initialMemory (BinaryLCM.site ↑i))
+    (execute : ∀ (i : Fin 41), (s.mem Unit Unit).canExec (BinaryLCM.site ↑i) 4 = true)
+    (writable : ∀ (i : Fin 512), (s.mem Unit Unit).canWrite (BinaryLCM.slot ↑i) 8 = true)
+    (readable : ∀ (i : Fin 512), (s.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true) : BinaryLCM.ValidEntry s
+structure BinaryLCM.Success (s t : BinaryLCM.Cpu) : Prop
+number of parameters: 2
+fields:
+  BinaryLCM.Success.steps : Arm64.Steps BinaryLCM.program s t
+  BinaryLCM.Success.terminates : Arm64.StepReaches BinaryLCM.program (fun x => x = t) s
+  BinaryLCM.Success.running : t.status Unit Unit = Arm64.ExecStatus.Running
+  BinaryLCM.Success.pc : t.pc Unit Unit = 4259872#64
+  BinaryLCM.Success.count : (t.regs Unit Unit).regs 0#5 = 454#64
+  BinaryLCM.Success.abi : BinaryLCM.PreservesABI s t
+  BinaryLCM.Success.memory : t.mem Unit Unit =
+      BinaryLCM.storeResult (s.mem Unit Unit) (BinaryLCM.sequentialStores BinaryLCM.reference)
+  BinaryLCM.Success.readable : ∀ (i : Fin 512), (t.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true
+constructor:
+  BinaryLCM.Success.mk {s t : BinaryLCM.Cpu} (steps : Arm64.Steps BinaryLCM.program s t)
+    (terminates : Arm64.StepReaches BinaryLCM.program (fun x => x = t) s)
+    (running : t.status Unit Unit = Arm64.ExecStatus.Running) (pc : t.pc Unit Unit = 4259872#64)
+    (count : (t.regs Unit Unit).regs 0#5 = 454#64) (abi : BinaryLCM.PreservesABI s t)
+    (memory :
+      t.mem Unit Unit = BinaryLCM.storeResult (s.mem Unit Unit) (BinaryLCM.sequentialStores BinaryLCM.reference))
+    (readable : ∀ (i : Fin 512), (t.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true) : BinaryLCM.Success s t
+def BinaryLCM.Returned : BinaryLCM.Cpu → Prop :=
+fun t => BinaryLCM.Success BinaryLCM.initialCpu t
+def BinaryLCM.readback : BinaryLCM.Cpu → List Nat :=
+fun s =>
+  List.map (fun i => ((s.mem Unit Unit).read64 (BinaryLCM.slot i)).toNat)
+    (List.range ((s.regs Unit Unit).regs 0#5).toNat)
+@BinaryLCM.producer_correct : ∀ {s : BinaryLCM.Cpu},
+  BinaryLCM.ValidEntry s → ∃ t, BinaryLCM.Success s t ∧ BinaryLCM.readback t = BinaryLCM.reference
+'BinaryLCM.producer_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinaryLCM.initialCpu_valid : BinaryLCM.ValidEntry BinaryLCM.initialCpu
+'BinaryLCM.initialCpu_valid' depends on axioms: [propext, Quot.sound]
+@BinaryLCM.trace_sound : ∀ {f g : BinaryLCM.Fast} {writes : List BinaryLCM.Store},
+  BinaryLCM.Trace f writes g →
+    (∀ (w : BinaryLCM.Store), w ∈ writes → ∃ i, w.fst = BinaryLCM.slot ↑i) →
+      ∀ {cpu : BinaryLCM.Cpu},
+        BinaryLCM.Represents cpu f →
+          BinaryLCM.Layout (cpu.mem Unit Unit) →
+            ∃ t,
+              Arm64.Steps BinaryLCM.program cpu t ∧
+                Arm64.StepReaches BinaryLCM.program (fun x => x = t) cpu ∧
+                  BinaryLCM.Represents t g ∧
+                    BinaryLCM.PreservesABI cpu t ∧
+                      t.mem Unit Unit = List.foldl BinaryLCM.applyStore (cpu.mem Unit Unit) writes
+'BinaryLCM.trace_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BinaryLCM.output_readback : ∀ (m : BinaryLCM.Ram) (xs : List Nat),
+  xs.length ≤ 512 →
+    ∀ (i : Fin xs.length),
+      Arm64.Mem.read64 (BinaryLCM.storeResult m (BinaryLCM.sequentialStores xs)) (BinaryLCM.slot ↑i) =
+        BitVec.ofNat 64 xs[↑i]
+'BinaryLCM.output_readback' depends on axioms: [propext, Quot.sound]

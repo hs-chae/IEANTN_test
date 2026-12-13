@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verified binary PrimeCover for the historical LCM theorem</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;color:#1a2631;background:#fff;font:17px/1.58 system-ui,sans-serif}main{margin:auto;max-width:53rem;padding:2rem clamp(1rem,4vw,2.8rem) 3rem}
+h1,h2{font-family:Georgia,serif;line-height:1.2;color:#15364a}h1{font-size:2.3rem}h2{margin-top:2.1rem;font-size:1.5rem}strong{font-weight:650}a{color:#07536a}.path,code{overflow-wrap:anywhere}code,pre{font-family:ui-monospace,monospace;font-size:.86em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f6;padding:1rem;border-radius:5px}table{border-collapse:collapse;font-size:.91rem;width:100%}th,td{border-bottom:1px solid #ced8dc;padding:.45rem;text-align:left;vertical-align:top}th{color:#15364a;background:#edf3f3}li{margin:.75rem 0} details{margin:1rem 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:500px){body{font-size:15px}main{padding-top:1rem}h1{font-size:1.9rem}tr{display:grid;grid-template-columns:1fr auto;padding:.5rem 0;border-bottom:1px solid #ced8dc}td,th{border:0;padding:.1rem}td:last-child{grid-column:1/-1}thead{display:none}ol{padding-left:1.4rem}}
+</style></head><body><main><h1>Binary PrimeCover result</h1>
+<p><strong>The verified AArch64 producer supplies the finite prime cover in the historical quantitative LCM theorem.</strong> For every natural
+n ≥ 10,712,529, let Lₙ = lcm(1, …, n).
+Assuming Dusart's Proposition 5.4, Lean proves that some positive integer
+m &lt; Lₙ satisfies σ(m) &gt; (1 + 1/(10n)) σ(Lₙ).
+The onset and divisor-sum coefficient are those of the historical theorem.
+The change is the machine-code verification of its finite input.</p>
+<h2>How the binary enters the proof</h2>
+<p>The unchanged C routine searches down from <code>((den+1)*a-1)/den</code>, using trial
+division. For input <code>3273,89693,125,512</code> it returns <strong>454 primes</strong>, from
+<strong>3299 to 90281</strong>. The archive records a different executable for x86-64.
+This proof concerns the fresh 164-byte AArch64 routine, linked at <code>0x400000</code>.
+The full static ELF is 13,064 bytes.</p>
+<ol>
+<li><code>BinaryLCM.producer_correct</code> applies to <strong>every valid caller state</strong> with
+those five argument registers (including the output pointer), the routine's
+bytes and permissions, and the specified return address. Caller scratch
+registers, flags and initial output contents are arbitrary. The proof
+fetches and decodes all 41 machine words, verifies their effects, establishes
+mandatory termination at the caller, preserves the ABI and identifies the
+complete memory update. The finite checked trace includes nonzero divisors,
+word-range guards, and the bounds for each indexed store. The MADD with an
+all-ones addend implements subtraction of one in unsigned word arithmetic.</li>
+<li><code>BinaryLCM.fixed_output_eq</code> exhibits an actual returned state from a
+concrete valid initial state. The count in x0 determines how many words are
+read from memory. Lean identifies these words in order with the archived
+prime sequence and proves agreement with the original greedy algorithm.
+It checks 3,325 skipped composites in the source characterization.</li>
+<li><code>BinaryLCM.realized_cover</code> finds a prime <strong>in that same returned buffer</strong>
+for every real x with 3273 ≤ x &lt; 89693, satisfying x &lt; p &lt; x + x/125.
+The proof checks primality, the initial and adjacent strict edges, and that
+the final prime reaches the tail. At an emitted prime the next edge supplies
+the strict lower inequality. <code>BinaryLCM.finite_from_binary</code> passes this fact
+to the old six-prime argument.</li>
+<li><code>BinaryLCM.quantitative</code> has the exact type of the archived
+<code>E1Tertiary.LcmFinal.quantitative</code>. It calls the historical
+<code>E1Tertiary.LcmSurplus.quantitative_of_gap</code> using the new finite input.
+<code>BinaryLCM.quantitative_positive</code> makes the positivity of the witness explicit.</li>
+</ol>
+<p>The analytic input at real x ≥ 89693 is
+<code>Dusart2018.v1.proposition_5_4</code>: there is a prime in
+(x, x + x/(log x)³]. It is an explicit argument of the final theorem. The
+historical tail lemma proves 125 &lt; (log x)³ there, giving the required
+strict upper endpoint. <a href="https://doi.org/10.1007/s11139-016-9839-4">Dusart, §5.2, Proposition 5.4</a></p>
+<h2>Completion gates</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct target</td>
+<td>Pass</td>
+<td>Original producer/driver and old 3273² theorem identified in the pinned capsule; source and output compared byte-for-byte.</td>
+</tr>
+<tr>
+<td>Real binary</td>
+<td>Pass</td>
+<td>Rebuilt entire ELF; compared all 164 loaded routine bytes and 41 little-endian words; changed SUB immediate rejected.</td>
+</tr>
+<tr>
+<td>Producer covered</td>
+<td>Pass</td>
+<td>Symbolic ISA proofs for each instruction and branch, unsigned multiply/divide/remainder, stores, memory frame, ABI and return.</td>
+</tr>
+<tr>
+<td>Fixed run closed</td>
+<td>Pass</td>
+<td>A concrete initial state satisfies the contract. All valid calls terminate with count 454 and the exact readable output.</td>
+</tr>
+<tr>
+<td>Finite mathematics closed</td>
+<td>Pass</td>
+<td><code>finite_from_binary</code> quantifies over all reals in the original interval and has no premises.</td>
+</tr>
+<tr>
+<td>LCM connected</td>
+<td>Pass</td>
+<td>Kernel-checked dependency path through the returned buffer, every store, actual fetch/decode/execute and the old six-prime argument.</td>
+</tr>
+<tr>
+<td>Trust stated accurately</td>
+<td>Pass</td>
+<td>Final types and transitive axiom allowlist checked. Dusart remains a named argument.</td>
+</tr>
+<tr>
+<td>Reproducible</td>
+<td>Pass</td>
+<td>Clean task checkout, pinned toolchain, actual emulator output, fresh project proofs and final dependency audit.</td>
+</tr>
+</tbody>
+</table>
+<h3>Measured clean replay</h3>
+<p>All eight gates passed. Total wall time was <strong>276.5 seconds</strong>.
+The instruction-trace build took 33.8 s, the ISA build and its examples
+152.3 s, and the historical source/math build 265.6 s. These stages
+ran concurrently. The integrated producer, quantitative theorem and final audit
+took 0.9 s, 4.6 s and 4.8 s respectively.
+The AArch64 ELF ran under QEMU on x86-64 in 3.66 ms including process
+startup and reproduced the complete 3,640-byte record. A diagnostic run counted
+656,214 routine instructions and 91,432 trial-divisor tests. The mutation check
+flipped the decrement immediate and detected the mismatched loaded byte.
+<span class="path">Replay timing</span> · <span class="path">Final type and dependency audit</span></p>
+<h2>Boundaries</h2>
+<p>The selected DeepMind formal AArch64 semantics specifies the instruction
+behavior. Its adequacy for a particular physical CPU, the installed Lean kernel,
+and the externally checked ELF-to-image loading procedure remain trust
+boundaries. The theorem applies at the numerical routine boundary. The
+diagnostic Linux harness, syscalls and real hardware are outside it. QEMU and
+the historical x86-64 run provide separate validation. Source/compiler
+correctness is unnecessary for the proof of these specific bytes.</p>
+<p>The transitive axiom list of the machine-to-LCM roots is
+<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. The actual type and proof-body audit
+also checks that the independently closed historical finite provider does not
+occur in the new quantitative proof. Arithmetic for the fixed instance is
+kernel checked. The fully quantified producer theorem fixes the numerical
+input tuple; the nine additional return cases cover boundary behavior, including
+zero fuel, invalid denominators, a failed overflow check, exhausted fuel, and a
+failed prime search after one successful store.</p>
+<p>The implementation lanes were Codex <code>lcm_image</code> (artifact, memory, caller),
+<code>lcm_isa</code> (decoder and ISA simulation), <code>lcm_math</code> (historical mathematics,
+source characterization and proof-body audit), and the coordinating Codex
+(fixed trace, arithmetic guards and clean replay). These are automated proofs,
+source reviews and execution checks. No human or hardware validation is claimed.</p>
+<h2>Reproduction and roadmap</h2>
+<p>Run <code>python3 binary_lcm/verify.py</code> from the repository root. The exact commands,
+cache options and trace-hint reproduction are in <span class="path">README.md</span>.
+The shipped binary and file hashes are in
+<span class="path">image/MANIFEST.json</span>. ISA inputs and the upstream test
+are recorded in <span class="path">isa/PROVENANCE.md</span>.
+The five mathematical contracts reviewed against the old theorem and the
+published tail are listed in <span class="path">evidence/contracts.csv</span>.</p>
+<p><strong>LCM completed → FFTW next → FKS2 ν afterward.</strong> This branch's assignment covers LCM.</p>
+<h2>Local revisions and commands</h2>
+<p>The working branch is <code>binary</code> in
+<code>/ryu/hyunsik/playground/independence/codex/jason/ieantn_binary</code>.
+The upstream base was <code>9f108629</code>. The image is in <code>c538a187</code>, the arithmetic
+trace in <code>90613aee</code>, the recovered mathematics in <code>39bccbf3</code>, and the machine
+and LCM integration in <code>7d604659</code>. Commit <code>0e1b32a3</code> assembles their modules
+under the common Lean import prefix. The full proof and extra return cases
+were replayed from <code>47df589ed63be9e541d109c964ac87478d50f947</code>.</p>
+<p>The recorded clean run used the following commands. The previous package
+directory caches only the generic dependencies pinned in the Lake manifest.
+Every task-owned proof was rebuilt. The alternative dependency-bootstrap
+command <code>lake exe cache get</code> was also run successfully in the branch worktree.</p>
+<pre><code class="language-sh">git worktree add --detach /tmp/ieantn-binary-lcm-final-1212 47df589e
+cd /tmp/ieantn-binary-lcm-final-1212
+LCM_PACKAGE_DIR=/ryu/hyunsik/playground/independence/codex/jason/ieantn_qrh_open_20261118/.lake/packages \
+QEMU_AARCH64=/tmp/ieantn-lcm-binary-image-tools/x/usr/bin/qemu-aarch64-static \
+python3 binary_lcm/verify.py
+</code></pre>
+
+<details><summary>Lean theorem types, allowed axioms and the checked dependency path</summary><pre>BinaryLCM.fixed_output_eq : ∃ t, BinaryLCM.Returned t ∧ BinaryLCM.readback t = BinaryLCM.reference
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.realized_cover : ∃ t,
+  BinaryLCM.Returned t ∧
+    BinaryLCM.readback t = LCMSourcePV.PrimeCover.Math.run 125 512 3273 89693 ∧
+      ∀ {x : ℝ}, 3273 ≤ x → x &lt; 89693 → ∃ p ∈ BinaryLCM.readback t, Nat.Prime p ∧ x &lt; ↑p ∧ ↑p &lt; x + x / 125
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.finite_from_binary : BinaryLCM.FiniteCover
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m &lt; n.lcmUpto,
+        (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) &lt; ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+BinaryLCM.quantitative_positive : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m,
+        0 &lt; m ∧
+          m &lt; n.lcmUpto ∧
+            (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) &lt; ↑((ArithmeticFunction.sigma 1) m)
+axioms = [propext, Classical.choice, Quot.sound]
+quantitative reaches BinaryLCM.finite_from_binary
+quantitative reaches BinaryLCM.realized_cover
+quantitative reaches BinaryLCM.fixed_output_eq
+quantitative reaches BinaryLCM.entry_trace
+quantitative reaches BinaryLCM.Hints.afterFirst
+quantitative reaches BinaryLCM.trace_sound
+quantitative reaches BinaryLCM.model_step
+quantitative reaches BinaryLCM.initialCpu_valid
+quantitative reaches BinaryLCM.producer_correct
+quantitative reaches BinaryLCM.stores_eq_reference
+quantitative reaches BinaryLCM.output_readback
+quantitative reaches BinaryLCM.initial_fetch
+quantitative reaches BinaryLCM.Image.bytes
+quantitative reaches Arm64.CpuProgram.fetchMem
+quantitative reaches Arm64.decode
+quantitative reaches Arm64.execInstPure
+quantitative reaches BinaryLCM.returned_checked
+quantitative reaches BinaryLCM.covered_of_returned
+quantitative reaches BinaryLCM.greedy_output
+quantitative reaches BinaryLCM.reference_checked
+quantitative reaches BinaryLCM.gap_of_finite
+quantitative reaches E1Tertiary.LcmSurplus.quantitative_of_gap
+quantitative reaches E1Tertiary.LcmTail.gap
+453 suffix store proofs and the symbolic first-store proof are reachable.
+Historical finite-provider bypass check passed.
+</pre></details>
+<details><summary>Machine entry, return and readback contracts</summary><pre>structure BinaryLCM.ValidEntry (s : BinaryLCM.Cpu) : Prop
+number of parameters: 1
+fields:
+  BinaryLCM.ValidEntry.running : s.status Unit Unit = Arm64.ExecStatus.Running
+  BinaryLCM.ValidEntry.pc : s.pc Unit Unit = 4194304#64
+  BinaryLCM.ValidEntry.lr : (s.regs Unit Unit).regs 30#5 = 4259872#64
+  BinaryLCM.ValidEntry.x0 : (s.regs Unit Unit).regs 0#5 = 3273#64
+  BinaryLCM.ValidEntry.x1 : (s.regs Unit Unit).regs 1#5 = 89693#64
+  BinaryLCM.ValidEntry.x2 : (s.regs Unit Unit).regs 2#5 = 125#64
+  BinaryLCM.ValidEntry.x3 : (s.regs Unit Unit).regs 3#5 = 512#64
+  BinaryLCM.ValidEntry.x4 : (s.regs Unit Unit).regs 4#5 = 4325384#64
+  BinaryLCM.ValidEntry.code : ∀ (i : Fin 41),
+      (s.mem Unit Unit).read32 (BinaryLCM.site ↑i) = Arm64.Mem.read32 BinaryLCM.initialMemory (BinaryLCM.site ↑i)
+  BinaryLCM.ValidEntry.execute : ∀ (i : Fin 41), (s.mem Unit Unit).canExec (BinaryLCM.site ↑i) 4 = true
+  BinaryLCM.ValidEntry.writable : ∀ (i : Fin 512), (s.mem Unit Unit).canWrite (BinaryLCM.slot ↑i) 8 = true
+  BinaryLCM.ValidEntry.readable : ∀ (i : Fin 512), (s.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true
+constructor:
+  BinaryLCM.ValidEntry.mk {s : BinaryLCM.Cpu} (running : s.status Unit Unit = Arm64.ExecStatus.Running)
+    (pc : s.pc Unit Unit = 4194304#64) (lr : (s.regs Unit Unit).regs 30#5 = 4259872#64)
+    (x0 : (s.regs Unit Unit).regs 0#5 = 3273#64) (x1 : (s.regs Unit Unit).regs 1#5 = 89693#64)
+    (x2 : (s.regs Unit Unit).regs 2#5 = 125#64) (x3 : (s.regs Unit Unit).regs 3#5 = 512#64)
+    (x4 : (s.regs Unit Unit).regs 4#5 = 4325384#64)
+    (code :
+      ∀ (i : Fin 41),
+        (s.mem Unit Unit).read32 (BinaryLCM.site ↑i) = Arm64.Mem.read32 BinaryLCM.initialMemory (BinaryLCM.site ↑i))
+    (execute : ∀ (i : Fin 41), (s.mem Unit Unit).canExec (BinaryLCM.site ↑i) 4 = true)
+    (writable : ∀ (i : Fin 512), (s.mem Unit Unit).canWrite (BinaryLCM.slot ↑i) 8 = true)
+    (readable : ∀ (i : Fin 512), (s.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true) : BinaryLCM.ValidEntry s
+structure BinaryLCM.Success (s t : BinaryLCM.Cpu) : Prop
+number of parameters: 2
+fields:
+  BinaryLCM.Success.steps : Arm64.Steps BinaryLCM.program s t
+  BinaryLCM.Success.terminates : Arm64.StepReaches BinaryLCM.program (fun x =&gt; x = t) s
+  BinaryLCM.Success.running : t.status Unit Unit = Arm64.ExecStatus.Running
+  BinaryLCM.Success.pc : t.pc Unit Unit = 4259872#64
+  BinaryLCM.Success.count : (t.regs Unit Unit).regs 0#5 = 454#64
+  BinaryLCM.Success.abi : BinaryLCM.PreservesABI s t
+  BinaryLCM.Success.memory : t.mem Unit Unit =
+      BinaryLCM.storeResult (s.mem Unit Unit) (BinaryLCM.sequentialStores BinaryLCM.reference)
+  BinaryLCM.Success.readable : ∀ (i : Fin 512), (t.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true
+constructor:
+  BinaryLCM.Success.mk {s t : BinaryLCM.Cpu} (steps : Arm64.Steps BinaryLCM.program s t)
+    (terminates : Arm64.StepReaches BinaryLCM.program (fun x =&gt; x = t) s)
+    (running : t.status Unit Unit = Arm64.ExecStatus.Running) (pc : t.pc Unit Unit = 4259872#64)
+    (count : (t.regs Unit Unit).regs 0#5 = 454#64) (abi : BinaryLCM.PreservesABI s t)
+    (memory :
+      t.mem Unit Unit = BinaryLCM.storeResult (s.mem Unit Unit) (BinaryLCM.sequentialStores BinaryLCM.reference))
+    (readable : ∀ (i : Fin 512), (t.mem Unit Unit).canRead (BinaryLCM.slot ↑i) 8 = true) : BinaryLCM.Success s t
+def BinaryLCM.Returned : BinaryLCM.Cpu → Prop :=
+fun t =&gt; BinaryLCM.Success BinaryLCM.initialCpu t
+def BinaryLCM.readback : BinaryLCM.Cpu → List Nat :=
+fun s =&gt;
+  List.map (fun i =&gt; ((s.mem Unit Unit).read64 (BinaryLCM.slot i)).toNat)
+    (List.range ((s.regs Unit Unit).regs 0#5).toNat)
+@BinaryLCM.producer_correct : ∀ {s : BinaryLCM.Cpu},
+  BinaryLCM.ValidEntry s → ∃ t, BinaryLCM.Success s t ∧ BinaryLCM.readback t = BinaryLCM.reference
+&#x27;BinaryLCM.producer_correct&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+BinaryLCM.initialCpu_valid : BinaryLCM.ValidEntry BinaryLCM.initialCpu
+&#x27;BinaryLCM.initialCpu_valid&#x27; depends on axioms: [propext, Quot.sound]
+@BinaryLCM.trace_sound : ∀ {f g : BinaryLCM.Fast} {writes : List BinaryLCM.Store},
+  BinaryLCM.Trace f writes g →
+    (∀ (w : BinaryLCM.Store), w ∈ writes → ∃ i, w.fst = BinaryLCM.slot ↑i) →
+      ∀ {cpu : BinaryLCM.Cpu},
+        BinaryLCM.Represents cpu f →
+          BinaryLCM.Layout (cpu.mem Unit Unit) →
+            ∃ t,
+              Arm64.Steps BinaryLCM.program cpu t ∧
+                Arm64.StepReaches BinaryLCM.program (fun x =&gt; x = t) cpu ∧
+                  BinaryLCM.Represents t g ∧
+                    BinaryLCM.PreservesABI cpu t ∧
+                      t.mem Unit Unit = List.foldl BinaryLCM.applyStore (cpu.mem Unit Unit) writes
+&#x27;BinaryLCM.trace_sound&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+BinaryLCM.output_readback : ∀ (m : BinaryLCM.Ram) (xs : List Nat),
+  xs.length ≤ 512 →
+    ∀ (i : Fin xs.length),
+      Arm64.Mem.read64 (BinaryLCM.storeResult m (BinaryLCM.sequentialStores xs)) (BinaryLCM.slot ↑i) =
+        BitVec.ofNat 64 xs[↑i]
+&#x27;BinaryLCM.output_readback&#x27; depends on axioms: [propext, Quot.sound]
+</pre></details>
+</main></body></html>
