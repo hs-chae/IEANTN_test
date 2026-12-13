@@ -1,0 +1,5 @@
+ISA_SCALAR_CODE_LENGTH	LENGTH isa_scalar_mc = 1420
+ISA_SCALAR_UNSUPPORTED	decode (word 4235295236) = NONE
+ISA_SCALAR_GAP	forall s pc. aligned_bytes_loaded s (word pc) isa_scalar_mc /\ read PC s = word (pc + 968) ==> (forall t. ~arm s t)
+ISA_SCALAR_EXACT_STEPS	forall pc sp. aligned 16 sp /\ nonoverlapping (word pc,1420) (word_sub sp (word 4304),4304) ==> ensures_n arm (\s. aligned_bytes_loaded s (word pc) isa_scalar_mc /\ read PC s = word pc /\ read SP s = sp /\ read X0 s = sp /\ read X30 s = word 4390936) (\s. read PC s = word (pc + 968) /\ (forall t. ~arm s t)) (\s t. true) (\s. 177)
+ISA_SCALAR_LINKED_EXACT_STEPS	ensures_n arm (\s. aligned_bytes_loaded s (word 4194372) isa_scalar_mc /\ read PC s = word 4194372 /\ read SP s = word 7344240 /\ read X0 s = word 7344240 /\ read X30 s = word 4390936) (\s. read PC s = word 4195340 /\ (forall t. ~arm s t)) (\s t. true) (\s. 177)
