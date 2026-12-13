@@ -39,9 +39,15 @@ def main():
     dep = []
     if args.baseline:
         cache = args.baseline.resolve()
-        dep = [cache/'fp/.lake/build/lib/lean',cache/'fp-process']
-        if not (dep[0]/'FreshFP/StrictReturn.olean').is_file() or not (dep[1]/'ScalarProcess/Result.olean').is_file():
-            raise ValueError('incomplete independent FP/process cache')
+        frozen = work/'frozen-modules'
+        frozen.mkdir()
+        for name, source, required in [
+                ('FreshFP',cache/'fp/.lake/build/lib/lean/FreshFP','StrictReturn'),
+                ('ScalarProcess',cache/'fp-process/ScalarProcess','Result')]:
+            if not (source/(required+'.olean')).is_file():
+                raise ValueError('incomplete independent FP/process cache')
+            (frozen/name).symlink_to(source,target_is_directory=True)
+        dep = [frozen]
     for package in json.loads((ROOT/'lake-manifest.json').read_text())['packages']:
         repo = args.packages.resolve()/package['name']
         rev = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
