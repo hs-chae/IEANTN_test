@@ -72,6 +72,7 @@ def validate(spec, row):
 def replayed(out):
     expected = {'native-hints.txt': out/'original-kernels/native-hints.txt',
                 'native-logical.txt': out/'original-kernels/native-logical.txt',
+                'native-fftmask.txt': out/'original-kernels/native-fftmask.txt',
                 'coverage-lean.txt': out/'OriginalClosure.CoverageAudit.log'}
     for name, result in expected.items():
         if (HERE/'evidence'/name).read_bytes() != result.read_bytes():

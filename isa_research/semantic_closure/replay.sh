@@ -26,10 +26,10 @@ compile() {
   modules+=("$module")
 }
 for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions RawStep Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
-for m in Logical BitMask Periodic; do compile . "OriginalClosure.$m"; done
+for m in Logical BitMask Periodic FFTMask; do compile . "OriginalClosure.$m"; done
 compile . LCMClosure.StructuralAudit
 python3 controls.py "$out/controls"
-leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Machine AslClosure.Audit
+leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Interpreter AslClosure.CallDispatch AslClosure.HelperLibrary AslClosure.Procedures AslClosure.HelperControls AslClosure.Machine AslClosure.Audit
 printf '%s\n' "${modules[@]}" > "$out/rebuilt-modules.txt"
 : "${LCM_PACKAGE_DIR:?Set to the pinned root Lake packages directory}"
 python3 fp/replay.py --baseline "$ISA_BASE_REPLAY" --packages "$LCM_PACKAGE_DIR" \

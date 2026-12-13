@@ -1,5 +1,5 @@
 import OriginalClosure.HintCoverage
-import OriginalClosure.Periodic
+import OriginalClosure.FFTMask
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -9,7 +9,8 @@ run_cmd liftTermElabM do
     `OriginalClosure.Hint.outside_count,`OriginalClosure.Hint.raw_decode,
     `OriginalClosure.Hint.original_steps,`HOLBridge.DeepMind.hint_state_effects,
     `OriginalClosure.Logical.mask_for_all,`OriginalClosure.Logical.periodic_bit,
-    `OriginalClosure.Logical.normalized_action]
+    `OriginalClosure.Logical.normalized_action,`OriginalClosure.FFTMask.native_action,
+    `OriginalClosure.FFTMask.own_step,`OriginalClosure.FFTMask.two_ticks]
   for root in roots do
     let axioms ← collectAxioms root
     unless axioms.all (#[`propext,`Classical.choice,`Quot.sound].contains ·) do

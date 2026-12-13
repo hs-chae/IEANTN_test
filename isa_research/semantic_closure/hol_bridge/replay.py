@@ -80,6 +80,7 @@ loadt "arm/proofs/base.ml";;
 {load}
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/Logical.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/HintOutside.ml"))};;
+loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTMask.ml"))};;
 let () =
   logical_check_endpoints ();
   let write_results file ths =
@@ -87,6 +88,7 @@ let () =
     List.iter (fun th -> if hyp th <> [] then failwith "open native result";
       output_string ch (string_of_term(concl th)^"\\n")) ths;
     close_out ch in
+  write_results {json.dumps(str(out / "native-fftmask.txt"))} [FFT_MASK_RAW; FFT_MASK_STEP; FFT_MASK_FINITE];
   write_results {json.dumps(str(out / "native-logical.txt"))} (LOGICAL_RAW_ALIASES @ [LOGICAL_MASK_POSITION]);
   write_results {json.dumps(str(out / "native-hints.txt"))} [CLOSURE_HINT_DOMAIN; CLOSURE_HINT_STEP; CLOSURE_HINT_OUTSIDE_ALL];;
 let proofs = closure_check_lean_tokens {json.dumps(str(HERE / "Tokens.lean"))};;

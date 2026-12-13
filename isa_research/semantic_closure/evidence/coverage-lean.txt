@@ -51,3 +51,26 @@ CHECKED OriginalClosure.Logical.normalized_action: ∀ (sf : BitVec 1) (op : Bit
           (if (op == 3#2) = true then Arm64.Reg.fromZRBits d else Arm64.Reg.fromSPBits d) (Arm64.Reg.fromZRBits n)
           (OriginalClosure.Logical.periodicBits (N.getLsbD 0) s r))
 AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTMask.native_action: ∀ {V O : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V),
+  Option.map (fun i => Arm64.execInstPure i s) (Arm64.decode OriginalClosure.FFTMask.raw) =
+    some
+      (s.writeReg Arm64.RegWidth.W64 (Arm64.Reg.gpr 8)
+          (s.readReg Arm64.RegWidth.W64 (Arm64.Reg.gpr 8) &&& OriginalClosure.FFTMask.mask)).advancePC
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTMask.own_step: ∀ (s : FreshFP.FFTCore.S),
+  s.pc = OriginalClosure.FFTMask.site →
+    FreshFP.FFTCore.tick FreshFP.FFTCore.sourceTable s =
+      some
+        (FreshFP.FFTCore.xw
+          { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags, fpsr := s.fpsr } 8
+          (OriginalClosure.FFTMask.clear (FreshFP.FFTCore.xr s 8)))
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FFTMask.two_ticks: ∀ (s : FreshFP.FFTCore.S),
+  s.pc = OriginalClosure.FFTMask.site →
+    21 < s.x.size →
+      FreshFP.FFTCore.xr s 21 = OriginalClosure.FFTMask.maxFinite →
+        ∃ t,
+          FreshFP.FFTCore.trace FreshFP.FFTCore.sourceTable 2 s = some t ∧
+            FreshFP.FFTCore.cond 8 t.flags =
+              some (decide (UInt64.toNat (FreshFP.FFTCore.xr s 8) / 2 ^ 52 % 2048 = 2047))
+AXIOMS [propext, Classical.choice, Quot.sound]

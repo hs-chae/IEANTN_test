@@ -1,0 +1,11 @@
+decode (word 2453731592) =
+SOME (arm_AND X8 X8 (rvalue (word 9223372036854775807)))
+forall s t.
+    aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 2453731592)
+    ==> (arm s t <=>
+         write X8 (word_and (read X8 s) (word 9223372036854775807))
+         (write PC (word_add (read PC s) (word 4)) s) =
+         t)
+forall v.
+    val (word_and v (word 9223372036854775807)) <= 9218868437227405311 <=>
+    ~((val v DIV 4503599627370496) MOD 2048 = 2047)
