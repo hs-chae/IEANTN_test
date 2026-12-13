@@ -1,0 +1,83 @@
+Lean and coverage replay, exit 0
+validated HINT partition {'dm.251.sb.441': 1, 'dm.261.outside': 126, 'dm.261.sb.445': 1}
+HINT support-to-equivalence mutation rejected
+ELF 999c76a20c92b8b509e21022c2558365d3b1eb02700d0af3eac5aa1e7756d004 [('0x210c0c', '0x9240f908'), ('0x210c10', '0xeb15011f'), ('0x210c14', '0xad028fe2'), ('0x210c18', '0xad0387e4'), ('0x210c1c', '0x5400006d')]
+final-review scope control: accepted a changed external source on its clean successor
+'HOLBridge.DeepMind.branchStep' depends on axioms: [propext, Quot.sound]
+'HOLBridge.DeepMind.branchTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HOLBridge.DeepMind.noFetchStep' depends on axioms: [propext, Quot.sound]
+'HOLBridge.DeepMind.branchAllStates' depends on axioms: [propext, Quot.sound]
+'HOLBridge.DeepMind.branch_effects' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoundTwo.runs: ∀ (p : Program) (f : Bool),
+  Step p (entry f) (after f) ∧ stepEffects p (entry f) (after f) = [Effect.pc 0]
+AXIOMS [propext, Classical.choice, Quot.sound]
+RoundTwo.cannotRecoverTarget: ∀ (p : Program),
+  ¬∃ translate, ∀ (f : Bool), Step p (entry f) (after f) → translate (stepEffects p (entry f) (after f)) = (after f).pc
+AXIOMS [propext, Classical.choice, Quot.sound]
+RoundTwo.allOffsets: ∀ (p : Program),
+  (∀ (u : BitVec 26),
+      ∃ s t,
+        Step p s t ∧
+          stepEffects p s t = [Effect.pc 0] ∧
+            s.pc = 0 ∧ s.mem.read32 s.pc = branchWord false u ∧ t.pc = branchOffset u) ∧
+    ∀ (u v : BitVec 26), branchOffset u = branchOffset v → u = v
+AXIOMS [propext, Classical.choice, Quot.sound]
+ROOT LCMClosure.quantitative; AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.quantitative covers 32185 constants across all namespaces
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.primecover_store
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.raw_project_iff
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.native_decode
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.independent_decode
+VALUE LCMClosure.quantitative reaches LCMClosure.follow
+VALUE LCMClosure.quantitative reaches LCMClosure.reference_buffer
+VALUE LCMClosure.quantitative reaches BinaryLCM.Reference.readback
+VALUE LCMClosure.quantitative reaches BinaryLCM.covered_of_returned
+VALUE LCMClosure.quantitative reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.quantitative excludes LCMClosure.Store.common_successors
+VALUE LCMClosure.quantitative excludes LCMClosure.Store.checked_step
+VALUE LCMClosure.quantitative excludes BinaryLCM.realized_cover
+ROOT SemanticFP.Nu.actual_thresholds; AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE SemanticFP.Nu.actual_thresholds covers 31789 constants across all namespaces
+VALUE SemanticFP.Nu.actual_thresholds reaches SemanticFP.Nu.firstReturn
+VALUE SemanticFP.Nu.actual_thresholds reaches SemanticFP.Nu.readback
+VALUE SemanticFP.Nu.actual_thresholds reaches SemanticFP.Nu.return_error
+VALUE SemanticFP.Nu.actual_thresholds reaches SemanticFPInput.raw_parses
+VALUE SemanticFP.Nu.actual_thresholds reaches CompilerValidation.FPSource.Certified.forward_error
+VALUE SemanticFP.Nu.actual_thresholds excludes FKS2Scalar.forward_error
+VALUE SemanticFP.Nu.actual_thresholds excludes FKS2Scalar.original_threshold_discrepancy
+ROOT SemanticFP.FFTError.scalarPolynomial; AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE SemanticFP.FFTError.scalarPolynomial covers 19024 constants across all namespaces
+VALUE SemanticFP.FFTError.scalarPolynomial reaches SemanticFPInput.raw_parses
+VALUE SemanticFP.FFTError.scalarPolynomial reaches SemanticFP.Process.firstWrite
+VALUE SemanticFP.FFTError.scalarPolynomial reaches SemanticFP.FFTError.enclosures
+VALUE SemanticFP.FFTError.scalarPolynomial reaches FFTWPoly.ExactEndpoint.all17_enclosed
+VALUE SemanticFP.FFTError.scalarPolynomial excludes FFTWPoly.ExactEndpoint.mathematical_endpoint
+RoundTwo.signedFinite: ∀ (x : UInt64),
+  FreshFP.FFTCore.cond 13 (cmpFlags (clear x) maxFinite) = some (decide (x.toNat / 2 ^ 52 % 2048 ≠ 2047))
+AXIOMS [propext, Classical.choice, Quot.sound]
+RoundTwo.actualCondition: decode 1409286253 = some (Instr.jump (some 13) false 12)
+AXIOMS [propext, Quot.sound]
+RoundTwo.boundaryCases: FreshFP.FFTCore.cond 13 (cmpFlags (clear 18442240474082181120) maxFinite) = some false ∧
+  FreshFP.FFTCore.cond 8 (cmpFlags (clear 18442240474082181120) maxFinite) = some true ∧
+    FreshFP.FFTCore.cond 13 (cmpFlags (clear 18442240474082181119) maxFinite) = some true ∧
+      FreshFP.FFTCore.cond 13 (cmpFlags (clear 18444492273895866369) maxFinite) = some false ∧
+        FreshFP.FFTCore.cond 13 (cmpFlags (clear 9223372036854775809) maxFinite) = some true
+AXIOMS [propext, Quot.sound]
+OriginalClosure.FFTMask.two_ticks: ∀ (s : S),
+  s.pc = site →
+    21 < s.x.size →
+      xr s 21 = maxFinite →
+        ∃ t,
+          FreshFP.FFTCore.trace sourceTable 2 s = some t ∧
+            FreshFP.FFTCore.cond 8 t.flags = some (decide (UInt64.toNat (xr s 8) / 2 ^ 52 % 2048 = 2047))
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE SemanticFP.FFTError.vectorPolynomial covers 18424 constants across all namespaces
+VALUE SemanticFP.FFTError.vectorPolynomial reaches SemanticFP.FFT.vectorBody
+VALUE SemanticFP.FFTError.vectorPolynomial reaches SemanticFPInput.raw_parses
+VALUE SemanticFP.FFTError.vectorPolynomial reaches FFTWPoly.ExactEndpoint.all17_enclosed
+VALUE SemanticFP.FFTError.vectorPolynomial excludes OriginalClosure.FFTMask.native_action
+VALUE SemanticFP.FFTError.vectorPolynomial excludes OriginalClosure.FFTMask.own_step
+VALUE SemanticFP.FFTError.vectorPolynomial excludes OriginalClosure.FFTMask.two_ticks
+
+Original HOL replay, exit 0
+HOL checked 5 closed review theorems, native HINT complement, 16 logical aliases, bit-position formula, fetched FFT AND and finite threshold
