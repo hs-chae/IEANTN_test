@@ -1,0 +1,39 @@
+Independent reviewer: Codex semantic_review. Exact primary source b519dd34935275869a16c1c76cc7a0a8cb0f9b60.
+Separate rounding candidate cad99d95f2375bcb523830a0c3d215a1e7601e6f.
+Lean 4.34.0-rc2. Original DeepMind 72cffaefbd014bdc9dea1765251eb851cf02914a.
+HOL Light a4e3638841f84c246c7fd58f092f1f2734a0514d; s2n aa59eba476b9f08fd1f09b6db5ede656f2f48eb0.
+
+From isa_research/semantic_closure/review/round4:
+$ python3 check.py
+262144 distinct six-field tuples in exactly dm.679/sb.339, no published whole-row validator
+32 RET words validated as discrepancy, rejected equality mutation, 1164 frozen obligations remain
+
+$ python3 ../../verify.py
+INCOMPLETE. Unresolved obligations by gate: G0 2, G1 13, G2 48, G3 59, G4 5, G5 95, G6 929, G7 8, G8 5
+exit 2 as expected.
+
+$ python3 native.py /tmp/isa-hol-s2n-source /tmp/isa-hol-light
+HOL closed ROUND4_RET_ENTRY, ROUND4_RET_STEP and ROUND4_RET_ALL for any native step count and initial history
+exit 0. The original s2n steps relation takes an explicit natural step count and arbitrary native history.
+ROUND4_RET_ALL: !n e t. steps arm n (round4_ret_entry e) t <=> t = round4_ret_entry (round4_history n e).
+
+$ source /tmp/jason-review2-lean-env
+$ export FP_OBJECTS=/tmp/isa-semantic-fp-final/replay-4bjs51x_/objects
+$ export CANDIDATE_FP="$FP_OBJECTS"
+$ export LEAN_PATH="/tmp/jason-review2-combined:$FP_OBJECTS:$LEAN_PATH"
+$ ./lean.sh
+The script rebuilt six numerical transition/endpoint modules from b519dd34 into its isolated temporary directory. The independent checkpoint-specific tests include:
+RoundFour.all_issued_returned
+RoundFour.no_native_history_join
+RoundFour.RET.distinguished_at_every_positive_length
+RoundFour.MemoryRow.arbitrary_native_pc
+RoundFour.FFT.first_store_boundary
+LCMClosure.StoredCover verified required mathematical/native ancestry, prohibiting the old blanket endpoints.
+OriginalClosure.FFTAudit verified 26 required proof-value paths across its two roots including the genuine original fetched Step, the signed successor, returned coefficients, parsed rounding, register-status and unpack roots.
+leanchecker replayed FFTBoundary, MemoryRow, RetTrace and PrimePath.
+The hook for candidate dependencies supplied the separately versioned OperandAccuracy and WordRounding modules.
+RoundFour.Rounding.positive_midpoint
+RoundFour.Rounding.negative_zero_and_sticky
+RoundFour.Rounding.excluded_subnormal
+All eight listed independent roots report only propext, Classical.choice and Quot.sound.
+Combined lean.sh exit 0. No oracle, sorry, or additional foreign axiom entered the review roots.
