@@ -1,5 +1,6 @@
 import SemanticFP.OperatorSource
 import SemanticFP.Compare
+import SemanticFP.CompareSource
 import SemanticFP.Controls
 import FreshFP.StrictReturn
 
@@ -21,11 +22,11 @@ def step (im : Image) (code : Array (Option Op)) (s : State) : Option State := d
   match ← current im code s with
   | .bin op d n m =>
     let (bits,ix) ← sourceBinary (translate op) s.v[n]! s.v[m]!
-    return {s with pc := s.pc+4,v := s.v.set! d bits,fpsr := updateFPSR s.fpsr ix}
+    return {s with pc := s.pc+4,v := s.v.set! d bits,fpsr := StatusSource.inexactFPSR s.fpsr ix}
   | .select d n m c =>
     return {s with pc := s.pc+4,v := s.v.set! d (if condHolds c s.flags then s.v[n]! else s.v[m]!)}
   | .cmp n m =>
-    return {s with pc := s.pc+4,flags := ← compare64 s.v[n]! s.v[m]!}
+    return {s with pc := s.pc+4,flags := ← CompareSource.fixed s.v[n]! s.v[m]!}
   | _ => tick im code s
 
 theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
@@ -38,7 +39,7 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
     unfold current at z
     simp [tick,al,z] at h
   | some op =>
-    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,←binary_source_agrees,al,co] using h⟩
+    cases op <;> try exact ⟨by simp [valid,co],by simpa [step,StatusSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co] using h⟩
     case bin op d n m =>
       have ci := co
       unfold current at ci
@@ -50,7 +51,7 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
         obtain ⟨v,ix⟩ := lv
         have vv := (admitted_iff_return _ _ _).2 ⟨_,lo⟩
         refine ⟨by simpa [valid,co] using vv,?_⟩
-        cases ix <;> simpa [step,←binary_source_agrees,al,co,lo,updateFPSR] using h
+        cases ix <;> simpa [step,StatusSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co,lo,updateFPSR] using h
     case select d n m c =>
       have ci := co
       unfold current at ci
@@ -59,13 +60,13 @@ theorem step_correct (im : Image) (code : Array (Option Op)) (s t : State)
       | none => simp [b] at h
       | some v =>
         obtain ⟨domain,truth⟩ := cond_of_success _ _ _ b
-        exact ⟨by simpa [valid,co] using domain,by simpa [step,←binary_source_agrees,al,co,truth,b] using h⟩
+        exact ⟨by simpa [valid,co] using domain,by simpa [step,StatusSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co,truth,b] using h⟩
     case cmp n m =>
       have ci := co
       unfold current at ci
       simp [tick,al,ci] at h
       rw [compare_eq_reference] at h
-      refine ⟨?_,by simpa [step,←binary_source_agrees,al,co] using h⟩
+      refine ⟨?_,by simpa [step,StatusSource.inexact_eq,CompareSource.fixed_eq,←binary_source_agrees,al,co] using h⟩
       unfold compare64 at h
       cases a : unpack64 s.v[n]! <;> cases b : unpack64 s.v[m]! <;> simp [a,b] at h
       simp [valid,co,a,b]

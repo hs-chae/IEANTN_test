@@ -14,6 +14,11 @@ import Lean.Util.FoldConsts
 #check SemanticFP.Nu.actual_thresholds
 #check SemanticFP.FFTError.scalarPolynomial
 #check SemanticFP.FFTError.vectorPolynomial
+#print axioms SemanticFP.UnpackSource.cases64
+#print axioms SemanticFP.UnpackSource.project_zero
+#print axioms SemanticFP.UnpackSource.read_status
+#print axioms SemanticFP.StatusSource.process_eq
+#print axioms SemanticFP.CompareSource.full_eq
 #print axioms SemanticFP.Guard.source_parses
 #print axioms SemanticFP.Arm.binary_source_agrees
 #print axioms SemanticFP.exact_range_of_admissible
@@ -54,6 +59,11 @@ private def audit (root : Name) (targets : List Name) (excluded : List Name) : M
 
 run_cmd liftTermElabM do
   let arithmetic := [
+    `SemanticFP.UnpackSource.operand_eq,`SemanticFP.UnpackSource.project_zero,
+    `SemanticFP.UnpackSource.cases64,`SemanticFP.UnpackSource.source_parses,
+    `SemanticFPInput.rowsFPUnpackBase,`SemanticFPInput.rowsFPUnpack,
+    `SemanticFP.UnpackSource.zero_status,`SemanticFP.StatusSource.process_eq,
+    `SemanticFP.StatusSource.source_parses,`SemanticFPInput.rowsFPProcessException,
     `SemanticFP.Guard.selection,`SemanticFP.Guard.parse,`SemanticFPInput.addGuardLines,
     `SemanticFPInput.subGuardLines,`SemanticFPInput.mulGuardLines,`SemanticFPInput.divGuardLines,`SemanticFP.Arm.binary_source_agrees,`SemanticFP.Arm.finiteBody,
     `SemanticFPInput.addLine,`SemanticFPInput.subLine,`SemanticFPInput.mulLine,`SemanticFPInput.divLine,
@@ -68,7 +78,7 @@ run_cmd liftTermElabM do
      `ScalarProcess.processTrace]) reject
   audit `SemanticFP.FFTError.vectorPolynomial (arithmetic ++ fft ++
     [`SemanticFP.FFT.vectorBody,`FreshFP.FFTCore.strictFFTBody]) reject
-  audit `SemanticFP.Nu.actual_thresholds (arithmetic ++ [`SemanticFP.Nu.firstReturn,
+  audit `SemanticFP.Nu.actual_thresholds (arithmetic ++ [`SemanticFP.CompareSource.fixed_eq,`SemanticFPInput.rowsFPCompare,`SemanticFP.Nu.firstReturn,
     `SemanticFP.Nu.readback,`SemanticFP.Nu.return_error,`SemanticFP.compare_eq_reference,
     `SemanticFP.Arm.cond_of_success,`FreshFP.Strict.completeTrace,
     `CompilerValidation.FPSource.Certified.forward_error])

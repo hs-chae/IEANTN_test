@@ -16,8 +16,9 @@ FFT_REV = '7f0e2cc1ef0f9b544c8c5b829502a460cfe009cc'
 FFT_HASH = '1e01a3d765079511ed281b8e8c7df4af6f498cca261e4b56f6602e7f1296738e'
 FOUNDATIONS = {'propext', 'Classical.choice', 'Quot.sound'}
 MODULES = ['Clause','Guards','Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
-           'RangeBounds','ExceptionalGuards','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
-AUDITED = {'Guard.source_parses','Arm.binary_source_agrees','round_eq_real', 'normalization_terminates', 'normalization_unique',
+           'RangeBounds','UnpackCorrespondence','Operand','CompareSource','ExceptionalGuards','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
+AUDITED = {'UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
+           'CompareSource.full_eq','Guard.source_parses','Arm.binary_source_agrees','round_eq_real', 'normalization_terminates', 'normalization_unique',
            'exact_range_of_admissible','operate_eq_reference','compare_eq_reference','Nu.strictNuError',
            'Nu.actual_thresholds','Process.firstWrite','FFTError.scalarPolynomial','FFTError.vectorPolynomial'}
 
@@ -131,6 +132,17 @@ def main():
             '(.eq (.var .sign1) (.neg (.var .sign2)))) := by cbv\n')
         mutate_run('GuardMutation',False)
         shutil.copy(obj/'SemanticFPInput/Guards.olean',mutants/'SemanticFPInput')
+        procedures = (source_input/'SemanticFPInput/Procedures.lean').read_text()
+        def mutate_procedure(old, new, module):
+            if procedures.count(old) != 1:
+                raise ValueError('ambiguous mutation of '+module)
+            (mutants/'SemanticFPInput/Procedures.lean').write_text(procedures.replace(old,new))
+            mutate_run('SemanticFPInput.Procedures',True)
+            shutil.copy(HERE/f'SemanticFP/{module}.lean',mutants/'SemanticFP')
+            mutate_run('SemanticFP.'+module,False)
+        mutate_procedure('"exp64", ")", "-", "1023"', '"exp64", ")", "-", "1024"', 'UnpackSource')
+        mutate_procedure('"FPExc_Inexact", "cumul", "=", "4"', '"FPExc_Inexact", "cumul", "=", "3"', 'StatusSource')
+        shutil.copy(obj/'SemanticFPInput/Procedures.olean',mutants/'SemanticFPInput')
         impl = (ROOT/'isa_research/fp/FreshFP/Binary64.lean').read_text()
         if impl.count('q%2 == 1') != 1:
             raise ValueError('ambiguous frozen rounding tie rule')
@@ -141,6 +153,7 @@ def main():
         for module in ['FreshFP.Binary64','FreshFP.Rounding','SemanticFP.Normalize','SemanticFP.Round']:
             mutate_run(module,module != 'SemanticFP.Round')
     receipt = dict(checked_modules=sorted(checked),axioms=seen,tie_rule_mutation=args.negative,raw_source_tie_mutation=args.negative, raw_guard_mutation=args.negative,
+                   unpack_bias_mutation=args.negative, exception_index_mutation=args.negative,
                    audit_log=str(work/'SemanticFP.Audit.log'),scope='selected FP helpers and fixed workloads')
     (out/'fp-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(out/'fp-receipt.json')

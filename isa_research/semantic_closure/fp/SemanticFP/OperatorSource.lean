@@ -1,5 +1,6 @@
 import SemanticFP.RangeBounds
 import SemanticFP.ExceptionalGuards
+import SemanticFP.Operand
 import SemanticFPInput.Operators
 
 namespace SemanticFP.Arm
@@ -28,8 +29,8 @@ def finiteBody (op : Operator) (a b : Value) : Option (UInt64 × Bool) :=
       round64 (decide (r<0)) |r|
 
 def sourceBinary (op : Operator) (x y : UInt64) : Option (UInt64 × Bool) := do
-  let a ← unpack64 x
-  let b ← unpack64 y
+  let a ← UnpackSource.operand x
+  let b ← UnpackSource.operand y
   finiteBody op a b
 
 private theorem signed_arithmetic (s t : Bool) (x y : ℚ) (hx : 0 ≤ x) (hy : 0 ≤ y)
@@ -101,6 +102,7 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
 theorem binary_source_agrees (op : Operator) (x y : UInt64) :
     binary64 op x y = sourceBinary op x y := by
   unfold binary64 sourceBinary
+  rw [UnpackSource.operand_eq,UnpackSource.operand_eq]
   cases a : unpack64 x <;> cases b : unpack64 y <;> simp
   exact (finiteBody_agrees _ _ _ (unpack_magnitude_nonneg a) (unpack_magnitude_nonneg b)).symm
 
