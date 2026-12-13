@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -46,6 +47,7 @@ class Replay:
             a.dm
             or Path(self.env.get("UPSTREAM_DIR", LCM / ".build/isa/code-verification"))
         ).resolve()
+        self.env["UPSTREAM_DIR"] = str(self.dm)
         self.sb = a.sb.resolve()
         self.base = (
             self.out / "predecessor"
@@ -105,6 +107,33 @@ class Replay:
                     if p.exists() and p.read_bytes() != data:
                         raise ValueError(f"XML basename collision: {p}")
                     p.write_bytes(data)
+        self.run(
+            "original-dm-source",
+            [
+                "git",
+                "-C",
+                self.dm,
+                "diff",
+                "--exit-code",
+                CFG["revisions"]["arm64_semantics"],
+                "--",
+                "arm64-semantics/Arm64/Trusted",
+            ],
+        )
+        self.run(
+            "original-sb-source",
+            [
+                "git",
+                "-C",
+                self.sb,
+                "diff",
+                "--exit-code",
+                CFG["revisions"]["s2n_bignum"],
+                "--",
+                "arm/proofs",
+                "common",
+            ],
+        )
         f = self.run("elf-contract", [PY, HERE / "interface/freeze.py"])
         same(f, HERE / "interface/primecover.json")
         if self.a.part in ("all", "baseline"):
@@ -251,6 +280,9 @@ class Replay:
             "BranchLaws",
             "DivideReturn",
             "AddImmediate",
+            "LogicalDomain",
+            "FPSelect",
+            "BranchProjection",
             "Controls",
         ]:
             self.run(
@@ -259,6 +291,19 @@ class Replay:
                 HERE / "broad",
                 search,
             )
+        self.run(
+            "negative-controls",
+            [PY, HERE / "broad/negative.py", self.out / "mutants"],
+            search=search,
+        )
+        parameter_file = self.out / "logical-input.tsv"
+        self.run("logical-parameters", [PY, HERE / "broad/bitmask.py", parameter_file])
+        self.run(
+            "logical-native-lean",
+            ["lean", "--run", "DeepMindProbe.lean", "decode", parameter_file],
+            HERE / "broad",
+            search,
+        )
         for mode, inputname, outputname in [
             ("decode", "probes", "dm-decode"),
             ("states", "sites", "dm-states"),
@@ -304,10 +349,110 @@ class Replay:
                 comparison,
             ],
         )
+        self.run(
+            "proof-ranking",
+            [
+                PY,
+                HERE / "broad/proof_scope.py",
+                comparison / "form-evidence.csv",
+                comparison / "proof-scope.csv",
+            ],
+        )
+        native_hol = (
+            self.out / "hol"
+            if (self.out / "hol/logical.tsv").is_file()
+            else HERE / "hol"
+        )
+        logical = self.run(
+            "check-logical-masks",
+            [
+                PY,
+                HERE / "broad/logical_check.py",
+                parameter_file,
+                self.out / "logical-native-lean.log",
+                native_hol / "logical.tsv",
+            ],
+        )
+        same(logical, HERE / "evidence/logical.json")
         for p in sorted(comparison.iterdir()):
             same(p, HERE / "broad/results" / p.name)
 
+    def transfer(self):
+        work = self.out / "fresh"
+        if not (work / ".lake/build").is_dir():
+            self.fresh()
+        valid = self.out / "transfer-env"
+        valid.write_text(
+            "export LEAN_PATH="
+            + shlex.quote(os.pathsep.join(map(str, self.search)))
+            + "\n"
+        )
+        old = self.env.copy()
+        self.env.update(
+            DM_ROOT=str(self.dm / "arm64-semantics"),
+            FRESH_ROOT=str(work),
+            FRESH_APP_ROOT=str(work),
+            TRANSFER_OUT=str(self.out / "transfer"),
+            LCM_MATH_ENV=str(valid),
+            CONSUMER_OLEANS=str(self.out / "consumer"),
+        )
+        try:
+            self.run("upstream-transport", ["bash", HERE / "transfer/verify.sh"])
+        finally:
+            self.env = old
+
+    def fp(self):
+        p = self.out / "fp"
+        shutil.copytree(
+            HERE / "fp", p, ignore=shutil.ignore_patterns(".lake", "__pycache__")
+        )
+        # Re-extract all producer images before compiling their trusted consumers.
+        for k in ("fftw", "nu"):
+            self.run("fp-image-" + k, [PY, "tools/images.py", k], p)
+        self.run("fp-strict-image", [PY, "tools/strict_images.py"], p)
+        for f in (p / "FreshFP").rglob("*.lean"):
+            same(f, HERE / "fp" / f.relative_to(p))
+        env = self.env.copy()
+        self.env["LEAN_NUM_THREADS"] = "4"
+        try:
+            self.run(
+                "fp-build",
+                [
+                    "lake",
+                    "build",
+                    "FreshFP.Flat",
+                    "FreshFP.Nu",
+                    "FreshFP.StrictReturn",
+                    "FreshFP.FFTStrict",
+                ],
+                p,
+            )
+            for audit in ("FoldedFFTW", "StrictAxioms"):
+                self.run(
+                    "fp-" + audit,
+                    ["lake", "env", "lean", "audit/" + audit + ".lean"],
+                    p,
+                )
+            self.run(
+                "fp-leanchecker",
+                [
+                    "lake",
+                    "env",
+                    "leanchecker",
+                    "-v",
+                    "FreshFP.Flat",
+                    "FreshFP.Nu",
+                    "FreshFP.StrictReturn",
+                    "FreshFP.FFTStrict",
+                ],
+                p,
+            )
+        finally:
+            self.env = env
+
     def hol(self):
+        logical = self.out / "logical-input.tsv"
+        self.run("hol-logical-parameters", [PY, HERE / "broad/bitmask.py", logical])
         self.run(
             "native-hol",
             [
@@ -317,15 +462,30 @@ class Replay:
                 self.a.hol.resolve(),
                 HERE / "broad/data/probes.tsv",
                 self.out / "hol",
+                "--logical",
+                logical,
             ],
         )
-        for name in ("probes", "families", "symbolic", "observations"):
+        for name in (
+            "probes",
+            "families",
+            "symbolic",
+            "observations",
+            "logical",
+            "logical_facts",
+            "rotated_fields",
+            "prefix",
+            "add_immediate",
+            "supplement_results",
+            "raw_branches",
+            "broad_steps",
+        ):
             same(self.out / "hol" / (name + ".tsv"), HERE / "hol" / (name + ".tsv"))
 
     def execute(self):
         started = time.monotonic()
         self.prepare()
-        for name in ("fresh", "hol", "broad"):
+        for name in ("fresh", "transfer", "fp", "hol", "broad"):
             if self.a.part in (name, "all"):
                 getattr(self, name)()
         result = dict(
@@ -354,7 +514,9 @@ if __name__ == "__main__":
     )
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument(
-        "--part", choices=["all", "fresh", "hol", "broad", "baseline"], default="all"
+        "--part",
+        choices=["all", "fresh", "transfer", "fp", "hol", "broad", "baseline"],
+        default="all",
     )
     args = p.parse_args()
     args.archive = args.archive.resolve()
