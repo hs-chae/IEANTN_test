@@ -1,0 +1,57 @@
+Reviewed source 0c085056ee84b43372ece940b49b4c5d51cf7123
+Reviewer Codex semantic_review, focused independent source and kernel review.
+Lean 4.34.0-rc2. HOL Light a4e3638841f84c246c7fd58f092f1f2734a0514d.
+s2n aa59eba476b9f08fd1f09b6db5ede656f2f48eb0.
+DeepMind 72cffaefbd014bdc9dea1765251eb851cf02914a.
+
+In isa_research/semantic_closure/review/round3:
+$ python3 check.py
+rejected stronger claim G6.pair.dm.251.sb.441
+rejected stronger claim G6.pair.dm.261.outside
+rejected stronger claim G6.pair.dm.261.sb.445
+rejected stronger claim G6.pair.dm.400.outside
+HINT {'dm.251.sb.441': 1, 'dm.261.outside': 126, 'dm.261.sb.445': 1} BR/BLR/reserved and RET {'dm.400.outside': 96, 'dm.400.sb.315': 32}
+G8 accepted a clean approval-only successor; rejected untracked, dirty and clean-committed external changes
+
+$ python3 ../../verify.py
+INCOMPLETE. Unresolved obligations by gate: G0 2, G1 13, G2 48, G3 59, G4 5, G5 95, G6 930, G7 8, G8 5
+exit 2
+
+Negative FP package control:
+$ source /tmp/jason-review2-lean-env
+$ ./lean.sh
+exit 1, OriginalClosure/FFTAudit.lean:22:0: missing proof value path OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.Guard.selection
+The file search path selected genuine b740 FP objects. Original integer and returned numerical object paths appeared before the named failure.
+
+Positive FP source binding. The compiled FP dependencies used by the focused positive test have identical source at 3b25e592 and 0c085056. Three newly added unpack modules are absent from the published replay's import chain. Freshly generated shared Arm input files at both revisions compared byte-equal:
+1d4f4f2f3dfa051adbe7323a2374765e1b7825bd8e1098761267ceb22eb48465  ArmFP.lean
+f480a1d474d133cd7e1b8bfe0e8e79860e3a6f94944a4d7ddee874ae71d83746  Guards.lean
+62d0bf4896762bed4e02ebef141b6a9f8639cce3e291ebf158a5460090b89158  Operators.lean
+
+$ source /tmp/jason-review2-lean-env
+$ export LEAN_PATH="/tmp/jason-review2-combined:/tmp/jason-replay-3b25/fp/replay-9o07dy1u/objects:$LEAN_PATH"
+$ ./lean.sh
+exit 0. Rebuilt the eight OriginalClosure modules and the two new review modules. OriginalRows and FFTAudit checked their declared statements, axioms and dependencies. The FFT audit found all 13 required proof-value paths and rejected its prohibited ancestors.
+'RoundThree.history_cannot_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundThree.lazy_free_changes_outcome' depends on axioms: [propext, Quot.sound]
+'RoundThree.self_store_faults' depends on axioms: [propext, Quot.sound]
+'RoundThree.mixed_visit_without_original_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundThree.coefficients_independent_of_post_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying FFT
+replaying Memory
+
+Additional check with the actual fresh 0c085 FP object tree, from semantic_closure:
+$ source /tmp/jason-review2-lean-env
+$ export LEAN_PATH="/tmp/jason-review2-combined:/tmp/jason-replay-0c085/fp/replay-bgt45v0y/objects:$LEAN_PATH"
+$ lean -s 65536 OriginalClosure/FFTAudit.lean
+$ lean -s 65536 review/round3/FFT.lean
+Both exited 0. Verified the exact raw ELF site, native action, two-store frame, signed branch, returned enclosures and polynomial, and SemanticFP.Guard.selection.
+
+Native witnesses, from review/round3:
+$ python3 native.py /tmp/isa-hol-s2n-source /tmp/isa-hol-light
+The original kernel produced the following closed result (pretty-print whitespace normalized):
+|- forall a e. let s = round3_store_entry a e in
+   (exists t. arm s t) /\ (forall t u. arm s t /\ arm s u ==> t = u) /\
+   (forall t. arm s t ==> read PC t = word 4 /\ read events t = CONS (EventStore(a,8)) e).
+ROUND3_FETCH binds four code bytes, X4=a, X0=0, PC=0 and history=e.
+ROUND3_CONCRETE_STEP binds the original arm relation to the uniquely assembled full successor, including written memory and unchanged register fields.
