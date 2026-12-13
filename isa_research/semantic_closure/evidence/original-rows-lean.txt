@@ -1,0 +1,72 @@
+CHECKED HOLBridge.StatePorts.positive_outcomes: ∀ {E O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields E) (d : Arm64.CpuState O V) (b : Bool),
+  HOLBridge.StatePorts.Related s d →
+    HOLBridge.StatePorts.fetchBytes b s.arch →
+      d.mem.canExec d.pc 4 = true →
+        d.status = Arm64.ExecStatus.Running →
+          (∀ (t : HOLBridge.StatePorts.NativeFields E),
+              HOLBridge.StatePorts.nativeGraph s t → ∃ u, Arm64.Step p d u ∧ HOLBridge.StatePorts.Related t u) ∧
+            ∀ (u : Arm64.CpuState O V),
+              Arm64.Step p d u → ∃ t, HOLBridge.StatePorts.nativeGraph s t ∧ HOLBridge.StatePorts.Related t u
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.StatePorts.positive_events: ∀ {E : Type} (p : Arm64.Program)
+  (s t : HOLBridge.StatePorts.NativeFields E) (d u : Arm64.State) (b : Bool),
+  HOLBridge.StatePorts.Related s d →
+    HOLBridge.StatePorts.fetchBytes b s.arch →
+      d.mem.canExec d.pc 4 = true →
+        HOLBridge.StatePorts.nativeGraph s t → t.history = s.history ∧ Arm64.stepEffects p d u = [Arm64.Effect.pc d.pc]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.StatePorts.executable_coverage: ∀ {V E O : Type} [Arm64.VmMeta V] (a : HOLBridge.StatePorts.Arch)
+  (e : E) (seed : Arm64.CpuState O V) (vm : V),
+  seed.status = Arm64.ExecStatus.Running →
+    ∀ (b : Bool),
+      HOLBridge.StatePorts.fetchBytes b a →
+        ∃ d,
+          HOLBridge.StatePorts.Related { arch := a, history := e } d ∧
+            HOLBridge.StatePorts.fetchBytes b (HOLBridge.StatePorts.dm d) ∧
+              d.status = Arm64.ExecStatus.Running ∧ d.mem.canExec d.pc 4 = true
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.StatePorts.dmHintTotal: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s u : Arm64.CpuState O V) (b : Bool),
+  s.mem.read32 s.pc = HOLBridge.StatePorts.dataWord b →
+    (Arm64.Step p s u ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        u =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then s.advancePC
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.StatePorts.laneBytes: ∀ {V : Type} (m : Arm64.Mem V) (p : BitVec 64) (link : Bool),
+  m.read32 p = HOLBridge.StatePorts.dataWord link ↔
+    (m.read8 p = if link = true then 95 else 31) ∧
+      (m.read8 (p + 1) = if link = true then 36 else 32) ∧ m.read8 (p + 2) = 3 ∧ m.read8 (p + 3) = 213
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.RegisterComplement.complete: ∀ (w : BitVec 32),
+  OriginalClosure.RegisterComplement.outside w ↔ ∃! p, w = HOLBridge.DeepMind.regBranchWord p.fst p.snd ∧ p.fst ≠ 2
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.DeepMind.regBranchDecode: ∀ (op : BitVec 2) (rn : BitVec 5),
+  Arm64.decode (HOLBridge.DeepMind.regBranchWord op rn) = HOLBridge.DeepMind.regBranchAction op rn
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.DeepMind.regBranchStep: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (op : BitVec 2) (n : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.DeepMind.regBranchWord op n →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ op ≠ 3 then
+            (if op = 1 then s.writeReg64 Arm64.Reg.lr (s.pc + 4) else s).setPC (s.readReg64 (Arm64.Reg.fromZRBits n))
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.DeepMind.regBranchTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (op : BitVec 2) (n : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.DeepMind.regBranchWord op n →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ op ≠ 3 ∧ s.dit = false then
+          [Arm64.Effect.nonDit [Arm64.CpuState.readReg64 s (Arm64.Reg.fromZRBits n)]]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]

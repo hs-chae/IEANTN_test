@@ -1,0 +1,37 @@
+forall f s t.
+    aligned_bytes_loaded s (read PC s)
+    (bytelist_of_num 4 (val (word (3573751839 + 32 * val f))))
+    ==> (arm s t <=>
+         (f = word 0 \/ f = word 34) /\
+         closure_finish (closure_word64_sum (read PC s) (word 4)) (read PC t)
+         (write PC (word 0) t)
+         (write PC (word 0) s))
+forall s t.
+    read memory s (read PC s) = word 31 /\
+    read memory s (word_add (read PC s) (word 1)) = word 32 /\
+    read memory s (word_add (read PC s) (word 2)) = word 3 /\
+    read memory s (word_add (read PC s) (word 3)) = word 213
+    ==> (arm s t <=>
+         4 divides val (read PC s) /\
+         closure_finish (closure_word64_sum (read PC s) (word 4)) (read PC t)
+         (write PC (word 0) t)
+         (write PC (word 0) s))
+forall s t.
+    read memory s (read PC s) = word 95 /\
+    read memory s (word_add (read PC s) (word 1)) = word 36 /\
+    read memory s (word_add (read PC s) (word 2)) = word 3 /\
+    read memory s (word_add (read PC s) (word 3)) = word 213
+    ==> (arm s t <=>
+         4 divides val (read PC s) /\
+         closure_finish (closure_word64_sum (read PC s) (word 4)) (read PC t)
+         (write PC (word 0) t)
+         (write PC (word 0) s))
+forall op rn.
+    ~(op = word 2)
+    ==> decode (word (3592355840 + val op * 2097152 + val rn * 32)) = NONE
+forall op rn s t.
+    ~(op = word 2) /\
+    bytes_loaded s (read PC s)
+    (bytelist_of_num 4
+    (val (word (3592355840 + val op * 2097152 + val rn * 32))))
+    ==> ~arm s t

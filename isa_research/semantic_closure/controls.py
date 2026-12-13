@@ -23,9 +23,40 @@ def mutation(directory,module,original,replacement,expected):
     print('SEMANTIC REJECTION '+module)
 
 
+def review_control(directory):
+    repo=directory/'review-fixture'
+    repo.mkdir()
+    def git(*args):
+        return subprocess.check_output(['git','-c','user.name=Test reviewer','-c','user.email=test@example.invalid',
+                                       *args],cwd=repo,text=True).strip()
+    git('init','-q')
+    outside=repo/'isa_research/fresh/ISAIndependent/Semantics.lean'
+    outside.parent.mkdir(parents=True)
+    outside.write_text('def pcStep := 4\n')
+    git('add','.')
+    git('commit','-qm','reviewed source')
+    audited=git('rev-parse','HEAD')
+    rel='isa_research/semantic_closure/review/final-approval.json'
+    record=repo/rel
+    record.parent.mkdir(parents=True)
+    record.write_text('{}\n')
+    git('add','.')
+    git('commit','-qm','record same-tree review')
+    verify.reviewed_tree(repo,audited,rel)
+    outside.write_text('def pcStep := 8\n')
+    git('commit','-qam','alter imported semantics')
+    try:
+        verify.reviewed_tree(repo,audited,rel)
+    except subprocess.CalledProcessError:
+        print('REJECTED POST-REVIEW CHANGE IN IMPORTED TREE')
+    else:
+        raise ValueError('post-review edit to imported kernel passed')
+
+
 if __name__=='__main__':
     out=Path(sys.argv[1]).resolve()
     out.mkdir()
+    review_control(out)
     mutation(out,'RawStore',
              'n ≠ 31#5 ∧ s.mem.canWrite (address s n m (k.getLsbD 0)) 8 = true := by',
              'n ≠ 31#5 ∧ s.mem.canWrite (address s n m (k.getLsbD 0)) 8 = false := by',

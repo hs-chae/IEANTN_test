@@ -73,9 +73,9 @@ theorem cmp_hi (x y : UInt64) : cond 8 (cmpFlags x y) = some (decide (y < x)) :=
 
 abbrev maxFinite : UInt64 := 0x7fefffffffffffff
 
-theorem two_ticks (s : S) (pc : s.pc = site) (size : 21 < s.x.size) (limit : xr s 21 = maxFinite) :
+theorem comparison_state (s : S) (pc : s.pc = site) (size : 21 < s.x.size) (limit : xr s 21 = maxFinite) :
     ∃ t, trace sourceTable 2 s = some t ∧
-      cond 8 t.flags = some (decide ((xr s 8).toNat / 2^52 % 2048 = 2047)) := by
+      t.pc = 0x210c14 ∧ t.flags = cmpFlags (clear (xr s 8)) maxFinite := by
   let u := xw {s with pc := s.pc+4} 8 (clear (xr s 8))
   have first : tick sourceTable s = some u := own_step s pc
   have upc : u.pc = 0x210c10 := by simp [u,xw,pc]; rfl
@@ -98,13 +98,23 @@ theorem two_ticks (s : S) (pc : s.pc = site) (size : 21 < s.x.size) (limit : xr 
     rw [first]
     change (tick sourceTable u).bind _ = some t
     rw [next]; rfl
-  · change cond 8 (cmpFlags (xr u 8) (xr u 21)) = _
-    rw [cmp_hi,held,arg]
-    congr 2
-    rw [UInt64.lt_iff_toNat_lt]
-    have h := finite_iff (xr s 8)
-    apply propext
-    change 0x7fefffffffffffff < _ ↔ _
-    omega
+  · constructor
+    · change u.pc+4 = _
+      rw [upc]; rfl
+    · change cmpFlags (xr u 8) (xr u 21) = _
+      rw [arg,held]
+
+theorem two_ticks (s : S) (pc : s.pc = site) (size : 21 < s.x.size) (limit : xr s 21 = maxFinite) :
+    ∃ t, trace sourceTable 2 s = some t ∧
+      cond 8 t.flags = some (decide ((xr s 8).toNat / 2^52 % 2048 = 2047)) := by
+  obtain ⟨t,steps,_,flag⟩ := comparison_state s pc size limit
+  refine ⟨t,steps,?_⟩
+  rw [flag,cmp_hi]
+  congr 2
+  rw [UInt64.lt_iff_toNat_lt]
+  have h := finite_iff (xr s 8)
+  apply propext
+  change 0x7fefffffffffffff < _ ↔ _
+  omega
 
 end OriginalClosure.FFTMask

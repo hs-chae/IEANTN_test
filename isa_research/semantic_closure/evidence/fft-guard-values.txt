@@ -1,0 +1,58 @@
+CHECKED OriginalClosure.FFTApplication.checked_guard_and_result: ∀ (seed : Arm64.CpuState),
+  SemanticFP.Path (OriginalClosure.FFTApplication.mixedStep seed)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4955 FreshFP.FFTCore.concreteEntry
+      OriginalClosure.FFTApplication.guardEntry ∧
+    SemanticFP.Path (OriginalClosure.FFTApplication.mixedStep seed)
+        (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4960
+        FreshFP.FFTCore.concreteEntry
+        (have __src := FreshFP.FFTCore.finalFFT;
+        { pc := 2165800, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+          fpsr := __src.fpsr }) ∧
+      SemanticFP.FFTError.Enclosed
+          (FreshFP.FFTCore.coeff
+            (have __src := FreshFP.FFTCore.finalFFT;
+            { pc := 2165800, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+              fpsr := __src.fpsr })) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.readback: ∀ (seed : Arm64.CpuState) {t : FreshFP.FFTCore.S},
+  SemanticFP.Path (OriginalClosure.FFTApplication.mixedStep seed)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4959 FreshFP.FFTCore.concreteEntry
+      t →
+    SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+      ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.mixed_agrees: ∀ (seed : Arm64.CpuState) (s : FreshFP.FFTCore.S),
+  OriginalClosure.FFTApplication.mixedStep seed s =
+    SemanticFP.FFT.step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.reaches_guard: ∀ (seed : Arm64.CpuState),
+  SemanticFP.Path (OriginalClosure.FFTApplication.mixedStep seed)
+    (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4955 FreshFP.FFTCore.concreteEntry
+    OriginalClosure.FFTApplication.guardEntry
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.two_store_frame: ∀ (s v t : FreshFP.FFTCore.S),
+  s.pc = 2165780 →
+    FreshFP.FFTCore.tick FreshFP.FFTCore.sourceTable s = some v →
+      FreshFP.FFTCore.tick FreshFP.FFTCore.sourceTable v = some t → t.pc = 2165788 ∧ t.flags = s.flags
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.taken: ∀ (seed : Arm64.CpuState),
+  OriginalClosure.FFTApplication.mixedStep seed FreshFP.FFTCore.finalFFT =
+    some
+      (have __src := FreshFP.FFTCore.finalFFT;
+      { pc := 2165800, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+        fpsr := __src.fpsr })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.mixed_agrees
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.text_at_guard
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.prefix4944
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.two_store_frame
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.signedFinite
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.taken
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTApplication.readback
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.FFTMask.native_action
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.Logical.normalized_action
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalClosure.Logical.mask_for_all
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.Guard.selection

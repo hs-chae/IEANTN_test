@@ -70,7 +70,11 @@ def validate(spec, row):
 
 
 def replayed(out):
-    expected = {'native-hints.txt': out/'original-kernels/native-hints.txt',
+    expected = {'original-rows-lean.txt': out/'OriginalClosure.OriginalRows.log',
+                'native-dispatch.txt': out/'original-kernels/native-dispatch.txt',
+                'native-fftbranch.txt': out/'original-kernels/native-fftbranch.txt',
+                'fft-guard-values.txt': out/'OriginalClosure.FFTAudit.log',
+                'native-hints.txt': out/'original-kernels/native-hints.txt',
                 'native-logical.txt': out/'original-kernels/native-logical.txt',
                 'native-fftmask.txt': out/'original-kernels/native-fftmask.txt',
                 'coverage-lean.txt': out/'OriginalClosure.CoverageAudit.log'}

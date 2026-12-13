@@ -1,0 +1,39 @@
+forall s t.
+    aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 3944022303)
+    ==> (arm s t <=>
+         write VF
+         (~(ival (read X8 s) - ival (read X21 s) =
+            ival (word_sub (read X8 s) (read X21 s))))
+         (write CF
+          (&(val (read X8 s)) - &(val (read X21 s)) =
+           &(val (word_sub (read X8 s) (read X21 s))))
+         (write ZF (val (word_sub (read X8 s) (read X21 s)) = 0)
+         (write NF (ival (word_sub (read X8 s) (read X21 s)) < &0)
+         (write XZR (word_sub (read X8 s) (read X21 s))
+         (write PC (word_add (read PC s) (word 4)) s))))) =
+         t)
+forall s t.
+    aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 3944022303) /\
+    arm s t
+    ==> (condition_semantics Condition_LE t <=>
+         ival (read X8 s) <= ival (read X21 s))
+forall s u t.
+    aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 2453731592) /\
+    aligned_bytes_loaded u (read PC u) (bytelist_of_num 4 3944022303) /\
+    arm s u /\
+    arm u t /\
+    read X21 s = word 9218868437227405311
+    ==> (condition_semantics Condition_LE t <=>
+         ~((val (read X8 s) DIV 4503599627370496) MOD 2048 = 2047))
+forall s t.
+    aligned_bytes_loaded s (read PC s) (bytelist_of_num 4 1409286253)
+    ==> (arm s t <=>
+         (let p <=> condition_semantics Condition_LE s in
+          let target =
+              (if p
+               then word_add (read PC s) (word 12)
+               else word_add (read PC s) (word 4)) in
+          write events
+          (CONS (EventJump (read PC s,target,p)) (read events s))
+          (write PC target (write PC (word_add (read PC s) (word 4)) s)) =
+          t))

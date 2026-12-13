@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 
+import original_rows
 import hint_row
 import identity
 import scope
@@ -29,7 +30,8 @@ def identities(spec, row):
 
 # A whole-row promotion requires a verifier for that particular frozen target.
 # Partial theorem receipts are tracked separately so they cannot approve broader claims.
-VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate}
+VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate,
+              **dict.fromkeys(original_rows.KINDS, original_rows.validate)}
 
 
 def partial_evidence(locator):
@@ -80,16 +82,25 @@ def check():
     return remaining
 
 
+def reviewed_tree(repository, audited, approval):
+    if not re.fullmatch(r'[a-f0-9]{40}', audited):
+        raise ValueError('invalid reviewed source commit')
+    # The theorem roots import original project files outside this subdirectory.
+    # A review may be recorded in a single follow-up commit to the audited tree.
+    subprocess.run(['git','merge-base','--is-ancestor',audited,'HEAD'],cwd=repository,check=True)
+    subprocess.run(['git','diff','--quiet',audited,'HEAD','--','.',
+                    f':(top,exclude){approval}'],cwd=repository,check=True)
+    subprocess.run(['git','diff','--quiet','HEAD','--','.'],cwd=repository,check=True)
+    others=subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z'],cwd=repository)
+    if others:
+        raise ValueError('untracked files in the final source tree')
+
+
 def validate_final_review():
+    repository=Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=HERE,text=True).strip())
     file=HERE/'review/final-approval.json'
     record=json.loads(file.read_text())
-    commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=HERE,text=True).strip()
-    audited=record['audited_source_commit']
-    if not re.fullmatch(r'[a-f0-9]{40}',audited):
-        raise ValueError('invalid reviewed source commit')
-    commands=['git','diff','--exit-code',audited,commit,'--','.',':(exclude)review/final-approval.json']
-    subprocess.run(commands,cwd=HERE,check=True,stdout=subprocess.DEVNULL)
-    subprocess.run(['git','diff','--quiet',commit,'--','.'],cwd=HERE,check=True)
+    reviewed_tree(repository, record['audited_source_commit'], file.relative_to(repository).as_posix())
     if not record['reviewer'] or set(record['accepted_gates'])!=set(scope.GATES):
         raise ValueError('missing independent review of the exact integrated gates')
 

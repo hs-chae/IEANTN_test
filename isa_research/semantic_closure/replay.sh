@@ -42,6 +42,12 @@ python3 hol_bridge/replay.py --out "$out/original-kernels" \
 # Include the freshly rebuilt original hint semantics when checking the inverse
 # raw-word coverage and complete native Lean successor law.
 export LEAN_PATH="$out/original-kernels/lean:$LEAN_PATH"
+fp_objects=("$out"/fp/replay-*/objects)
+[[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
+export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
+for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTAudit OriginalRows; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTAudit OriginalClosure.OriginalRows
+python3 fft_guard_controls.py "$out/fft-guard-controls"
 compile . OriginalClosure.HintCoverage
 compile . OriginalClosure.CoverageAudit
 leanchecker -v OriginalClosure.HintCoverage OriginalClosure.CoverageAudit
