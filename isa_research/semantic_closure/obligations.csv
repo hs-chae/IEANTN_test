@@ -50,7 +50,7 @@ G2.site.30,integration,OPEN,"G0,G1",,"The integer, memory, control, state and ex
 G2.site.31,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.site.32,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.site.33,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
-G2.site.34,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
+G2.site.34,integration,IN_PROGRESS,"G0,G1",LCMClosure/NativeStore.lean#returned_arch|LCMClosure/WriteHistory.lean#each_write,Fetched arbitrary-state store local bridge and actual mathematical writes proved. Full normative architecture memory and ASL language binding open.
 G2.site.35,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.site.36,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.site.37,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
@@ -117,15 +117,15 @@ G3.form.subs_addsub_shift,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, 
 G3.form.ubfm,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.multiply,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.reference-invariant,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/NuSteps.lean,Strict nu reaches the FP preconditions along the fixed execution; remaining applications and normative exceptional-state semantics open.
-G3.rounding,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/Round.lean,Partial FPCR=0 rational bit result and IXC proved; remaining exception/control branches and end-to-end ASL binding open.
+G3.rounding,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/RoundCorrespondence.lean#round_agrees|fp/SemanticFP/NormalizeSource.lean,"The two parsed loops normalize every positive rational; default packing, tie and carry proved. Other modes and exceptional completion still open."
 G3.sticky-flags,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.subtract,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
-G3.unpack,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
+G3.unpack,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/UnpackCorrespondence.lean#cases64,All binary64 encodings under both FZ choices in the selected FPUnpackBase. Whole language evaluation and named platform controls remain.
 G3.vector-lanes,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G4.interpretation,closure_hol,OPEN,G0,,"Native proof and definition transport preserves types, terms, rules and architectural interpretation between both original kernels."
 G4.native-replay,closure_hol,OPEN,G0,,"Native proof and definition transport preserves types, terms, rules and architectural interpretation between both original kernels."
 G4.original-definition-binding,closure_hol,OPEN,G0,,"Native proof and definition transport preserves types, terms, rules and architectural interpretation between both original kernels."
-G4.proof-transport,closure_hol,IN_PROGRESS,G0,hol_bridge/Export.ml|hol_bridge/Logic.lean,Both kernels bind the represented logic and cell graph; actual whole ARM instruction and register/event representations remain.
+G4.proof-transport,closure_hol,IN_PROGRESS,G0,hol_bridge/Export.ml|hol_bridge/MemorySimulation.lean#raw_outcomes|hol_bridge/FamilySimulation.lean#outcomes,Both original kernels check the actual site-34 store and X64 operand family with typed ports; other shared families and generic ports remain.
 G4.representation-soundness,closure_hol,OPEN,G0,,"Native proof and definition transport preserves types, terms, rules and architectural interpretation between both original kernels."
 G5.common-abstraction,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
 G5.complement,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
@@ -806,7 +806,7 @@ G6.pair.dm.373.sb.258,integration,OPEN,G4,,"Complete classification of decoded/u
 G6.pair.dm.381.sb.262,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.393.sb.256,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.400.outside,integration,PROVED_UNSUPPORTED,G4,evidence/original-dispatch.json,"All 96 raw words outside RET in this outer cell have no s2n successor. In DeepMind 32 BR and 32 BLR are decoded. The 32 reserved words halt on fetch when running. All status, fetch and event cases have native laws."
-G6.pair.dm.400.sb.315,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
+G6.pair.dm.400.sb.315,integration,PROVED_DISCREPANCY,G4,evidence/return.json,All 32 raw encodings classified. Common running architectural state agrees both ways. The exact event and fetch/status complements are explicit.
 G6.pair.dm.410.sb.277,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.424.sb.220,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.441.sb.229,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
@@ -843,7 +843,7 @@ G6.pair.dm.668.sb.413,integration,OPEN,G4,,"Complete classification of decoded/u
 G6.pair.dm.679.outside,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.679.sb.332,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.679.sb.334,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
-G6.pair.dm.679.sb.339,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
+G6.pair.dm.679.sb.339,integration,IN_PROGRESS,G4,hol_bridge/FamilySimulation.lean#outcomes|hol_bridge/FamilySimulation.lean#events,"131072 raw X64 loads and stores have both original successor directions, parameterized operands, faults and histories. Complementary W32 half awaits integrated evidence."
 G6.pair.dm.679.sb.343,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.679.sb.345,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.679.sb.350,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
@@ -1156,14 +1156,14 @@ G6.sb.978.bf00f400.2f000000,integration,OPEN,G4,,"Complete classification of dec
 G6.sb.988.bf20fc00.0e209400,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.sb.996.bf3ffc00.0e20b800,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.transition-partition,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
-G7.LCM,integration,IN_PROGRESS,"G1,G2,G3",LCMClosure/Endpoint.lean|LCMClosure/Audit.lean,"All admitted callers terminate under the rebuilt scoped tick. Complete source language, helper and architecture semantics remain."
+G7.LCM,integration,IN_PROGRESS,"G1,G2,G3",LCMClosure/NativeEndpoint.lean#caller|LCMClosure/WriteHistory.lean#each_write,"All 454 prime slots have reached physical stores, complete native successor bytes and first-return readback. The remaining normative instruction and language links are open."
 G7.folded-FFTW,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
 G7.folded-nu,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
-G7.returned-math,integration,IN_PROGRESS,"G1,G2,G3",LCMClosure/Endpoint.lean#quantitative,Checked returned memory feeds the 454-prime cover and the exact historical bound under Dusart; stronger normative input remains.
+G7.returned-math,integration,IN_PROGRESS,"G1,G2,G3",LCMClosure/StoredCover.lean#quantitative_from_stores|LCMClosure/WriteAudit.lean,Returned bytes of the s2n-backed store computation drive the historical bound under Dusart. Complete reference correspondence at the other instructions remains.
 G7.scalar-FFTW-entry,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
 G7.scalar-FFTW-procedure,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
 G7.strict-nu,integration,IN_PROGRESS,"G1,G2,G3",fp/SemanticFP/NuSteps.lean#strictNu,"Fixed caller, returned bits, FPSR and reference-operation domain; full native/reference link remains."
-G7.vector-FFTW-body,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
+G7.vector-FFTW-body,integration,IN_PROGRESS,"G1,G2,G3",OriginalClosure/FFTFetched.lean#executable_guard_and_result,A fetched original mask at the reached guard joins the fixed vector polynomial. Whole-body normative semantics open.
 G8.ancestry,review,IN_PROGRESS,"G0,G1,G2,G3,G4,G5,G6,G7",LCMClosure/Audit.lean|asl/AslClosure/Audit.lean,"Caller and math value paths checked. Remaining integrated roots, review and final replay open."
 G8.identity-census,review,OPEN,"G0,G1,G2,G3,G4,G5,G6,G7",,"Independent source/semantic audit, proof ancestry, checked mutations and replay of the integrated revision."
 G8.independent-audit,review,OPEN,"G0,G1,G2,G3,G4,G5,G6,G7",,"Independent source/semantic audit, proof ancestry, checked mutations and replay of the integrated revision."

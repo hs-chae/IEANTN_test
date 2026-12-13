@@ -12,7 +12,9 @@ mkdir "$out"
 export ASL_OUT="$out" ASL_MATH_ENV="$ISA_BASE_REPLAY/transfer-env"
 export ELAN_TOOLCHAIN=leanprover/lean4:v4.34.0-rc2
 python3 dependencies.py "$ARM_XML_ARCHIVE"
-python3 fp/source.py "$ARM_XML_ARCHIVE"
+sysreg_args=()
+if [[ -n ${ARM_SYSREG_ARCHIVE:-} ]]; then sysreg_args=(--sysregs "$ARM_SYSREG_ARCHIVE"); fi
+python3 fp/source.py "$ARM_XML_ARCHIVE" "${sysreg_args[@]}"
 bash asl/verify.sh > "$out/asl.log" 2>&1 || { tail -40 "$out/asl.log"; exit 1; }
 source "$ASL_MATH_ENV"
 export LEAN_PATH="$out:$ISA_BASE_REPLAY/transfer:$ISA_BASE_REPLAY/consumer:$ISA_BASE_REPLAY/fresh/.lake/build/lib/lean:$ISA_BASE_REPLAY/fp/.lake/build/lib/lean:$ASL_PREDECESSOR:$ASL_PREDECESSOR/baseline/source:$LEAN_PATH"
@@ -33,7 +35,7 @@ leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure
 printf '%s\n' "${modules[@]}" > "$out/rebuilt-modules.txt"
 : "${LCM_PACKAGE_DIR:?Set to the pinned root Lake packages directory}"
 python3 fp/replay.py --baseline "$ISA_BASE_REPLAY" --packages "$LCM_PACKAGE_DIR" \
-  --archive "$ARM_XML_ARCHIVE" --negative --out "$out/fp" > "$out/fp.log" 2>&1 || { tail -35 "$out/fp.log"; exit 1; }
+  --archive "$ARM_XML_ARCHIVE" "${sysreg_args[@]}" --negative --out "$out/fp" > "$out/fp.log" 2>&1 || { tail -35 "$out/fp.log"; exit 1; }
 python3 hol_bridge/replay.py --out "$out/original-kernels" \
   --dm "${ISA_DM_ROOT:?Set to the pinned DeepMind repository}" \
   --sb "${ISA_SB_ROOT:?Set to the pinned original s2n repository}" \
@@ -42,11 +44,16 @@ python3 hol_bridge/replay.py --out "$out/original-kernels" \
 # Include the freshly rebuilt original hint semantics when checking the inverse
 # raw-word coverage and complete native Lean successor law.
 export LEAN_PATH="$out/original-kernels/lean:$LEAN_PATH"
+for m in NativeStore NativeEndpoint Issued WriteHistory WriteAudit StoredCover; do compile . "LCMClosure.$m"; done
+leanchecker -v LCMClosure.NativeStore LCMClosure.NativeEndpoint LCMClosure.Issued LCMClosure.WriteHistory LCMClosure.WriteAudit LCMClosure.StoredCover
+compile . OriginalClosure.OriginalRows
+compile . OriginalClosure.Return
+leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
-for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTAudit OriginalRows; do compile . "OriginalClosure.$m"; done
-leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTAudit OriginalClosure.OriginalRows
+for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTAudit; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTFetched OriginalClosure.FFTAudit
 python3 fft_guard_controls.py "$out/fft-guard-controls"
 compile . OriginalClosure.HintCoverage
 compile . OriginalClosure.CoverageAudit

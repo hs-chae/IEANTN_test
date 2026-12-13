@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 
+import return_row
 import original_rows
 import hint_row
 import identity
@@ -31,6 +32,7 @@ def identities(spec, row):
 # A whole-row promotion requires a verifier for that particular frozen target.
 # Partial theorem receipts are tracked separately so they cannot approve broader claims.
 VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate,
+              return_row.KEY: return_row.validate,
               **dict.fromkeys(original_rows.KINDS, original_rows.validate)}
 
 

@@ -8,7 +8,8 @@ def check(out):
     root = Path(__file__).resolve().parent/'OriginalClosure'
     out.mkdir()
     tests = [('FFTApplication', '/-- Only the native input', 'let c ← bytes[i+2]?', 'let c ← bytes[i+1]?'),
-             ('FFTGuard', 'private def memoryOnly', 'cond 13', 'cond 8')]
+             ('FFTGuard', 'private def memoryOnly', 'cond 13', 'cond 8'),
+             ('FFTFetched', 'def fetchedStep', 'some (Perm.rx,())', 'some (Perm.rw,())')]
     for module, stop, original, replacement in tests:
         src = (root/(module+'.lean')).read_text().split(stop)[0]
         if original not in src:

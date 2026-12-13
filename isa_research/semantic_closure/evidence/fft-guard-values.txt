@@ -1,3 +1,48 @@
+CHECKED OriginalClosure.FFTApplication.executable_guard_and_result: ∀ (p : Arm64.CpuProgram) (seed : Arm64.CpuState),
+  SemanticFP.Path (OriginalClosure.FFTApplication.fetchedStep p seed)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4955 FreshFP.FFTCore.concreteEntry
+      OriginalClosure.FFTApplication.guardEntry ∧
+    (∃! u,
+        Arm64.Step p (OriginalClosure.FFTApplication.runningInput seed OriginalClosure.FFTApplication.guardEntry) u ∧
+          OriginalClosure.FFTApplication.fetchedStep p seed OriginalClosure.FFTApplication.guardEntry =
+            some (OriginalClosure.FFTApplication.restore OriginalClosure.FFTApplication.guardEntry u)) ∧
+      SemanticFP.Path (OriginalClosure.FFTApplication.fetchedStep p seed)
+          (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4960
+          FreshFP.FFTCore.concreteEntry
+          (have __src := FreshFP.FFTCore.finalFFT;
+          { pc := 2165800, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+            fpsr := __src.fpsr }) ∧
+        SemanticFP.FFTError.Enclosed
+            (FreshFP.FFTCore.coeff
+              (have __src := FreshFP.FFTCore.finalFFT;
+              { pc := 2165800, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+                fpsr := __src.fpsr })) ∧
+          ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.original_guard_step: ∀ (p : Arm64.CpuProgram) (seed : Arm64.CpuState)
+  (s : FreshFP.FFTCore.S),
+  s.pc = OriginalClosure.FFTMask.site →
+    ∃! u,
+      Arm64.Step p (OriginalClosure.FFTApplication.runningInput seed s) u ∧
+        OriginalClosure.FFTApplication.fetchedStep p seed s = some (OriginalClosure.FFTApplication.restore s u)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.fetchedGuard: ∀ (p : Arm64.CpuProgram) (seed : Arm64.CpuState)
+  (s : FreshFP.FFTCore.S),
+  s.pc = OriginalClosure.FFTMask.site →
+    p.fetchMem ((OriginalClosure.FFTApplication.runningInput seed s).mem Unit Unit)
+        ((OriginalClosure.FFTApplication.runningInput seed s).pc Unit Unit) =
+      some
+        (Arm64.Instr.logicalImm Arm64.RegWidth.W64 Arm64.LogicalOp.AND (Arm64.Reg.gpr 8) (Arm64.Reg.gpr 8)
+          OriginalClosure.FFTMask.mask)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTApplication.fetched_readback: ∀ (p : Arm64.CpuProgram) (seed : Arm64.CpuState)
+  {t : FreshFP.FFTCore.S},
+  SemanticFP.Path (OriginalClosure.FFTApplication.fetchedStep p seed)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4959 FreshFP.FFTCore.concreteEntry
+      t →
+    SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+      ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
 CHECKED OriginalClosure.FFTApplication.checked_guard_and_result: ∀ (seed : Arm64.CpuState),
   SemanticFP.Path (OriginalClosure.FFTApplication.mixedStep seed)
       (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4955 FreshFP.FFTCore.concreteEntry
@@ -56,3 +101,16 @@ VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to OriginalCl
 VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.FFTError.enclosures
 VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.FFTError.polynomial
 VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.Guard.selection
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.RoundSource.round_agrees
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.RegisterSource.a64_eq
+VALUE PATH OriginalClosure.FFTApplication.checked_guard_and_result to SemanticFP.UnpackSource.project_zero
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to OriginalClosure.FFTApplication.fetchedGuard
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to OriginalClosure.FFTApplication.fetched_agrees
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to OriginalClosure.FFTApplication.original_guard_step
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to OriginalClosure.FFTApplication.fetched_readback
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to HOLBridge.DeepMind.step_of_fetch
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to OriginalClosure.FFTApplication.taken
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.RoundSource.round_agrees
+VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.RegisterSource.a64_eq

@@ -1,0 +1,30 @@
+CHECKED LCMClosure.NativeStore.quantitative_from_stores: ∀ (p : Arm64.CpuProgram),
+  Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.NativeStore.stored_cover: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∃ returned,
+      BinaryLCM.Reference.FirstReturn LCMClosure.NativeStore.tick returned (some a) ∧
+        ∀ {x : ℝ},
+          3273 ≤ x →
+            x < 89693 →
+              ∃ i before after,
+                LCMClosure.Prefix LCMClosure.NativeStore.tick a before ∧
+                  before.pc = 4194440 ∧
+                    LCMClosure.NativeStore.tick before = some after ∧
+                      (LCMClosure.NativeStore.result before).history =
+                          [Sum.inl (HOLBridge.SiteMemory.access false (BinaryLCM.slot ↑i))] ∧
+                        have q := (after.mem.read64 (BinaryLCM.slot ↑i)).toNat;
+                        q ∈ BinaryLCM.Reference.readback returned ∧ Nat.Prime q ∧ x < ↑q ∧ ↑q < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.NativeStore.quantitative_from_stores covers 33520 constants across all namespaces
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches LCMClosure.NativeStore.stored_cover
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches LCMClosure.NativeStore.each_write
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches LCMClosure.NativeStore.caller
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches HOLBridge.SiteMemory.raw_outcomes
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches HOLBridge.DeepMind.read64_graph
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches BinaryLCM.covered_of_returned
+VALUE LCMClosure.NativeStore.quantitative_from_stores reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.NativeStore.quantitative_from_stores excludes LCMClosure.NativeStore.historical
+VALUE LCMClosure.NativeStore.quantitative_from_stores excludes LCMClosure.quantitative
+VALUE LCMClosure.NativeStore.quantitative_from_stores excludes LCMSourcePV.prime_cover_checked

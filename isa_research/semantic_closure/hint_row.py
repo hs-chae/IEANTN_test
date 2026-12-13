@@ -70,7 +70,12 @@ def validate(spec, row):
 
 
 def replayed(out):
-    expected = {'original-rows-lean.txt': out/'OriginalClosure.OriginalRows.log',
+    expected = {'primecover-stored-cover.txt': out/'LCMClosure.StoredCover.log',
+                'return-lean.txt': out/'OriginalClosure.Return.log',
+                'native-return.txt': out/'original-kernels/native-return.txt',
+                'primecover-native-values.txt': out/'LCMClosure.NativeEndpoint.log',
+                'primecover-issued-values.txt': out/'LCMClosure.WriteAudit.log',
+                'original-rows-lean.txt': out/'OriginalClosure.OriginalRows.log',
                 'native-dispatch.txt': out/'original-kernels/native-dispatch.txt',
                 'native-fftbranch.txt': out/'original-kernels/native-fftbranch.txt',
                 'fft-guard-values.txt': out/'OriginalClosure.FFTAudit.log',
