@@ -62,3 +62,50 @@ theorem tieEven_eval (x : ℚ) (m : ℕ) :
   simpa only [tieEven,eval,bit] using general (x>1/2) (x=1/2) (m%2=1)
 
 end SemanticFP.Clause
+
+namespace SemanticFP.Clause
+open Std.Internal.Parsec Std.Internal.Parsec.String
+
+inductive ArithmeticOp | add | sub | mul | div deriving Repr, DecidableEq
+
+inductive Formula where
+  | operand1 | operand2
+  | binary (op : ArithmeticOp) (a b : Formula)
+  deriving Repr, DecidableEq
+
+def Formula.eval (x y : ℚ) : Formula → ℚ
+  | .operand1 => x | .operand2 => y
+  | .binary op a b =>
+    match op with
+    | .add => a.eval x y + b.eval x y
+    | .sub => a.eval x y - b.eval x y
+    | .mul => a.eval x y * b.eval x y
+    | .div => a.eval x y / b.eval x y
+
+private def infixOp : Parser ArithmeticOp :=
+  (token "+" *> pure .add) <|> (token "-" *> pure .sub) <|>
+  (token "*" *> pure .mul) <|> (token "/" *> pure .div)
+
+private def input : Parser Formula :=
+  (token "value1" *> pure .operand1) <|> (token "value2" *> pure .operand2)
+
+private def arithmetic : Parser Formula := do
+  let a ← input
+  let op ← infixOp
+  return .binary op a (← input)
+
+inductive Assign where
+  | value (expr : Formula)
+  | round (expr : Formula)
+  deriving Repr, DecidableEq
+
+def parseArithmetic (s : String) : Option Assign :=
+  let assignment : Parser Assign :=
+    (do token "result_value"; token "="; return .value (← arithmetic)) <|>
+    (do token "result"; token "="; token "FPRound"; token "("
+        let e ← arithmetic
+        token ","; token "fpcr"; token ")"
+        return .round e)
+  (Parser.run (ws *> assignment <* token ";" <* eof) s).toOption
+
+end SemanticFP.Clause

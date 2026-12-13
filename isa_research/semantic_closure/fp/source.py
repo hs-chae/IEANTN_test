@@ -79,4 +79,34 @@ if __name__ == '__main__':
               '(by rw [raw_parses]; rfl)\n'
               'theorem clause_eq : roundClause = SemanticFP.Clause.tieEven := '
               'by simp [roundClause,raw_parses]\nend SemanticFPInput\n')
+        statements = []
+        for name, op in [('FPAdd','add'),('FPSub','sub'),('FPMul','mul'),('FPDiv','div')]:
+            helper, = [e for e in xml.iter('ps') if e.get('name','').endswith('/'+name)]
+            body_lines = ''.join(helper.find('pstext').itertext()).splitlines()
+            line, = [l.strip() for l in body_lines
+                     if 'value1' in l and 'value2' in l and
+                     (l.strip().startswith('result_value =') or l.strip().startswith('result = FPRound('))]
+            tag = 'value' if op in {'add','sub'} else 'round'
+            statements.append(f'def {op}Line : String := '+json.dumps(line))
+            statements.append(f'theorem {op}Parsed : SemanticFP.Clause.parseArithmetic {op}Line = '
+                              f'some (.{tag} (.binary .{op} .operand1 .operand2)) := by cbv')
+            statements.append(f'def {op}Stmt := (SemanticFP.Clause.parseArithmetic {op}Line).get '
+                              f'(by rw [{op}Parsed]; rfl)')
+            statements.append(f'theorem {op}Statement : {op}Stmt = .{tag} (.binary .{op} .operand1 .operand2) := '
+                              f'by simp [{op}Stmt,{op}Parsed]')
+        dst = args.emit/'SemanticFPInput/Operators.lean'
+        dst.write_text('import SemanticFP.Clause\nnamespace SemanticFPInput\n'+'\n'.join(statements)
+                       +'\nend SemanticFPInput\n')
+        # Preserve raw, ordered outer branches. The guard language in Lean parses the
+        # original lexical condition including if/elsif and its trailing then.
+        gates = []
+        for name, op in [('FPAdd','add'),('FPSub','sub'),('FPMul','mul'),('FPDiv','div')]:
+            helper, = [e for e in xml.iter('ps') if e.get('name','').endswith('/'+name)]
+            body_lines = ''.join(helper.find('pstext').itertext()).splitlines()
+            guards = [l.strip() for l in body_lines if l.startswith(('        if ','        elsif '))]
+            if not guards or not guards[0].startswith('if ') or any(not line.startswith('elsif ') for line in guards[1:]):
+                raise ValueError(f'wrong guard order in {name}')
+            gates.append(f'def {op}GuardLines : List String := ['+', '.join(map(json.dumps,guards))+']')
+        (args.emit/'SemanticFPInput/Guards.lean').write_text('import SemanticFP.Guards\nnamespace SemanticFPInput\n'
+            +'\n'.join(gates)+'\nend SemanticFPInput\n')
     print(f'{len(INSNS)} instruction files and {len(HELPERS)} shared helper names matched')
