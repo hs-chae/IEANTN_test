@@ -11,6 +11,12 @@
 - `CLOSURE_STORE64_BUS` and `DeepMind.write64_graph` describe the unique complete resulting byte map with the same shared `bus` term. `CLOSURE_LOAD64_BUS` and `DeepMind.read64_graph` characterize the loaded word through the same graph with unchanged memory. Both quantify over all eight lane indices, and each equality of memories is extensional over all 64-bit addresses.
 - `CLOSURE_NOP_RAW_STEP` and `CLOSURE_BTI_RAW_STEP` are original native fetch-to-successor theorems. `nop_decoded_graph` and `bti_decoded_graph` use the actual imported instruction ASTs, original decoder and evaluator. `hint_effects` shows both original Lean effect streams are empty for any input state and DIT setting. Matching the concrete PC/register/fetch encodings remains a dependency of a full instruction simulation.
 
+## HINT and unconditional branch partitions
+
+The immutable `ae6f8abc` replay passed both original kernels in 195.613 seconds. For all 128 HINT control values, `CLOSURE_HINT_STEP` proves a unique PC+4 successor for controls 0 and 34 and no successor for the other 126. The original Lean decoder/evaluator advances the PC for all 128 with an empty instruction effect stream.
+
+`Branches.ml` and `Branches.lean` characterize both directions of the complete one-step relations for every direct branch and branch-with-link immediate. The inverse encoding identifies exactly 2 × 2²⁶ raw words. Both kernels express the signed offset in the same integer coordinates. With matched running, aligned and executable fetch assumptions, SB prepends one taken jump with the old PC and target, while the original DM full step stream is exactly one fetch-PC event. The native HOL existence theorem is explicit. DM execution writes the link register only for BL. For misaligned fetch SB admits no successor and DM returns a unique halted state. DM execute denial also halts. SB has no execute-permission component. These theorems characterize complete native states in each kernel. A bidirectional cross-language relation on the full state and a single formal theorem composing these results are still open.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
