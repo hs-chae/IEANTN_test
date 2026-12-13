@@ -152,7 +152,16 @@ def main():
             mutate_run('SemanticFP.'+module,False)
         mutate_procedure('"exp64", ")", "-", "1023"', '"exp64", ")", "-", "1024"', 'UnpackSource')
         mutate_procedure('"FPExc_Inexact", "cumul", "=", "4"', '"FPExc_Inexact", "cumul", "=", "3"', 'StatusSource')
+        mutate_procedure('"int_mant", "DIV", "2", ";"', '"int_mant", "DIV", "4", ";"', 'RoundSource')
         shutil.copy(obj/'SemanticFPInput/Procedures.olean',mutants/'SemanticFPInput')
+        registers=(source_input/'SemanticFPInput/Registers.lean').read_text()
+        if registers.count('("IXC", 4, 4)') != 1:
+            raise ValueError('ambiguous IXC register-field mutation')
+        (mutants/'SemanticFPInput/Registers.lean').write_text(registers.replace('("IXC", 4, 4)','("IXC", 3, 3)'))
+        mutate_run('SemanticFPInput.Registers',True)
+        shutil.copy(HERE/'SemanticFP/RegisterSource.lean',mutants/'SemanticFP')
+        mutate_run('SemanticFP.RegisterSource',False)
+        shutil.copy(obj/'SemanticFPInput/Registers.olean',mutants/'SemanticFPInput')
         impl = (ROOT/'isa_research/fp/FreshFP/Binary64.lean').read_text()
         if impl.count('q%2 == 1') != 1:
             raise ValueError('ambiguous frozen rounding tie rule')
@@ -164,6 +173,7 @@ def main():
             mutate_run(module,module != 'SemanticFP.Round')
     receipt = dict(checked_modules=sorted(checked),axioms=seen,tie_rule_mutation=args.negative,raw_source_tie_mutation=args.negative, raw_guard_mutation=args.negative,
                    unpack_bias_mutation=args.negative, exception_index_mutation=args.negative,
+                   rounding_carry_mutation=args.negative, register_field_mutation=args.negative,
                    audit_log=str(work/'SemanticFP.Audit.log'),scope='selected FP helpers and fixed workloads')
     (out/'fp-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(out/'fp-receipt.json')
