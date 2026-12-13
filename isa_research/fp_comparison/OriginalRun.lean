@@ -41,6 +41,7 @@ def initial (name : String) (data : ByteArray) : S :=
     (blank.setPC 0x400000).writeReg64 Reg.lr 0x430010
   | "fftw-output" =>
     ((blank.setPC 0x400088).writeReg64 Reg.x0 0x440000).writeReg64 Reg.lr 0x430018
+  | "fftw-process" => {blank with pc:=0x430000, sp:=0x701110}
   | "fftw-scalar" =>
     let a := sp+4208
     {((blank.setPC 0x400044).writeReg64 Reg.x0 a).writeReg64 Reg.lr 0x430018 with sp:=a}
@@ -60,9 +61,29 @@ def loop (stop : Nat) (fuel : Nat) (s : S) : S × Nat × String := Id.run do
     t := execInstPure op t
   return (t,fuel,"fuel")
 
+/-- Stop on the four wrapper milestones and require successful original fetch/exec between them. -/
+def process (s : S) : IO Unit := do
+  let mut current := s
+  let mut total := 0
+  for (pc,expected) in [(0x430008,5411),(0x400044,5415),(0x430018,10810),(0x430028,10814)] do
+    let (next,n,why) := loop pc 6000 current
+    total := total+n
+    unless why == "stop" && total == expected && next.fpsr == 16 do
+      throw (IO.userError s!"process at {pc}: {why}, step={total}, FPSR={next.fpsr}")
+    IO.println (String.intercalate "\t" ([total,pc,next.sp.toNat,
+      (next.readReg64 .x0).toNat,(next.readReg64 .x1).toNat,(next.readReg64 .x2).toNat,
+      (next.readReg64 .x8).toNat,(next.readReg64 .lr).toNat,next.fpsr.toNat].map toString))
+    current := next
+  unless current.readReg64 .x8 == 64 && current.readReg64 .x0 == 1 &&
+      current.readReg64 .x1 == 0x701070 && current.readReg64 .x2 == 136 do
+    throw (IO.userError "incorrect Linux write arguments")
+  let words := (List.range 17).map fun i => current.mem.read64 (current.readReg64 .x1+BitVec.ofNat 64 (8*i))
+  IO.println (String.intercalate "," (words.map (fun w => toString w.toNat)))
+
 def go (name : String) (file : System.FilePath) : IO Unit := do
   let data ← IO.FS.readBinFile file
   let s := initial name data
+  if name == "fftw-process" then return ← process s
   let stop := if name == "fftw-strict" then 0x210c1c else if name.startsWith "nu-" then 0x430010 else 0x430018
   let (t,steps,result) := loop stop 16000 s
   let words := if name.startsWith "nu-" then [t.readVReg64 0] else (List.range 17).map fun i =>

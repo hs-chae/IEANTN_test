@@ -254,6 +254,10 @@ class Replay:
             or "excludes Arm64.decode" not in closure
         ):
             raise ValueError("missing value ancestry")
+        self.run(
+            "semantic-mutations",
+            [PY, HERE / "audit/mutate.py", self.out / "mutated-models"],
+        )
         self.artifacts["independent_kernel_root"] = "ISAConsumer.quantitative_positive"
 
     def broad(self):
@@ -494,6 +498,19 @@ class Replay:
         finally:
             self.env = env
 
+    def fp_process(self):
+        libs = self.out / "fp/.lake/build/lib/lean"
+        if not (libs / "FreshFP/DecodedScalar.olean").exists():
+            self.fp()
+        self.run(
+            "process-to-first-write",
+            [
+                PY, HERE / "fp_process/tools/rebuild.py", "--fp-oleans", libs,
+                "--out", self.out / "fp-process", "--jobs", min(8, self.a.jobs),
+                "--verify-sources",
+            ],
+        )
+
     def hol(self):
         logical = self.out / "logical-input.tsv"
         self.run("hol-logical-parameters", [PY, HERE / "broad/bitmask.py", logical])
@@ -510,6 +527,8 @@ class Replay:
                 logical,
                 "--fp-words",
                 HERE / "fp_comparison/words.tsv",
+                "--folded-elf", HERE / "fp/inputs/nu-folded.elf",
+                "--strict-nu-elf", HERE / "fp/inputs/nu-fenv-strict.elf",
             ],
         )
         for name in (
@@ -525,6 +544,9 @@ class Replay:
             "supplement_results",
             "raw_branches",
             "fp_probes",
+            "fp_folded",
+            "fp_strict_nu",
+            "window_proofs",
             "control_table",
             "domain",
             "domain_facts",
@@ -554,6 +576,12 @@ class Replay:
 
     def fp_compare(self):
         directory = HERE / "fp_comparison"
+        self.run(
+            "original-dm-vector-fmul-theorem",
+            ["lean", "-s", "65536", "VectorGap.lean"],
+            directory,
+            self.search,
+        )
         data = self.out / "fp-words.tsv"
         self.run("fp-words", [PY, directory / "words.py", HERE / "fp/inputs", data])
         same(data, directory / "words.tsv")
@@ -694,7 +722,7 @@ class Replay:
     def execute(self):
         started = time.monotonic()
         self.prepare()
-        for name in ("fresh", "transfer", "fp", "hol", "broad", "census", "fp_compare"):
+        for name in ("fresh", "transfer", "fp", "fp_process", "hol", "broad", "census", "fp_compare"):
             if self.a.part in (name, "all"):
                 getattr(self, name)()
         result = dict(
@@ -734,6 +762,7 @@ if __name__ == "__main__":
             "baseline",
             "census",
             "fp_compare",
+            "fp_process",
         ],
         default="all",
     )
