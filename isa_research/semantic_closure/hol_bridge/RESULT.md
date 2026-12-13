@@ -67,6 +67,12 @@ For all 3,407,872 physical words in the original DM two-source data processing r
 
 The direct-branch `89f4a050` immutable revision passed both original kernels and leanchecker in 280.293 seconds. Its receipt is `replay-89f4a050.json`.
 
+## Complete dm.517/sb.294 variable shifts
+
+The remaining 262,144 data-processing words in this source row are the four variable shifts LSLV, LSRV, ASRV and RORV, at both widths, with three unrestricted register fields each. `VariableShift.raw_complete`, `raw_fields`, `raw_decode` and `word_numeric` characterize the full mask `0x7fe0f000 = 0x1ac02000`. The eight original native `CLOSURE_{W,X}{LSLV,LSRV,ASRV,RORV}_TOTAL` roots connect fetched instruction bytes to the full native step. The native digit laws and Lean `ShiftBits.bitGraph_iff` interpret the same source-checked frame term as equality of complete bit functions on all indices, including sign fill, rotation, shift-by-zero and counts at or exceeding the width. The original W32 instruction clears the upper half on write. Both kernels establish scalar register 31's discard/zero behavior.
+
+`HOLBridge.VariableShift.graph_iff` and `all_outcomes_iff` compare every related architectural record. At aligned inputs, bidirectional agreement holds exactly if DM is running and allows fetch. At misaligned inputs it holds exactly if DM is nonrunning and both relations are empty. `events` retains the entire unchanged native history, and DM's fetch-PC and two operand data observations when executable with DIT disabled. `fullTrace` enumerates all cases. `Division.representatives` supplies arbitrary real executable entries for every matched byte image for these words. Immutable revision `41811355` (division and history isomorphisms) passed both source kernels in 285.315 seconds, with receipt `replay-41811355.json`.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
