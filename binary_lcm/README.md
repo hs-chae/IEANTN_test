@@ -1,5 +1,7 @@
 # Running the binary PrimeCover proof
 
+The [Arm-source correspondence](asl/RESULT.md) connects this same routine and returned prime buffer to the official December 2019 A64 specification. Its [combined replay](asl/README.md) rebuilds the original verification and the reference-linked LCM theorem.
+
 From the `binary` worktree, run the following command with Python 3.10+,
 Elan and either AArch64 Linux or QEMU Linux user-mode emulation available.
 
