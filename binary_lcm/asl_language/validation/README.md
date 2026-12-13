@@ -40,6 +40,14 @@ The strict ASLRef path also runs all 20 carry vectors using the original, untouc
 
 Three source mutants alter executable inputs after loading and pass through the independent evaluator. The unsigned-sum subtraction differs on 12 of 35 predeclared signed/carry controls, replacing sign subtraction by addition differs on 14, and misbinding one signed read to the unsigned reader differs on 6. The canonical inputs are preserved, along with every matched and distinguished mutant output. [Mutation observations](evidence/mutants.csv) · [Summary, pins and source hashes](evidence/validation.json)
 
+## Static operands from the loaded words
+
+For all 41 instructions, historical ASLi executed the complete selected XML Decode and shared Postdecode bodies and independently reproduced **485 effective bindings**. There are 257 named diagram fields, 219 Decode locals and 9 additional STR Postdecode locals. They include unused fields as well as all operands available to Execute. Each integer, Boolean, enum tag and bitvector was compared by name and type, including the width of every bitvector. The Lean driver first evaluated `localsAt` and checked equality to `frozenEnv` at each site. Two separate builds of ASLi produced byte-identical query outputs and observation CSVs. These 485 comparisons are additional to the 603 Execute/helper observations. [All comparisons](evidence/decode.csv) · [Pins and passage hashes](evidence/decode.json)
+
+The historical harness takes a 32-bit ELF word and an observation index. It uses the existing 41-site page/encoding inventory, selects the release XML register diagram, binds its named fields by slicing the word in ASLi and runs each complete source block before reading a binding. The per-page dispatch remains a prerequisite. Three diagram labels containing bracket punctuation use valid observation names in the harness. This affects only unused raw input names. Source slice delimiters use the historical bracket convention. The release definitions supply the relevant enums, shift/extension decoders, integer readers and extensions. The platform query behind `HavePACExt` traps if called. All 41 valid instructions ran successfully with this trap. The Execute wrappers retain their separate frozen-local inputs. [Raw ASLi transcript](evidence/decode-asli.log.gz) · [Raw Lean transcript](evidence/decode-lean.log.gz) · [ASLi queries](evidence/decode-queries.txt.gz)
+
+Flipping bit zero of site 0 changed exactly raw `Rd` and derived `d` from 8 to 9. Clearing the middle option bit at STR site 34 produced an uncaught historical exception. A separate handler recognized it as `UNDEFINED` through ASLi’s native `IsUNDEFINED` predicate. These are executable checks on specific inputs.
+
 ## Replay
 
 The enclosing replay supplies the pinned Lean toolchain, rebuilt baseline modules and XML directory. The standalone validation accepts the same Lean search path.
@@ -48,6 +56,8 @@ The enclosing replay supplies the pinned Lean toolchain, rebuilt baseline module
 python3 binary_lcm/asl_language/validation/verify.py \
   --xml /path/to/previous-stage/source/xml --out /fresh/directory
 ```
+
+For a decode-only replay with the same Lean path and prebuilt historical interpreter, run `python3 binary_lcm/asl_language/validation/decode.py --xml /path/to/previous-stage/source/xml --out /new/directory`. The combined driver includes this check.
 
 Without prebuilt independent tools, the driver bootstraps both pinned sources in `~/.cache/ieantn-lcm-asl-tools`. Select another cache via `--tool-cache`. It uses an isolated opam root and switch. Building the original historical Z3 binding needs Python 2.7 and GMP development headers. On Ubuntu 22.04 x86-64, distribution packages may be extracted into the cache by the bootstrap without installing system packages. On another platform supply compatible prerequisites and opam 2.4.1. For already built checkouts set `LCM_ASLI_SOURCE`, `LCM_HERDTOOLS_SOURCE` and `LCM_ASLI_Z3LIB` (the latter points at the switch's `lib/z3`); alternatively use the corresponding command-line flags. The driver checks both Git revisions and tracked-source cleanliness. Binary hashes, version and elapsed time appear in the result. A second clean bootstrap regenerated the original OCaml toolchain, Z3, both external interpreters, and all 603 observations. Both CSV files were byte-identical across the two tool builds. [Clean tool rebuild](evidence/clean-tool-rebuild.json)
 

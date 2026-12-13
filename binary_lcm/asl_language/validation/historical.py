@@ -55,15 +55,8 @@ def body(s):
     return indent(s.strip(), "    ") + "\n"
 
 
-def prepare(source, upstream, dst, mutant=None):
+def prepare_prelude(source, upstream, dst, mutant=None):
     common = "shared/functions/common/"
-
-    def H(n):
-        return source.helper(common + n)
-
-    def xml(name):
-        return source.operation(name)
-
     pre = (upstream / "prelude.asl").read_text()
     # Preserve primitive names and operator bindings; replace complete executable
     # source definitions of the same names rather than allowing prelude shortcuts.
@@ -96,6 +89,18 @@ def prepare(source, upstream, dst, mutant=None):
                 + pre[b:]
             )
     (dst / "prelude.asl").write_text(pre)
+
+
+def prepare(source, upstream, dst, mutant=None):
+    common = "shared/functions/common/"
+
+    def H(n):
+        return source.helper(common + n)
+
+    def xml(name):
+        return source.operation(name)
+
+    prepare_prelude(source, upstream, dst, mutant)
     carry = source.helper("shared/functions/integer/AddWithCarry")
     if mutant == "carry":
         assert carry.count("UInt(x) + UInt(y)") == 1
