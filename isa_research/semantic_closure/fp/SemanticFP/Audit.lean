@@ -1,4 +1,5 @@
 import SemanticFP.Reals
+import SemanticFP.RangeBounds
 import SemanticFP.FFTError
 import SemanticFP.NuError
 import Lean.Util.FoldConsts
@@ -13,6 +14,7 @@ import Lean.Util.FoldConsts
 #check SemanticFP.Nu.actual_thresholds
 #check SemanticFP.FFTError.scalarPolynomial
 #check SemanticFP.FFTError.vectorPolynomial
+#print axioms SemanticFP.exact_range_of_admissible
 #print axioms SemanticFP.round_eq_real
 #print axioms SemanticFP.normalization_terminates
 #print axioms SemanticFP.normalization_unique
