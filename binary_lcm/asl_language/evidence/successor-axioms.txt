@@ -1,0 +1,127 @@
+BinaryLCM.LanguageReference.ACL.lookup_rules : ACL.loadedRules = some ACL.standard
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.ACL.legacy_compatibility : ∀ {σ ρ : Type} (svc : ASL.Offside.Service σ ρ)
+  (p : ASL.Offside.Code) (s : ACL.Framed σ),
+  ACL.project (ACL.eval ACL.standard (ACL.adapter svc) (ACL.lower p) s) =
+    ACL.liftExit (ASL.Offside.Code.run svc s.store p)
+AXIOMS [propext, Quot.sound]
+BinaryLCM.LanguageReference.Fields.typedEqual_eq : ∀ (a b : Bool), Fields.typedEqual a b = some (a == b)
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.Fields.writeNZCV_eq : ∀ (v : BitVec 64),
+  Fields.writeNZCV v = some { n := v.getLsbD 3, z := v.getLsbD 2, c := v.getLsbD 1, v := v.getLsbD 0 }
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.Orr.no_hoist : ∀ (d : ASL.Decoded),
+  d.file = "orr_log_shift.xml" →
+    ∀ (s : Reference.State), ∀ i ∈ [0, 2, 5, 38], Orr.execute false d (ASL.Local.frozenEnv i) s = none
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.Arithmetic.interpreter_refines_reference : ∀ {k : ℕ} (p : ASL.Carry.Code)
+  (x y : BitVec (k + 1)) (ci : Bool) (out : BitVec (k + 1) × BitVec 4),
+  ASL.Carry.Runs p x y ci out ↔ out = Arithmetic.run Arithmetic.actualRules p x y ci
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.Arithmetic.multiply_equal : ∀ (p : ASL.Multiply.Params),
+  Arithmetic.multiplyService p = ASL.Multiply.serviceWith ASL.Multiply.sourceLibrary p
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.decode_agrees : ∀ (i : Fin 41),
+  ∃ d st,
+    ASL.XML.decode ASL.Documents.tree0 ASL.Documents.document (loadedWord ↑i).toNat = some d ∧
+      ASL.toInstr d = some (instruction ↑i) ∧
+        ASL.DocumentInput.state d = some st ∧
+          Image.«BinaryLCM.ASL.SourceLocals.Terminates» st (ASL.Local.frozenEnv ↑i) ∧
+            ASL.DocumentInput.executeBytes d = ASL.OperationSource.raw d.file
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.step_agrees : Reference.LiveAgreement tick
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.initialEntry : Reference.ValidEntry (Reference.project initialCpu)
+AXIOMS [propext, Quot.sound]
+BinaryLCM.LanguageReference.producer_correct : ∀ (s : Reference.State),
+  Reference.ValidEntry s → ∃ t, Reference.Post tick s t ∧ Reference.readback t = reference
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.actual_termination : ∀ (s : Reference.State),
+  Reference.ValidEntry s →
+    ∃ t n, Reference.runCall tick n (some s) = some t ∧ Reference.Post tick s t ∧ Reference.readback t = reference
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.all_paths_return : ∀ (s : Reference.State),
+  Reference.ValidEntry s →
+    ∃ t bound,
+      Reference.Post tick s t ∧
+        Reference.readback t = reference ∧
+          ∀ (path : ℕ → Reference.State),
+            path 0 = s →
+              (∀ (k : ℕ), (path k).pc ≠ 4259872#64 → tick (path k) = some (path (k + 1))) →
+                ∃ k ≤ bound, path k = t ∧ t.pc = 4259872#64
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.fixed_output_eq : ∃ t,
+  Reference.Post tick (Reference.project initialCpu) t ∧ Reference.readback t = reference
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.realized_cover : ∃ t,
+  Reference.Post tick (Reference.project initialCpu) t ∧
+    Reference.readback t = LCMSourcePV.PrimeCover.Math.run 125 512 3273 89693 ∧
+      ∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.finite_from_binary : FiniteCover
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.execution_and_quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ t,
+        Reference.Post tick (Reference.project initialCpu) t ∧
+          (∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125) ∧
+            ∃ m,
+              0 < m ∧
+                m < n.lcmUpto ∧
+                  (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+AXIOMS [propext, Classical.choice, Quot.sound]
+BinaryLCM.LanguageReference.quantitative_positive : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m,
+        0 < m ∧
+          m < n.lcmUpto ∧
+            (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE BinaryLCM.LanguageReference.quantitative_positive covers 32769 constants across all namespaces
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.execution_and_quantitative
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.realized_cover
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.producer_correct
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.step_agrees
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.tick_eq
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.ACL.legacy_compatibility
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.Lisp.selected
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.Arithmetic.interpreter_refines_reference
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.Arithmetic.multiply_equal
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.Orr.scoped_0
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.Fields.writeNZCV_eq
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.Fields.typedEqual_eq
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.LanguageReference.staticUInt_equal
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.entry_trace
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.Reference.readback_project
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.covered_of_returned
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches BinaryLCM.gap_of_finite
+VALUE BinaryLCM.LanguageReference.quantitative_positive reaches E1Tertiary.LcmSurplus.quantitative_of_gap
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.Reference.producer_correct
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.Reference.fixed_output_eq
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.Reference.realized_cover
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.Reference.quantitative_positive
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.quantitative
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.finite_from_binary
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.realized_cover
+VALUE BinaryLCM.LanguageReference.quantitative_positive excludes BinaryLCM.quantitative_positive
+VALUE CLOSURE BinaryLCM.LanguageReference.tick covers 9579 constants across all namespaces
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.ACL.loadedRules
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.ACL.eval
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.Orr.execute
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.Fields.writeNZCV
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.Fields.typedEqual
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.Arithmetic.addWithCarry
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.Arithmetic.multiplyService
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.staticUInt
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.condition
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.ASL.XML.decode
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.Platform.fetch»
+VALUE BinaryLCM.LanguageReference.tick reaches BinaryLCM.ASL.SharedBindings.Resolves
+VALUE BinaryLCM.LanguageReference.tick excludes Arm64.execInstPure
+VALUE BinaryLCM.LanguageReference.tick excludes Arm64.ConditionHolds
+VALUE BinaryLCM.LanguageReference.tick excludes BinaryLCM.entry_trace
+VALUE BinaryLCM.LanguageReference.tick excludes BinaryLCM.reference
+VALUE BinaryLCM.LanguageReference.tick excludes BinaryLCM.ASL.CoreLanguage.condCall
+VALUE BinaryLCM.LanguageReference.tick excludes BinaryLCM.ASL.CoreLanguage.sumCall
