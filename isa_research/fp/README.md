@@ -9,3 +9,5 @@ lake build FreshFP
 lake env lean audit/FoldedFFTW.lean
 lake env leanchecker -v FreshFP.Flat
 ```
+
+For folded FKS2, run `python3 tools/images.py nu`, `lake build FreshFP.Nu`, and `lake env leanchecker -v FreshFP.Nu`. The source form for the scalar load is LDR_D_ldst_pos from ldr_imm_fpsimd.xml in the same pinned Arm archive; the other two encodings are shared with the FFTW theorem.
