@@ -81,6 +81,7 @@ out += section(
         "The fresh integer theorem’s proof-value audit covers 21,603 declarations and reaches the actual decoder, checked step, final memory words and mathematical consumer. Kernel audits found only standard Lean foundations."
     ),
 )
+union = c["both"] + c["dm_only"] + c["hol_only"]
 out += section(
     "Original decoder domains",
     para(
@@ -98,6 +99,7 @@ out += section(
             ]
         ],
     )
+    + para(f"At least one decoder accepts {union:,} words. Both accept {100 * c['both'] / union:.2f}% of that union.")
     + para(
         "<strong>19,218,432 legal logical-immediate encodings are missing from DeepMind’s decoder.</strong> The 2019 Arm rule ignores unused high rotation bits. Original HOL accepts both <code>1200f000</code> and <code>1202f000</code> as the same AND, while DeepMind rejects the latter. QEMU independently returns <code>55555555</code> for both. This difference is outside PrimeCover."
     ),
