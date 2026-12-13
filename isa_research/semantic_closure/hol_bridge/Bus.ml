@@ -44,3 +44,14 @@ let CLOSURE_STORE64_BUS = prove
     [REWRITE_TAC[closure_bus;CLOSURE_STORE_BYTE;CLOSURE_LANE_INDEX] THEN
      REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_MESON_TAC[CLOSURE_LANE_COVERS];
      ASM_MESON_TAC[CLOSURE_BUS_UNIQUE]]);;
+
+let CLOSURE_LOAD64_BUS = prove
+ (`!s a (v:int64).
+   closure_bus (\i:3 word. word_add a (word_zx i))
+               (\i:3 word. word(limb 8 (val v) (val i)):byte)
+               (read memory s) (read memory s) <=>
+   read (memory :> bytes64 a) s = v`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[CLOSURE_STORE64_BUS;READ_COMPONENT_COMPOSE;WRITE_COMPONENT_COMPOSE]
+  THEN CONV_TAC(TOP_DEPTH_CONV COMPONENT_READ_OVER_WRITE_CONV)
+  THEN MP_TAC(ISPEC `a:int64` STRONGLY_VALID_COMPONENT_BYTES64)
+  THEN REWRITE_TAC[strongly_valid_component] THEN MESON_TAC[]);;
