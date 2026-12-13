@@ -69,6 +69,15 @@ theorem cell_iff (φ : String → Type) (a : φ "A") (v : φ "B") (m n : φ "A" 
   change conj (n a = v) (allP (fun q => impl (impl (q = a) falseP) (n q = m q))) ↔ _
   simp only [conj_spec, all_spec, impl_spec, false_spec, imp_false]
 
+theorem bus_iff (φ : String → Type) (a : φ "I" → φ "A") (v : φ "I" → φ "B")
+    (m n : φ "A" → φ "B") :
+    bus.eval (Env.nil (φ := φ)) a v m n ↔
+      (∀ i, n (a i) = v i) ∧ ∀ q, (∀ i, q ≠ a i) → n q = m q := by
+  change conj (allP (fun i => n (a i) = v i))
+    (allP (fun q => impl (allP (fun i => impl (q = a i) falseP)) (n q = m q))) ↔ _
+  simp only [conj_spec, all_spec, impl_spec, false_spec, imp_false]
+
+#print axioms bus_iff
 #print axioms cell_iff
 #print axioms seq_iff
 #print axioms subsumed_iff

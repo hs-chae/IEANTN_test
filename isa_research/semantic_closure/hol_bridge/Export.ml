@@ -26,7 +26,7 @@ let rec closure_encode vs = function
   | Abs(v,b) -> "L"::(closure_ty (type_of v) @ closure_encode (v::vs) b)
   | _ -> failwith "non-primitive residual constant";;
 
-let closure_roots = ["seq",",,";"subsumed","subsumed";"cell","closure_cell"];;
+let closure_roots = ["seq",",,";"subsumed","subsumed";"cell","closure_cell";"bus","closure_bus"];;
 let closure_term name = lhs(concl(assoc name closure_definitions));;
 let closure_write path =
   let oc = open_out path in
