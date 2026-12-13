@@ -1,0 +1,22 @@
+{
+  "model": "awslabs/s2n-bignum arm/proofs",
+  "architecture": "Simplified relational AArch64 model at the pinned commit",
+  "fetch": {
+    "source": ["arm.ml:17", "arm.ml:137", "common/decode32.ml:15"],
+    "address_width": 64, "instruction_width": 32, "instruction_endian": "little",
+    "code_memory": "Shares byte memory with data. aligned_bytes_loaded requires four-byte PC alignment. Decode NONE yields no arm successor."
+  },
+  "state": {
+    "source": "instruction.ml:22",
+    "pc": "64-bit word. arm increments it by four before applying the selected instruction action. Branch events expose the instruction PC, destination and direction.",
+    "gpr": "31 x 64-bit X registers and SP. X31 as data names XZR; register-31-as-SP is selected by decoder arm and operand position.",
+    "w_write": "Write through zerotop_32 into full GPR; WZR discards the write.",
+    "flags": {"N":3,"Z":2,"C":1,"V":0},
+    "simd": "32 x 128-bit Q registers with D/S/H/B accessors. Some unary and binary integer/vector operations expand into lanes.",
+    "floating_point": "FCSEL supports 32/64-bit bit selection; FMOV transfers raw integer/SIMD lane bits. No FPCR, FPSR including QC, or IEEE arithmetic state component. See exact decode arms.",
+    "memory": "Total map from 64-bit addresses to bytes. Consecutive bytes are little endian; address arithmetic wraps. No permission map, page tables, alignment-fault tags, exception levels or MMU state.",
+    "memory_guards": "Scalar LDR/STR guard SP alignment when used as base and writeback overlap. LDP additionally guards equal destinations including XZR/XZR. Failed guards in these rules admit arbitrary complete successor states via ASSIGNS entirety.",
+    "events": "uarch_event list. Relevant rules prepend EventLoad, EventStore or EventJump to the prior list. A state relation projecting this list away omits an observable."
+  },
+  "cross_system_scope": "Source inventory and original HOL computations. The global probe denominator and original DeepMind observations are supplied by the comparison lane."
+}
