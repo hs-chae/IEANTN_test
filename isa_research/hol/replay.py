@@ -19,6 +19,7 @@ parser.add_argument("hol", type=Path, help="The pinned, built HOL Light checkout
 parser.add_argument("probes", type=Path, help="TSV with eight-digit raw word in its first column")
 parser.add_argument("output", type=Path, help="Directory for the replay and its HOL log")
 parser.add_argument("--logical", type=Path, help="Supplementary 16,384-row logical-immediate matrix")
+parser.add_argument("--fp-words", type=Path, help="TSV of actual FP-image raw words")
 args = parser.parse_args()
 s2n, hol, probes, out = (v.resolve() for v in (args.s2n,args.hol,args.probes,args.output))
 if not probes.is_file():
@@ -35,6 +36,8 @@ with tempfile.TemporaryDirectory() as tmp:
     logical_load = f"loadt {mlpath(HERE/'logical.ml')};" if args.logical else ""
     logical_run = (f"isa_logical {mlpath(args.logical.resolve())} {mlpath(out/'logical.tsv')} {mlpath(out/'logical_facts.tsv')};"
                    if args.logical else "")
+    fp_run = (f"isa_probe {mlpath(args.fp_words.resolve())} {mlpath(out/'fp_probes.tsv')};"
+              if args.fp_words else "")
     driver = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -55,6 +58,7 @@ with exn -> prerr_endline (Printexc.to_string exn); exit 1;;
 let () = try
   isa_probe {mlpath(probes)} {mlpath(out/"probes.tsv")};
   isa_probe {mlpath(HERE/"supplement.tsv")} {mlpath(out/"supplement_results.tsv")};
+  {fp_run}
   isa_families {mlpath(out/"families.tsv")};
   isa_workload {mlpath(HERE/"sites.tsv")} {mlpath(out/"observations.tsv")} {mlpath(out/"symbolic.tsv")};
   isa_all_add_imm {mlpath(out/"add_immediate.tsv")};
@@ -98,6 +102,13 @@ if args.logical:
     if [r["word"] for r in logical] != [r["word"] for r in matrix]:
         raise SystemExit("Incomplete logical-immediate matrix")
     result_names.extend(["logical.tsv","logical_facts.tsv","rotated_fields.tsv"])
-print(json.dumps({"s2n":S2N,"hol":HOLLIGHT,"inputs":len(inputs),"input_sha256":digest(probes),
+fp_inputs = {}
+if args.fp_words:
+    fp, matrix = rows(out/"fp_probes.tsv"), rows(args.fp_words)
+    if [r["word"] for r in fp] != [r["word"] for r in matrix]:
+        raise SystemExit("Incomplete FP-image word matrix")
+    fp_inputs = {"fp_words": len(matrix), "fp_input_sha256": digest(args.fp_words)}
+    result_names.append("fp_probes.tsv")
+print(json.dumps({**fp_inputs,"s2n":S2N,"hol":HOLLIGHT,"inputs":len(inputs),"input_sha256":digest(probes),
     "results":{p.name:digest(p) for p in [out/n for n in
         result_names]}},indent=2))

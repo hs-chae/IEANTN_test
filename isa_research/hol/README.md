@@ -20,6 +20,14 @@ The HOL Light kernel checks `decode (word n) = SOME i` or `decode (word n) = NON
 | `prefix.tsv` | `ISA_PREFIX_STUCK` proves total correctness to the first dead end, for arbitrary aligned address, arbitrary loaded suffix and all other caller fields. The precondition fixes only X0=3273, X1=89693, X2=125, X3=512. The frame includes PC, five GPRs, NZCV and events. The proof invokes 15 original `arm` steps, plus `ISA_FETCH_NONE` at raw word 0x9ac2096b. |
 | `families.tsv` | Nineteen closed original-model theorems, including no decode for either complete integer divide cube (65,536 encodings per opcode), no fetched UDIV successor, no step with misaligned PC, arbitrary successors for equal-destination LDP and for a store through misaligned SP, and normal relational forms of B/BL/RET, ADD/ADDS and FCSEL. Branch actions consume an already incremented PC. |
 | `add_immediate.tsv` | All 16 variants of ADD/ADDS/SUB/SUBS immediate, in W/X width and with shift 0/12. For all operand-field values the raw encoding decodes to the specified native action and roles. Together they cover 67,108,864 words. Flag-setting and non-flag-setting forms use distinct register-31 destination semantics. |
+| `domain_facts.tsv`, `domain.tsv`, `control_table.tsv` | For each of the 207 disjoint outer patterns, the kernel derives the exact support predicate, eliminating irrelevant fields, and evaluates all 52,038 remaining control settings. Raw-field weights give 987,435,042 accepted and 3,307,532,254 rejected 32-bit encodings. Of the rejected words, 3,137,043,422 fall outside every outer pattern. |
+| `supplement_results.tsv`, `action_witnesses.json` | The 1,136 additional concrete kernel decodes give witnesses for all 207 patterns and all 341 feasible pattern/action pairs across 187 direct actions. |
+| `raw_branches.tsv` | Six closed kernel facts connect all raw B and BL 26-bit fields and all 32 RET register fields to their original decoded actions and complete fetched-step relations. The B/BL target sign-extends the 28-bit scaled offset. BL also saves the incremented PC in X30. |
+| `logical.tsv.gz`, `logical_facts.tsv`, `rotated_fields.tsv` | Across 16,384 raw logical-immediate field combinations, native decoding accepts all 6,636 canonical and 4,692 rotation aliases and rejects all 5,056 reserved combinations. Every accepted mask agrees with the pinned-input expected value. The kernel proves native rotation congruence and the canonical/alias action equivalence for all four W-form logical opcodes and every pair of register fields. |
+| `broad_steps.tsv.gz`, `memory_windows.tsv.gz` | All 1,368 accepted broad words on two seeds: 2,620 singleton post-states and 116 unrestricted post-state sets. Every singleton has numerical X, Q, PC, SP and NZCV projections, and the complete native update including memory and event writes. The native evaluator directly solves 2,208 memory windows. A parser evaluates the remaining 412 eight-byte windows from the explicit kernel-derived memory writes. |
+| `fp_probes.tsv` | Native decoder verdicts at all 807 distinct raw words in the five supplementary IEANTN ELF images: 454 accepted and 353 rejected, zero unresolved. This table concerns static instruction coverage. |
+
+The domain count uses the original decoder's final `NONE` arm, kernel-proved field erasure, and kernel reductions for each remaining Boolean guard. The disjoint mask count, free-field weights, table serialization and summation are audited in `domain_check.py`. A single internal HOL cardinality theorem is outside the evidence supplied here. On the build host, a timed warm single-kernel stride-16 sample of the common probes used 3.469 CPU seconds for 89 accepted words and 5.728 CPU seconds for 392 rejected words. The full-domain result uses field partitioning.
 
 The `ensures` certificate for the dead end quantifies over every state satisfying its byte-loading and register preconditions. Its ELF-to-HOL connection uses the byte extractor and hash check. It establishes an obstruction to executing this routine all the way through the pinned original s2n model. It neither exports a foreign proof to Lean nor certifies DeepMind equivalence.
 
@@ -39,7 +47,10 @@ git -C "$HOL" checkout --detach a4e3638841f84c246c7fd58f092f1f2734a0514d
 (cd "$HOL" && make switch-5)
 eval "$(opam env --switch="$HOL" --set-switch)"
 (cd "$HOL" && make HOLLIGHT_USE_MODULE=0)
-python3 isa_research/hol/replay.py "$S2N" "$HOL" isa_research/broad/data/probes.tsv /tmp/hol-replay
+python3 isa_research/broad/bitmask.py /tmp/hol-logical.tsv
+python3 isa_research/hol/replay.py "$S2N" "$HOL" \
+  isa_research/broad/data/probes.tsv /tmp/hol-replay \
+  --logical /tmp/hol-logical.tsv --fp-words isa_research/fp_comparison/words.tsv
 ```
 
 The runner reports output hashes, keeps the HOL transcript under the requested output directory, checks the input/output word order, and requires an explicit completion marker. The broad pass defaults to eight forked kernel processes and synchronously waits for all of them; `ISA_HOL_WORKERS=1` selects a serial run. The theorem-producing rules run in every worker. The CSV/TSV exporters, native executable, XML selection, state normalization, byte extractor and inter-prover comparison belong to the surrounding measurement code.
