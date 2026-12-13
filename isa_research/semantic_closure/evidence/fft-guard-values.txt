@@ -114,3 +114,40 @@ VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to Semanti
 VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.FFTError.polynomial
 VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.RoundSource.round_agrees
 VALUE PATH OriginalClosure.FFTApplication.executable_guard_and_result to SemanticFP.RegisterSource.a64_eq
+CHECKED OriginalClosure.FFTNativeSuffix.result: ∀ (p : Arm64.CpuProgram),
+  SemanticFP.Path (OriginalClosure.FFTApplication.fetchedStep p OriginalClosure.FFTNativeSuffix.start)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4955 FreshFP.FFTCore.concreteEntry
+      OriginalClosure.FFTApplication.guardEntry ∧
+    OriginalClosure.FFTNativeSuffix.Chain p 5
+        (OriginalClosure.FFTNativeSuffix.embed OriginalClosure.FFTApplication.guardEntry)
+        OriginalClosure.FFTNativeSuffix.finish ∧
+      OriginalClosure.FFTNativeSuffix.finish.pc Unit Unit = 2165800#64 ∧
+        OriginalClosure.FFTNativeSuffix.finish.fpsr Unit Unit = 16#32 ∧
+          SemanticFP.FFTError.Enclosed (OriginalClosure.FFTNativeSuffix.coeff OriginalClosure.FFTNativeSuffix.finish) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FFTNativeSuffix.original: ∀ (p : Arm64.CpuProgram) (s u : OriginalClosure.FFTNativeSuffix.CPU),
+  OriginalClosure.FFTNativeSuffix.step s = some u → ∀ (t : Arm64.CpuState), Arm64.Step p s t ↔ t = u
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FFTNativeSuffix.lift: ∀ (p : Arm64.CpuProgram) {n : ℕ}
+  {s t : OriginalClosure.FFTNativeSuffix.CPU},
+  OriginalClosure.FFTNativeSuffix.run n s = some t → OriginalClosure.FFTNativeSuffix.Chain p n s t
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FFTNativeSuffix.returned: List.mapM
+    (OriginalClosure.FFTNativeSuffix.coeff OriginalClosure.FFTNativeSuffix.finish) (List.range 17) =
+  some FreshFP.fftwExpected.toList
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FFTNativeSuffix.final_pc: OriginalClosure.FFTNativeSuffix.finish.pc Unit Unit = 2165800#64 ∧
+  OriginalClosure.FFTNativeSuffix.finish.status Unit Unit = Arm64.ExecStatus.Running ∧
+    OriginalClosure.FFTNativeSuffix.finish.fpsr Unit Unit = 16#32
+AXIOMS [propext, Quot.sound]
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to OriginalClosure.FFTNativeSuffix.lift
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to OriginalClosure.FFTNativeSuffix.original
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to OriginalClosure.FFTNativeSuffix.returned
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to OriginalClosure.FFTNativeSuffix.coeff
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to OriginalClosure.FFTApplication.reaches_guard
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to Arm64.CpuProgram.fetchMem
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to Arm64.execInstPure
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.FFTNativeSuffix.result to SemanticFP.produced_word

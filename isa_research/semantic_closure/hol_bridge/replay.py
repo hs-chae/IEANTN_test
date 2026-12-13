@@ -95,6 +95,10 @@ let () =
     [CLOSURE_FAMILY_STR0_TOTAL; CLOSURE_FAMILY_STR3_TOTAL; CLOSURE_FAMILY_LDR0_TOTAL; CLOSURE_FAMILY_LDR3_TOTAL;
      CLOSURE_FAMILY_WSTR0_TOTAL; CLOSURE_FAMILY_WSTR2_TOTAL; CLOSURE_FAMILY_WLDR0_TOTAL; CLOSURE_FAMILY_WLDR2_TOTAL];
   write_results {json.dumps(str(out / "native-branch-row.txt"))} [CLOSURE_B_TOTAL; CLOSURE_BL_TOTAL];
+  write_results {json.dumps(str(out / "native-division-row.txt"))} [CLOSURE_DP_OUTSIDE_NONE; CLOSURE_DIV_PHYSICAL_STUCK; CLOSURE_DP_OUTSIDE_TOTAL];
+  write_results {json.dumps(str(out / "native-shift-row.txt"))}
+    [CLOSURE_WLSLV_TOTAL; CLOSURE_WLSRV_TOTAL; CLOSURE_WASRV_TOTAL; CLOSURE_WRORV_TOTAL;
+     CLOSURE_XLSLV_TOTAL; CLOSURE_XLSRV_TOTAL; CLOSURE_XASRV_TOTAL; CLOSURE_XRORV_TOTAL];
   write_results {json.dumps(str(out / "native-return.txt"))} [ISA_RET_FRAME];
   write_results {json.dumps(str(out / "native-dispatch.txt"))} [CLOSURE_HINT_CERTIFICATE; CLOSURE_NOP_TOTAL; CLOSURE_BTI_TOTAL; CLOSURE_REG_UNSUPPORTED; CLOSURE_REG_ABSENT];
   write_results {json.dumps(str(out / "native-fftbranch.txt"))} [FFT_CMP_FULL; FFT_CMP_SIGNED; FFT_TWO_FINITE; FFT_BLE_OUTCOME];

@@ -1,4 +1,4 @@
-import OriginalClosure.FFTFetched
+import OriginalClosure.FFTNativeSuffix
 import Lean.Util.FoldConsts
 import Lean.Util.CollectAxioms
 
@@ -44,3 +44,15 @@ run_cmd liftTermElabM do
      `HOLBridge.DeepMind.step_of_fetch,group ++ `taken,`SemanticFP.FFTError.enclosures,
      `SemanticFP.FFTError.polynomial,`SemanticFP.RoundSource.round_agrees,`SemanticFP.RegisterSource.a64_eq]
     [`FFTWPoly.ExactEndpoint.mathematical_endpoint,`SemanticFP.FFTError.vectorPolynomial]
+
+  let suffix := `OriginalClosure.FFTNativeSuffix
+  for root in [suffix ++ `result,suffix ++ `original,suffix ++ `lift,suffix ++ `returned,suffix ++ `final_pc] do
+    let axs ← collectAxioms root
+    unless axs.all (#[`propext,`Classical.choice,`Quot.sound].contains ·) do throwError "unexpected axioms {root}: {axs}"
+    logInfo m!"CHECKED {root}: {(← getConstInfo root).type}\nAXIOMS {axs}"
+  requirePaths (suffix ++ `result)
+    [suffix ++ `lift,suffix ++ `original,suffix ++ `returned,suffix ++ `coeff,
+     group ++ `reaches_guard,`Arm64.CpuProgram.fetchMem,`Arm64.execInstPure,
+     `SemanticFP.FFTError.enclosures,`SemanticFP.FFTError.polynomial,`SemanticFP.produced_word]
+    [group ++ `checked_guard_and_result,group ++ `fetched_readback,
+     `SemanticFP.FFTError.vectorPolynomial,`FFTWPoly.ExactEndpoint.mathematical_endpoint]

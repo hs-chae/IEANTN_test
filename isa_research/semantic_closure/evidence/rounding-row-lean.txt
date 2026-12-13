@@ -1,0 +1,69 @@
+CHECKED SemanticFP.admissible: SemanticFP.Arm.Operator → UInt64 → UInt64 → Prop
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.admitted_iff_return: ∀ (op : SemanticFP.Arm.Operator) (x y : UInt64),
+  SemanticFP.admissible op x y ↔ ∃ r, SemanticFP.Arm.binary64 op x y = some r
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.ProducedWord: SemanticFP.Arm.Operator → UInt64 → UInt64 → Prop
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.produced_word: ∀ (op : SemanticFP.Arm.Operator) (x y : UInt64),
+  SemanticFP.admissible op x y → SemanticFP.ProducedWord op x y
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.returned_word_is_nearest: ∀ (s : Bool) (m : ℚ),
+  0 < m →
+    ∀ (w : UInt64) (ix : Bool),
+      SemanticFP.RoundSource.fromDefault s m = some (w, ix) →
+        ∀ (other : UInt64),
+          (SemanticFP.UnpackSource.unpack other false).cls = SemanticFP.UnpackSource.Kind.zero ∨
+              (SemanticFP.UnpackSource.unpack other false).cls = SemanticFP.UnpackSource.Kind.nonzero →
+            |SemanticFP.Arm.signed s m - (SemanticFP.UnpackSource.unpack w false).value| ≤
+              |SemanticFP.Arm.signed s m - (SemanticFP.UnpackSource.unpack other false).value|
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.returned_word_tie_even: ∀ (s : Bool) (m : ℚ),
+  0 < m →
+    ∀ (w : UInt64) (ix : Bool),
+      SemanticFP.RoundSource.fromDefault s m = some (w, ix) →
+        (have u := m / SemanticFP.Arm.pow2 (SemanticFP.Arm.exponent m) * 2 ^ 52;
+          u - ↑⌊u⌋₊ = 1 / 2) →
+          w.toNat % 2 = 0
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.NormalizeSource.normalization_total: ∀ (m : ℚ),
+  0 < m →
+    SemanticFP.NormalizeSource.Runs m (m / SemanticFP.Arm.pow2 (SemanticFP.Arm.exponent m)) (SemanticFP.Arm.exponent m)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.RoundSource.round_agrees: ∀ (neg : Bool) (m : ℚ),
+  0 ≤ m → SemanticFP.RoundSource.fromDefault neg m = SemanticFP.Arm.round64 neg m
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.Nu.step_correct: ∀ (im : FreshFP.Image) (code : Array (Option FreshFP.Strict.Op))
+  (s t : FreshFP.Strict.State),
+  FreshFP.Strict.tick im code s = some t → SemanticFP.Nu.valid im code s ∧ SemanticFP.Nu.step im code s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.FFT.step_correct: ∀ (l : FreshFP.FFTCore.Layout) (code : Array (Option FreshFP.FFTCore.Instr))
+  (s t : FreshFP.FFTCore.S),
+  FreshFP.FFTCore.tickIn l code s = some t → SemanticFP.FFT.valid l code s ∧ SemanticFP.FFT.step l code s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.Process.step_correct: ∀ (body : Array (Option FreshFP.FFTCore.Instr)) (s t : FreshFP.FFTCore.S),
+  ScalarProcess.step body s = some t → SemanticFP.Process.valid body s ∧ SemanticFP.Process.step body s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.Nu.strictNu: ∃ t,
+  SemanticFP.Path (SemanticFP.Nu.step FreshFP.strictNu (FreshFP.Strict.table FreshFP.strictNu))
+      (SemanticFP.Nu.valid FreshFP.strictNu (FreshFP.Strict.table FreshFP.strictNu)) 12245 FreshFP.Strict.nuStart t ∧
+    t.pc = 4390928 ∧ t.v[0]! = 4514089386797470603 ∧ t.fpsr = 16
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.Process.firstWrite: ∃ t,
+  SemanticFP.First (SemanticFP.Process.step FreshFP.Scalar.ops) (SemanticFP.Process.valid FreshFP.Scalar.ops)
+    SemanticFP.Process.atWrite 10814 ScalarProcess.initial t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.FFT.vectorBody: ∃ t,
+  SemanticFP.Path (SemanticFP.FFT.step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4959 FreshFP.FFTCore.concreteEntry
+      t ∧
+    t.pc = 2165788 ∧
+      t.fpsr = 16 ∧ List.mapM (FreshFP.FFTCore.coeff t) (List.range 17) = some FreshFP.fftwExpected.toList
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.Nu.actual_thresholds: 63376 / 10 ^ 11 < FKS2Numerics.v1.nuAsympE30 ∧
+  FKS2Numerics.v1.nuAsympE30 ≤ 6339 / 10 ^ 10
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.FFTError.scalarPolynomial: ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED SemanticFP.FFTError.vectorPolynomial: ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]

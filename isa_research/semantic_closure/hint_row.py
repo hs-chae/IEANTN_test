@@ -70,7 +70,13 @@ def validate(spec, row):
 
 
 def replayed(out):
-    expected = {'primecover-history-values.txt': out/'LCMClosure.LogAudit.log',
+    expected = {'branch-lookahead-lean.txt': out/'OriginalClosure.BranchLookahead.log',
+                'division-row-lean.txt': out/'OriginalClosure.DivisionAudit.log',
+                'shift-row-lean.txt': out/'OriginalClosure.ShiftAudit.log',
+                'rounding-row-lean.txt': out/'OriginalClosure.RoundingAudit.log',
+                'native-shift-row.txt': out/'original-kernels/native-shift-row.txt',
+                'native-division-row.txt': out/'original-kernels/native-division-row.txt',
+                'primecover-history-values.txt': out/'LCMClosure.LogAudit.log',
                 'memory-row-lean.txt': out/'OriginalClosure.MemoryRow.log',
                 'branch-row-lean.txt': out/'OriginalClosure.BranchAudit.log',
                 'native-memory-row.txt': out/'original-kernels/native-memory-row.txt',

@@ -1,0 +1,22 @@
+forall w. closure_dp_outside w ==> decode w = NONE
+forall w s t.
+    (word_and w (word 2145451008) = word 448792576 \/
+     word_and w (word 2145451008) = word 448793600) /\
+    read memory s (read PC s) = word (val w MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val w DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val w DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word ((val w DIV 16777216) MOD 256)
+    ==> ~arm s t
+forall w s t.
+    closure_dp_outside w /\
+    read memory s (read PC s) = word (val w MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val w DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val w DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word ((val w DIV 16777216) MOD 256)
+    ==> ~arm s t

@@ -8,6 +8,11 @@ HERE = Path(__file__).resolve().parent
 MEM = 'G6.pair.dm.679.sb.339'
 BRANCH = 'G6.pair.dm.363.sb.254'
 CLAIMS = {
+    'G6.pair.dm.517.sb.294': ('shift-row', 0x7fe0f000, 0x1ac02000, 262144, [
+        'Division.lean','VariableShift.ml','ShiftBits.lean','ShiftAction.lean','ShiftSimulation.lean',
+        'BranchSimulation.lean','FamilyDecode.lean','FamilyAction.lean'],
+        ['CLOSURE_'+w+op+'_TOTAL' for w in ('W','X') for op in ('LSLV','LSRV','ASRV','RORV')],
+        'ShiftAudit', 'All W and X LSLV/LSRV/ASRV/RORV words, all shift amounts, destination and source registers. Full bit graph, fetch permission, status and alignment complements. Both successor directions and DIT-dependent source events.'),
     MEM: ('memory-row', 0xbfa0ec00, 0xb8206800, 262144, [
         'FamilyDecode.lean','FamilyMemory.ml','Word32Memory.ml','Word32Bus.lean',
         'MemoryPermissions.lean','MemorySimulation.lean','FamilyAction.lean',

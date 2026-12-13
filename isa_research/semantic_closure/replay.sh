@@ -49,6 +49,8 @@ leanchecker -v LCMClosure.NativeStore LCMClosure.NativeEndpoint LCMClosure.Issue
 compile . OriginalClosure.OriginalRows
 compile . OriginalClosure.Return
 compile . OriginalClosure.MemoryRow
+for m in DivisionAudit ShiftAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.BranchLookahead
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . LCMClosure.StoreLog
@@ -57,8 +59,8 @@ leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosu
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
-for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTAudit; do compile . "OriginalClosure.$m"; done
-leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTFetched OriginalClosure.FFTAudit
+for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTNativeSuffix FFTAudit RoundingAudit; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTFetched OriginalClosure.FFTNativeSuffix OriginalClosure.FFTAudit OriginalClosure.RoundingAudit
 python3 fft_guard_controls.py "$out/fft-guard-controls"
 compile . OriginalClosure.HintCoverage
 compile . OriginalClosure.CoverageAudit

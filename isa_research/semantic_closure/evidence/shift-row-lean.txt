@@ -1,0 +1,77 @@
+CHECKED HOLBridge.VariableShift.raw_complete: ∀ (w : BitVec 32),
+  w &&& 2145447936#32 = 448798720#32 ↔
+    w =
+      HOLBridge.VariableShift.word (w.getLsbD 31) (BitVec.extractLsb' 0 2 (HOLBridge.Division.code w))
+        (BitVec.extractLsb' 5 5 w) (BitVec.extractLsb' 16 5 w) (BitVec.extractLsb' 0 5 w)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.VariableShift.raw_fields: ∀ (wide : Bool) (k : BitVec 2) (n m d : BitVec 5),
+  (HOLBridge.VariableShift.word wide k n m d).getLsbD 31 = wide ∧
+    BitVec.extractLsb' 0 2 (HOLBridge.Division.code (HOLBridge.VariableShift.word wide k n m d)) = k ∧
+      BitVec.extractLsb' 5 5 (HOLBridge.VariableShift.word wide k n m d) = n ∧
+        BitVec.extractLsb' 16 5 (HOLBridge.VariableShift.word wide k n m d) = m ∧
+          BitVec.extractLsb' 0 5 (HOLBridge.VariableShift.word wide k n m d) = d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.raw_decode: ∀ (wide : Bool) (k : BitVec 2) (n m d : BitVec 5),
+  Arm64.decode (HOLBridge.VariableShift.word wide k n m d) = some (HOLBridge.VariableShift.action wide k n m d)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.word_numeric: ∀ (wide : Bool) (k : BitVec 2) (n m d : BitVec 5),
+  (HOLBridge.VariableShift.word wide k n m d).toNat =
+    (if wide = true then 2596282368 else 448798720) + 65536 * m.toNat + 1024 * k.toNat + 32 * n.toNat + d.toNat
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.VariableShift.raw_count: 2 * 4 * (2 ^ 5) ^ 3 = 262144
+AXIOMS []
+CHECKED HOLBridge.VariableShift.shift_digits: ∀ {n : Nat} (op : Arm64.ShiftType) (x y : BitVec n),
+  0 < n → ∀ (i : Nat), (HOLBridge.VariableShift.shifted op x y).getLsbD i = HOLBridge.VariableShift.digit op x y i
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.bitGraph_iff: ∀ {n : Nat} (op : Arm64.ShiftType) (x y z : BitVec n),
+  0 < n → (HOLBridge.VariableShift.bitGraph op x y z ↔ z = HOLBridge.VariableShift.shifted op x y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.graph_iff: ∀ {O V H : Type} (s : Arm64.CpuState O V) (h : H) (wide : Bool)
+  (k : BitVec 2) (n m d : BitVec 5) (t : HOLBridge.StatePorts.NativeFields H),
+  HOLBridge.VariableShift.graph wide k n m d { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t = { arch := HOLBridge.StatePorts.dm (HOLBridge.VariableShift.doneState s wide k n m d), history := h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.all_outcomes_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields H) (y : Arm64.CpuState O V) (wide : Bool) (k : BitVec 2) (n m d : BitVec 5),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.VariableShift.word wide k n m d) →
+      (HOLBridge.VariableShift.Bidirectional p s y wide k n m d ↔
+        if y.pc.toNat % 4 = 0 then y.status = Arm64.ExecStatus.Running ∧ y.mem.canExec y.pc 4 = true
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (wide : Bool) (k : BitVec 2) (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.VariableShift.word wide k n m d) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then HOLBridge.VariableShift.doneState s wide k n m d
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (wide : Bool) (k : BitVec 2)
+  (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.VariableShift.word wide k n m d) →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+          [Arm64.Effect.nonDit
+              [Arm64.CpuState.readReg s (Arm64.RegWidth.ofBool wide) (Arm64.Reg.fromZRBits n),
+                Arm64.CpuState.readReg s (Arm64.RegWidth.ofBool wide) (Arm64.Reg.fromZRBits m)]]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.VariableShift.events: ∀ {H : Type} (p : Arm64.Program) (s u : Arm64.State) (h : H)
+  (t : HOLBridge.StatePorts.NativeFields H) (wide : Bool) (k : BitVec 2) (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.VariableShift.word wide k n m d) →
+    HOLBridge.VariableShift.nativeStep wide k n m d { arch := HOLBridge.StatePorts.dm s, history := h } t →
+      t.history = h ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+              [Arm64.Effect.nonDit
+                  [Arm64.CpuState.readReg s (Arm64.RegWidth.ofBool wide) (Arm64.Reg.fromZRBits n),
+                    Arm64.CpuState.readReg s (Arm64.RegWidth.ofBool wide) (Arm64.Reg.fromZRBits m)]]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]

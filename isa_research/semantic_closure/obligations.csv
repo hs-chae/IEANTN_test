@@ -117,7 +117,7 @@ G3.form.subs_addsub_shift,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, 
 G3.form.ubfm,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.multiply,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.reference-invariant,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/NuSteps.lean,Strict nu reaches the FP preconditions along the fixed execution; remaining applications and normative exceptional-state semantics open.
-G3.rounding,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/RoundCorrespondence.lean#round_agrees|fp/SemanticFP/NormalizeSource.lean,"The two parsed loops normalize every positive rational; default packing, tie and carry proved. Other modes and exceptional completion still open."
+G3.rounding,closure_fp,PROVED_EQUIVALENCE,"G0,G1",evidence/rounding-row.json,
 G3.sticky-flags,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.subtract,closure_fp,OPEN,"G0,G1",,"All admitted FP operations, flags and traps implement independently specified Arm FP. Every actual reference execution stays in the admitted fragment."
 G3.unpack,closure_fp,IN_PROGRESS,"G0,G1",fp/SemanticFP/UnpackCorrespondence.lean#cases64,All binary64 encodings under both FZ choices in the selected FPUnpackBase. Whole language evaluation and named platform controls remain.
@@ -818,8 +818,8 @@ G6.pair.dm.488.outside,integration,OPEN,G4,,"Complete classification of decoded/
 G6.pair.dm.488.sb.307,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.488.sb.317,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.507.outside,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
-G6.pair.dm.517.outside,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
-G6.pair.dm.517.sb.294,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
+G6.pair.dm.517.outside,integration,PROVED_UNSUPPORTED,G4,evidence/division-row.json,
+G6.pair.dm.517.sb.294,integration,PROVED_DISCREPANCY,G4,evidence/shift-row.json,
 G6.pair.dm.533.outside,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.533.sb.310,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.pair.dm.533.sb.321,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
@@ -1163,7 +1163,7 @@ G7.returned-math,integration,IN_PROGRESS,"G1,G2,G3",LCMClosure/StoredCover.lean#
 G7.scalar-FFTW-entry,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
 G7.scalar-FFTW-procedure,integration,OPEN,"G1,G2,G3",,First return or actual boundary and returned numerical results descend from the new reference execution for every valid caller of each application.
 G7.strict-nu,integration,IN_PROGRESS,"G1,G2,G3",fp/SemanticFP/NuSteps.lean#strictNu,"Fixed caller, returned bits, FPSR and reference-operation domain; full native/reference link remains."
-G7.vector-FFTW-body,integration,IN_PROGRESS,"G1,G2,G3",OriginalClosure/FFTFetched.lean#executable_guard_and_result,A fetched original mask at the reached guard joins the fixed vector polynomial. Whole-body normative semantics open.
+G7.vector-FFTW-body,integration,IN_PROGRESS,"G1,G2,G3",OriginalClosure/FFTNativeSuffix.lean#result|OriginalClosure/FFTFetched.lean#executable_guard_and_result,Five consecutive original instructions from the reached guard incl. two granted stores; all 17 returned original words feed the math. Whole-body reference conformance remains.
 G8.ancestry,review,IN_PROGRESS,"G0,G1,G2,G3,G4,G5,G6,G7",LCMClosure/Audit.lean|asl/AslClosure/Audit.lean,"Caller and math value paths checked. Remaining integrated roots, review and final replay open."
 G8.identity-census,review,OPEN,"G0,G1,G2,G3,G4,G5,G6,G7",,"Independent source/semantic audit, proof ancestry, checked mutations and replay of the integrated revision."
 G8.independent-audit,review,OPEN,"G0,G1,G2,G3,G4,G5,G6,G7",,"Independent source/semantic audit, proof ancestry, checked mutations and replay of the integrated revision."

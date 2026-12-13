@@ -1,0 +1,272 @@
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (448798720 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (448798720 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (448798720 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (448798720 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 0
+              (word_zx (if n = word 31 then word 0 else read registers s n))
+              (word_zx (if m = word 31 then word 0 else read registers s m))
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) (word_zx v) (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (448799744 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (448799744 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (448799744 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (448799744 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 1
+              (word_zx (if n = word 31 then word 0 else read registers s n))
+              (word_zx (if m = word 31 then word 0 else read registers s m))
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) (word_zx v) (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (448800768 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (448800768 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (448800768 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (448800768 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 2
+              (word_zx (if n = word 31 then word 0 else read registers s n))
+              (word_zx (if m = word 31 then word 0 else read registers s m))
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) (word_zx v) (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (448801792 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (448801792 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (448801792 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (448801792 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 3
+              (word_zx (if n = word 31 then word 0 else read registers s n))
+              (word_zx (if m = word 31 then word 0 else read registers s m))
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) (word_zx v) (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (2596282368 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (2596282368 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (2596282368 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (2596282368 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 0
+              (if n = word 31 then word 0 else read registers s n)
+              (if m = word 31 then word 0 else read registers s m)
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) v (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (2596283392 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (2596283392 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (2596283392 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (2596283392 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 1
+              (if n = word 31 then word 0 else read registers s n)
+              (if m = word 31 then word 0 else read registers s m)
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) v (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (2596284416 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (2596284416 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (2596284416 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (2596284416 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 2
+              (if n = word 31 then word 0 else read registers s n)
+              (if m = word 31 then word 0 else read registers s m)
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) v (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))
+forall n m d s t.
+    read memory s (read PC s) =
+    word
+    (val (word (2596285440 + val m * 65536 + val n * 32 + val d)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (2596285440 + val m * 65536 + val n * 32 + val d)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (2596285440 + val m * 65536 + val n * 32 + val d)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (2596285440 + val m * 65536 + val n * 32 + val d)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         (exists p v.
+              closure_word64_sum (read PC s) (word 4) p /\
+              closure_shift_digits 3
+              (if n = word 31 then word 0 else read registers s n)
+              (if m = word 31 then word 0 else read registers s m)
+              v /\
+              closure_frame (read PC t) p t
+              (armstate_RECORD p
+               (if d = word 31
+                then read registers s
+                else write (element d) v (read registers s))
+               (read simdregisters s)
+               (read flags s)
+               (read memory s)
+              (read events s))))

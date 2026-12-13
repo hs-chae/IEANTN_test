@@ -1,0 +1,34 @@
+CHECKED OriginalClosure.BranchLookahead.recovered: ∀ {E : Type} (p : Arm64.Program) (s t u : Arm64.State) (link : Bool)
+  (imm : BitVec 26),
+  s.mem.read32 s.pc = HOLBridge.DeepMind.branchWord link imm →
+    s.pc.toNat % 4 = 0 →
+      s.mem.canExec s.pc 4 = true →
+        Arm64.Step p s t →
+          Arm64.Step p t u →
+            ∀ (h : HOLBridge.DirectBranch.History E)
+              (v : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History E)),
+              HOLBridge.DirectBranch.nativeStep link imm { arch := HOLBridge.StatePorts.dm s, history := h } v →
+                ∃ e,
+                  OriginalClosure.BranchLookahead.recover (Arm64.stepEffects p s t ++ Arm64.stepEffects p t u) =
+                      some e ∧
+                    v.history = Sum.inl e :: h ∧
+                      Arm64.StepsTrace p s u (Arm64.stepEffects p s t ++ Arm64.stepEffects p t u)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.BranchLookahead.two_steps: ∀ (p : Arm64.Program) (link : Bool) (i : BitVec 26),
+  ∃ s t u,
+    Arm64.Step p s t ∧
+      Arm64.Step p t u ∧
+        Arm64.stepEffects p s t = [Arm64.Effect.pc 0] ∧
+          OriginalClosure.BranchLookahead.recover (Arm64.stepEffects p s t ++ Arm64.stepEffects p t u) =
+            some { source := 0, destination := HOLBridge.DeepMind.branchOffset i, taken := true }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.BranchLookahead.no_single_decoder: ∀ (p : Arm64.Program),
+  ¬∃ F,
+      ∀ (i : BitVec 26) (s t u : Arm64.State),
+        Arm64.Step p s t →
+          Arm64.Step p t u →
+            Arm64.stepEffects p s t = [Arm64.Effect.pc 0] →
+              OriginalClosure.BranchLookahead.recover (Arm64.stepEffects p s t ++ Arm64.stepEffects p t u) =
+                  some { source := 0, destination := HOLBridge.DeepMind.branchOffset i, taken := true } →
+                F (Arm64.stepEffects p s t) = HOLBridge.DeepMind.branchOffset i
+AXIOMS [propext, Classical.choice, Quot.sound]
