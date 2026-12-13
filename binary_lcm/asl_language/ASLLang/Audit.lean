@@ -1,4 +1,6 @@
 import ASLLang.Consumer
+import ASL.Consumer
+import BinaryLCM.Final
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
@@ -18,7 +20,10 @@ private partial def visit (env : Environment) (pending : List Name) (seen : Name
     | some term => visit env (term.getUsedConstants.toList ++ rest) seen
 
 def requirePaths (root : Name) (required rejected : List Name) : MetaM Unit := do
-  let seen := visit ((← getEnv).setExporting false) [root] {}
+  let env := (← getEnv).setExporting false
+  for name in root :: (required ++ rejected) do
+    unless env.contains name do throwError "unloaded declaration in value audit: {name}"
+  let seen := visit env [root] {}
   logInfo m!"VALUE CLOSURE {root} covers {seen.toList.length} constants across all namespaces"
   for k in required do
     unless seen.contains k do throwError "missing proof-value path from {root} to {k}"
@@ -29,7 +34,7 @@ def requirePaths (root : Name) (required rejected : List Name) : MetaM Unit := d
 
 /-- Accepting any old theorem with the same type would make deletion of the
 independent comparison invisible. This gate is also exercised on a baseline
-root and on a wrong-family root by the external negative controls. -/
+root of definitionally identical type by the external negative controls. -/
 def checkProvider (root : Name) : MetaM Unit :=
   requirePaths root [
     `BinaryLCM.LanguageReference.execution_and_quantitative,`BinaryLCM.LanguageReference.realized_cover,
@@ -42,7 +47,7 @@ def checkProvider (root : Name) : MetaM Unit :=
     `BinaryLCM.Reference.readback_project,`BinaryLCM.covered_of_returned,`BinaryLCM.gap_of_finite,`E1Tertiary.LcmSurplus.quantitative_of_gap] [
     `BinaryLCM.Reference.producer_correct,`BinaryLCM.Reference.fixed_output_eq,`BinaryLCM.Reference.realized_cover,
     `BinaryLCM.Reference.quantitative_positive,`BinaryLCM.quantitative,`BinaryLCM.finite_from_binary,
-    `E1Tertiary.PrimeCover.covered3273]
+    `BinaryLCM.realized_cover,`BinaryLCM.quantitative_positive]
 
 run_cmd liftTermElabM do
   let prefixName := `BinaryLCM.LanguageReference

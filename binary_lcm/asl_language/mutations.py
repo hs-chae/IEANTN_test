@@ -26,7 +26,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         """
 import ASLLang.Audit
 run_cmd Lean.Elab.Command.liftTermElabM do
-  BinaryLCM.LanguageReference.Audit.checkProvider `BinaryLCM.Reference.quantitative_positive
+  let old ← Lean.getConstInfo `BinaryLCM.Reference.quantitative_positive
+  let current ← Lean.getConstInfo `BinaryLCM.LanguageReference.quantitative_positive
+  unless ← Lean.Meta.isDefEq old.type current.type do
+    throwError "old and new endpoints differ in type"
+  BinaryLCM.LanguageReference.Audit.checkProvider old.name
 """,
         "missing proof-value path from BinaryLCM.Reference.quantitative_positive to BinaryLCM.LanguageReference.execution_and_quantitative",
     ),
