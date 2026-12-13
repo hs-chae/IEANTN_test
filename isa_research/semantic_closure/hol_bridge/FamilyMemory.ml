@@ -123,3 +123,35 @@ let CLOSURE_FAMILY_STR0_CERT = closure_family_certificate false false CLOSURE_FA
 let CLOSURE_FAMILY_STR3_CERT = closure_family_certificate false true CLOSURE_FAMILY_STR3_FULL;;
 let CLOSURE_FAMILY_LDR0_CERT = closure_family_certificate true false CLOSURE_FAMILY_LDR0_FULL;;
 let CLOSURE_FAMILY_LDR3_CERT = closure_family_certificate true true CLOSURE_FAMILY_LDR3_FULL;;
+
+let CLOSURE_FETCH32_BYTES = prove
+ (`!s p (w:int32). aligned_bytes_loaded s p (bytelist_of_num 4 (val w)) <=>
+    val p MOD 4 = 0 /\ read memory s p = word((val w) MOD 256) /\
+    read memory s (word_add p (word 1)) = word((val w DIV 256) MOD 256) /\
+    read memory s (word_add p (word 2)) = word((val w DIV 65536) MOD 256) /\
+    read memory s (word_add p (word 3)) = word((val w DIV 16777216) MOD 256)`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[aligned_bytes_loaded;bytes_loaded;LENGTH_BYTELIST_OF_NUM;
+    READ_COMPONENT_COMPOSE;DIVIDES_MOD] THEN
+  REWRITE_TAC[ARITH_RULE `4=SUC(SUC(SUC(SUC 0)))`; bytelist_clauses;bytelist_of_num;CONS_11;DIV_DIV] THEN
+  CONV_TAC(DEPTH_CONV (WORD_NUM_RED_CONV ORELSEC NUM_RED_CONV)) THEN
+  REWRITE_TAC[WORD_RULE `word_add (word_add p (word 1)) (word 1):int64 = word_add p (word 2)`;
+              WORD_RULE `word_add (word_add p (word 1)) (word 2):int64 = word_add p (word 3)`;
+              WORD_RULE `word_add (word_add p (word 2)) (word 1):int64 = word_add p (word 3)`]);;
+
+let closure_family_total cert =
+  let vars = [`n:5 word`;`m:5 word`;`d:5 word`] in
+  let ct = SPECL (vars @ [`s:armstate`;`t:armstate`]) cert in
+  let premise,concl0 = dest_imp(concl ct) in
+  let raw = rand(rand(rand premise)) in
+  let bt = SPECL [`s:armstate`;`read PC s`;raw] CLOSURE_FETCH32_BYTES in
+  let aligned,data = dest_conj(rhs(concl bt)) in
+  let act,rhs0 = dest_eq concl0 in
+  let goal = list_mk_forall(vars @ [`s:armstate`;`t:armstate`],
+                 mk_imp(data,mk_eq(act,mk_conj(aligned,rhs0)))) in
+  prove(goal, REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC aligned THEN ASM_REWRITE_TAC[] THENL
+    [MP_TAC ct THEN ASM_REWRITE_TAC[bt];
+     MP_TAC(SPECL [`s:armstate`;`t:armstate`] CLOSURE_FETCH_MISALIGNED) THEN ASM_REWRITE_TAC[DIVIDES_MOD]]);;
+let CLOSURE_FAMILY_STR0_TOTAL = closure_family_total CLOSURE_FAMILY_STR0_CERT;;
+let CLOSURE_FAMILY_STR3_TOTAL = closure_family_total CLOSURE_FAMILY_STR3_CERT;;
+let CLOSURE_FAMILY_LDR0_TOTAL = closure_family_total CLOSURE_FAMILY_LDR0_CERT;;
+let CLOSURE_FAMILY_LDR3_TOTAL = closure_family_total CLOSURE_FAMILY_LDR3_CERT;;
