@@ -1,0 +1,82 @@
+CHECKED LCMClosure.Store.native_decode: ∀ (n m t : BitVec 5) (s : BitVec 1),
+  Arm64.decode (LCMClosure.Store.word n m t s) = some (LCMClosure.Store.instruction n m t (s.getLsbD 0))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.Store.independent_decode: ∀ (n m t : BitVec 5) (s : BitVec 1),
+  FreshA64.decode { toBitVec := LCMClosure.Store.word n m t s } =
+    if n = 31#5 then none else some (FreshA64.Instr.strReg t.toNat n.toNat m.toNat (s.getLsbD 0))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.Store.raw_project_iff: ∀ {O V : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (n m t : BitVec 5) (k : BitVec 1),
+  Option.map (fun i => FreshTransfer.project (Arm64.execInstPure i s)) (Arm64.decode (LCMClosure.Store.word n m t k)) =
+      Option.map (fun i => FreshA64.exec i (FreshTransfer.project s))
+        (FreshA64.decode { toBitVec := LCMClosure.Store.word n m t k }) ↔
+    n ≠ 31#5 ∧ s.mem.canWrite (LCMClosure.Store.address s n m (k.getLsbD 0)) 8 = true
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.Store.original_step: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (n m rt : BitVec 5) (k : BitVec 1),
+  s.mem.read32 s.pc = LCMClosure.Store.word n m rt k →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+            Arm64.execInstPure (LCMClosure.Store.instruction n m rt (k.getLsbD 0)) s
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.Store.checked_step: ∀ {O V : Type} [inst : Arm64.VmMeta V] (d : Arm64.CpuState O V)
+  (x : FreshA64.State),
+  LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+    ∀ (align : Bool) (n m t : BitVec 5) (k : BitVec 1),
+      d.mem.read32 d.pc = LCMClosure.Store.word n m t k →
+        FreshA64.stepIn (LCMClosure.translatedMap d.mem align) x =
+          if
+              d.pc.toNat % 4 = 0 ∧
+                d.pc.toNat + 4 ≤ 2 ^ 48 ∧
+                  d.mem.canExec d.pc 4 = true ∧
+                    n ≠ 31#5 ∧
+                      (align = false ∨ (LCMClosure.Store.address d n m (k.getLsbD 0)).toNat % 8 = 0) ∧
+                        (LCMClosure.Store.address d n m (k.getLsbD 0)).toNat + 8 ≤ 2 ^ 48 ∧
+                          d.mem.canWrite (LCMClosure.Store.address d n m (k.getLsbD 0)) 8 = true then
+            some (FreshA64.exec (FreshA64.Instr.strReg t.toNat n.toNat m.toNat (k.getLsbD 0)) x)
+          else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.Store.common_successors: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (d : Arm64.CpuState O V) (x : FreshA64.State),
+  LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+    ∀ (align : Bool) (n m t : BitVec 5) (k : BitVec 1),
+      d.mem.read32 d.pc = LCMClosure.Store.word n m t k →
+        d.status = Arm64.ExecStatus.Running →
+          d.pc.toNat % 4 = 0 →
+            d.pc.toNat + 4 ≤ 2 ^ 48 →
+              d.mem.canExec d.pc 4 = true →
+                n ≠ 31#5 →
+                  align = false ∨ (LCMClosure.Store.address d n m (k.getLsbD 0)).toNat % 8 = 0 →
+                    (LCMClosure.Store.address d n m (k.getLsbD 0)).toNat + 8 ≤ 2 ^ 48 →
+                      d.mem.canWrite (LCMClosure.Store.address d n m (k.getLsbD 0)) 8 = true →
+                        ∃ next y,
+                          (∀ (q : Arm64.CpuState O V), Arm64.Step p d q ↔ q = next) ∧
+                            FreshA64.stepIn (LCMClosure.translatedMap d.mem align) x = some y ∧
+                              LCMClosure.ArchitecturalEq (FreshTransfer.project next) y ∧
+                                next.status = Arm64.ExecStatus.Running ∧
+                                  FreshTransfer.extra next = FreshTransfer.extra d ∧ next.mem.perm = d.mem.perm
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.fresh_coverage: ∀ (s : FreshA64.State) (p : FreshA64.FlatMap) (side : Arm64.CpuState),
+  (∃ d,
+      LCMClosure.ArchitecturalEq (FreshTransfer.project d) s ∧
+        LCMClosure.translatedMap (d.mem Unit Unit) p.alignData = p ∧ FreshTransfer.extra d = FreshTransfer.extra side) ↔
+    LCMClosure.Coherent p
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.store_guard: ∀ {V : Type} [inst : Arm64.VmMeta V] (m : Arm64.Mem V) (align : Bool)
+  (a value : BitVec 64),
+  FreshA64.storePermitted (LCMClosure.translatedMap m align) (some ({ toBitVec := a }, { toBitVec := value })) = true ↔
+    (align = false ∨ a.toNat % 8 = 0) ∧ a.toNat + 8 ≤ 2 ^ 48 ∧ m.canWrite a 8 = true
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Logical.normalize_decode: ∀ (sf : BitVec 1) (op : BitVec 2) (N : BitVec 1) (r s : BitVec 6)
+  (n d : BitVec 5),
+  Arm64.decode (OriginalClosure.Logical.word sf op N (OriginalClosure.Logical.rotation (N.getLsbD 0) s r) s n d) =
+    if OriginalClosure.Logical.allocated (sf.getLsbD 0) (N.getLsbD 0) s = true then
+      some (OriginalClosure.Logical.action sf op N r s n d)
+    else none
+AXIOMS [propext, Classical.choice, Quot.sound]

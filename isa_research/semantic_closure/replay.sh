@@ -25,7 +25,10 @@ compile() {
     { tail -40 "$out/$module.log"; exit 1; }
   modules+=("$module")
 }
-for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
+for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions RawStep Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
+compile . OriginalClosure.Logical
+compile . LCMClosure.StructuralAudit
+python3 controls.py "$out/controls"
 leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Machine AslClosure.Audit
 printf '%s\n' "${modules[@]}" > "$out/rebuilt-modules.txt"
 : "${LCM_PACKAGE_DIR:?Set to the pinned root Lake packages directory}"

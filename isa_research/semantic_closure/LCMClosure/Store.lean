@@ -35,6 +35,15 @@ private theorem base (s : CpuState O V) (r : BitVec 5) :
   · simp [FreshA64.getBase, FreshTransfer.project, FreshTransfer.regs, Reg.fromSPBits,
       CpuState.readReg64, eq, hr, bound]
 
+omit [VmMeta V] in
+theorem projected_store (s : CpuState O V) (n m t : BitVec 5) (scale : Bool) :
+    (FreshA64.eval (.strReg t.toNat n.toNat m.toNat scale)
+      (FreshTransfer.project s).pc (FreshTransfer.project s).regs (FreshTransfer.project s).sp
+      (FreshTransfer.project s).flags).store =
+      some (UInt64.ofBitVec (address s n m scale),UInt64.ofBitVec (s.readReg64 (Reg.fromZRBits t))) := by
+  simp only [FreshA64.eval,base,zr]
+  cases scale <;> rfl
+
 theorem native (s : CpuState O V) (n m t : BitVec 5) (scale : Bool) :
     execInstPure (instruction n m t scale) s =
       if n = 31#5 ∧ s.spAligned = false then s.setStatus (.Exception "SP alignment fault")

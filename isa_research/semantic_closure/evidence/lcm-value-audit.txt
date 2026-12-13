@@ -1,0 +1,87 @@
+CHECKED LCMClosure.reference_edge: ∀ (i : Fin 41) (s : BinaryLCM.Cpu),
+  s.pc Unit Unit = BinaryLCM.site ↑i →
+    (s.mem Unit Unit).read32 (s.pc Unit Unit) = BinaryLCM.loadedWord ↑i →
+      (s.mem Unit Unit).canExec (s.pc Unit Unit) 4 = true →
+        (↑i = 34 →
+            ∃ k,
+              Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 4) + Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 0) <<< 3 =
+                  BinaryLCM.slot ↑k ∧
+                (s.mem Unit Unit).canWrite (BinaryLCM.slot ↑k) 8 = true) →
+          AslClosure.tick (BinaryLCM.Reference.project s) =
+            some (BinaryLCM.Reference.project (Arm64.execInstPure (FreshTransfer.dmInstr ↑i) s))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.follow: ∀ {a b : FreshA64.State},
+  FreshTransfer.SitePath FreshA64.Application.stop a b →
+    ∀ (s : BinaryLCM.Cpu),
+      FreshTransfer.project s = a →
+        FreshTransfer.Grants (s.mem Unit Unit) →
+          ∃ t,
+            BinaryLCM.Reference.FirstReturn AslClosure.tick (BinaryLCM.Reference.project t)
+                (some (BinaryLCM.Reference.project s)) ∧
+              FreshTransfer.project t = b ∧
+                FreshTransfer.extra t = FreshTransfer.extra s ∧ (t.mem Unit Unit).perm = (s.mem Unit Unit).perm
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.represents_entry: ∀ (d : BinaryLCM.Cpu),
+  BinaryLCM.ValidEntry d → FreshA64.Application.Entry (FreshTransfer.project d) ∧ FreshTransfer.Grants (d.mem Unit Unit)
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.reference_buffer: ∀ (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∃ t,
+      BinaryLCM.Reference.FirstReturn AslClosure.tick t (some a) ∧
+        BinaryLCM.Reference.readback t = FreshA64.Application.expected ∧
+          t.readX 0 = 454#64 ∧
+            t.sp = a.sp ∧
+              t.vregs = a.vregs ∧
+                t.fpsr = a.fpsr ∧
+                  t.dit = a.dit ∧
+                    t.tpidrEl0 = a.tpidrEl0 ∧
+                      t.mem.protection = a.mem.protection ∧
+                        ∀ (q : BitVec 64), q.toNat < 4325384 ∨ 4325384 + 3632 ≤ q.toNat → t.mem.byte q = a.mem.byte q
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.certified_execution: ∀ (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∃ t bound,
+      BinaryLCM.Reference.runCall AslClosure.tick bound (some a) = some t ∧
+        t.pc = 4259872#64 ∧
+          LCMClosure.SourceCover t ∧
+            ∀ (path : ℕ → BinaryLCM.Reference.State),
+              path 0 = a →
+                (∀ (k : ℕ), (path k).pc ≠ 4259872#64 → AslClosure.tick (path k) = some (path (k + 1))) →
+                  ∃ k ≤ bound, path k = t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.quantitative: Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.quantitative covers 32185 constants across all namespaces
+VALUE LCMClosure.quantitative reaches LCMClosure.certified_execution
+VALUE LCMClosure.quantitative reaches LCMClosure.reference_buffer
+VALUE LCMClosure.quantitative reaches LCMClosure.follow
+VALUE LCMClosure.quantitative reaches LCMClosure.reference_edge
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.primecover_store
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.raw_project_iff
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.native_decode
+VALUE LCMClosure.quantitative reaches LCMClosure.Store.independent_decode
+VALUE LCMClosure.quantitative reaches FreshTransfer.agree_at
+VALUE LCMClosure.quantitative reaches FreshA64.Application.machine_returns
+VALUE LCMClosure.quantitative reaches FreshA64.decode
+VALUE LCMClosure.quantitative reaches FreshA64.eval
+VALUE LCMClosure.quantitative reaches FreshA64.Application.checked_rows
+VALUE LCMClosure.quantitative reaches AslClosure.tick_eq
+VALUE LCMClosure.quantitative reaches AslClosure.tick
+VALUE LCMClosure.quantitative reaches AslClosure.add64_eq
+VALUE LCMClosure.quantitative reaches AslClosure.or64_eq
+VALUE LCMClosure.quantitative reaches BinaryLCM.LanguageReference.tick
+VALUE LCMClosure.quantitative reaches BinaryLCM.ASL.xml_decode_parameters
+VALUE LCMClosure.quantitative reaches BinaryLCM.ASL.CoreLanguage.sites_agree
+VALUE LCMClosure.quantitative reaches BinaryLCM.Reference.readback
+VALUE LCMClosure.quantitative reaches BinaryLCM.covered_of_returned
+VALUE LCMClosure.quantitative reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.quantitative excludes BinaryLCM.producer_correct
+VALUE LCMClosure.quantitative excludes BinaryLCM.realized_cover
+VALUE LCMClosure.quantitative excludes BinaryLCM.finite_from_binary
+VALUE LCMClosure.quantitative excludes BinaryLCM.quantitative
+VALUE LCMClosure.quantitative excludes ISAConsumer.quantitative_positive
+VALUE LCMClosure.quantitative excludes BinaryLCM.Reference.producer_correct
+VALUE LCMClosure.quantitative excludes BinaryLCM.LanguageReference.producer_correct
+VALUE LCMClosure.quantitative excludes BinaryLCM.LanguageReference.execution_and_quantitative
+VALUE LCMClosure.quantitative excludes LCMSourcePV.PrimeCover.Math.run
+VALUE LCMClosure.quantitative excludes sorryAx
