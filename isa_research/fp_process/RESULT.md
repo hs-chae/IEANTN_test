@@ -43,3 +43,7 @@ of all 136 bytes finished at 18:19. The executable hash for that Ubuntu QEMU 6.2
 binary is e1c2ca6bd6d3340d48c9d36b92167b8ad561c3d88051fc27129ac5e3a76f9692.
 
 The full source-build proof and restricted-axiom audit first passed at 18:20 UTC.
+At 18:21 UTC QEMU's own register dump showed FPCR=0 throughout and FPSR changing
+from 0 at entry to 16 at the first return, still 16 at the second entry/return
+and syscall. Its entry NZCV=4 and naturally allocated process SP differ from
+the concrete proof entry; the emulator comparison checks the later observations.

@@ -43,3 +43,5 @@ For the separate Linux user-mode emulator observation, run
 `python3 isa_research/fp_process/tools/qemu.py /path/to/qemu-aarch64-static`.
 The emulator starts at the real Linux process entry with its own process stack
 and checks the four milestone positions and all bytes written to stdout.
+A second emulator pass samples the GPRs, SP, FPCR and FPSR at all five boundaries.
+It checks the accrued status and syscall arguments using the runtime SP.
