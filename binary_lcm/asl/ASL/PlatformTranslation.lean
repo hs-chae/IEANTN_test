@@ -133,37 +133,43 @@ private def statusService (p : Proc) (mode : Reference.Memory.Access) (status : 
       return .next f
     | _ => none
 
-private def flagCall (mode : Reference.Memory.Access) : Nat → Proc → Bool → Option Bool
+private def flagCallWith (table : Proc → Code) (mode : Reference.Memory.Access) : Nat → Proc → Bool → Option Bool
   | 0,_,_ => none
   | n+1,p,b => do
-    let .returned _ v ← (code p).run (statusService p mode b (flagCall mode n)) {} | none
+    let .returned _ v ← (table p).run (statusService p mode b (flagCallWith table mode n)) {} | none
     pure v
 
+private def fromSource (p : Proc) := (path p).getD (.unsupported [])
+
+private theorem code_cache : fromSource = code := by funext p; rw [fromSource,parsed]; rfl
+
+private abbrev flagCall := flagCallWith fromSource
+
 theorem noStage2 (mode : Reference.Memory.Access) :
-    flagCall mode 8 .hasStage2 false = some false := by cases mode <;> rfl
+    flagCall mode 8 .hasStage2 false = some false := by unfold flagCall; rw [code_cache]; cases mode <;> rfl
 
 theorem debug_clear (mode : Reference.Memory.Access) (externalHaltingAllowed : Bool) :
     flagCall mode 8 .debug externalHaltingAllowed = some false := by
-  cases mode <;> cases externalHaltingAllowed <;> rfl
+  unfold flagCall; rw [code_cache]; cases mode <;> cases externalHaltingAllowed <;> rfl
 
 private theorem fault_projection (mode : Reference.Memory.Access) (b : Bool) :
-    flagCall mode 8 .isFault b = some b := by cases mode <;> cases b <;> rfl
+    flagCall mode 8 .isFault b = some b := by unfold flagCall; rw [code_cache]; cases mode <;> cases b <;> rfl
 
 structure FullVars where
   stage1 : Option Descriptor := none
   result : Option Descriptor := none
   vaddress : Option Address := none
 
-private def translateSvc (kind : Reference.Memory.Access) (a : Address)
+private def translateSvc (table : Proc → Code) (kind : Reference.Memory.Access) (a : Address)
     (first full : Option Descriptor) (halting : Bool) : Service FullVars Descriptor where
   condition ts f := do
     match ts with
     | ["!","IsFault","(","S1",")","&","&","!","(","HaveNV2Ext","(",")","&","&","acctype","=","=",
        name,")","&","&","HasS2Translation","(",")"] =>
-      return !(← flagCall kind 8 .isFault (← f.stage1).fault) &&
-        !((← Configuration.boolResult .nv2) && modeName kind == name) && (← flagCall kind 8 .hasStage2 false)
+      return !(← flagCallWith table kind 8 .isFault (← f.stage1).fault) &&
+        !((← Configuration.boolResult .nv2) && modeName kind == name) && (← flagCallWith table kind 8 .hasStage2 false)
     | ["!","(","acctype","IN","{",x,",",y,",",z,"}",")","&","&","!","IsFault","(","result",")"] =>
-      return ![x,y,z].contains (modeName kind) && !(← flagCall kind 8 .isFault (← f.result).fault)
+      return ![x,y,z].contains (modeName kind) && !(← flagCallWith table kind 8 .isFault (← f.result).fault)
     | _ => none
   «matches» _ _ _ := none
   atom ts f := do
@@ -174,19 +180,22 @@ private def translateSvc (kind : Reference.Memory.Access) (a : Address)
     | ["result","=","AArch64.FullTranslate","(","vaddress",",","acctype",",","iswrite",",","wasaligned",",","size",")"] =>
       return .next {f with result := some (← full)}
     | ["result.fault","=","AArch64.CheckDebug","(","vaddress",",","acctype",",","iswrite",",","size",")"] =>
-      return .next {f with result := some { (← f.result) with fault := ← flagCall kind 8 .debug halting}}
+      return .next {f with result := some { (← f.result) with fault := ← flagCallWith table kind 8 .debug halting}}
     | ["result.vaddress","=","ZeroExtend","(","vaddress",")"] => return .next {f with vaddress := some a}
     | ["return","result"] => return .returned f (← f.result)
     | _ => none
 
-def translate (kind : Reference.Memory.Access) (va : Address) (d : Descriptor) (halting : Bool) :
+private def translateWith (table : Proc → Code) (kind : Reference.Memory.Access) (va : Address) (d : Descriptor) (halting : Bool) :
     Option (FullVars × Descriptor) := do
-  let .returned _ intermediate ← (code .full).run (translateSvc kind va (some d) none halting) {} | none
-  let .returned f result ← (code .translate).run (translateSvc kind va none (some intermediate) halting) {} | none
+  let .returned _ intermediate ← (table .full).run (translateSvc table kind va (some d) none halting) {} | none
+  let .returned f result ← (table .translate).run (translateSvc table kind va none (some intermediate) halting) {} | none
   pure (f,result)
+
+def translate := translateWith fromSource
 
 theorem translate_result (kind : Reference.Memory.Access) (va : Address) (d : Descriptor) (h : Bool) :
     translate kind va d h = some (⟨none,some d,some va⟩,d) := by
+  unfold translate; rw [code_cache]
   obtain ⟨a,f,s⟩ := d
   cases kind <;> cases f <;> cases h <;> rfl
 

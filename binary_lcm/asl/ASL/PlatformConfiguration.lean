@@ -184,20 +184,29 @@ private def service (cfg : PE) (proc : Proc) (arg : Args) (invoke : Call) : Serv
 
 /-- Bounded evaluation of nested helper calls. The fixed, proved table below
     returns concrete values for every queried path; exhaustion returns failure. -/
-def call (cfg : PE) : Nat → Call
+private def callWith (table : Proc → Code) (cfg : PE) : Nat → Call
   | 0,_,_ => none
   | depth+1,p,a => do
-    let .returned _ v ← (cfgCode p).run (service cfg p a (call cfg depth)) {} | none
+    let .returned _ v ← (table p).run (service cfg p a (callWith table cfg depth)) {} | none
     pure v
+
+/-- Read each helper's code from the actual source. A failed parse can never
+    produce a value. The closed cache is used only to simplify proof replay. -/
+def call := callWith (fun p => (cfgPath p).getD (.unsupported []))
+
+theorem call_cache (cfg : PE) : call cfg = callWith cfgCode cfg := by
+  have h : (fun p => (cfgPath p).getD (.unsupported [])) = cfgCode := by
+    funext p; rw [cfgParsed]; rfl
+  exact congrArg (fun f => callWith f cfg) h
 
 def boolResult (p : Proc) (a : Args := {}) := flag (call userPE 12) p a
 
-theorem haveEL0 : boolResult .haveEL {el := 0} = some true := by rfl
-theorem regimeEL0 : call userPE 12 .regime {el := 0} = some (.level 1) := by rfl
-theorem using64 : boolResult .using32 = some false := by rfl
-theorem level1_64 : boolResult .el32 {el := 1} = some false := by rfl
-theorem noPAC : boolResult .pac = some false := by rfl
-theorem noMTE : boolResult .mte = some false := by rfl
-theorem noNV2 : boolResult .nv2 = some false := by rfl
+theorem haveEL0 : boolResult .haveEL {el := 0} = some true := by rw [boolResult,call_cache]; rfl
+theorem regimeEL0 : call userPE 12 .regime {el := 0} = some (.level 1) := by rw [call_cache]; rfl
+theorem using64 : boolResult .using32 = some false := by rw [boolResult,call_cache]; rfl
+theorem level1_64 : boolResult .el32 {el := 1} = some false := by rw [boolResult,call_cache]; rfl
+theorem noPAC : boolResult .pac = some false := by rw [boolResult,call_cache]; rfl
+theorem noMTE : boolResult .mte = some false := by rw [boolResult,call_cache]; rfl
+theorem noNV2 : boolResult .nv2 = some false := by rw [boolResult,call_cache]; rfl
 
 end BinaryLCM.ASL.Platform.Configuration

@@ -1,5 +1,6 @@
 import ASL.PlatformHelperSyntax
 import ASL.Architecture
+import ASL.StaticHelpers
 
 namespace BinaryLCM.ASL.Platform
 open Offside
@@ -21,7 +22,28 @@ private def regGuard (n : Register) (width : Nat) : Tokens → Option Bool
     returned by the accessor and the upper zeros on a register write. -/
 private def low (v : BitVec 64) (width : Nat) := (v.truncate width).zeroExtend 64
 
-private def regService (n : Register) (width : Nat) (value : BitVec 64) :
+private def sourceZeros (w : Nat) : Option (BitVec 64) := do
+  let .bits n x ← StaticHelpers.sourceCall "Zeros" [.num w] | none
+  guard (n == w)
+  pure (BitVec.ofNat 64 x)
+
+private def sourceExtend (v : BitVec 64) (w : Nat) : Option (BitVec 64) := do
+  let .bits n x ← StaticHelpers.sourceCall "ZeroExtend" [.bits w (v.truncate w).toNat,.num 64] | none
+  guard (n == 64)
+  pure (BitVec.ofNat 64 x)
+
+private theorem sourceZeros_eq (w : Nat) : sourceZeros w = some 0 := by
+  rw [sourceZeros,StaticHelpers.call_eq]; simp [Local.call,guard]
+
+private theorem sourceExtend_eq (v : BitVec 64) (w : Nat) (h : w ≤ 64) :
+    sourceExtend v w = some (low v w) := by
+  rw [sourceExtend,StaticHelpers.call_eq]
+  have hmod := Nat.mod_lt v.toNat (Nat.two_pow_pos w)
+  simp [Local.call,guard,hmod,h,low]
+  apply BitVec.eq_of_toNat_eq
+  simp
+
+private def regService (n : Register) (width : Nat) (zeros extended : Option (BitVec 64)) :
     Service State (BitVec 64) where
   condition g _ := regGuard n width g
   «matches» _ _ _ := none
@@ -30,20 +52,21 @@ private def regService (n : Register) (width : Nat) (value : BitVec 64) :
     | "assert" :: g => if ← regGuard n width g then return .next s else none
     | ["return","_R","[","n","]","<","width","-","1",":","0",">"] =>
       return .returned s (low (s.x n) width)
-    | ["return","Zeros","(","width",")"] => return .returned s 0
+    | ["return","Zeros","(","width",")"] => return .returned s (← zeros)
     | ["_R","[","n","]","=","ZeroExtend","(","value",")"] =>
-      return .next { s with x := fun j => if j = n then low value width else s.x j }
+      let word ← extended
+      return .next { s with x := fun j => if j = n then word else s.x j }
     | ["return"] => return .returned s 0
     | _ => none
 
 def readRegister (s : State) (n : Register) (width : Nat) : Option (BitVec 64) := do
   let p ← readXPath
-  let .returned _ v ← p.run (regService n width 0) s | none
+  let .returned _ v ← p.run (regService n width (sourceZeros width) none) s | none
   pure v
 
 def writeRegister (s : State) (n : Register) (width : Nat) (v : BitVec 64) : Option State := do
   let p ← writeXPath
-  let .returned t _ ← p.run (regService n width v) s | none
+  let .returned t _ ← p.run (regService n width none (sourceExtend v width)) s | none
   pure t
 
 /-- Finite case split on the register *index* only. Register contents and all
@@ -58,22 +81,22 @@ local macro "register_cases " i:ident : tactic => `(tactic|
    all_goals rfl))
 
 theorem readRegister64_eq (s : State) (n : Register) : readRegister s n 64 = some (s.readX n) := by
-  rw [readRegister,readX_parsed]
+  rw [readRegister,readX_parsed,sourceZeros_eq]
   register_cases n
 
 theorem readRegister32_eq (s : State) (n : Register) :
     readRegister s n 32 = some ((s.readW n).zeroExtend 64) := by
-  rw [readRegister,readX_parsed]
+  rw [readRegister,readX_parsed,sourceZeros_eq]
   register_cases n
 
 theorem writeRegister64_eq (s : State) (n : Register) (v : BitVec 64) :
     writeRegister s n 64 v = some (s.writeX n v) := by
-  rw [writeRegister,writeX_parsed]
+  rw [writeRegister,writeX_parsed,sourceExtend_eq _ _ (by decide)]
   register_cases n
 
 private theorem writeRegister32_base (s : State) (n : Register) (v : BitVec 64) :
     writeRegister s n 32 v = some (s.writeX n (low v 32)) := by
-  rw [writeRegister,writeX_parsed]
+  rw [writeRegister,writeX_parsed,sourceExtend_eq _ _ (by decide)]
   register_cases n
 
 theorem writeRegister32_eq (s : State) (n : Register) (v : BitVec 32) :

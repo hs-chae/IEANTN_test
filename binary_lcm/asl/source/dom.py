@@ -63,6 +63,10 @@ def produce(get_file, selected_classes, pages, out, *, shared_names=None):
             signature = lambda x: (x.tag, list(x.attrib.items()), x.text, [(k.tag, k.attrib, k.text, k.tail) for k in x])
             if signature(fragment) != signature(e):
                 raise ValueError(f"raw span does not round-trip at {file}:{left}+{right-left}")
+            # Scalar ISA bit patterns and bit-field headings must have no embedded markup.
+            # Their whole semantic content is the XML element's leading text.
+            if (e.tag == "c" or e.get("class") in {"bitfield","bitfields"}) and len(e):
+                raise ValueError(f"non-scalar bitfield at {file}:{left}")
             attrs = "[" + ",".join(f"({encoded(k)},{encoded(v)})" for k,v in e.attrib.items()) + "]"
             opened = mixed or (e.tag in expand_tags and (e.tag != "iclass_sect" or e.get("id") in selected_classes))
             if shared_names is not None and e.tag == "ps" and e.get("name") not in shared_names:

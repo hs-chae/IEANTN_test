@@ -10,6 +10,25 @@ private structure ExtFrame where
   len : Option Nat := none
   unsigned : Option Bool := none
 
+/-- Evaluate the source Zeros/Extend calls on the extracted bits, retaining
+    the width checks and their zero/sign-extension distinction. -/
+private def extendBits (value : Address) (len shift : Nat) (u : Bool) : Option Address := do
+  let .bits width zeros ← StaticHelpers.sourceCall "Zeros" [.num shift] | none
+  guard (width == shift)
+  let bits := value.extractLsb' 0 len ++ BitVec.ofNat shift zeros
+  PlatformArithmetic.extend bits 64 u
+
+private theorem extendBits_61_3 (w : Address) : extendBits w 61 3 true = some (w <<< 3) := by
+  rw [extendBits,StaticHelpers.call_eq]
+  change PlatformArithmetic.extend (w.extractLsb' 0 61 ++ 0#3) 64 true = _
+  rw [PlatformArithmetic.extend_eq _ _ _ (by decide) (by decide)]
+  congr 1
+  change w.extractLsb' 0 61 ++ 0#3 = w <<< 3
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_append (w.extractLsb' 0 61) (0#3)]
+  simp [BitVec.toNat_shiftLeft,Nat.shiftLeft_eq,BitVec.extractLsb'_toNat]
+  omega
+
 private def extendService (state : State) (r : Register) (ext : String) (shift : Nat)
     (getX : State → Register → Option Address) : Service ExtFrame Address where
   condition _ _ := none
@@ -33,14 +52,13 @@ private def extendService (state : State) (r : Register) (ext : String) (shift :
       return .next {f with unsigned := some (b == "TRUE")}
     | ["len","=",n] => return .next {f with len := some (← Lexer.decimal n)}
     | ["len","=","Min","(","len",",","N","-","shift",")"] =>
-      return .next {f with len := some (min (← f.len) (64-shift))}
+      return .next {f with len := some (← PlatformArithmetic.minimum (← f.len) (64-shift))}
     | ["return","Extend","(","val","<","len","-","1",":","0",">",":","Zeros","(","shift",")",",",
        "N",",","unsigned",")"] =>
       let value ← f.value
       let len ← f.len
       guard (len + shift ≤ 64 && 0 < len)
-      let bits := value.extractLsb' 0 len ++ (0 : BitVec shift)
-      return .returned f (if ← f.unsigned then bits.zeroExtend 64 else bits.signExtend 64)
+      return .returned f (← extendBits value len shift (← f.unsigned))
     | _ => none
 
 def extendReg (s : State) (r : Register) (ext : String) (shift : Nat) : Option Address := do
@@ -54,11 +72,7 @@ theorem extendReg_ux3 (s : State) (r : Register) :
   have hx : (fun a r => readRegister a r 64) = (fun a r => some (a.readX r)) :=
     funext fun s => funext (readRegister64_eq s)
   rw [hx]
-  change some (((s.readX r).extractLsb' 0 61 ++ 0#3).zeroExtend 64) = _
-  congr 1
-  apply BitVec.eq_of_toNat_eq
-  simp [BitVec.toNat_append,BitVec.toNat_shiftLeft,Nat.shiftLeft_eq,BitVec.toNat_extractLsb']
-  omega
+  simp [extendCode,Code.run,extendService,Lexer.decimal,guard,PlatformArithmetic.minimum_eq,extendBits_61_3]
 
 private structure StrFrame where
   arch : State
