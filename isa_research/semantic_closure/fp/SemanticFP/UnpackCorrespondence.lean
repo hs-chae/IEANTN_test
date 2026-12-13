@@ -82,4 +82,39 @@ theorem project_zero (w : UInt64) : project (unpack w false) = unpack64 w := by
   · by_cases hf : fracField w=0 <;> cases hn : (fracField w).testBit 51 <;> simp [he,hi,hf,hn,project]
   simp [he,hi,project,mag_signed,normal_nonneg]
 
+/-- The two signed real subnormal intervals lie strictly inside the smallest
+normal binade. The sign bit remains available independently of the real value. -/
+theorem subnormal_range (w : UInt64) (he : expField w=0) (hf : fracField w≠0) :
+    (unpack w false).cls=.nonzero ∧
+    0 < |(unpack w false).value| ∧ |(unpack w false).value| < pow2 (-1022) := by
+  have fpos : 0 < (fracField w:ℚ) := by exact_mod_cast Nat.pos_of_ne_zero hf
+  have fbound : (fracField w:ℚ) < 2^52 := by
+    exact_mod_cast Nat.mod_lt w.toNat (show 0<2^52 by decide)
+  have unit : (0:ℚ) < 2^52 := by norm_num
+  have scale : 0 < pow2 (-1022) := zpow_pos (by norm_num) _
+  have sp : 0 < subMagnitude (fracField w) := mul_pos scale (div_pos fpos unit)
+  have su : subMagnitude (fracField w) < pow2 (-1022) := by
+    unfold subMagnitude
+    calc
+      _ < pow2 (-1022) * 1 := mul_lt_mul_of_pos_left ((div_lt_one unit).2 fbound) scale
+      _ = _ := mul_one _
+  simp [cases64,he,hf,mag_signed,sp.le,sp,su]
+
+theorem accepted_value {w : UInt64} {a : Value} (h : unpack64 w = some a) :
+    ((unpack w false).cls=.zero ∨ (unpack w false).cls=.nonzero) ∧
+    a.real = (unpack w false).value := by
+  change (if expField w=0 then if fracField w=0 then some ⟨signField w,0⟩ else none
+    else if expField w=2047 then none else some ⟨signField w,normalMagnitude (expField w) (fracField w)⟩) = some a at h
+  by_cases he : expField w=0
+  · by_cases hf : fracField w=0
+    · simp [he,hf] at h
+      subst a
+      simp [cases64,he,hf,Value.real,signed]
+    · simp [he,hf] at h
+  · by_cases hi : expField w=2047
+    · simp [he,hi] at h
+    · simp [he,hi] at h
+      subst a
+      simp [cases64,he,hi,Value.real]
+
 end SemanticFP.UnpackSource

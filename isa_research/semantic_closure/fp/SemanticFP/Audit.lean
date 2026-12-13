@@ -14,6 +14,11 @@ import Lean.Util.FoldConsts
 #check SemanticFP.Nu.actual_thresholds
 #check SemanticFP.FFTError.scalarPolynomial
 #check SemanticFP.FFTError.vectorPolynomial
+#print axioms SemanticFP.RegisterSource.a64_eq
+#print axioms SemanticFP.RegisterSource.handler_fields
+#print axioms SemanticFP.UnpackSource.subnormal_range
+#print axioms SemanticFP.NaNSource.quiet_eq
+#print axioms SemanticFP.SpecialSource.encode_eq
 #print axioms SemanticFP.RoundSource.round_agrees
 #print axioms SemanticFP.NormalizeSource.normalization_total
 #print axioms SemanticFP.RoundSource.pack_eq
@@ -62,6 +67,11 @@ private def audit (root : Name) (targets : List Name) (excluded : List Name) : M
 
 run_cmd liftTermElabM do
   let arithmetic := [
+    `SemanticFP.RegisterSource.a64_eq,`SemanticFP.RegisterSource.handler_fields,
+    `SemanticFP.RegisterSource.controls_eq,`SemanticFPInput.fieldsFPCR,`SemanticFPInput.fieldsFPSR,
+    `SemanticFP.NaNSource.process_none_of_admitted,`SemanticFP.UnpackSource.accepted_value,
+    `SemanticFP.NaNSource.priorities,`SemanticFPInput.rowsFPProcessNaNs,
+    `SemanticFP.SpecialSource.zero_eq,`SemanticFPInput.rowsFPZero,
     `SemanticFP.RoundSource.round_agrees,`SemanticFP.RoundSource.pack,`SemanticFP.RoundSource.pack_eq,
     `SemanticFP.NormalizeSource.normalization_spec,`SemanticFP.NormalizeSource.normalization_total,
     `SemanticFP.RoundSource.source_parses,`SemanticFP.NormalizeSource.source_parses,
@@ -86,7 +96,7 @@ run_cmd liftTermElabM do
      `ScalarProcess.processTrace]) reject
   audit `SemanticFP.FFTError.vectorPolynomial (arithmetic ++ fft ++
     [`SemanticFP.FFT.vectorBody,`FreshFP.FFTCore.strictFFTBody]) reject
-  audit `SemanticFP.Nu.actual_thresholds (arithmetic ++ [`SemanticFP.CompareSource.fixed_eq,`SemanticFPInput.rowsFPCompare,`SemanticFP.Nu.firstReturn,
+  audit `SemanticFP.Nu.actual_thresholds (arithmetic ++ [`SemanticFP.CompareSource.fixed_eq,`SemanticFP.CompareSource.full_eq,`SemanticFPInput.rowsFPCompare,`SemanticFP.Nu.firstReturn,
     `SemanticFP.Nu.readback,`SemanticFP.Nu.return_error,`SemanticFP.compare_eq_reference,
     `SemanticFP.Arm.cond_of_success,`FreshFP.Strict.completeTrace,
     `CompilerValidation.FPSource.Certified.forward_error])

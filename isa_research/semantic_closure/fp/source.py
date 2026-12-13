@@ -5,13 +5,14 @@ import json
 from pathlib import Path
 import tarfile
 from source_rows import emit_rows
+import sysreg_source
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE_HASH = '723947251538992fcdfc6ca64223f2b410808df25461b012b42997db45edaa65'
 HELPERS = {'FPAdd', 'FPSub', 'FPDiv', 'FPMul', 'FPZero', 'FPCompare',
            'FPRound', 'FPUnpack', 'FPUnpackBase', 'FPProcessNaNs',
-           'FPProcessException', 'FPRoundingMode', 'VFPExpandImm', 'FPDecodeRounding',
+           'FPProcessException', 'FPProcessNaN', 'FPDefaultNaN', 'FPInfinity', 'FPMaxNormal', 'FPRoundingMode', 'VFPExpandImm', 'FPDecodeRounding',
            'ConditionHolds', 'CheckFPAdvSIMDEnabled64', 'FPCRType'}
 INSNS = {'fadd_float', 'fsub_float', 'fmul_float', 'fdiv_float', 'fcmpe_float',
          'fcsel_float', 'fmul_advsimd_vec', 'fadd_advsimd', 'fmov_float_imm',
@@ -54,6 +55,7 @@ if __name__ == '__main__':
     parser.add_argument('archive', type=Path)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--emit',type=Path,help='write official selected raw ASL input for the Lean checker')
+    parser.add_argument('--sysregs',type=Path,help='local pinned system-register archive; fetched from Arm when omitted')
     args = parser.parse_args()
     doc = manifest(args.archive)
     target = ROOT / 'arm-source.json'
@@ -111,4 +113,5 @@ if __name__ == '__main__':
             gates.append(f'def {op}GuardLines : List String := ['+', '.join(map(json.dumps,guards))+']')
         (args.emit/'SemanticFPInput/Guards.lean').write_text('import SemanticFP.Guards\nnamespace SemanticFPInput\n'
             +'\n'.join(gates)+'\nend SemanticFPInput\n')
+    sysreg_source.check(args.sysregs,args.emit,args.write)
     print(f'{len(INSNS)} instruction files and {len(HELPERS)} shared helper names matched')

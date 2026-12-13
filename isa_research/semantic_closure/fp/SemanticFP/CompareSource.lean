@@ -61,13 +61,23 @@ theorem full_eq (a b : Outcome) (signal : Bool) : full a b signal =
   simp only [full,ordered,rule_eq,expected]
 
 def fixed (x y : UInt64) : Option Nat := do
-  let a ← operand x
-  let b ← operand y
-  return ordered a.real b.real
+  let _ ← operand x
+  let _ ← operand y
+  let (flags,invalid) := full (unpack x false) (unpack y false) true
+  if invalid then none else return flags
 
 theorem fixed_eq (x y : UInt64) : fixed x y = Arm.compare64 x y := by
   unfold fixed Arm.compare64
   rw [operand_eq,operand_eq]
-  simp only [ordered,rule_eq,expected]
+  cases hx : Arm.unpack64 x with
+  | none => rfl
+  | some a =>
+    cases hy : Arm.unpack64 y with
+    | none => rfl
+    | some b =>
+      obtain ⟨ca,va⟩ := accepted_value hx
+      obtain ⟨cb,vb⟩ := accepted_value hy
+      rcases ca with ca|ca <;> rcases cb with cb|cb <;>
+        simp [full_eq,isNaN,ca,cb,va,vb]
 
 end SemanticFP.CompareSource

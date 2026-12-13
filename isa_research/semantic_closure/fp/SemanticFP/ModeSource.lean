@@ -1,5 +1,5 @@
 import SemanticFP.Procedure
-import SemanticFP.Controls
+import SemanticFP.RegisterSource
 
 namespace SemanticFP.ModeSource
 open Procedure SemanticFPInput
@@ -24,11 +24,11 @@ set_option cbv.maxSteps 2000000
 theorem source_parses : parse rowsFPRoundingMode rowsFPDecodeRounding =
     some [.even,.pos,.neg,.zero] := by cbv
 def table := (parse rowsFPRoundingMode rowsFPDecodeRounding).get (by rw [source_parses]; rfl)
-def decode (fpcr : UInt32) := table[(Arm.controls fpcr).rmode]?
+def decode (fpcr : UInt32) := table[(RegisterSource.controls fpcr).rmode]?
 
 theorem decode_eq (fpcr : UInt32) : decode fpcr =
     ([Mode.even,.pos,.neg,.zero] : List Mode)[fpcr.toNat / 2^22 % 4]? := by
-  simp [decode,table,source_parses,Arm.controls]
+  simp [decode,table,source_parses,RegisterSource.controls_eq,Arm.controls]
 theorem default_even : decode 0 = some .even := by rw [decode_eq]; rfl
 
 end SemanticFP.ModeSource

@@ -17,7 +17,7 @@ FFT_HASH = '1e01a3d765079511ed281b8e8c7df4af6f498cca261e4b56f6602e7f1296738e'
 FOUNDATIONS = {'propext', 'Classical.choice', 'Quot.sound'}
 MODULES = ['Clause','Guards','Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
            'RangeBounds','UnpackCorrespondence','RoundCorrespondence','Operand','CompareSource','ExceptionalGuards','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
-AUDITED = {'RoundSource.round_agrees','NormalizeSource.normalization_total','RoundSource.pack_eq','UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
+AUDITED = {'RegisterSource.a64_eq','RegisterSource.handler_fields','UnpackSource.subnormal_range','NaNSource.quiet_eq','SpecialSource.encode_eq','RoundSource.round_agrees','NormalizeSource.normalization_total','RoundSource.pack_eq','UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
            'CompareSource.full_eq','Guard.source_parses','Arm.binary_source_agrees','round_eq_real', 'normalization_terminates', 'normalization_unique',
            'exact_range_of_admissible','operate_eq_reference','compare_eq_reference','Nu.strictNuError',
            'Nu.actual_thresholds','Process.firstWrite','FFTError.scalarPolynomial','FFTError.vectorPolynomial'}
@@ -28,13 +28,17 @@ def main():
     p.add_argument('--packages', required=True, type=Path, help='package directory at root lake-manifest pins')
     p.add_argument('--archive', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
+    p.add_argument('--sysregs',type=Path,help='local pinned 2019 system-register archive; fetched from Arm when omitted')
     p.add_argument('--negative', action='store_true', help='compile a deliberately corrupted tie rule')
     args = p.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='replay-',dir=out))
     source_input = work/'official-input'
-    subprocess.run(['python3',HERE/'source.py',args.archive.resolve(),'--emit',source_input],check=True)
+    source_cmd=['python3',HERE/'source.py',args.archive.resolve(),'--emit',source_input]
+    if args.sysregs:
+        source_cmd.extend(['--sysregs',args.sysregs.resolve()])
+    subprocess.run(source_cmd,check=True)
     obj = work/'objects'
     dep = []
     if args.baseline:
