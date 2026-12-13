@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${ASL_PREDECESSOR:?Set this to the output of binary_lcm/asl_language/verify.py}"
+: "${ASL_LEGACY:?Set this to a git checkout containing the historical ASLi pin}"
+: "${ASL_HERD:?Set this to a herdtools7 checkout containing aslref-v1.0-eac1}"
+: "${ASL_MATH_ENV:?Set this to the math environment produced by the predecessor/ISA replay}"
+source "$ASL_MATH_ENV"
+ASL_OUT=${ASL_OUT:-$(mktemp -d)}
+ASL_OUT=$(realpath -m "$ASL_OUT")
+mkdir -p "$ASL_OUT/AslClosure"
+export LEAN_PATH="$ASL_OUT:$ASL_PREDECESSOR:$ASL_PREDECESSOR/baseline/source:$LEAN_PATH"
+export ELAN_TOOLCHAIN=leanprover/lean4:v4.34.0-rc2
+python3 prepare.py "$ASL_LEGACY" "$ASL_OUT/AslClosure/Source.lean"
+(cd "$ASL_OUT" && lean -s 65536 -o AslClosure/Source.olean AslClosure/Source.lean)
+python3 prepare_ddi.py "$ASL_HERD" "$ASL_OUT/AslClosure/DDIInputs.lean"
+(cd "$ASL_OUT" && lean -s 65536 -o AslClosure/DDIInputs.olean AslClosure/DDIInputs.lean)
+for mod in Operators Published Machine Audit; do
+  lean -s 65536 -o "$ASL_OUT/AslClosure/$mod.olean" "AslClosure/$mod.lean"
+done
