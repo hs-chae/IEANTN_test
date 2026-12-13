@@ -1,0 +1,99 @@
+import ASLLang.Machine
+import Transfer.Application
+
+namespace LCMClosure
+open Arm64 BinaryLCM BinaryLCM.Reference BinaryLCM.ASL
+
+theorem sites : ∀ i : Fin 41, (FreshTransfer.site i).toBitVec = BinaryLCM.site i :=
+  by decide +kernel
+
+theorem words : ∀ i : Fin 41, (FreshTransfer.raw i).toBitVec = loadedWord i :=
+  by decide +kernel
+
+private theorem instructions : ∀ i : Fin 41, FreshTransfer.dmInstr i = instruction i :=
+  by decide +kernel
+
+theorem slots (j : Fin 512) : (FreshTransfer.slot j).toBitVec = BinaryLCM.slot j := by
+  change (0x420008#64 + BitVec.ofNat 64 (8 * j.val)) = _
+  rfl
+
+private theorem families : ∀ i : Fin 41,
+    (isMultiply (CoreLanguage.fileAt i) = true ↔ i.val ∈ Multiply.sites) ∧
+    (isPlatform (CoreLanguage.fileAt i) = true ↔ i.val = 34 ∨ i.val = 40) ∧
+    (CoreLanguage.usesCore i = true ↔ i.val ∉ Multiply.sites ∧ i.val ≠ 34 ∧ i.val ≠ 40) :=
+  by decide +kernel
+
+/-- Local commutation over arbitrary original registers, flags and memory. Only the
+    fetched bytes, permissions and the independent slot bound are required. -/
+theorem reference_edge (i : Fin 41) (s : Cpu) (hp : s.pc = BinaryLCM.site i)
+    (raw : s.mem.read32 s.pc = loadedWord i) (fetch : s.mem.canExec s.pc 4 = true)
+    (store : i.val = 34 → ∃ k : Fin 512,
+      s.readReg64 (.gpr 4) + (s.readReg64 (.gpr 0) <<< 3) = BinaryLCM.slot k ∧
+      s.mem.canWrite (BinaryLCM.slot k) 8 = true) :
+    LanguageReference.tick (Reference.project s) =
+      some (Reference.project (execInstPure (FreshTransfer.dmInstr i) s)) := by
+  rw [LanguageReference.tick_eq, Reference.tick_unfold, instructions]
+  have hpc : (Reference.project s).pc = BinaryLCM.site i := hp
+  have acc : (Reference.project s).mem.accessible .fetch (Reference.project s).pc 4 = true :=
+    (accessible_fetch_project s.mem s.pc 4).trans fetch
+  rw [Platform.fetch_eq _ (hpc ▸ (Platform.sitePlatform i).1)
+    (hpc ▸ (Platform.sitePlatform i).2) acc]
+  change executeWord Platform.exec ((projectMemory s.mem).fetch32 s.pc) _ = _
+  rw [load32_project,raw]
+  obtain ⟨d,_,hd,_,_,_,_⟩ := xml_decode_parameters i
+  have dec := (XMLChecks.all_sites i).symm.trans hd
+  have file : d.file = CoreLanguage.fileAt i := by simpa [dec] using CoreLanguage.files_checked i
+  rw [executeWord_at i d dec]
+  obtain ⟨hm,hp',hc⟩ := families i
+  by_cases m : i.val ∈ Multiply.sites
+  · exact dispatch_mul (file ▸ hm.mpr m) _ _ _ (Multiply.sites_agree _ m d dec s) _
+  have nonm : isMultiply d.file = false := by
+    rw [file]; exact Bool.eq_false_iff.mpr fun h => m (hm.mp h)
+  by_cases p : i.val = 34 ∨ i.val = 40
+  · have yes : isPlatform d.file = true := file ▸ hp'.mpr p
+    simp only [dispatch, nonm, Bool.false_eq_true, ite_false, yes, ite_true]
+    rcases p with st | ret
+    · obtain ⟨j,addr,ok⟩ := store st
+      have f : d.file = "str_reg_gen.xml" := by simpa only [st,CoreLanguage.fileAt] using file
+      rw [st]; exact Platform.exec_34_project d f s j addr ok
+    · have f : d.file = "ret.xml" := by simpa only [ret,CoreLanguage.fileAt] using file
+      rw [ret]; exact Platform.exec_40_project d f s
+  · have no : isPlatform d.file = false := by
+      rw [file]; exact Bool.eq_false_iff.mpr fun h => p (hp'.mp h)
+    simp only [dispatch,nonm,no,Bool.false_eq_true,ite_false]
+    exact CoreLanguage.sites_agree i (hc.mpr ⟨m,fun h => p (.inl h),fun h => p (.inr h)⟩) d dec s
+
+/-- Lift the independent raw first-return path, step for step, into the source-language
+    evaluator. The final reference state is the projection of the same returning machine. -/
+theorem follow {a b : FreshA64.State}
+    (h : FreshTransfer.SitePath FreshA64.Application.stop a b)
+    (s : Cpu) (rel : FreshTransfer.project s = a) (g : FreshTransfer.Grants s.mem) :
+    ∃ t : Cpu, Reference.FirstReturn LanguageReference.tick (Reference.project t)
+      (some (Reference.project s)) ∧ FreshTransfer.project t = b ∧
+      FreshTransfer.extra t = FreshTransfer.extra s ∧ t.mem.perm = s.mem.perm := by
+  induction h generalizing s with
+  | done a hit =>
+    exact ⟨s, .here (congrArg UInt64.toBitVec ((congrArg FreshA64.State.pc rel).trans hit)),rel,rfl,rfl⟩
+  | next i live pc image store tail ih =>
+    subst_vars
+    have pc' : s.pc = (FreshTransfer.site i).toBitVec := congrArg UInt64.toBitVec pc
+    have raw : s.mem.read32 s.pc = loadedWord i :=
+      (FreshTransfer.fetch_bytes s.mem s.pc).trans ((congrArg UInt32.toBitVec image).trans (words i))
+    have acc : s.mem.canExec s.pc 4 = true := pc' ▸ g.code i
+    have bound : i.val = 34 → ∃ k : Fin 512,
+        s.readReg64 (.gpr 4) + (s.readReg64 (.gpr 0) <<< 3) = BinaryLCM.slot k ∧
+        s.mem.canWrite (BinaryLCM.slot k) 8 = true := by
+      intro hv
+      obtain ⟨k,hk⟩ := store hv
+      exact ⟨k,(congrArg UInt64.toBitVec hk).trans (slots k), (slots k) ▸ g.output k⟩
+    have ok : FreshTransfer.StoreOK i s := by
+      intro h
+      obtain ⟨k,eq,grant⟩ := bound h
+      exact eq ▸ grant
+    obtain ⟨e,extra,perm⟩ := FreshTransfer.agree_at i s ok
+    obtain ⟨t,rest,final,frame,protection⟩ := ih _ e (g.transport perm)
+    refine ⟨t,.step _ (fun eq => live (congrArg UInt64.ofBitVec eq)) ?_,final,frame.trans extra,protection.trans perm⟩
+    rw [reference_edge i s (pc'.trans (sites i)) raw acc bound]
+    exact rest
+
+end LCMClosure
