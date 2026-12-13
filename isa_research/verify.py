@@ -25,8 +25,14 @@ def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def contents(p):
+    if p.exists():
+        return p.read_bytes()
+    return gzip.decompress(Path(str(p) + ".gz").read_bytes())
+
+
 def same(a, b):
-    if a.read_bytes() != b.read_bytes():
+    if contents(a) != contents(b):
         raise ValueError(f"replay differs: {a} vs {b}")
 
 
@@ -374,6 +380,27 @@ class Replay:
             ],
         )
         same(logical, HERE / "evidence/logical.json")
+        step_file = native_hol / "broad_steps.tsv"
+        window_file = native_hol / "memory_windows.tsv"
+        if not step_file.exists():
+            step_file = Path(str(step_file) + ".gz")
+        if not window_file.exists():
+            window_file = Path(str(window_file) + ".gz")
+        self.run(
+            "shared-state-projections",
+            [
+                PY,
+                HERE / "broad/shared_steps.py",
+                "--dm",
+                data / "dm-broad-split.tsv.gz",
+                "--hol",
+                step_file,
+                "--memory-windows",
+                window_file,
+                "--out",
+                comparison / "shared-state-outcomes.tsv",
+            ],
+        )
         for p in sorted(comparison.iterdir()):
             same(p, HERE / "broad/results" / p.name)
 
@@ -410,6 +437,10 @@ class Replay:
         for k in ("fftw", "nu"):
             self.run("fp-image-" + k, [PY, "tools/images.py", k], p)
         self.run("fp-strict-image", [PY, "tools/strict_images.py"], p)
+        self.run("fft-dynamic-image", [PY, "tools/fft_image.py"], p)
+        self.run("fft-scalar-image", [PY, "tools/scalar_image.py"], p)
+        self.run("fp-arm-forms", [PY, "tools/arm_receipts.py", self.a.archive], p)
+        same(p / "audit/arm-forms.tsv", HERE / "fp/audit/arm-forms.tsv")
         for f in (p / "FreshFP").rglob("*.lean"):
             same(f, HERE / "fp" / f.relative_to(p))
         env = self.env.copy()
@@ -424,10 +455,19 @@ class Replay:
                     "FreshFP.Nu",
                     "FreshFP.StrictReturn",
                     "FreshFP.FFTStrict",
+                    "FreshFP.FFTComplete",
+                    "FreshFP.Rounding",
+                    "FreshFP.ScalarComplete",
+                    "FreshFP.ScalarInventory",
                 ],
                 p,
             )
-            for audit in ("FoldedFFTW", "StrictAxioms"):
+            for audit in (
+                "FoldedFFTW",
+                "StrictAxioms",
+                "FFTCompleteAxioms",
+                "ScalarAxioms",
+            ):
                 self.run(
                     "fp-" + audit,
                     ["lake", "env", "lean", "audit/" + audit + ".lean"],
@@ -444,6 +484,10 @@ class Replay:
                     "FreshFP.Nu",
                     "FreshFP.StrictReturn",
                     "FreshFP.FFTStrict",
+                    "FreshFP.FFTComplete",
+                    "FreshFP.Rounding",
+                    "FreshFP.ScalarComplete",
+                    "FreshFP.ScalarInventory",
                 ],
                 p,
             )
@@ -464,6 +508,8 @@ class Replay:
                 self.out / "hol",
                 "--logical",
                 logical,
+                "--fp-words",
+                HERE / "fp_comparison/words.tsv",
             ],
         )
         for name in (
@@ -478,14 +524,177 @@ class Replay:
             "add_immediate",
             "supplement_results",
             "raw_branches",
+            "fp_probes",
+            "control_table",
+            "domain",
+            "domain_facts",
             "broad_steps",
         ):
             same(self.out / "hol" / (name + ".tsv"), HERE / "hol" / (name + ".tsv"))
 
+        native = self.out / "hol"
+        mem_out = native / "memory_windows.tsv"
+        self.run(
+            "hol-memory-windows",
+            [PY, HERE / "hol/memory_windows.py", native / "broad_steps.tsv", mem_out],
+        )
+        same(mem_out, HERE / "hol/memory_windows.tsv")
+        d = self.run(
+            "hol-domain",
+            [
+                PY,
+                HERE / "hol/domain_check.py",
+                native,
+                native / "probes.tsv",
+                native / "supplement_results.tsv",
+                native / "logical.tsv",
+            ],
+        )
+        same(d, HERE / "hol/domain_summary.json")
+
+    def fp_compare(self):
+        directory = HERE / "fp_comparison"
+        data = self.out / "fp-words.tsv"
+        self.run("fp-words", [PY, directory / "words.py", HERE / "fp/inputs", data])
+        same(data, directory / "words.tsv")
+        decoded = self.run(
+            "fp-original-dm-decode",
+            ["lean", "--run", HERE / "broad/DeepMindProbe.lean", "decode", data],
+            search=self.search,
+        )
+        runs = self.out / "fp-original-runs"
+        runs.mkdir(exist_ok=True)
+        for k in (
+            "fftw-output",
+            "nu-folded",
+            "nu-fenv-strict",
+            "fftw-strict",
+            "fftw-scalar",
+        ):
+            dest = runs / (k + ".tsv")
+            self.run(
+                "dm-fp-" + k,
+                [
+                    "lean",
+                    "-s",
+                    "65536",
+                    "--run",
+                    "OriginalRun.lean",
+                    k,
+                    HERE / "fp/inputs" / (k + ".elf"),
+                ],
+                directory,
+                self.search,
+                dest,
+            )
+            same(dest, directory / "runs" / dest.name)
+        hol = self.out / "hol/fp_probes.tsv"
+        report = self.run(
+            "fp-pairs",
+            [
+                PY,
+                directory / "check.py",
+                data,
+                decoded,
+                hol if hol.exists() else HERE / "hol/fp_probes.tsv",
+                runs,
+                HERE / "fp",
+            ],
+        )
+        same(report, directory / "summary.json")
+
+    def census(self):
+        native = self.out / "native-dm"
+        self.run(
+            "clean-dm-clone",
+            ["git", "clone", "--quiet", "--shared", "--no-checkout", self.dm, native],
+        )
+        self.run(
+            "clean-dm-revision",
+            ["git", "checkout", "--detach", CFG["revisions"]["arm64_semantics"]],
+            native,
+        )
+        self.run(
+            "clean-dm-decoder-libraries",
+            [
+                "lake",
+                "build",
+                "+Arm64.Trusted.ISA.Decode:dynlib",
+                "+Arm64.Trusted.ISA.Syntax:dynlib",
+            ],
+            native / "arm64-semantics/Arm64",
+        )
+        out = self.out / "census"
+        self.run(
+            "all-original-dm-words",
+            [
+                PY,
+                HERE / "census/run.py",
+                "--dm",
+                native,
+                "--jobs",
+                min(self.a.jobs, 24),
+                "--output",
+                out,
+            ],
+        )
+        self.run("all-dm-recount", [PY, HERE / "census/verify.py", out])
+        hol = self.out / "hol-domain-inputs"
+        hol.mkdir(exist_ok=True)
+        # Normalization utilities consume native plain files; storage-only compression is transparent here.
+        for path in (HERE / "hol").iterdir():
+            if path.is_file() and (
+                path.suffix in (".tsv", ".json") or path.name.endswith(".tsv.gz")
+            ):
+                name = path.name.removesuffix(".gz")
+                source = self.out / "hol" / name
+                (hol / name).write_bytes(
+                    contents(source)
+                    if source.exists()
+                    else contents(HERE / "hol" / name)
+                )
+        self.run(
+            "joint-domains",
+            [
+                PY,
+                HERE / "census/join_hol.py",
+                "--hol",
+                hol,
+                "--results",
+                out,
+                "--output",
+                out,
+            ],
+        )
+        self.run(
+            "joint-recount",
+            [PY, HERE / "census/direct_join.py", "--hol", hol, "--results", out],
+        )
+        for name in (
+            "ast.tsv",
+            "counts.tsv",
+            "pairs.tsv",
+            "joint.json",
+            "joint.tsv",
+            "joint_witnesses.tsv",
+        ):
+            same(out / name, HERE / "census/results" / name)
+        r = json.loads((out / "summary.json").read_text())
+        frozen = json.loads((HERE / "census/results/summary.json").read_text())
+        for field in (
+            "accepted",
+            "rejected",
+            "words",
+            "bitmap_sha256",
+            "generated_c_sha256",
+        ):
+            if r[field] != frozen[field]:
+                raise ValueError("clean original decoder mismatch: " + field)
+
     def execute(self):
         started = time.monotonic()
         self.prepare()
-        for name in ("fresh", "transfer", "fp", "hol", "broad"):
+        for name in ("fresh", "transfer", "fp", "hol", "broad", "census", "fp_compare"):
             if self.a.part in (name, "all"):
                 getattr(self, name)()
         result = dict(
@@ -515,7 +724,17 @@ if __name__ == "__main__":
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument(
         "--part",
-        choices=["all", "fresh", "transfer", "fp", "hol", "broad", "baseline"],
+        choices=[
+            "all",
+            "fresh",
+            "transfer",
+            "fp",
+            "hol",
+            "broad",
+            "baseline",
+            "census",
+            "fp_compare",
+        ],
         default="all",
     )
     args = p.parse_args()

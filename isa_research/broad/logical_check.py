@@ -3,13 +3,15 @@
 import argparse
 from collections import Counter
 import csv
+import gzip
 import json
 from pathlib import Path
 import re
 
 
 def rows(path):
-    with path.open() as f:
+    opened = path.open() if path.exists() else gzip.open(Path(str(path) + ".gz"), "rt")
+    with opened as f:
         return list(csv.DictReader(f, delimiter="\t"))
 
 

@@ -9,9 +9,10 @@ from compare import indexed
 from inventory import write
 
 
-def compare(dm_path, hol_path, output):
+def compare(dm_path, hol_path, output, memory_windows=None):
     dm = indexed(dm_path, ["word", "seed"])
     hol = indexed(hol_path, ["word", "seed"])
+    windows = indexed(memory_windows, ["word", "seed"]) if memory_windows else {}
     pairs = []
     for key in sorted(hol):
         if key not in dm:
@@ -19,6 +20,7 @@ def compare(dm_path, hol_path, output):
         a, b = dm[key], hol[key]
         status = a["status"]
         h = b["outcome"]
+        mem = windows.get(key, {})
         observed = []
         unequal = []
         pending = []
@@ -35,7 +37,7 @@ def compare(dm_path, hol_path, output):
                         bytes(map(int, a["bytes_at_store_target"].split(","))), "little"
                     )
                 ),
-                b["probe_bytes64_decimal"],
+                mem.get("probe_bytes64_decimal") or b["probe_bytes64_decimal"],
             ),
         ]
         if h == "singleton":
@@ -69,6 +71,7 @@ def compare(dm_path, hol_path, output):
                 flags,
                 h,
                 ev,
+                mem.get("normalization", "direct only"),
             ]
         )
     write(
@@ -84,6 +87,7 @@ def compare(dm_path, hol_path, output):
             "dm_fpsr",
             "hol_outcome",
             "hol_events_syntax",
+            "memory_evidence",
         ],
         pairs,
         "\t",
@@ -95,5 +99,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     for k in ["dm", "hol", "out"]:
         ap.add_argument("--" + k, type=Path, required=True)
+    ap.add_argument("--memory-windows", type=Path)
     a = ap.parse_args()
-    print(compare(a.dm, a.hol, a.out))
+    print(compare(a.dm, a.hol, a.out, a.memory_windows))
