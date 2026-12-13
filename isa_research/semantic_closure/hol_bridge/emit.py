@@ -35,6 +35,7 @@ def term(words, ctx):
     raise ValueError(tag)
 
 sig = {
+    "move": ".arr (.arr A P) (.arr (.arr A P) (.arr (.arr A (.arr A (.arr B P))) (.arr (.arr A (.arr A (.arr A (.arr B C)))) (.arr C (.arr A (.arr A (.arr A (.arr B P))))))))",
     "ripple": ".arr (.arr A P) (.arr (.arr A P) (.arr (.arr A P) (.arr P (.arr A (.arr (.arr A A) (.arr (.arr A P) P))))))",
     "finish": ".arr (.arr A P) (.arr A (.arr B (.arr B P)))",
     "digit": ".arr P (.arr P (.arr P (.arr P (.arr P (.arr P (.arr P P))))))",
@@ -69,7 +70,7 @@ def main():
             raise ValueError("trailing token")
         keys.append(key)
         print(f"def {key} : Term [] ({sig[key]}) :=\n  {expr}")
-    if keys != ["seq", "subsumed", "cell", "bus", "nop", "bti", "digit", "frame", "ripple", "finish"]:
+    if keys != ["seq", "subsumed", "cell", "bus", "nop", "bti", "digit", "frame", "ripple", "finish", "move"]:
         raise ValueError("wrong root set")
     for key in keys:
         print(f"theorem {key}_checked : {key}.tokens = {key}Tokens := rfl")

@@ -108,6 +108,15 @@ theorem finish_iff (φ : String → Type) (total : φ "A" → Prop) (p : φ "A")
   change exP (fun q => conj (total q) (frame.eval (Env.nil (φ := φ)) p q f g)) ↔ _
   exact (ex_spec _).trans (exists_congr fun q => conj_spec _ _)
 
+theorem move_iff (φ : String → Type) (address pc : φ "A" → Prop)
+    (access : φ "A" → φ "A" → φ "B" → Prop) (assemble : φ "A" → φ "A" → φ "A" → φ "B" → φ "C")
+    (t : φ "C") (a p v : φ "A") (m : φ "B") :
+    move.eval (Env.nil (φ := φ)) address pc access assemble t a p v m ↔
+    address a ∧ pc p ∧ access a v m ∧ t = assemble a p v m := by
+  change conj (address a) (conj (pc p) (conj (access a v m) (t=assemble a p v m))) ↔ _
+  simp only [conj_spec]
+
+#print axioms move_iff
 #print axioms ripple_iff
 #print axioms finish_iff
 #print axioms digit_iff

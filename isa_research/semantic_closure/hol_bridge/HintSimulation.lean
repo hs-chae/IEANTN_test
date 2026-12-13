@@ -15,7 +15,7 @@ def fetchBytes (link : Bool) (a : Arch) : Prop :=
   a.bytes (a.pc+1) = (if link then 0x24 else 0x20) ∧
   a.bytes (a.pc+2) = 3 ∧ a.bytes (a.pc+3) = 0xd5
 
-private theorem cat_iff {a c : BitVec m} {b d : BitVec n} :
+theorem cat_iff {a c : BitVec m} {b d : BitVec n} :
     (a ++ b) = (c ++ d) ↔ a = c ∧ b = d := by
   constructor
   · intro h
