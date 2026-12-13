@@ -38,7 +38,7 @@ def eval (i : Instr) (pc : Word) (r : RegFile) (sp : Word) (f : Flags) : Effect 
   | .subImm d n k => e.putBase d (base n - k)
   | .subsImm d n k => { e with flags := subFlags (base n) k }.putX d (base n - k)
   | .movWide d k => e.putX d k
-  | .umulh d n m => e.putX d (((x n).toNat * (x m).toNat >>> 64).toUInt64)
+  | .umulh d n m => e.putX d ((((x n).toNat * (x m).toNat) >>> 64).toUInt64)
   | .madd d n m a => e.putX d (x a + x n * x m)
   | .msub d n m a => e.putX d (x a - x n * x m)
   | .udiv d n m => e.putX d (if x m == 0 then 0 else x n / x m)
