@@ -1,0 +1,103 @@
+"""Replay the original HOL Light model against site and cross-model raw words."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from census import S2N, source_index
+
+HERE = Path(__file__).resolve().parent
+HOLLIGHT = "a4e3638841f84c246c7fd58f092f1f2734a0514d"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("s2n", type=Path)
+parser.add_argument("hol", type=Path, help="The pinned, built HOL Light checkout")
+parser.add_argument("probes", type=Path, help="TSV with eight-digit raw word in its first column")
+parser.add_argument("output", type=Path, help="Directory for the replay and its HOL log")
+parser.add_argument("--logical", type=Path, help="Supplementary 16,384-row logical-immediate matrix")
+args = parser.parse_args()
+s2n, hol, probes, out = (v.resolve() for v in (args.s2n,args.hol,args.probes,args.output))
+if not probes.is_file():
+    raise SystemExit("No input TSV")
+if subprocess.check_output(["git","-C",hol,"rev-parse","HEAD"],text=True).strip() != HOLLIGHT:
+    raise SystemExit("Wrong HOL Light revision")
+source_index(s2n)
+out.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory() as tmp:
+    cbv = Path(tmp)/"cbv.ml"
+    subprocess.run([sys.executable,HERE/"prepare_gate.py",s2n,cbv],check=True)
+    def mlpath(path):
+        return json.dumps(str(path))
+    logical_load = f"loadt {mlpath(HERE/'logical.ml')};" if args.logical else ""
+    logical_run = (f"isa_logical {mlpath(args.logical.resolve())} {mlpath(out/'logical.tsv')} {mlpath(out/'logical_facts.tsv')};"
+                   if args.logical else "")
+    driver = f"""
+use_file_raise_failure := true;;
+verbose := false;;
+let () = try
+  loadt "arm/proofs/base.ml";
+  loadt {mlpath(cbv)};
+  loadt {mlpath(HERE/"gate.ml")};
+  loadt {mlpath(HERE/"families.ml")};
+  loadt {mlpath(HERE/"observations.ml")};
+  loadt {mlpath(HERE/"broad_steps.ml")};
+  loadt {mlpath(HERE/"prefix.ml")};
+  {logical_load}
+  loadt {mlpath(HERE/"add_immediate.ml")};
+  loadt {mlpath(HERE/"raw_branches.ml")};
+  loadt {mlpath(HERE/"domain.ml")};
+  loadt {mlpath(HERE/"overlap.ml")}
+with exn -> prerr_endline (Printexc.to_string exn); exit 1;;
+let () = try
+  isa_probe {mlpath(probes)} {mlpath(out/"probes.tsv")};
+  isa_probe {mlpath(HERE/"supplement.tsv")} {mlpath(out/"supplement_results.tsv")};
+  isa_families {mlpath(out/"families.tsv")};
+  isa_workload {mlpath(HERE/"sites.tsv")} {mlpath(out/"observations.tsv")} {mlpath(out/"symbolic.tsv")};
+  isa_all_add_imm {mlpath(out/"add_immediate.tsv")};
+  isa_prefix_result {mlpath(HERE.parents[1]/"binary_lcm/image/primecover.elf")} {mlpath(out/"prefix.tsv")};
+  {logical_run}
+  isa_raw_branches {mlpath(out/"raw_branches.tsv")};
+  isa_domain_count {mlpath(out/"domain.tsv")} {mlpath(out/"domain_facts.tsv")};
+  isa_broad_steps {mlpath(out/"probes.tsv")} {mlpath(out/"broad_pre.tsv")} [0;1];
+  isa_repair_overlaps {mlpath(out/"broad_pre.tsv")} {mlpath(out/"broad_steps.tsv")};
+  print_endline "ISA_REPLAY_DONE"
+with exn -> prerr_endline (Printexc.to_string exn); exit 1;;
+exit 0;;
+"""
+    env = dict(os.environ, LINE_EDITOR="env")
+    with (out/"replay.log").open("w") as log:
+        subprocess.run([hol/"hol.sh"], cwd=s2n, input=driver, text=True,
+                       stdout=log,stderr=subprocess.STDOUT,check=True,env=env)
+    if "ISA_REPLAY_DONE" not in (out/"replay.log").read_text():
+        raise SystemExit("Missing completion marker")
+def rows(p):
+    with p.open() as f:
+        return list(csv.DictReader(f,delimiter="\t"))
+native, inputs, workload = rows(out/"probes.tsv"), rows(probes), rows(out/"observations.tsv")
+if [r["word"] for r in native] != [r["word"] for r in inputs]:
+    raise SystemExit("Native output and input word sequences differ")
+if len(workload) != 82 or any(r["outcome"] == "unresolved" for r in workload):
+    raise SystemExit("Missing workload observation(s)")
+if len(rows(out/"broad_steps.tsv")) != 2 * sum(r["status"] == "accepted" for r in native):
+    raise SystemExit("Missing broad execution row(s)")
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+subprocess.run([sys.executable,HERE/"memory_windows.py",out/"broad_steps.tsv",out/"memory_windows.tsv"],check=True)
+with (out/"domain_summary.json").open("w") as summary:
+    raw = [out/"probes.tsv",out/"supplement_results.tsv"] + ([out/"logical.tsv"] if args.logical else [])
+    subprocess.run([sys.executable,HERE/"domain_check.py",out,*raw],stdout=summary,check=True)
+result_names = ["domain.tsv","domain_facts.tsv","control_table.tsv","raw_branches.tsv",
+                "memory_windows.tsv","domain_summary.json","probes.tsv","families.tsv","observations.tsv","symbolic.tsv","broad_steps.tsv",
+                "prefix.tsv","add_immediate.tsv","supplement_results.tsv"]
+if args.logical:
+    logical, matrix = rows(out/"logical.tsv"), rows(args.logical)
+    if [r["word"] for r in logical] != [r["word"] for r in matrix]:
+        raise SystemExit("Incomplete logical-immediate matrix")
+    result_names.extend(["logical.tsv","logical_facts.tsv","rotated_fields.tsv"])
+print(json.dumps({"s2n":S2N,"hol":HOLLIGHT,"inputs":len(inputs),"input_sha256":digest(probes),
+    "results":{p.name:digest(p) for p in [out/n for n in
+        result_names]}},indent=2))
