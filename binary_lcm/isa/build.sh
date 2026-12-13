@@ -32,6 +32,6 @@ compile "$arm" ProofLib/BV/Flags.lean
 compile "$project/image" PrimeCoverImage.lean
 compile "$project/machine" BinaryLCM/Fast.lean
 compile "$here" UpstreamExample.lean
-for m in Memory Stores Simulation Run; do
+for m in Memory Stores Simulation Run ExitCases; do
     compile "$here" "BinaryLCM/$m.lean"
 done
