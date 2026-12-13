@@ -1,0 +1,208 @@
+BASE TYPE BinaryLCM.ASL.xml_decode_parameters : ∀ (i : Fin 41),
+  ∃ d st,
+    ASL.XML.decode ASL.Documents.tree0 ASL.Documents.document (loadedWord ↑i).toNat = some d ∧
+      ASL.toInstr d = some (instruction ↑i) ∧
+        ASL.DocumentInput.state d = some st ∧
+          ASL.Local.Terminates st (ASL.Local.frozenEnv ↑i) ∧
+            ASL.DocumentInput.executeBytes d = ASL.OperationSource.raw d.file
+BASE AXIOMS BinaryLCM.ASL.xml_decode_parameters [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.initialEntry : Reference.ValidEntry (Reference.project initialCpu)
+BASE AXIOMS BinaryLCM.Reference.initialEntry [propext, Quot.sound]
+BASE TYPE BinaryLCM.Reference.step_agrees : Reference.LiveAgreement Reference.tick
+BASE AXIOMS BinaryLCM.Reference.step_agrees [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.producer_correct : ∀ (s : Reference.State),
+  Reference.ValidEntry s → ∃ t, Reference.Post Reference.tick s t ∧ Reference.readback t = reference
+BASE AXIOMS BinaryLCM.Reference.producer_correct [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.actual_termination : ∀ (s : Reference.State),
+  Reference.ValidEntry s →
+    ∃ t n,
+      Reference.runCall Reference.tick n (some s) = some t ∧
+        Reference.Post Reference.tick s t ∧ Reference.readback t = reference
+BASE AXIOMS BinaryLCM.Reference.actual_termination [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.fixed_output_eq : ∃ t,
+  Reference.Post Reference.tick (Reference.project initialCpu) t ∧ Reference.readback t = reference
+BASE AXIOMS BinaryLCM.Reference.fixed_output_eq [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.realized_cover : ∃ t,
+  Reference.Post Reference.tick (Reference.project initialCpu) t ∧
+    Reference.readback t = LCMSourcePV.PrimeCover.Math.run 125 512 3273 89693 ∧
+      ∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125
+BASE AXIOMS BinaryLCM.Reference.realized_cover [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.execution_and_quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ t,
+        Reference.Post Reference.tick (Reference.project initialCpu) t ∧
+          (∀ {x : ℝ}, 3273 ≤ x → x < 89693 → ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < ↑p ∧ ↑p < x + x / 125) ∧
+            ∃ m,
+              0 < m ∧
+                m < n.lcmUpto ∧
+                  (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+BASE AXIOMS BinaryLCM.Reference.execution_and_quantitative [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.Reference.quantitative_positive : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m,
+        0 < m ∧
+          m < n.lcmUpto ∧
+            (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+BASE AXIOMS BinaryLCM.Reference.quantitative_positive [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.producer_correct : ∀ {s : Cpu}, ValidEntry s → ∃ t, Success s t ∧ readback t = reference
+BASE AXIOMS BinaryLCM.producer_correct [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.fixed_output_eq : ∃ t, Returned t ∧ readback t = reference
+BASE AXIOMS BinaryLCM.fixed_output_eq [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.finite_from_binary : FiniteCover
+BASE AXIOMS BinaryLCM.finite_from_binary [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.quantitative : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m < n.lcmUpto,
+        (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+BASE AXIOMS BinaryLCM.quantitative [propext, Classical.choice, Quot.sound]
+BASE TYPE BinaryLCM.quantitative_positive : Dusart2018.v1.proposition_5_4 →
+  ∀ (n : ℕ),
+    10712529 ≤ n →
+      ∃ m,
+        0 < m ∧
+          m < n.lcmUpto ∧
+            (1 + 1 / (10 * ↑n)) * ↑((ArithmeticFunction.sigma 1) n.lcmUpto) < ↑((ArithmeticFunction.sigma 1) m)
+BASE AXIOMS BinaryLCM.quantitative_positive [propext, Classical.choice, Quot.sound]
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.Reference.realized_cover
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.Reference.step_agrees
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.Reference.transfer
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.ASL.xml_decode_parameters
+VALUE PATH BinaryLCM.Reference.tick -> BinaryLCM.Reference.executeWord = BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord
+VALUE PATH BinaryLCM.Reference.tick -> BinaryLCM.ASL.CoreLanguage.condCall = BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord -> BinaryLCM.Reference.dispatch -> BinaryLCM.ASL.CoreLanguage.exec -> BinaryLCM.ASL.CoreLanguage.service -> BinaryLCM.ASL.CoreLanguage.Test.eval -> BinaryLCM.ASL.CoreLanguage.condCall
+VALUE PATH BinaryLCM.Reference.tick -> BinaryLCM.ASL.CoreLanguage.sumCall = BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord -> BinaryLCM.Reference.dispatch -> BinaryLCM.ASL.CoreLanguage.exec -> BinaryLCM.ASL.CoreLanguage.service -> BinaryLCM.ASL.CoreLanguage.Atom.eval -> BinaryLCM.ASL.CoreLanguage.sumCall
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.ASL.CoreLanguage.specialise_sound
+VALUE PATH BinaryLCM.Reference.tick -> BinaryLCM.ASL.Control.condition_agreement = BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord -> BinaryLCM.Reference.dispatch -> BinaryLCM.ASL.CoreLanguage.exec -> BinaryLCM.ASL.CoreLanguage.service -> BinaryLCM.ASL.CoreLanguage.Test.eval -> BinaryLCM.ASL.CoreLanguage.condCall -> BinaryLCM.ASL.CoreLanguage.condCall._proof_1 -> BinaryLCM.ASL.Control.condition_agreement
+VALUE PATH BinaryLCM.Reference.tick -> Arm64.ConditionHolds = BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord -> BinaryLCM.Reference.dispatch -> BinaryLCM.ASL.CoreLanguage.exec -> BinaryLCM.ASL.CoreLanguage.service -> BinaryLCM.ASL.CoreLanguage.Test.eval -> BinaryLCM.ASL.CoreLanguage.condCall -> BinaryLCM.ASL.CoreLanguage.condCall._proof_1 -> Arm64.ConditionHolds
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> Arm64.execInstPure
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> Arm64.decode
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.entry_trace
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.finite_from_binary
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.reference
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> BinaryLCM.covered_of_returned
+NO VALUE PATH (scoped) BinaryLCM.Reference.tick -> E1Tertiary.LcmSurplus.quantitative_of_gap
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.realized_cover = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.step_agrees = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.step_agrees
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.transfer = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.transfer
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.ASL.xml_decode_parameters = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.step_agrees -> BinaryLCM.ASL.xml_decode_parameters
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.executeWord = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.ASL.CoreLanguage.condCall = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord -> BinaryLCM.Reference.dispatch -> BinaryLCM.ASL.CoreLanguage.exec -> BinaryLCM.ASL.CoreLanguage.service -> BinaryLCM.ASL.CoreLanguage.Test.eval -> BinaryLCM.ASL.CoreLanguage.condCall
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.ASL.CoreLanguage.sumCall = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.tick -> BinaryLCM.Reference.linkedTick -> BinaryLCM.Reference.executeWord -> BinaryLCM.Reference.dispatch -> BinaryLCM.ASL.CoreLanguage.exec -> BinaryLCM.ASL.CoreLanguage.service -> BinaryLCM.ASL.CoreLanguage.Atom.eval -> BinaryLCM.ASL.CoreLanguage.sumCall
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.ASL.CoreLanguage.specialise_sound = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.step_agrees -> BinaryLCM.ASL.CoreLanguage.sites_agree -> BinaryLCM.ASL.CoreLanguage.agree_0 -> BinaryLCM.ASL.CoreLanguage.site_0 -> BinaryLCM.ASL.CoreLanguage.exec_via_certificate -> BinaryLCM.ASL.CoreLanguage.specialise_sound
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.ASL.Control.condition_agreement = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.step_agrees -> BinaryLCM.ASL.CoreLanguage.sites_agree -> BinaryLCM.ASL.CoreLanguage.agree_3 -> BinaryLCM.ASL.CoreLanguage.condCall_eq -> BinaryLCM.ASL.Control.condition_agreement
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> Arm64.ConditionHolds = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.step_agrees -> Arm64.execInstPure -> Arm64.ConditionHolds
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> Arm64.execInstPure = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.step_agrees -> Arm64.execInstPure
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> Arm64.decode = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.transfer -> BinaryLCM.valid_trace -> BinaryLCM.layout_of_valid -> Arm64.decode
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.entry_trace = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.Reference.fixed_output_eq -> BinaryLCM.Reference.producer_correct -> BinaryLCM.Reference.transfer -> BinaryLCM.valid_trace -> BinaryLCM.entry_trace
+NO VALUE PATH (scoped) BinaryLCM.Reference.quantitative_positive -> BinaryLCM.finite_from_binary
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.reference = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.reference
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> BinaryLCM.covered_of_returned = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.Reference.realized_cover -> BinaryLCM.covered_of_returned
+VALUE PATH BinaryLCM.Reference.quantitative_positive -> E1Tertiary.LcmSurplus.quantitative_of_gap = BinaryLCM.Reference.quantitative_positive -> BinaryLCM.Reference.execution_and_quantitative -> BinaryLCM.quantitative_of_finite -> E1Tertiary.LcmSurplus.quantitative_of_gap
+structure BinaryLCM.Reference.ValidEntry (a : BinaryLCM.Reference.State) : Prop
+number of parameters: 1
+fields:
+  BinaryLCM.Reference.ValidEntry.pc : a.pc = 4194304#64
+  BinaryLCM.Reference.ValidEntry.lr : a.readX 30 = 4259872#64
+  BinaryLCM.Reference.ValidEntry.x0 : a.readX 0 = 3273#64
+  BinaryLCM.Reference.ValidEntry.x1 : a.readX 1 = 89693#64
+  BinaryLCM.Reference.ValidEntry.x2 : a.readX 2 = 125#64
+  BinaryLCM.Reference.ValidEntry.x3 : a.readX 3 = 512#64
+  BinaryLCM.Reference.ValidEntry.x4 : a.readX 4 = 4325384#64
+  BinaryLCM.Reference.ValidEntry.code : ∀ (i : Fin 41), a.mem.fetch32 (BinaryLCM.site ↑i) = BinaryLCM.loadedWord ↑i
+  BinaryLCM.Reference.ValidEntry.execute : ∀ (i : Fin 41),
+      a.mem.accessible BinaryLCM.Reference.Memory.Access.fetch (BinaryLCM.site ↑i) 4 = true
+  BinaryLCM.Reference.ValidEntry.writable : ∀ (i : Fin 512),
+      a.mem.accessible BinaryLCM.Reference.Memory.Access.write (BinaryLCM.slot ↑i) 8 = true
+  BinaryLCM.Reference.ValidEntry.readable : ∀ (i : Fin 512),
+      a.mem.accessible BinaryLCM.Reference.Memory.Access.read (BinaryLCM.slot ↑i) 8 = true
+constructor:
+  BinaryLCM.Reference.ValidEntry.mk {a : BinaryLCM.Reference.State} (pc : a.pc = 4194304#64)
+    (lr : a.readX 30 = 4259872#64) (x0 : a.readX 0 = 3273#64) (x1 : a.readX 1 = 89693#64) (x2 : a.readX 2 = 125#64)
+    (x3 : a.readX 3 = 512#64) (x4 : a.readX 4 = 4325384#64)
+    (code : ∀ (i : Fin 41), a.mem.fetch32 (BinaryLCM.site ↑i) = BinaryLCM.loadedWord ↑i)
+    (execute : ∀ (i : Fin 41), a.mem.accessible BinaryLCM.Reference.Memory.Access.fetch (BinaryLCM.site ↑i) 4 = true)
+    (writable : ∀ (i : Fin 512), a.mem.accessible BinaryLCM.Reference.Memory.Access.write (BinaryLCM.slot ↑i) 8 = true)
+    (readable : ∀ (i : Fin 512), a.mem.accessible BinaryLCM.Reference.Memory.Access.read (BinaryLCM.slot ↑i) 8 = true) :
+    BinaryLCM.Reference.ValidEntry a
+structure BinaryLCM.Reference.Post (tick : BinaryLCM.Reference.Tick) (s t : BinaryLCM.Reference.State) : Prop
+number of parameters: 3
+fields:
+  BinaryLCM.Reference.Post.returns : BinaryLCM.Reference.FirstReturn tick t (some s)
+  BinaryLCM.Reference.Post.pc : t.pc = 4259872#64
+  BinaryLCM.Reference.Post.count : t.readX 0 = 454#64
+  BinaryLCM.Reference.Post.abi : BinaryLCM.Reference.PreservesABI s t
+  BinaryLCM.Reference.Post.memory : t.mem =
+      BinaryLCM.Reference.storeResult s.mem (BinaryLCM.sequentialStores BinaryLCM.reference)
+  BinaryLCM.Reference.Post.readable : ∀ (i : Fin 512),
+      t.mem.accessible BinaryLCM.Reference.Memory.Access.read (BinaryLCM.slot ↑i) 8 = true
+constructor:
+  BinaryLCM.Reference.Post.mk {tick : BinaryLCM.Reference.Tick} {s t : BinaryLCM.Reference.State}
+    (returns : BinaryLCM.Reference.FirstReturn tick t (some s)) (pc : t.pc = 4259872#64) (count : t.readX 0 = 454#64)
+    (abi : BinaryLCM.Reference.PreservesABI s t)
+    (memory : t.mem = BinaryLCM.Reference.storeResult s.mem (BinaryLCM.sequentialStores BinaryLCM.reference))
+    (readable : ∀ (i : Fin 512), t.mem.accessible BinaryLCM.Reference.Memory.Access.read (BinaryLCM.slot ↑i) 8 = true) :
+    BinaryLCM.Reference.Post tick s t
+inductive BinaryLCM.Reference.FirstReturn : BinaryLCM.Reference.Tick →
+  BinaryLCM.Reference.State → Option BinaryLCM.Reference.State → Prop
+number of parameters: 2
+constructors:
+BinaryLCM.Reference.FirstReturn.here : ∀ {tick : BinaryLCM.Reference.Tick} {t : BinaryLCM.Reference.State},
+  t.pc = 4259872#64 → BinaryLCM.Reference.FirstReturn tick t (some t)
+BinaryLCM.Reference.FirstReturn.step : ∀ {tick : BinaryLCM.Reference.Tick} {t : BinaryLCM.Reference.State}
+  (s : BinaryLCM.Reference.State),
+  s.pc ≠ 4259872#64 → BinaryLCM.Reference.FirstReturn tick t (tick s) → BinaryLCM.Reference.FirstReturn tick t (some s)
+def BinaryLCM.Reference.runCall : BinaryLCM.Reference.Tick →
+  ℕ → Option BinaryLCM.Reference.State → Option BinaryLCM.Reference.State :=
+fun tick x x_1 =>
+  Nat.brecOn (motive := fun x => Option BinaryLCM.Reference.State → Option BinaryLCM.Reference.State) x
+    (BinaryLCM.Reference.runCall._f tick) x_1
+def BinaryLCM.Reference.executeWord : BinaryLCM.Reference.Operation →
+  BitVec 32 → BinaryLCM.Reference.State → Option BinaryLCM.Reference.State :=
+fun platform word s => do
+  let d ← BinaryLCM.ASL.XML.decode BinaryLCM.ASL.Documents.tree0 BinaryLCM.ASL.Documents.document word.toNat
+  let entry ← BinaryLCM.ASL.DocumentInput.state d
+  let env ← BinaryLCM.Reference.result✝ (BinaryLCM.ASL.SourceLocals.Terminates entry)
+  let raw ← BinaryLCM.ASL.DocumentInput.executeBytes d
+  let interpreted ← BinaryLCM.Reference.inputBytes d.file
+  guard (raw = interpreted)
+  BinaryLCM.Reference.dispatch platform d env s
+def BinaryLCM.Reference.dispatch : BinaryLCM.Reference.Operation →
+  BinaryLCM.ASL.Decoded → BinaryLCM.ASL.Local.Env → BinaryLCM.Reference.State → Option BinaryLCM.Reference.State :=
+fun platform d env s =>
+  if BinaryLCM.Reference.isMultiply d.file = true then
+    BinaryLCM.Reference.result✝ (BinaryLCM.ASL.Multiply.SourceStep d env s)
+  else
+    if BinaryLCM.Reference.isPlatform d.file = true then platform d env s
+    else BinaryLCM.ASL.CoreLanguage.exec BinaryLCM.ASL.CoreLanguage.jumpPC d env s
+def BinaryLCM.Reference.linkedTick : BinaryLCM.ASL.XML.Element →
+  BinaryLCM.Reference.State → Option BinaryLCM.Reference.State :=
+fun library s =>
+  if BinaryLCM.ASL.SharedBindings.Resolves library then do
+    let w ← BinaryLCM.ASL.Platform.fetch s
+    BinaryLCM.Reference.executeWord BinaryLCM.ASL.Platform.exec w s
+  else none
+def BinaryLCM.Reference.tick : BinaryLCM.Reference.Tick :=
+BinaryLCM.Reference.linkedTick BinaryLCM.ASL.SharedDocument.tree0
+def BinaryLCM.Reference.LiveAgreement : BinaryLCM.Reference.Tick → Prop :=
+fun tick =>
+  ∀ (f : BinaryLCM.Fast) (s : BinaryLCM.Cpu),
+    f.pc < 41 →
+      BinaryLCM.Represents s f →
+        BinaryLCM.Writable (s.mem Unit Unit) f.emit →
+          (∀ w ∈ f.emit.toList, ∃ k, w.1 = BinaryLCM.slot ↑k) →
+            BinaryLCM.Reference.CodeImage (s.mem Unit Unit) →
+              tick (BinaryLCM.Reference.project s) =
+                some (BinaryLCM.Reference.project (Arm64.execInstPure (BinaryLCM.instruction f.pc) s))
+def BinaryLCM.ASL.CoreLanguage.condCall : BinaryLCM.ASL.Control.Inputs → Bool :=
+fun x => Classical.choose ⋯
+def BinaryLCM.ASL.Control.SourceRuns : BinaryLCM.ASL.Control.Inputs → Bool → Prop :=
+fun i b =>
+  ∃ p, BinaryLCM.ASL.Control.parse BinaryLCM.ASL.Source.conditionText = some p ∧ BinaryLCM.ASL.Control.Runs p i b
+def BinaryLCM.ASL.CoreLanguage.sumCall : BitVec 64 → BitVec 64 → Bool → BitVec 64 × BitVec 4 :=
+fun x y c => Classical.choose ⋯
+def BinaryLCM.ASL.Carry.Official : {k : ℕ} →
+  BitVec (k + 1) → BitVec (k + 1) → Bool → BitVec (k + 1) × BitVec 4 → Prop :=
+fun {k} x y carry out =>
+  ∃ p, BinaryLCM.ASL.Carry.parse BinaryLCM.ASL.Inputs.addWithCarry = some p ∧ BinaryLCM.ASL.Carry.Runs p x y carry out
