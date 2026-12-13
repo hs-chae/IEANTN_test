@@ -20,7 +20,12 @@ parser.add_argument("probes", type=Path, help="TSV with eight-digit raw word in 
 parser.add_argument("output", type=Path, help="Directory for the replay and its HOL log")
 parser.add_argument("--logical", type=Path, help="Supplementary 16,384-row logical-immediate matrix")
 parser.add_argument("--fp-words", type=Path, help="TSV of actual FP-image raw words")
+parser.add_argument("--folded-elf", type=Path, help="Prove all three nu-folded.elf producer steps at its linked address")
 args = parser.parse_args()
+if args.folded_elf:
+    expected = "f3dd10da9f2b35ac397c054154f26f8cb94a9f35a2c730c671250ee330059330"
+    if hashlib.sha256(args.folded_elf.read_bytes()).hexdigest() != expected:
+        raise SystemExit("Unexpected nu-folded.elf hash")
 s2n, hol, probes, out = (v.resolve() for v in (args.s2n,args.hol,args.probes,args.output))
 if not probes.is_file():
     raise SystemExit("No input TSV")
@@ -38,6 +43,8 @@ with tempfile.TemporaryDirectory() as tmp:
                    if args.logical else "")
     fp_run = (f"isa_probe {mlpath(args.fp_words.resolve())} {mlpath(out/'fp_probes.tsv')};"
               if args.fp_words else "")
+    folded_run = (f"isa_folded_producer {mlpath(args.folded_elf.resolve())} {mlpath(out/'fp_folded.tsv')};"
+                  if args.folded_elf else "")
     driver = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -46,6 +53,7 @@ let () = try
   loadt {mlpath(cbv)};
   loadt {mlpath(HERE/"gate.ml")};
   loadt {mlpath(HERE/"families.ml")};
+  loadt {mlpath(HERE/"fp_folded.ml")};
   loadt {mlpath(HERE/"observations.ml")};
   loadt {mlpath(HERE/"broad_steps.ml")};
   loadt {mlpath(HERE/"prefix.ml")};
@@ -59,6 +67,7 @@ let () = try
   isa_probe {mlpath(probes)} {mlpath(out/"probes.tsv")};
   isa_probe {mlpath(HERE/"supplement.tsv")} {mlpath(out/"supplement_results.tsv")};
   {fp_run}
+  {folded_run}
   isa_families {mlpath(out/"families.tsv")};
   isa_workload {mlpath(HERE/"sites.tsv")} {mlpath(out/"observations.tsv")} {mlpath(out/"symbolic.tsv")};
   isa_all_add_imm {mlpath(out/"add_immediate.tsv")};
@@ -109,6 +118,8 @@ if args.fp_words:
         raise SystemExit("Incomplete FP-image word matrix")
     fp_inputs = {"fp_words": len(matrix), "fp_input_sha256": digest(args.fp_words)}
     result_names.append("fp_probes.tsv")
+if args.folded_elf:
+    result_names.append("fp_folded.tsv")
 print(json.dumps({**fp_inputs,"s2n":S2N,"hol":HOLLIGHT,"inputs":len(inputs),"input_sha256":digest(probes),
     "results":{p.name:digest(p) for p in [out/n for n in
         result_names]}},indent=2))
