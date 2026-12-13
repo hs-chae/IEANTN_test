@@ -1,0 +1,13 @@
+# Before extending the proof
+
+The clean baseline is branch tip 7a484d3605f45dde5c4aae98afb9a7a32e8f0a9f. Its proof source is 864bce23ba44d4d2ba9006089c5d0b919bb59923; the earlier binary milestone is 47df589ed63be9e541d109c964ac87478d50f947. A detached baseline checkout preserves the published inputs. The reference architecture, 164-byte routine, caller contract and Dusart hypothesis are fixed.
+
+| Edge | What the baseline actually does |
+| --- | --- |
+| Archive → words and source | Host tar/XML ingestion, file hashes and the ELF binding identify the physical inputs. The kernel walks the XML hierarchy and checks selected source and fields at each of the 41 addresses. Inventory of 274 shared passages is a conservative cross-reference closure. The interpreted symbol registry uses 57 bindings. |
+| AST → behavior | The local language has several different evaluators. Static Decode uses Local.stepWith and SourceLocals.Terminates. Dynamic integer operations use Offside.Code.run or Offside.Evaluates and feature-specific expression/leaf services. Helper functions for flags, integer readers, arithmetic and conditions have separate syntax and meanings. Offside.run_iff relates two local definitions. It makes no claim about the upstream language rules. |
+| Reference → application | Reference.tick fetches, decodes, checks the library and evaluates Execute. step_agrees compares its successful successor with DeepMind. The tick has no direct call to the DeepMind instruction executor. CoreLanguage.condCall does use a DeepMind comparison in its proof that the choice exists; the chosen value satisfies the parsed ConditionHolds relation. Distinguish this proof-side dependency from runtime delegation. |
+| Termination → output | FirstReturn and functional tick exclude another next state, a fault and an infinite unmatched run. initialEntry supplies a concrete caller. The chronological memory writes and ABI frame yield readback from this same returned state. |
+| Cover → LCM | realized_cover applies returned_checked to the list in memory. execution_and_quantitative feeds this finite cover into quantitative_of_finite and the six-prime argument under Dusart2018.v1.proposition_5_4. |
+
+A source-level test case is ORR. The 2019 Execute body first writes the implicit name `result` inside a CASE arm and reads it outside. A direct translation that creates an ASL1 block-local at the first assignment can lose that value. The successor must distinguish legacy implicit typing, allocation and lexical block exit. The historical type checker, the ASLRef V0 front end and the ACL2 typed interpreter are distinct artifacts.
