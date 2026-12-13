@@ -31,4 +31,28 @@ theorem strictNuError :
   obtain ⟨t,p⟩ := firstReturn
   exact ⟨t,p,(readback p).2.2,return_error p⟩
 
+/-- Both comparisons follow from the error of the real value actually obtained
+by decoding returned D0. The rational comparisons are kernel reductions. -/
+theorem returned_thresholds {t : State} (p : First nuStep nuValid atReturn 12245 nuStart t) :
+    (63376:ℝ)/10^11 < FKS2Numerics.v1.nuAsympE30 ∧
+    FKS2Numerics.v1.nuAsympE30 ≤ (6339:ℝ)/10^10 := by
+  obtain ⟨d,dec,err⟩ := return_error p
+  rw [(readback p).2.1] at dec
+  have key : unpack64 0x3ea54461706c938b = some ⟨false,FKS2Scalar.q⟩ := by decide +kernel
+  rw [key] at dec
+  cases dec
+  have lower : ((63376:ℚ)/10^11 : ℚ) < FKS2Scalar.q - 1/10^15 := by decide +kernel
+  have upper : FKS2Scalar.q + 1/10^15 ≤ ((6339:ℚ)/10^10 : ℚ) := by decide +kernel
+  have lr := (Rat.cast_lt (K:=ℝ)).2 lower
+  have ur := (Rat.cast_le (K:=ℝ)).2 upper
+  push_cast at lr ur
+  change |(FKS2Scalar.q:ℝ)-FKS2Numerics.v1.nuAsympE30| ≤ 1/10^15 at err
+  rw [abs_le] at err
+  constructor <;> linarith
+
+theorem actual_thresholds : (63376:ℝ)/10^11 < FKS2Numerics.v1.nuAsympE30 ∧
+    FKS2Numerics.v1.nuAsympE30 ≤ (6339:ℝ)/10^10 :=
+  let ⟨_,p⟩ := firstReturn
+  returned_thresholds p
+
 end SemanticFP.Nu
