@@ -43,7 +43,8 @@ with args.out.open("w") as f:
     f.write("namespace AslClosure.Legacy.Input\n")
     for name, (file, lo, hi) in regions.items():
         f.write(f"def {name} : List String := {json.dumps(sources[file][lo-1:hi])}\n")
-    for name, symbol in (("shiftEnum", "aarch64/instrs/integer/shiftreg/ShiftType"),
+    for name, symbol in (("levels", "shared/functions/system/EL0"),
+                         ("shiftEnum", "aarch64/instrs/integer/shiftreg/ShiftType"),
                          ("extendEnum", "aarch64/instrs/extendreg/ExtendType")):
         sections = [e for e in root.iter("ps") if e.get("name") == symbol]
         if len(sections) != 1:

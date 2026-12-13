@@ -1,6 +1,6 @@
 import AslClosure.Published
 import AslClosure.Procedures
-import AslClosure.Condition
+import AslClosure.Endian
 import ASLLang.Machine
 
 namespace AslClosure
@@ -101,6 +101,8 @@ run_cmd liftTermElabM do
   let prior := `BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.StaticHelpers.sourceCall»
   let links : Memo := ({} : Memo).insert prior (some (``Legacy.sourceCalls,``Legacy.sourceCalls_equal))
   let links := links.insert ``LanguageReference.condition (some (``Legacy.Condition.sourced,``Legacy.Condition.sourced_equal))
+  let endian := `BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.Platform.bigEndian»
+  let links := links.insert endian (some (``Legacy.Endian.sourced,``Legacy.Endian.sourced_equal))
   let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick links | throwError "no replacements"
 
 end Rewrite
@@ -120,5 +122,26 @@ noncomputable def tick := Image.«BinaryLCM.LanguageReference.tick»
 
 theorem tick_eq : tick = BinaryLCM.LanguageReference.tick :=
   Image.«BinaryLCM.LanguageReference.tick».corresponds
+
+private def memoryName := Name.str `AslClosure.Image
+  (`BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.Platform.memWrite»).toString
+
+open Lean.Elab.Tactic in
+noncomputable def memoryWrite : Reference.Memory → Reference.Address → BitVec 64 → Option Reference.Memory := by
+  run_tac (← getMainGoal).assign (mkConst memoryName)
+
+open Lean.Elab.Tactic in
+theorem memoryWrite_original : memoryWrite = ASL.Platform.memWrite := by
+  apply Eq.trans (b := LanguageReference.Image.«BinaryLCM.ASL.Platform.memWrite»)
+  · run_tac (← getMainGoal).assign (mkConst (memoryName ++ `corresponds))
+  · exact LanguageReference.Image.«BinaryLCM.ASL.Platform.memWrite».corresponds
+
+/-- The actual rebuilt store service at site 34, over every address, memory and word
+satisfying its existing alignment, physical range and write-access conditions. -/
+theorem store_aligned (m : Reference.Memory) (a : Reference.Address) (v : BitVec 64)
+    (ha : ASL.Platform.aligned a 8 = true) (hp : ASL.Platform.fitsPA a 8 = true)
+    (hw : m.accessible .write a 8 = true) : memoryWrite m a v = some (m.write64 a v) := by
+  rw [memoryWrite_original]
+  exact ASL.Platform.memWrite_eq m a v ha hp hw
 
 end AslClosure
