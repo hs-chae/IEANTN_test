@@ -43,7 +43,7 @@ out = (
 out += section(
     "Proved",
     para(
-        "<strong>PrimeCover returns 454 primes for every admitted caller.</strong> Its 41 fetched instructions reach the first return, preserve the caller frame and yield an ordered buffer from 3299 to 90281. Every real <i>x</i> with 3273 ≤ <i>x</i> &lt; 89693 has a returned prime strictly between <i>x</i> and <i>x</i> + <i>x</i>/125. A separate simulation transports the proof to the original DeepMind step relation."
+        "<strong>PrimeCover returns 454 primes for every admitted caller.</strong> The routine has 41 static instruction sites. The fetched execution reaches the first return, preserves the caller frame and yields an ordered buffer from 3299 to 90281. Every real <i>x</i> with 3273 ≤ <i>x</i> &lt; 89693 has a returned prime strictly between <i>x</i> and <i>x</i> + <i>x</i>/125. A separate simulation transports the proof to the original DeepMind step relation."
     )
     + para(
         "Under Dusart’s Proposition 5.4, for every <i>n</i> ≥ 10,712,529 there is a positive <i>m</i> &lt; <i>L</i><sub>n</sub> with σ(<i>m</i>) &gt; (1 + 1/(10<i>n</i>)) σ(<i>L</i><sub>n</sub>), where <i>L</i><sub>n</sub> = lcm(1,…,<i>n</i>). The finite prime cover itself has no tail assumption."
@@ -132,10 +132,10 @@ out += section(
 out += (
     "<footer><h2>Audit and replay</h2>"
     + para(
-        "Branch <code>binary-isa</code>. Integer architecture freeze <code>fb0e7dc3</code>, application freeze <code>1fb72b4f</code>, original-state transport <code>91b3be76</code>, scalar FFTW proof <code>e6b51edb</code>. The original historical machine and Arm-language baseline replay took 1,357.5 seconds. On this host the independent application and mathematical audit took 122.2 seconds and the full native DeepMind census took 138.5 seconds, including bitmap assembly."
+        "Branch <code>binary-isa</code>. Integer architecture freeze <code>fb0e7dc3</code>, application freeze <code>1fb72b4f</code>, original-state transport <code>91b3be76</code>, scalar FFTW proof <code>e6b51edb</code>. The original historical machine and Arm-language baseline replay took 1,357.5 seconds. On this host the independent application and mathematical audit took 122.2 seconds and the full native DeepMind census took 138.5 seconds, including bitmap assembly, with 16 joined workers. The historical replay’s peak process RSS was 24,437,264 KiB."
     )
     + para(
-        "Research authors: fresh_isa_engine, fresh_isa_app, original_hol and the integration author. A separate reviewer replayed the scalar roots and checked the ELF binding and sampled projections. The reviewer then implemented the separately replayed process-entry extension on the frozen scalar proof. Three genuine mutations of carry, zero-divisor semantics and stored bytes failed the appropriate kernel checks. The branch contains <code>isa_research/REPLAY.md</code>, <code>REPORT.md</code>, the proof and numerical evidence, and the per-form inventory."
+        "Research authors: fresh_isa_engine, fresh_isa_app, original_hol and the integration author. A separate reviewer replayed the scalar roots and checked the ELF binding and sampled projections. The reviewer then implemented the separately replayed process-entry extension on the frozen scalar proof. Three genuine mutations of carry, zero-divisor semantics and stored bytes failed the appropriate kernel checks. The compiler branch independently pinned the scalar ELF at <code>2f2e2b81</code>. The branch contains <code>isa_research/REPLAY.md</code>, <code>REPORT.md</code>, the proof and numerical evidence, and the per-form inventory."
     )
     + para(
         '<a href="https://github.com/google-deepmind/code-verification/tree/72cffaefbd014bdc9dea1765251eb851cf02914a/arm64-semantics">Original DeepMind model</a> · <a href="https://github.com/awslabs/s2n-bignum/tree/aa59eba476b9f08fd1f09b6db5ede656f2f48eb0/arm/proofs">Original AWS HOL model</a> · <a href="https://developer.arm.com/-/media/developer/products/architecture/armv8-a-architecture/2019-12/A64_ISA_xml_v86A-2019-12.tar.gz">Pinned Arm release</a>'

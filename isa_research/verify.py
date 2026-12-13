@@ -674,10 +674,15 @@ class Replay:
             [
                 "lake",
                 "build",
+                "+Arm64.Trusted.ISA.Semantics",
                 "+Arm64.Trusted.ISA.Decode:dynlib",
                 "+Arm64.Trusted.ISA.Syntax:dynlib",
             ],
             native / "arm64-semantics/Arm64",
+        )
+        self.run(
+            "original-execution-object-binding",
+            [PY, HERE / "audit/original_objects.py", native, self.dm],
         )
         out = self.out / "census"
         self.run(
@@ -748,11 +753,17 @@ class Replay:
 
     def execute(self):
         started = time.monotonic()
+        source_revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+        runner_sha256 = digest(Path(__file__))
         self.prepare()
         for name in ("fresh", "transfer", "fp", "fp_process", "hol", "fp_hol", "broad", "census", "fp_compare"):
             if self.a.part in (name, "all"):
                 getattr(self, name)()
         result = dict(
+            revision_at_start=source_revision,
+            runner_sha256=runner_sha256,
             revision=subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
             ).strip(),
