@@ -2,6 +2,7 @@
 """Replay the recovered C image, the ISA execution, and its mathematical consumer."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import filecmp
 import json
 import os
 from pathlib import Path
@@ -55,7 +56,17 @@ def main():
     search = [OUT / "joined", ISA / "lean", HERE / "machine/.build", HERE / "math/.build",
               upstream / "arm64-semantics/Arm64/.lake/build/lib/lean"]
     search.extend(packages / p / ".lake/build/lib/lean" for p in package_names)
-    (search[0] / "BinaryLCM").mkdir(parents=True, exist_ok=True)
+    # Lean chooses a search root for the whole top-level module name. Present
+    # every freshly built BinaryLCM module under that one prefix.
+    for root in search[1:4]:
+        for artifact in (root / "BinaryLCM").rglob("*.olean"):
+            target = search[0] / artifact.relative_to(root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                if not filecmp.cmp(target, artifact, shallow=False):
+                    raise RuntimeError(f"conflicting compiled modules: {target} and {artifact}")
+            else:
+                target.symlink_to(artifact)
     env["LEAN_PATH"] = os.pathsep.join(map(str,search))
     for directory, module in [("isa", "Producer"), ("math", "Final"), ("math", "FinalAudit")]:
         rel = Path("BinaryLCM") / (module + ".lean")

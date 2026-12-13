@@ -9,3 +9,16 @@ The relevant upstream files are [Syntax, Decode, Memory, State, Eval and Semanti
 For PrimeCover, `BinaryLCM.Memory.initial_fetch` checks every one of the 41 instruction addresses against decoding the actual bytes. `decodes` checks the word table, and `noSvc` excludes supervisor calls at every site. The sole memory instruction is an indexed 64-bit store. The comparisons read unsigned carry and zero. The proof calculates full architectural flags through the trusted evaluator and tracks the two bits actually read. All instruction operands, register writes, branches, arithmetic, memory effects and the return through x30 are interpreted by the same evaluator. The ABI frame preserves SP, GPRs 19–30 and the full vector register file.
 
 The model concerns single-threaded architectural execution of this leaf with byte permissions. Artifact extraction and loading, the match of the formal model to deployed AArch64 hardware, physical memory, and the Lean kernel occupy separate trust boundaries. The historical x86 executable, Linux harness/syscalls and behavior of arbitrary compiler outputs lie outside the routine theorem.
+
+## Recorded verification
+
+On 2026-12-13 UTC the pinned upstream ISA built at the consumer's toolchain in 23 Lake jobs, including generated native libraries for the upstream module system. A subsequent run of `UPSTREAM_DIR=/tmp/lcm-isa-upstream-1212 ./build.sh /tmp/lcm-isa-confirmed` rebuilt the task modules from source in 108.17 s (maximum RSS 1,722,708 KiB). It reused the completed upstream ISA build and compiled its unmodified flag proof plus the GCD example afresh.
+
+| Root | Transitive kernel axioms |
+| --- | --- |
+| `decodes`, `initial_fetch`, `output_readback` | `propext`, `Quot.sound` |
+| `noSvc` | none |
+| `initial_writable` | `propext` |
+| `model_step`, `trace_sound` | `propext`, `Classical.choice`, `Quot.sound` |
+
+`model_step` requires a represented state, live instruction index, loaded routine and permission for any store at that step. The trace induction discharges each store check using a proven in-range slot and preserves executable code. The fixed producer supplies the checked trace and the in-range events. `StepReaches` gives convergence for every architectural successor, with an actual finite `Steps` path to the same final state.
