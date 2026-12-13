@@ -61,3 +61,30 @@ def updateFPSR (old : ℕ) (inexact : Bool) : ℕ :=
   if inexact then old ||| (1 <<< 4) else old
 
 end SemanticFP.Arm
+
+namespace SemanticFP.Arm
+
+inductive Operator | add | sub | mul | div deriving DecidableEq, Repr
+
+def calculate (op : Operator) (a b : Value) : Option (UInt64 × Bool) :=
+  match op with
+  | .mul => round64 (xor a.sign b.sign) (a.magnitude * b.magnitude)
+  | .div => if b.magnitude = 0 then none
+      else round64 (xor a.sign b.sign) (a.magnitude / b.magnitude)
+  | .add | .sub =>
+    let secondSign := xor b.sign (decide (op = .sub))
+    let result := a.real + signed secondSign b.magnitude
+    let neg := if result = 0 then a.sign && secondSign else decide (result < 0)
+    round64 neg |result|
+
+def binary64 (op : Operator) (x y : UInt64) : Option (UInt64 × Bool) := do
+  let a ← unpack64 x
+  let b ← unpack64 y
+  calculate op a b
+
+def compare64 (x y : UInt64) : Option ℕ := do
+  let a ← unpack64 x
+  let b ← unpack64 y
+  return if a.real = b.real then 6 else if a.real < b.real then 8 else 2
+
+end SemanticFP.Arm
