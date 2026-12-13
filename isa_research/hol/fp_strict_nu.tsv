@@ -1,0 +1,2 @@
+ISA_STRICT_NU_PREFIX_BYTES	isa_strict_nu_mc = [word 8; word 1; word 0; word 144]
+ISA_STRICT_NU_STUCK	forall pc tail. ensures arm (\s. aligned_bytes_loaded s (word pc) (APPEND isa_strict_nu_mc (APPEND (bytelist_of_num 4 (val (word 510529538))) tail)) /\ read PC s = word pc) (\s. read PC s = word (pc + 4) /\ (forall t. ~arm s t)) (MAYCHANGE [PC; X8])
