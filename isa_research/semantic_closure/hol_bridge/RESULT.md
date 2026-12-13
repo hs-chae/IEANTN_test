@@ -73,6 +73,8 @@ The remaining 262,144 data-processing words in this source row are the four vari
 
 `HOLBridge.VariableShift.graph_iff` and `all_outcomes_iff` compare every related architectural record. At aligned inputs, bidirectional agreement holds exactly if DM is running and allows fetch. At misaligned inputs it holds exactly if DM is nonrunning and both relations are empty. `events` retains the entire unchanged native history, and DM's fetch-PC and two operand data observations when executable with DIT disabled. `fullTrace` enumerates all cases. `Division.representatives` supplies arbitrary real executable entries for every matched byte image for these words. Immutable revision `41811355` (division and history isomorphisms) passed both source kernels in 285.315 seconds, with receipt `replay-41811355.json`.
 
+The immutable variable-shift revision `4708e341` passed both original kernels and leanchecker in 292.978 seconds. Receipt `replay-4708e341.json` retains the full proof set. The next native proofs classify all eight W/X, CCMN/CCMP, register/immediate fetched leaves with symbolic operands, flag inputs, condition and fallback NZCV. `Conditional.source_flags` identifies the original Lean AddWithCarry flags with the native arithmetic definitions for every positive bit width, including signed overflow and unsigned borrow. It imports and rechecks the original pinned `ProofLib.BV.Flags` module. `Conditional.test_iff` classifies all 16 conditions over all 16 flag assignments.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.

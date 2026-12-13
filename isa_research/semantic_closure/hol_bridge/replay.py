@@ -14,8 +14,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "Export.ml"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -39,11 +39,11 @@ def build_lean(dm, out):
             if module in built:
                 return
             path = Path(*module.split("."))
-            root = src if module.startswith("Arm64.") else HERE
+            root = src if module.startswith(("Arm64.", "ProofLib.")) else HERE
             file = root / path.with_suffix(".lean")
             for dep in re.findall(r"^(?:(?:public|private|meta) )*import ([a-zA-Z0-9_.]+)",
                                   file.read_text(), re.M):
-                if dep.startswith("Arm64.") or dep in BRIDGE_MODULES:
+                if dep.startswith("Arm64.") or dep == "ProofLib.BV.Flags" or dep in BRIDGE_MODULES:
                     build(dep)
                 elif not (dep.startswith("Init") or dep.startswith("Std") or dep.startswith("Lean")):
                     raise ValueError(f"unresolved import {dep} in {file}")
@@ -109,7 +109,10 @@ let () =
      CLOSURE_DIV_PHYSICAL_STUCK; CLOSURE_DP_OUTSIDE_NONE; CLOSURE_DP_OUTSIDE_TOTAL;
      CLOSURE_LSL_BITS; CLOSURE_LSR_BITS; CLOSURE_ASR_BITS; CLOSURE_ROR_BITS;
      CLOSURE_WLSLV_TOTAL; CLOSURE_WLSRV_TOTAL; CLOSURE_WASRV_TOTAL; CLOSURE_WRORV_TOTAL;
-     CLOSURE_XLSLV_TOTAL; CLOSURE_XLSRV_TOTAL; CLOSURE_XASRV_TOTAL; CLOSURE_XRORV_TOTAL];
+     CLOSURE_XLSLV_TOTAL; CLOSURE_XLSRV_TOTAL; CLOSURE_XASRV_TOTAL; CLOSURE_XRORV_TOTAL;
+     CLOSURE_CONDITION_ALL; CLOSURE_WRITE_NZCV; CLOSURE_CCMN_ACTION; CLOSURE_CCMP_ACTION;
+     CLOSURE_WCCMN_REG; CLOSURE_WCCMN_IMM; CLOSURE_WCCMP_REG; CLOSURE_WCCMP_IMM;
+     CLOSURE_XCCMN_REG; CLOSURE_XCCMN_IMM; CLOSURE_XCCMP_REG; CLOSURE_XCCMP_IMM];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
