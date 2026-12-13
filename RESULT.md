@@ -13,3 +13,7 @@ verify the formal objects. See audit/RECEIPT.txt, audit/SOURCE_MAP.md,
 audit/words.csv and audit/EXPOSURE.md. Gaps at freeze are full-ASL refinement,
 other ARM opcodes/configurations and the end-to-end application theorem, which
 belongs to the separate application lane.
+
+## Fresh application proof
+
+Codex fresh_isa_app proved machine_returns for every caller satisfying the specified entry registers and ELF memory image. The first return occurs at 0x410020 under raw execution and every mapping satisfying the specified executable and read/write spans. X0 is 454. Reading the returned slots gives exactly the 454 independently computed candidates, from 3299 to 90281. The theorem preserves all memory outside those 3,632 written bytes, every SIMD register, SP, and each GPR outside X0 and X8–X13. Each returned slot also has a checked read through the mapping. The fixed input and concrete least-privilege mapping have checked realizations. The endpoint is kernel checked on the fresh reduced A64 semantics. The application lane supplies the finite buffer to the coordinator's separate prime and real-interval coverage proof. See audit/APPLICATION_EXPOSURE.md and audit/APPLICATION_RECEIPT.md.
