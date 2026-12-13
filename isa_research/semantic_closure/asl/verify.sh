@@ -15,6 +15,8 @@ python3 prepare.py "$ASL_LEGACY" "$ASL_OUT/AslClosure/Source.lean"
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/Source.olean AslClosure/Source.lean)
 python3 prepare_ddi.py "$ASL_HERD" "$ASL_OUT/AslClosure/DDIInputs.lean"
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/DDIInputs.olean AslClosure/DDIInputs.lean)
-for mod in Operators Published Machine Audit; do
+PYTHONDONTWRITEBYTECODE=1 python3 prepare_helpers.py "$ASL_LEGACY" "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_OUT/AslClosure/HelperInputs.lean"
+(cd "$ASL_OUT" && lean -s 65536 -o AslClosure/HelperInputs.olean AslClosure/HelperInputs.lean)
+for mod in Operators Published Interpreter CallDispatch HelperLibrary Procedures HelperControls Machine Audit; do
   lean -s 65536 -o "$ASL_OUT/AslClosure/$mod.olean" "AslClosure/$mod.lean"
 done

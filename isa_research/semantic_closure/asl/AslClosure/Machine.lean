@@ -1,4 +1,5 @@
 import AslClosure.Published
+import AslClosure.Procedures
 import ASLLang.Machine
 
 namespace AslClosure
@@ -96,7 +97,9 @@ private partial def rebuild (name : Name) (memo : Memo) : MetaM (Memo × Option 
 set_option maxRecDepth 32000 in
 set_option maxHeartbeats 16000000 in
 run_cmd liftTermElabM do
-  let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick {} | throwError "no operand replacement"
+  let prior := `BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.StaticHelpers.sourceCall»
+  let links : Memo := ({} : Memo).insert prior (some (``Legacy.sourceCalls,``Legacy.sourceCalls_equal))
+  let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick links | throwError "no replacements"
 
 end Rewrite
 
