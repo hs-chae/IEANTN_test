@@ -52,6 +52,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('archive', type=Path)
     parser.add_argument('--write', action='store_true')
+    parser.add_argument('--emit',type=Path,help='write official selected raw ASL input for the Lean checker')
     args = parser.parse_args()
     doc = manifest(args.archive)
     target = ROOT / 'arm-source.json'
@@ -59,4 +60,23 @@ if __name__ == '__main__':
         target.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
     elif json.loads(target.read_text()) != doc:
         raise SystemExit('Arm FP source binding mismatch')
+    if args.emit:
+        with tarfile.open(args.archive, 'r:gz') as tf:
+            xml = ET.fromstring(tf.extractfile(doc['files']['shared_pseudocode']['file']).read())
+        body, = [e for e in xml.iter('ps') if e.get('name','').endswith('/FPRound')]
+        lines = ''.join(body.find('pstext').itertext()).splitlines()
+        ix, = [i for i,line in enumerate(lines) if line.strip() == 'when FPRounding_TIEEVEN']
+        clause = lines[ix+1].strip()
+        if not clause.startswith('round_up ='):
+            raise ValueError('missing TIEEVEN assignment')
+        target = args.emit/'SemanticFPInput/ArmFP.lean'
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text('import SemanticFP.Clause\nnamespace SemanticFPInput\n'
+            + 'def rawRoundingAssignment : String := '+json.dumps(clause)+'\n'
+            + 'theorem raw_parses : SemanticFP.Clause.parse rawRoundingAssignment = '
+              'some SemanticFP.Clause.tieEven := by cbv\n'
+              'def roundClause := (SemanticFP.Clause.parse rawRoundingAssignment).get '
+              '(by rw [raw_parses]; rfl)\n'
+              'theorem clause_eq : roundClause = SemanticFP.Clause.tieEven := '
+              'by simp [roundClause,raw_parses]\nend SemanticFPInput\n')
     print(f'{len(INSNS)} instruction files and {len(HELPERS)} shared helper names matched')

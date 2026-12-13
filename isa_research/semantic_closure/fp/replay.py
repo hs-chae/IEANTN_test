@@ -15,7 +15,7 @@ NU_REV = '73fcf171b9d62f2a565e055850fd814d6432a393'
 FFT_REV = '7f0e2cc1ef0f9b544c8c5b829502a460cfe009cc'
 FFT_HASH = '1e01a3d765079511ed281b8e8c7df4af6f498cca261e4b56f6602e7f1296738e'
 FOUNDATIONS = {'propext', 'Classical.choice', 'Quot.sound'}
-MODULES = ['Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
+MODULES = ['Clause','Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
            'NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
 AUDITED = {'round_eq_real', 'normalization_terminates', 'normalization_unique',
            'operate_eq_reference','compare_eq_reference','Nu.strictNuError',
@@ -29,10 +29,11 @@ def main():
     p.add_argument('--out', required=True, type=Path)
     p.add_argument('--negative', action='store_true', help='compile a deliberately corrupted tie rule')
     args = p.parse_args()
-    subprocess.run(['python3',HERE/'source.py',args.archive.resolve()],check=True)
     out = args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='replay-',dir=out))
+    source_input = work/'official-input'
+    subprocess.run(['python3',HERE/'source.py',args.archive.resolve(),'--emit',source_input],check=True)
     obj = work/'objects'
     dep = []
     if args.baseline:
@@ -55,7 +56,7 @@ def main():
     for rel, entry in provenance['source_files'].items():
         if hashlib.sha256((numerics/rel).read_bytes()).hexdigest() != entry['sha256']:
             raise ValueError(f'numeric proof source changed: {rel}')
-    roots = [numerics,ROOT/'Solutions/FKS2Numerics.v2/applications/fks2_scalar_fp/lean',ROOT,HERE]
+    roots = [source_input,numerics,ROOT/'Solutions/FKS2Numerics.v2/applications/fks2_scalar_fp/lean',ROOT,HERE]
     if not args.baseline:
         roots.extend([ROOT/'isa_research/fp',ROOT/'isa_research/fp_process'])
     checked = set()
@@ -95,24 +96,35 @@ def main():
     if args.negative:
         mutants = work/'mutant'
         (mutants/'SemanticFP').mkdir(parents=True)
-        reference = (HERE/'SemanticFP/Reference.lean').read_text()
-        if reference.count('q%2=1') != 1:
-            raise ValueError('ambiguous rounding mutation')
-        (mutants/'SemanticFP/Reference.lean').write_text(reference.replace('q%2=1','q%2=0'))
-        for module in ['Normalize','Round']:
-            shutil.copy(HERE/f'SemanticFP/{module}.lean',mutants/'SemanticFP')
+        (mutants/'FreshFP').mkdir()
+        (mutants/'SemanticFPInput').mkdir()
         menv = dict(env,LEAN_PATH=os.pathsep.join([str(mutants),env['LEAN_PATH']]))
-        for name in ['Reference','Normalize','Round']:
-            stem = Path('SemanticFP')/name
+        def mutate_run(name, expected_pass):
+            stem = Path(*name.split('.'))
             run = subprocess.run([compiler,'-s','65536','-o',stem.with_suffix('.olean'),
                                   stem.with_suffix('.lean')],cwd=mutants,env=menv,text=True,
                                   stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             (work/f'mutant-{name}.log').write_text(run.stdout)
-            if name != 'Round':
+            if expected_pass:
                 run.check_returncode()
             elif run.returncode == 0 or 'unsolved goals' not in run.stdout:
-                raise ValueError('corrupted tie rule escaped the semantic proof or failed for an unrelated reason')
-    receipt = dict(checked_modules=sorted(checked),axioms=seen,tie_rule_mutation=args.negative,
+                raise ValueError(f'{name} semantic mutation escaped or failed for another reason')
+        official = (source_input/'SemanticFPInput/ArmFP.lean').read_text()
+        old_bit = "int_mant<0> == '1'"
+        if official.count(old_bit) != 1:
+            raise ValueError('ambiguous raw ASL tie clause')
+        (mutants/'SemanticFPInput/ArmFP.lean').write_text(official.replace(old_bit,"int_mant<0> == '0'"))
+        mutate_run('SemanticFPInput.ArmFP',False)
+        impl = (ROOT/'isa_research/fp/FreshFP/Binary64.lean').read_text()
+        if impl.count('q%2 == 1') != 1:
+            raise ValueError('ambiguous frozen rounding tie rule')
+        (mutants/'FreshFP/Binary64.lean').write_text(impl.replace('q%2 == 1','q%2 == 0'))
+        shutil.copy(ROOT/'isa_research/fp/FreshFP/Rounding.lean',mutants/'FreshFP')
+        for module in ['Normalize','Round']:
+            shutil.copy(HERE/f'SemanticFP/{module}.lean',mutants/'SemanticFP')
+        for module in ['FreshFP.Binary64','FreshFP.Rounding','SemanticFP.Normalize','SemanticFP.Round']:
+            mutate_run(module,module != 'SemanticFP.Round')
+    receipt = dict(checked_modules=sorted(checked),axioms=seen,tie_rule_mutation=args.negative,raw_source_tie_mutation=args.negative,
                    audit_log=str(work/'SemanticFP.Audit.log'),scope='selected FP helpers and fixed workloads')
     (out/'fp-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(out/'fp-receipt.json')

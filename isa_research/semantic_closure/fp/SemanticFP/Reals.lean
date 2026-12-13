@@ -40,7 +40,8 @@ private theorem floor_cast (x : ℚ) : ⌊(x : ℝ)⌋₊ = ⌊x⌋₊ := by
   rw [← Int.floor_toNat,← Int.floor_toNat,Rat.floor_cast]
 
 theorem mantissa_cast (x : ℚ) : realMantissa (x:ℝ) = roundMantissa x := by
-  unfold realMantissa roundMantissa
+  rw [mantissa_formula]
+  unfold realMantissa
   simp only [floor_cast]
   let err := x-(⌊x⌋₊ : ℚ)
   have eqe : (x:ℝ) - (⌊x⌋₊ : ℕ) = (err : ℝ) := by simp [err]
