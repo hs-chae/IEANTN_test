@@ -35,7 +35,7 @@ theorem represents_entry (d : Cpu) (h : BinaryLCM.ValidEntry d) :
     Every admitted ASL caller may have different scratch registers, flags and old output. -/
 theorem reference_buffer (a : Reference.State) (valid : Reference.ValidEntry a) :
     ∃ t : Reference.State,
-      Reference.FirstReturn LanguageReference.tick t (some a) ∧
+      Reference.FirstReturn AslClosure.tick t (some a) ∧
       Reference.readback t = FreshA64.Application.expected ∧
       t.readX 0 = 454#64 ∧ t.sp = a.sp ∧ t.vregs = a.vregs ∧
       t.fpsr = a.fpsr ∧ t.dit = a.dit ∧ t.tpidrEl0 = a.tpidrEl0 ∧
@@ -68,21 +68,21 @@ def SourceCover (t : Reference.State) : Prop :=
     ∃ p ∈ Reference.readback t, Nat.Prime p ∧ x < p ∧ (p : ℝ) < x + x / 125
 
 theorem certified_execution (a : Reference.State) (valid : Reference.ValidEntry a) :
-    ∃ t bound, Reference.runCall LanguageReference.tick bound (some a) = some t ∧
+    ∃ t bound, Reference.runCall AslClosure.tick bound (some a) = some t ∧
       t.pc = 0x410020#64 ∧ SourceCover t ∧
       (∀ path : Nat → Reference.State, path 0 = a →
         (∀ k, (path k).pc ≠ 0x410020#64 →
-          LanguageReference.tick (path k) = some (path (k+1))) →
+          AslClosure.tick (path k) = some (path (k+1))) →
         ∃ k ≤ bound, path k = t) := by
   obtain ⟨t,first,buffer,_⟩ := reference_buffer a valid
   obtain ⟨bound,done⟩ := first.terminates
-  have pc {o : Option Reference.State} (h : Reference.FirstReturn LanguageReference.tick t o) :
+  have pc {o : Option Reference.State} (h : Reference.FirstReturn AslClosure.tick t o) :
       t.pc = 0x410020#64 := by induction h with | here h => exact h | step _ _ _ ih => exact ih
   refine ⟨t,bound,done,pc first,?_,?_⟩
   · apply BinaryLCM.covered_of_returned (Reference.readback t)
     rw [buffer]; exact ISAConsumer.expected_checked
   · intro path start followPath
-    have h := LanguageReference.path_hits_return LanguageReference.tick path followPath bound 0 t
+    have h := LanguageReference.path_hits_return AslClosure.tick path followPath bound 0 t
     obtain ⟨k,_,hk,eq,_⟩ := h (start.symm ▸ done)
     exact ⟨k,by simpa using hk,eq⟩
 

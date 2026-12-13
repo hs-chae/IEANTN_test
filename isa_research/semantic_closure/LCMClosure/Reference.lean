@@ -1,4 +1,4 @@
-import ASLLang.Machine
+import AslClosure.Machine
 import Transfer.Application
 
 namespace LCMClosure
@@ -30,9 +30,9 @@ theorem reference_edge (i : Fin 41) (s : Cpu) (hp : s.pc = BinaryLCM.site i)
     (store : i.val = 34 → ∃ k : Fin 512,
       s.readReg64 (.gpr 4) + (s.readReg64 (.gpr 0) <<< 3) = BinaryLCM.slot k ∧
       s.mem.canWrite (BinaryLCM.slot k) 8 = true) :
-    LanguageReference.tick (Reference.project s) =
+    AslClosure.tick (Reference.project s) =
       some (Reference.project (execInstPure (FreshTransfer.dmInstr i) s)) := by
-  rw [LanguageReference.tick_eq, Reference.tick_unfold, instructions]
+  rw [AslClosure.tick_eq, LanguageReference.tick_eq, Reference.tick_unfold, instructions]
   have hpc : (Reference.project s).pc = BinaryLCM.site i := hp
   have acc : (Reference.project s).mem.accessible .fetch (Reference.project s).pc 4 = true :=
     (accessible_fetch_project s.mem s.pc 4).trans fetch
@@ -68,7 +68,7 @@ theorem reference_edge (i : Fin 41) (s : Cpu) (hp : s.pc = BinaryLCM.site i)
 theorem follow {a b : FreshA64.State}
     (h : FreshTransfer.SitePath FreshA64.Application.stop a b)
     (s : Cpu) (rel : FreshTransfer.project s = a) (g : FreshTransfer.Grants s.mem) :
-    ∃ t : Cpu, Reference.FirstReturn LanguageReference.tick (Reference.project t)
+    ∃ t : Cpu, Reference.FirstReturn AslClosure.tick (Reference.project t)
       (some (Reference.project s)) ∧ FreshTransfer.project t = b ∧
       FreshTransfer.extra t = FreshTransfer.extra s ∧ t.mem.perm = s.mem.perm := by
   induction h generalizing s with
