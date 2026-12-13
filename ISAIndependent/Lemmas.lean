@@ -8,10 +8,23 @@ theorem write64_outside (mem : ByteMem) (base val a : Word) (h : 8 ≤ (a-base).
 
 theorem read64_write64 (mem : ByteMem) (base val : Word) :
     read64 (write64 mem base val) base = val := by
-  have same (k : Word) : base + k - base = k := by bv_decide
-  have zero : base - base = 0 := by bv_decide
+  have same (k : Word) : base + k - base = k := by
+    apply UInt64.toBitVec_inj.mp
+    change base.toBitVec + k.toBitVec - base.toBitVec = k.toBitVec
+    rw [BitVec.add_comm, BitVec.add_sub_cancel]
+  have zero : base - base = 0 := by
+    apply UInt64.toBitVec_inj.mp
+    simp
   simp [read64, write64, same, zero, byteAt]
-  bv_decide
+  apply UInt64.toBitVec_inj.mp
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 56) (start₁ := 48) (len₁ := 8) rfl]
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 48) (start₁ := 40) (len₁ := 8) rfl]
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 40) (start₁ := 32) (len₁ := 8) rfl]
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 32) (start₁ := 24) (len₁ := 8) rfl]
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 24) (start₁ := 16) (len₁ := 8) rfl]
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 16) (start₁ := 8) (len₁ := 8) rfl]
+  rw [BitVec.extractLsb'_append_extractLsb'_eq_extractLsb' (start₂ := 8) (start₁ := 0) (len₁ := 8) rfl]
+  exact BitVec.extractLsb'_eq_self
 
 theorem eval_congr_regs (i : Instr) (pc : Word) (r r' : RegFile) (sp sp' : Word) (f : Flags)
     (hr : ∀ k, k ∈ readRegs i → k ≠ 31 → r k = r' k)

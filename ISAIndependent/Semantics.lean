@@ -2,7 +2,7 @@ import ISAIndependent.Decode
 
 namespace FreshA64
 
-private def negative (x : Word) : Bool := (x >>> 63) == 1
+def negative (x : Word) : Bool := (x >>> 63) == 1
 
 /-- AddWithCarry(x, NOT y, 1) specialized to subtraction. -/
 def subFlags (x y : Word) : Flags :=
@@ -50,17 +50,17 @@ def eval (i : Instr) (pc : Word) (r : RegFile) (sp : Word) (f : Flags) : Effect 
   | .ret n => { e with next := x n }
 
 /-- Architectural little-endian byte at `offset` within a 64-bit datum. -/
-def byteAt (v offset : Word) : UInt8 := (v >>> (offset * 8)).toUInt8
+def byteAt (v offset : Word) : UInt8 :=
+  UInt8.ofBitVec (v.toBitVec.extractLsb' (8 * offset.toNat) 8)
 
 def write64 (mem : ByteMem) (addr val : Word) : ByteMem :=
   fun atAddr => let offset := atAddr - addr
                 if offset.toNat < 8 then byteAt val offset else mem atAddr
 
 def read64 (mem : ByteMem) (a : Word) : Word :=
-  (mem a).toUInt64 ||| ((mem (a+1)).toUInt64 <<< 8) ||| ((mem (a+2)).toUInt64 <<< 16) |||
-  ((mem (a+3)).toUInt64 <<< 24) ||| ((mem (a+4)).toUInt64 <<< 32) |||
-  ((mem (a+5)).toUInt64 <<< 40) ||| ((mem (a+6)).toUInt64 <<< 48) |||
-  ((mem (a+7)).toUInt64 <<< 56)
+  UInt64.ofBitVec <| (mem (a+7)).toBitVec ++ (mem (a+6)).toBitVec ++
+    (mem (a+5)).toBitVec ++ (mem (a+4)).toBitVec ++ (mem (a+3)).toBitVec ++
+    (mem (a+2)).toBitVec ++ (mem (a+1)).toBitVec ++ (mem a).toBitVec
 
 def fetch (mem : ByteMem) (a : Word) : UInt32 :=
   (mem a).toUInt32 ||| ((mem (a+1)).toUInt32 <<< 8) ||| ((mem (a+2)).toUInt32 <<< 16) |||
