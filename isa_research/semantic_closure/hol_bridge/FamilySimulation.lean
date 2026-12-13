@@ -32,7 +32,7 @@ private theorem normalWires (b : Bool) (n m d : BitVec 5) (k : Bool) (s t : Nati
 def nativeStep (b : Bool) (n m d : BitVec 5) (k : Bool) (s t : NativeFields (History H)) : Prop :=
   s.arch.pc.toNat%4=0 ∧ (ready s.arch n → normal b n m d k s t)
 
-private theorem update_read (s : CpuState O V) (d : BitVec 5) (v : BitVec 64) :
+theorem update_read (s : CpuState O V) (d : BitVec 5) (v : BitVec 64) :
     (dm (s.writeReg64 (Reg.fromZRBits d) v)).regs = updated (dm s).regs d v := by
   funext i
   by_cases zero : d=31#5
