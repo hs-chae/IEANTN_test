@@ -1,5 +1,6 @@
 import AslClosure.Machine
 import Transfer.Application
+import LCMClosure.RawStore
 
 namespace LCMClosure
 open Arm64 BinaryLCM BinaryLCM.Reference BinaryLCM.ASL
@@ -90,7 +91,11 @@ theorem follow {a b : FreshA64.State}
       intro h
       obtain ⟨k,eq,grant⟩ := bound h
       exact eq ▸ grant
-    obtain ⟨e,extra,perm⟩ := FreshTransfer.agree_at i s ok
+    have agrees : FreshTransfer.AgreeAt i s := by
+      by_cases st : i.val = 34
+      · exact st ▸ Store.primecover_store s (st ▸ ok)
+      · exact FreshTransfer.agree_at i s ok
+    obtain ⟨e,extra,perm⟩ := agrees
     obtain ⟨t,rest,final,frame,protection⟩ := ih _ e (g.transport perm)
     refine ⟨t,.step _ (fun eq => live (congrArg UInt64.ofBitVec eq)) ?_,final,frame.trans extra,protection.trans perm⟩
     rw [reference_edge i s (pc'.trans (sites i)) raw acc bound]

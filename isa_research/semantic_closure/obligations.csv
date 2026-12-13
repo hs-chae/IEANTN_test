@@ -1,6 +1,6 @@
 id,owner,status,gate_dependencies,evidence,remaining
 G0.helper-closure,integration,IN_PROGRESS,,source-dependencies.json,"495 reached published XML sections. Unlinked primitive syntax, decode-table coverage and runtime helper/feature dispatch still need a checked binding."
-G0.identity,integration,OPEN,,,"Exact pins, artifacts, all selected language constructs and helper dependencies; domains independent of agreement."
+G0.identity,integration,VERIFIED_IDENTITY,,evidence/identities.json,"Identity receipt covers the three original Git trees, the Arm archive, all six workload images and the loaded PrimeCover text. Other gate G0 rows retain source and coverage obligations."
 G0.three-domains,integration,OPEN,,,"Exact pins, artifacts, all selected language constructs and helper dependencies; domains independent of agreement."
 G1.bindings,closure_asl,OPEN,G0,,"All consumed syntax, parsing, transformation, dispatch, typing, helper binding and effects of the ASL0 evaluator agree with the independently grounded language rules."
 G1.calls,closure_asl,OPEN,G0,,"All consumed syntax, parsing, transformation, dispatch, typing, helper binding and effects of the ASL0 evaluator agree with the independently grounded language rules."
@@ -20,7 +20,7 @@ G2.faults,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exc
 G2.integer-alu,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.memory-all-addresses,integration,IN_PROGRESS,"G0,G1",LCMClosure/Store.lean|LCMClosure/DecodeStore.lean,"Original raw 64-bit register-offset STR for all fields, native normal/faults and projected successful whole memory; other loads/stores and own fault projection remain."
 G2.permission-complement,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
-G2.raw-decode,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
+G2.raw-decode,integration,IN_PROGRESS,"G0,G1",LCMClosure/RawStore.lean#raw_project_iff,"63,488 common register-offset UXTX forms plus an explicit 2,048-word SP complement. Other encoding families remain."
 G2.register-coverage,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.site.0,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
 G2.site.1,integration,OPEN,"G0,G1",,"The integer, memory, control, state and exception semantics agree with the selected reference on all declared operand and feature partitions."
@@ -220,7 +220,7 @@ G5.site.0x400094,integration,OPEN,"G2,G3,G4",,Both directions of represented-sta
 G5.site.0x400098,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
 G5.site.0x40009c,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
 G5.site.0x4000a0,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
-G5.state-totality,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
+G5.state-totality,integration,IN_PROGRESS,"G2,G3,G4",LCMClosure/StateRelation.lean#fresh_coverage,"All architectural registers and bytes are representable exactly for coherent effective read/write/execute maps; three-model state, trace and original HOL fault coverage remains."
 G5.state-update,integration,OPEN,"G2,G3,G4",,Both directions of represented-state and allowed-outcome coverage or an explicit justified refinement for each three-model overlap.
 G6.action.1.arm_ADC,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."
 G6.action.1.arm_ADCS,integration,OPEN,G4,,"Complete classification of decoded/unsupported and operational domains for the two original models, independently of the applications."

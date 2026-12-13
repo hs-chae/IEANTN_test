@@ -13,7 +13,9 @@ run_cmd liftTermElabM do
     logInfo m!"CHECKED {root}: {decl.type}\nAXIOMS {axioms}"
   ISAConsumer.Audit.requirePaths `LCMClosure.quantitative
     [`LCMClosure.certified_execution,`LCMClosure.reference_buffer,`LCMClosure.follow,
-     `LCMClosure.reference_edge,`FreshTransfer.agree_at,`FreshA64.Application.machine_returns,
+     `LCMClosure.reference_edge,`LCMClosure.Store.primecover_store,
+     `LCMClosure.Store.raw_project_iff,`LCMClosure.Store.native_decode,`LCMClosure.Store.independent_decode,
+     `FreshTransfer.agree_at,`FreshA64.Application.machine_returns,
      `FreshA64.decode,`FreshA64.eval,`FreshA64.Application.checked_rows,
      `AslClosure.tick_eq,`AslClosure.tick,`AslClosure.add64_eq,`AslClosure.or64_eq,
      `BinaryLCM.LanguageReference.tick,`BinaryLCM.ASL.xml_decode_parameters,

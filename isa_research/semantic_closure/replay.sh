@@ -25,8 +25,13 @@ compile() {
     { tail -40 "$out/$module.log"; exit 1; }
   modules+=("$module")
 }
-for m in Reference Store DecodeStore Endpoint Audit; do compile . "LCMClosure.$m"; done
-for m in Reference Normalize Round Arithmetic Compare Domain NuSteps; do compile fp "SemanticFP.$m"; done
-for m in Calculus Tokens Terms Logic DeepMind; do compile hol_bridge "$m"; done
+for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
 leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Machine AslClosure.Audit
 printf '%s\n' "${modules[@]}" > "$out/rebuilt-modules.txt"
+: "${LCM_PACKAGE_DIR:?Set to the pinned root Lake packages directory}"
+python3 fp/replay.py --baseline "$ISA_BASE_REPLAY" --packages "$LCM_PACKAGE_DIR" \
+  --archive "$ARM_XML_ARCHIVE" --negative --out "$out/fp" > "$out/fp.log" 2>&1 || { tail -35 "$out/fp.log"; exit 1; }
+python3 hol_bridge/replay.py --out "$out/original-kernels" \
+  --dm "${ISA_DM_ROOT:?Set to the pinned DeepMind repository}" \
+  --sb "${ISA_SB_ROOT:?Set to the pinned original s2n repository}" \
+  --hol "${ISA_HOL_ROOT:?Set to the built pinned HOL Light repository}" > "$out/original-kernels.log" 2>&1 || { tail -35 "$out/original-kernels.log"; exit 1; }
