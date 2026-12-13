@@ -1,0 +1,61 @@
+"""Bind reviewed XML sections to the 2019 Arm archive without redistributing ASL."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+ARCHIVE_HASH = '723947251538992fcdfc6ca64223f2b410808df25461b012b42997db45edaa65'
+HELPERS = {'FPAdd', 'FPSub', 'FPDiv', 'FPMul', 'FPZero', 'FPCompare',
+           'FPRound', 'FPUnpack', 'FPUnpackBase', 'FPProcessNaNs',
+           'FPProcessException', 'FPRoundingMode'}
+INSNS = {'fadd_float', 'fsub_float', 'fmul_float', 'fdiv_float', 'fcmpe_float',
+         'fcsel_float', 'fmul_advsimd_vec', 'fadd_advsimd', 'fmov_float_imm',
+         'fmov_float_gen', 'movi_advsimd', 'dup_advsimd_gen'}
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def manifest(archive):
+    with archive.open('rb') as raw:
+        if hashlib.file_digest(raw, 'sha256').hexdigest() != ARCHIVE_HASH:
+            raise ValueError('unexpected archive hash')
+    output = {}
+    with tarfile.open(archive, 'r:gz') as source:
+        for member in source:
+            stem = Path(member.name).stem
+            if stem not in INSNS | {'shared_pseudocode'} or not member.name.endswith('.xml'):
+                continue
+            raw = source.extractfile(member).read()
+            sections = []
+            for section in ET.fromstring(raw).iter('ps'):
+                name = section.attrib['name']
+                if stem == 'shared_pseudocode' and name.split('/')[-1] not in HELPERS:
+                    continue
+                for body in section.findall('pstext'):
+                    text = ''.join(body.itertext())
+                    sections.append(dict(name=name, section=body.get('section'),
+                                         text_sha256=sha(text.encode()),
+                                         calls=sorted({a.get('link') for a in body.iter('a')
+                                                       if a.get('link','').startswith('impl-')})))
+            output[stem] = dict(file=member.name, sha256=sha(raw), sections=sections)
+    if output.keys() != INSNS | {'shared_pseudocode'}:
+        raise ValueError('missing XML file')
+    if {s['name'].split('/')[-1] for s in output['shared_pseudocode']['sections']} != HELPERS:
+        raise ValueError('missing shared helper')
+    return {'archive_sha256': ARCHIVE_HASH, 'files': output}
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('--write', action='store_true')
+    args = parser.parse_args()
+    doc = manifest(args.archive)
+    target = ROOT / 'arm-source.json'
+    if args.write:
+        target.write_text(json.dumps(doc, indent=2, sort_keys=True)+'\n')
+    elif json.loads(target.read_text()) != doc:
+        raise SystemExit('Arm FP source binding mismatch')
+    print(f'{len(INSNS)} instruction files and {len(HELPERS)} shared helper names matched')
