@@ -1,6 +1,8 @@
 import SemanticFP.RangeBounds
 import SemanticFP.ExceptionalGuards
 import SemanticFP.Operand
+import SemanticFP.NaNSource
+import SemanticFP.RoundCorrespondence
 import SemanticFPInput.Operators
 
 namespace SemanticFP.Arm
@@ -16,19 +18,21 @@ versus temporary assignment come from the fetched, parsed ASL lines. -/
 def finiteBody (op : Operator) (a b : Value) : Option (UInt64 × Bool) :=
   match statement op with
   | .value expr =>
-    if Guard.finite op a b = some 3 then some (zeroBits a.sign,false) else
+    if Guard.finite op a b = some 3 then some (SpecialSource.encode .zero a.sign,false) else
     let r := expr.eval a.real b.real
-    if r=0 then some (zeroBits false,false)
-    else round64 (decide (r<0)) |r|
+    if r=0 then some (SpecialSource.encode .zero false,false)
+    else RoundSource.fromDefault (decide (r<0)) |r|
   | .round expr =>
     let choice := Guard.finite op a b
     if choice = some 0 ∨ choice = some 1 then none
-    else if choice = some 2 then some (zeroBits (xor a.sign b.sign),false)
+    else if choice = some 2 then some (SpecialSource.encode .zero (xor a.sign b.sign),false)
     else
       let r := expr.eval a.real b.real
-      round64 (decide (r<0)) |r|
+      RoundSource.fromDefault (decide (r<0)) |r|
 
 def sourceBinary (op : Operator) (x y : UInt64) : Option (UInt64 × Bool) := do
+  let nan := NaNSource.process x y (UnpackSource.unpack x false).cls (UnpackSource.unpack y false).cls 0 0
+  if nan.isSome then none else
   let a ← UnpackSource.operand x
   let b ← UnpackSource.operand y
   finiteBody op a b
@@ -66,14 +70,14 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
     have selected : (Guard.finite .add a b = some 3) ↔
         a.magnitude=0 ∧ b.magnitude=0 ∧ a.sign=b.sign := by
       rw [Guard.finite_add]; split <;> simp_all
-    simp only [finiteBody,selected,statement,addStatement,calculate,Clause.Formula.eval,
+    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,selected,statement,addStatement,calculate,Clause.Formula.eval,
       decide_false,Bool.xor_false,Value.real,reduceCtorEq]
     exact add_cases _ _ _ _ ha hb
   | sub =>
     have selected : (Guard.finite .sub a b = some 3) ↔
         a.magnitude=0 ∧ b.magnitude=0 ∧ (a.sign != b.sign) := by
       rw [Guard.finite_sub]; split <;> simp_all
-    simp only [finiteBody,selected,statement,subStatement,calculate,Clause.Formula.eval,
+    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,selected,statement,subStatement,calculate,Clause.Formula.eval,
       decide_true,Bool.xor_true,Value.real]
     have sign : signed (!b.sign) b.magnitude = -signed b.sign b.magnitude := by
       cases h : b.sign <;> simp [signed]
@@ -81,7 +85,7 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
       cases a.sign <;> cases b.sign <;> decide
     simpa only [cond,sign,sub_eq_add_neg] using add_cases a.sign (!b.sign) _ _ ha hb
   | mul =>
-    simp only [finiteBody,Guard.finite_mul,statement,mulStatement,calculate,Clause.Formula.eval,Value.real]
+    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,Guard.finite_mul,statement,mulStatement,calculate,Clause.Formula.eval,Value.real]
     by_cases ax : a.magnitude=0
     · simp [ax,round64]
     by_cases bx : b.magnitude=0
@@ -90,7 +94,7 @@ theorem finiteBody_agrees (op : Operator) (a b : Value)
     simp [ax,bx,ab]
     all_goals congr 1
   | div =>
-    simp only [finiteBody,Guard.finite_div,statement,divStatement,calculate,Clause.Formula.eval,Value.real]
+    simp only [finiteBody,SpecialSource.zero_eq,RoundSource.abs_agrees,Guard.finite_div,statement,divStatement,calculate,Clause.Formula.eval,Value.real]
     by_cases bx : b.magnitude=0
     · simp [bx]
     by_cases ax : a.magnitude=0
@@ -103,7 +107,17 @@ theorem binary_source_agrees (op : Operator) (x y : UInt64) :
     binary64 op x y = sourceBinary op x y := by
   unfold binary64 sourceBinary
   rw [UnpackSource.operand_eq,UnpackSource.operand_eq]
-  cases a : unpack64 x <;> cases b : unpack64 y <;> simp
-  exact (finiteBody_agrees _ _ _ (unpack_magnitude_nonneg a) (unpack_magnitude_nonneg b)).symm
+  cases a : unpack64 x with
+  | none =>
+    simp only [Option.bind_none,Bind.bind,Option.bind]
+    split <;> rfl
+  | some av =>
+    cases b : unpack64 y with
+    | none =>
+      simp only [Option.bind_none,Option.bind_some,Bind.bind,Option.bind]
+      split <;> rfl
+    | some bv =>
+      rw [NaNSource.process_none_of_admitted _ _ a b]
+      simpa using (finiteBody_agrees _ _ _ (unpack_magnitude_nonneg a) (unpack_magnitude_nonneg b)).symm
 
 end SemanticFP.Arm

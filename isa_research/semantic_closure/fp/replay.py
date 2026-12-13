@@ -16,8 +16,8 @@ FFT_REV = '7f0e2cc1ef0f9b544c8c5b829502a460cfe009cc'
 FFT_HASH = '1e01a3d765079511ed281b8e8c7df4af6f498cca261e4b56f6602e7f1296738e'
 FOUNDATIONS = {'propext', 'Classical.choice', 'Quot.sound'}
 MODULES = ['Clause','Guards','Reference','Normalize','Loops','Round','Reals','Arithmetic','Compare','Controls','Domain',
-           'RangeBounds','UnpackCorrespondence','Operand','CompareSource','ExceptionalGuards','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
-AUDITED = {'UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
+           'RangeBounds','UnpackCorrespondence','RoundCorrespondence','Operand','CompareSource','ExceptionalGuards','OperatorSource','NuSteps','FFTSteps','Applications','Stops','NuError','FFTError','Audit']
+AUDITED = {'RegisterSource.a64_eq','RegisterSource.handler_fields','UnpackSource.subnormal_range','NaNSource.quiet_eq','SpecialSource.encode_eq','RoundSource.round_agrees','NormalizeSource.normalization_total','RoundSource.pack_eq','UnpackSource.cases64','UnpackSource.project_zero','UnpackSource.read_status','StatusSource.process_eq',
            'CompareSource.full_eq','Guard.source_parses','Arm.binary_source_agrees','round_eq_real', 'normalization_terminates', 'normalization_unique',
            'exact_range_of_admissible','operate_eq_reference','compare_eq_reference','Nu.strictNuError',
            'Nu.actual_thresholds','Process.firstWrite','FFTError.scalarPolynomial','FFTError.vectorPolynomial'}
@@ -28,20 +28,30 @@ def main():
     p.add_argument('--packages', required=True, type=Path, help='package directory at root lake-manifest pins')
     p.add_argument('--archive', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
+    p.add_argument('--sysregs',type=Path,help='local pinned 2019 system-register archive; fetched from Arm when omitted')
     p.add_argument('--negative', action='store_true', help='compile a deliberately corrupted tie rule')
     args = p.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='replay-',dir=out))
     source_input = work/'official-input'
-    subprocess.run(['python3',HERE/'source.py',args.archive.resolve(),'--emit',source_input],check=True)
+    source_cmd=['python3',HERE/'source.py',args.archive.resolve(),'--emit',source_input]
+    if args.sysregs:
+        source_cmd.extend(['--sysregs',args.sysregs.resolve()])
+    subprocess.run(source_cmd,check=True)
     obj = work/'objects'
     dep = []
     if args.baseline:
         cache = args.baseline.resolve()
-        dep = [cache/'fp/.lake/build/lib/lean',cache/'fp-process']
-        if not (dep[0]/'FreshFP/StrictReturn.olean').is_file() or not (dep[1]/'ScalarProcess/Result.olean').is_file():
-            raise ValueError('incomplete independent FP/process cache')
+        frozen = work/'frozen-modules'
+        frozen.mkdir()
+        for name, source, required in [
+                ('FreshFP',cache/'fp/.lake/build/lib/lean/FreshFP','StrictReturn'),
+                ('ScalarProcess',cache/'fp-process/ScalarProcess','Result')]:
+            if not (source/(required+'.olean')).is_file():
+                raise ValueError('incomplete independent FP/process cache')
+            (frozen/name).symlink_to(source,target_is_directory=True)
+        dep = [frozen]
     for package in json.loads((ROOT/'lake-manifest.json').read_text())['packages']:
         repo = args.packages.resolve()/package['name']
         rev = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
@@ -142,7 +152,16 @@ def main():
             mutate_run('SemanticFP.'+module,False)
         mutate_procedure('"exp64", ")", "-", "1023"', '"exp64", ")", "-", "1024"', 'UnpackSource')
         mutate_procedure('"FPExc_Inexact", "cumul", "=", "4"', '"FPExc_Inexact", "cumul", "=", "3"', 'StatusSource')
+        mutate_procedure('"int_mant", "DIV", "2", ";"', '"int_mant", "DIV", "4", ";"', 'RoundSource')
         shutil.copy(obj/'SemanticFPInput/Procedures.olean',mutants/'SemanticFPInput')
+        registers=(source_input/'SemanticFPInput/Registers.lean').read_text()
+        if registers.count('("IXC", 4, 4)') != 1:
+            raise ValueError('ambiguous IXC register-field mutation')
+        (mutants/'SemanticFPInput/Registers.lean').write_text(registers.replace('("IXC", 4, 4)','("IXC", 3, 3)'))
+        mutate_run('SemanticFPInput.Registers',True)
+        shutil.copy(HERE/'SemanticFP/RegisterSource.lean',mutants/'SemanticFP')
+        mutate_run('SemanticFP.RegisterSource',False)
+        shutil.copy(obj/'SemanticFPInput/Registers.olean',mutants/'SemanticFPInput')
         impl = (ROOT/'isa_research/fp/FreshFP/Binary64.lean').read_text()
         if impl.count('q%2 == 1') != 1:
             raise ValueError('ambiguous frozen rounding tie rule')
@@ -154,6 +173,7 @@ def main():
             mutate_run(module,module != 'SemanticFP.Round')
     receipt = dict(checked_modules=sorted(checked),axioms=seen,tie_rule_mutation=args.negative,raw_source_tie_mutation=args.negative, raw_guard_mutation=args.negative,
                    unpack_bias_mutation=args.negative, exception_index_mutation=args.negative,
+                   rounding_carry_mutation=args.negative, register_field_mutation=args.negative,
                    audit_log=str(work/'SemanticFP.Audit.log'),scope='selected FP helpers and fixed workloads')
     (out/'fp-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(out/'fp-receipt.json')
