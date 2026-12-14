@@ -87,6 +87,14 @@ The original physical cell `G6.pair.dm.478.sb.267` contains 4,194,304 words. Eve
 
 `Select.graph_iff`, `all_outcomes_iff`, `fullStep`, `fullTrace` and `events` cover both successor directions and every Linux status, fetch permission and alignment. The native history is preserved. The full Linux observation includes the source PC plus both width-masked inputs and old NZCV when permitted by the DIT policy. Matched executable initial states use the same `Division.representatives` coverage proof as the preceding rows.
 
+## Complete conditional branch cells
+
+Three exact source-selected cells contain 142,606,336 words. `G6.pair.dm.393.sb.256` contains 8,388,608 B.cond encodings with all 16 conditions and signed 19-bit displacements. `G6.pair.dm.373.sb.258` contains 67,108,864 W/X CBZ and CBNZ encodings with 19-bit displacements. `G6.pair.dm.381.sb.262` contains 67,108,864 TBZ/TBNZ encodings with bit positions 0 through 63 and signed 14-bit displacements. `TestBranch.flags_complete`, `compare_complete`, `bit_complete`, their `*_fields` inverses, `raw_decode`, `numeric` and `raw_counts` identify all physical words. `CLOSURE_BRANCH_OFFSET19` and `CLOSURE_BRANCH_OFFSET14` bind the native sign extension to the signed integer displacement on the Lean side.
+
+The nine native `CLOSURE_BCOND_TOTAL` and `CLOSURE_{W,X}{CBZ,CBNZ,TBZ,TBNZ}_TOTAL` roots consume all four fetched bytes and characterize each full native state successor. They always record a jump, including for fall-through, and preserve all registers, NZCV and all memory bytes. `TestBranch.graph_iff`, `all_outcomes_iff`, `fullStep`, `fullTrace` and `events` classify the Linux state and exact DIT-dependent observations. With aligned fetch addresses, state agreement requires running status and either permission to fetch or a taken zero-displacement branch, whose projected PC coincides with a denied-fetch halt. At a misaligned PC, both successor sets are empty precisely for nonrunning Linux inputs. The native event retains the source address, selected destination and taken flag. For an executed branch with DIT disabled, Linux observes the old NZCV or the width-masked operand in addition to the source PC. `Division.representatives` covers matched inputs.
+
+The immutable conditional-compare revision `8638ffe0` passed both original kernels and leanchecker in 305.234 seconds. Receipt `replay-8638ffe0.json` records the module set.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
