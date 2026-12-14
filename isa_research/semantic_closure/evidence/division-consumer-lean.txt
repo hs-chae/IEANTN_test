@@ -1,0 +1,131 @@
+CHECKED LCMClosure.UnsignedDivision.real_step: ∀ (p : Arm64.CpuProgram) (s : BinaryLCM.Cpu) (n m d : BitVec 5),
+  (s.mem Unit Unit).read32 (s.pc Unit Unit) = LCMClosure.UnsignedDivision.word n m d →
+    (s.pc Unit Unit).toNat % 4 = 0 →
+      (s.mem Unit Unit).canExec (s.pc Unit Unit) 4 = true →
+        s.status Unit Unit = Arm64.ExecStatus.Running →
+          ∃ u,
+            (∀ (t : Arm64.CpuState), Arm64.Step p s t ↔ t = u) ∧
+              LCMClosure.UnsignedDivision.source n m d (BinaryLCM.Reference.project s) =
+                some (BinaryLCM.Reference.project u)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.fresh_decode: ∀ (n m d : BitVec 5),
+  FreshA64.decode { toBitVec := LCMClosure.UnsignedDivision.word n m d } =
+    some (FreshA64.Instr.udiv d.toNat n.toNat m.toNat)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.inverse: ∀ (w : BitVec 32),
+  w &&& 4292934656#32 = 2596276224#32 ↔
+    w =
+      LCMClosure.UnsignedDivision.word (BitVec.extractLsb' 5 5 w) (BitVec.extractLsb' 16 5 w) (BitVec.extractLsb' 0 5 w)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.independent: ∀ (s : BinaryLCM.Cpu) (n m d : BitVec 5),
+  FreshA64.exec (FreshA64.Instr.udiv d.toNat n.toNat m.toNat) (FreshTransfer.project s) =
+    FreshTransfer.project (HOLBridge.Division.result s (LCMClosure.UnsignedDivision.word n m d) false)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.shared_source: ∀ (p : Arm64.CpuProgram) (s : BinaryLCM.Cpu) (n m d : BitVec 5),
+  (s.mem Unit Unit).read32 (s.pc Unit Unit) = LCMClosure.UnsignedDivision.word n m d →
+    (s.pc Unit Unit).toNat % 4 = 0 →
+      (s.mem Unit Unit).canExec (s.pc Unit Unit) 4 = true →
+        s.status Unit Unit = Arm64.ExecStatus.Running →
+          ∃ u,
+            (∀ (t : Arm64.CpuState), Arm64.Step p s t ↔ t = u) ∧
+              LCMClosure.UnsignedDivision.source n m d (BinaryLCM.Reference.project s) =
+                  some (BinaryLCM.Reference.project u) ∧
+                Option.map (fun i => FreshA64.exec i (FreshTransfer.project s))
+                    (FreshA64.decode { toBitVec := (s.mem Unit Unit).read32 (s.pc Unit Unit) }) =
+                  some (FreshTransfer.project u)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.edge: ∀ (p : Arm64.CpuProgram), LCMClosure.Edge LCMClosure.UnsignedDivision.tick
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.buffer: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a → LCMClosure.Buffer LCMClosure.UnsignedDivision.tick a
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.UnsignedDivision.quantitative: ∀ (p : Arm64.CpuProgram),
+  Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.DivisionTrace.each: ∀ (p : Arm64.Program) (s : Arm64.State),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        ∀ (i : Fin FreshA64.Application.expected.length),
+          ∃ t u tr,
+            LCMClosure.DivisionTrace.Before p s t tr ∧
+              (∀ (v : Arm64.CpuState Arm64.LinuxOsState Arm64.LinuxVmMeta), Arm64.Step p t v ↔ v = u) ∧
+                t.pc = 4194388#64 ∧
+                  Arm64.stepEffects p t u =
+                    [Arm64.Effect.pc 4194388,
+                      Arm64.Effect.divOp Arm64.RegWidth.W64 false (BitVec.ofNat 64 FreshA64.Application.expected[↑i]) 2]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.DivisionTrace.at_return: ∀ (p : Arm64.Program) (s : Arm64.State),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        ∃ f tr,
+          Arm64.StepsUntil p (fun q => q.pc = FreshA64.Application.stop.toBitVec) s f ∧
+            Arm64.StepsTrace p s f tr ∧
+              FreshTransfer.OriginalOutput s f ∧
+                ∀ (i : Fin 454),
+                  ∃ a b post pre tail,
+                    LCMClosure.DivisionTrace.Before p s a pre ∧
+                      Arm64.Step p a b ∧
+                        Arm64.StepsTrace p b f tail ∧
+                          tr =
+                              pre ++ [Arm64.Effect.pc 4194388, Arm64.Effect.divOp Arm64.RegWidth.W64 false post 2] ++
+                                tail ∧
+                            f.mem.read64 (FreshA64.Application.slot ↑i).toBitVec = post
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.DivisionTrace.cover: ∀ (p : Arm64.Program) (s : Arm64.State),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        ∃ f tr,
+          Arm64.StepsTrace p s f tr ∧
+            FreshTransfer.OriginalOutput s f ∧
+              ∀ {x : ℝ},
+                3273 ≤ x →
+                  x < 89693 →
+                    ∃ i a b operand pre tail,
+                      LCMClosure.DivisionTrace.Before p s a pre ∧
+                        Arm64.Step p a b ∧
+                          Arm64.StepsTrace p b f tail ∧
+                            tr =
+                                pre ++
+                                    [Arm64.Effect.pc 4194388, Arm64.Effect.divOp Arm64.RegWidth.W64 false operand 2] ++
+                                  tail ∧
+                              f.mem.read64 (FreshA64.Application.slot ↑i).toBitVec = operand ∧
+                                Nat.Prime operand.toNat ∧ x < ↑operand.toNat ∧ ↑operand.toNat < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.DivisionTrace.historical_from_trace: ∀ (p : Arm64.Program) (s : Arm64.State),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.UnsignedDivision.quantitative covers 33629 constants across all namespaces
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.buffer
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.edge
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.real_step
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.produced
+VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.divide_source
+VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.divide_run
+VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.library_correct
+VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.ratio_iff
+VALUE LCMClosure.UnsignedDivision.quantitative reaches HOLBridge.Division.fullStep
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.NativeStore.returned_arch
+VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.UnsignedDivision.quantitative excludes LCMClosure.NativeStore.historical
+VALUE LCMClosure.UnsignedDivision.quantitative excludes LCMSourcePV.prime_cover_checked
+VALUE CLOSURE LCMClosure.DivisionTrace.historical_from_trace covers 25492 constants across all namespaces
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches LCMClosure.DivisionTrace.cover
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches LCMClosure.DivisionTrace.at_return
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches LCMClosure.DivisionTrace.each
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches LCMClosure.DivisionTrace.Before.split
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches LCMClosure.PrimeTrial.visit
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches LCMClosure.PrimeTrial.each
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches HOLBridge.Division.fullTrace
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches HOLBridge.Division.unique_running
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches FreshTransfer.original_machine_returns
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches ISAConsumer.returned_cover
+VALUE LCMClosure.DivisionTrace.historical_from_trace reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.DivisionTrace.historical_from_trace excludes LCMClosure.NativeStore.historical
+VALUE LCMClosure.DivisionTrace.historical_from_trace excludes LCMClosure.quantitative
+VALUE LCMClosure.DivisionTrace.historical_from_trace excludes LCMSourcePV.prime_cover_checked

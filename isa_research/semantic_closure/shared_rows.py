@@ -13,6 +13,11 @@ CLAIMS = {
         'BranchSimulation.lean','FamilyDecode.lean','FamilyAction.lean'],
         ['CLOSURE_'+w+op+'_TOTAL' for w in ('W','X') for op in ('LSLV','LSRV','ASRV','RORV')],
         'ShiftAudit', 'All W and X LSLV/LSRV/ASRV/RORV words, all shift amounts, destination and source registers. Full bit graph, fetch permission, status and alignment complements. Both successor directions and DIT-dependent source events.'),
+    'G6.pair.dm.478.sb.267': ('select-row', 0x3fe00800, 0x1a800000, 4194304, [
+        'Select.ml','SelectDecode.lean','SelectAction.lean','SelectSimulation.lean','CondFlags.lean','CondFlags.ml',
+        'FamilyDecode.lean','FamilyAction.lean'],
+        ['CLOSURE_'+w+op+'_TOTAL' for w in ('W','X') for op in ('CSEL','CSINC','CSINV','CSNEG')],
+        'SelectAudit','All conditional selects, increments, inversions and negations at both widths. All condition, register, flag, fetch and status values, full architectural frame and DIT-dependent operand effects.'),
     MEM: ('memory-row', 0xbfa0ec00, 0xb8206800, 262144, [
         'FamilyDecode.lean','FamilyMemory.ml','Word32Memory.ml','Word32Bus.lean',
         'MemoryPermissions.lean','MemorySimulation.lean','FamilyAction.lean',

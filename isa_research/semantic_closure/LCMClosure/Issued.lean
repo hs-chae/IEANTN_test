@@ -7,7 +7,7 @@ open FreshA64 FreshA64.Application Lean Meta Elab Tactic
 def Presents (s : FreshA64.State) (j p : Nat) : Prop :=
   s.pc = 0x400088 ∧ s.regs 0 = j.toUInt64 ∧ s.regs 4 = 0x420008 ∧ s.regs 11 = p.toUInt64
 
-private theorem outputPhase (o : FreshA64.State) (m : ByteMem) (c : CodeLoaded m)
+theorem outputPhase (o : FreshA64.State) (m : ByteMem) (c : CodeLoaded m)
     (j : Nat) (lo p d q : Word) (f : Flags) (hj : j < 512) :
     Path (view o 0x400084 (outer j lo p d q) f m)
       (view o (if terminal p then 0x4000a0 else 0x400094)

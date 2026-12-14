@@ -1,0 +1,82 @@
+CHECKED HOLBridge.Select.raw_complete: ∀ (w : BitVec 32),
+  w &&& 1071646720#32 = 444596224#32 ↔ w = HOLBridge.Select.recover w
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Select.raw_fields: ∀ (wide inv inc : Bool) (n m d : BitVec 5) (c : BitVec 4),
+  have w := HOLBridge.Select.word wide inv inc n m d c;
+  w.getLsbD 31 = wide ∧
+    w.getLsbD 30 = inv ∧
+      w.getLsbD 10 = inc ∧
+        BitVec.extractLsb' 5 5 w = n ∧
+          BitVec.extractLsb' 16 5 w = m ∧ BitVec.extractLsb' 0 5 w = d ∧ BitVec.extractLsb' 12 4 w = c
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.raw_decode: ∀ (wide inv inc : Bool) (n m d : BitVec 5) (c : BitVec 4),
+  Arm64.decode (HOLBridge.Select.word wide inv inc n m d c) = some (HOLBridge.Select.action wide inv inc n m d c)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.raw_count: 2 * 2 * 2 * 32 * 32 * 32 * 16 = 4194304
+AXIOMS []
+CHECKED HOLBridge.Select.numeric: ∀ (wide inv inc : Bool) (n m d : BitVec 5) (c : BitVec 4),
+  (HOLBridge.Select.word wide inv inc n m d c).toNat =
+    (((444596224 + if wide = true then 2147483648 else 0) + if inv = true then 1073741824 else 0) +
+              if inc = true then 1024 else 0) +
+            65536 * m.toNat +
+          4096 * c.toNat +
+        32 * n.toNat +
+      d.toNat
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Select.numberGraph_iff: ∀ {n : Nat} (inv inc holds : Bool) (x y v : BitVec n),
+  0 < n → (HOLBridge.Select.numberGraph inv inc holds x y v ↔ v = HOLBridge.Select.value inv inc holds x y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.value_iff: ∀ (wide inv inc holds : Bool) (x y v : BitVec 64),
+  HOLBridge.Select.valueGraph wide inv inc holds x y v ↔ v = HOLBridge.Select.output wide inv inc holds x y
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.execution: ∀ {V O : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (wide inv inc : Bool) (n m d : BitVec 5) (c : BitVec 4),
+  Arm64.execInstPure (HOLBridge.Select.action wide inv inc n m d c) s =
+    HOLBridge.Select.doneState s wide inv inc n m d c
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.graph_iff: ∀ {O V H : Type} (s : Arm64.CpuState O V) (h : H) (wide inv inc : Bool)
+  (n m d : BitVec 5) (c : BitVec 4) (t : HOLBridge.StatePorts.NativeFields H),
+  HOLBridge.Select.graph wide inv inc n m d c { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t = { arch := HOLBridge.StatePorts.dm (HOLBridge.Select.doneState s wide inv inc n m d c), history := h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (wide inv inc : Bool) (n m d : BitVec 5) (c : BitVec 4),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Select.word wide inv inc n m d c) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then HOLBridge.Select.doneState s wide inv inc n m d c
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (wide inv inc : Bool) (n m d : BitVec 5)
+  (c : BitVec 4),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Select.word wide inv inc n m d c) →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+          [Arm64.Effect.nonDit (HOLBridge.Conditional.leak s wide false n m)]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.all_outcomes_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields H) (y : Arm64.CpuState O V) (wide inv inc : Bool) (n m d : BitVec 5)
+  (c : BitVec 4),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Select.word wide inv inc n m d c) →
+      (HOLBridge.Select.Bidirectional p s y wide inv inc n m d c ↔
+        if y.pc.toNat % 4 = 0 then y.status = Arm64.ExecStatus.Running ∧ y.mem.canExec y.pc 4 = true
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Select.events: ∀ {H : Type} (p : Arm64.Program) (s u : Arm64.State) (h : H)
+  (t : HOLBridge.StatePorts.NativeFields H) (wide inv inc : Bool) (n m d : BitVec 5) (c : BitVec 4),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Select.word wide inv inc n m d c) →
+    HOLBridge.Select.nativeStep wide inv inc n m d c { arch := HOLBridge.StatePorts.dm s, history := h } t →
+      t.history = h ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+              [Arm64.Effect.nonDit (HOLBridge.Conditional.leak s wide false n m)]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]

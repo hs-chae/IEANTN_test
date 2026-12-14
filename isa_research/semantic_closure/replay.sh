@@ -34,7 +34,7 @@ python3 controls.py "$out/controls"
 leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Interpreter AslClosure.CallDispatch AslClosure.HelperLibrary AslClosure.Procedures AslClosure.HelperControls AslClosure.Machine AslClosure.Audit
 printf '%s\n' "${modules[@]}" > "$out/rebuilt-modules.txt"
 : "${LCM_PACKAGE_DIR:?Set to the pinned root Lake packages directory}"
-python3 fp/replay.py --baseline "$ISA_BASE_REPLAY" --packages "$LCM_PACKAGE_DIR" \
+python3 fp/replay.py --packages "$LCM_PACKAGE_DIR" \
   --archive "$ARM_XML_ARCHIVE" "${sysreg_args[@]}" --negative --out "$out/fp" > "$out/fp.log" 2>&1 || { tail -35 "$out/fp.log"; exit 1; }
 python3 hol_bridge/replay.py --out "$out/original-kernels" \
   --dm "${ISA_DM_ROOT:?Set to the pinned DeepMind repository}" \
@@ -49,16 +49,19 @@ leanchecker -v LCMClosure.NativeStore LCMClosure.NativeEndpoint LCMClosure.Issue
 compile . OriginalClosure.OriginalRows
 compile . OriginalClosure.Return
 compile . OriginalClosure.MemoryRow
-for m in DivisionAudit ShiftAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
-leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.BranchLookahead
+for m in DivisionAudit ShiftAudit ConditionalAudit SelectAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.ConditionalAudit OriginalClosure.SelectAudit OriginalClosure.BranchLookahead
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . LCMClosure.StoreLog
 compile . LCMClosure.LogAudit
+for m in UnsignedDivision DivisionDecoder DivisionMachine DivisionConsumer PrimeTrial DivisionTrace DivisionCover DivisionAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v LCMClosure.UnsignedDivision LCMClosure.DivisionDecoder LCMClosure.DivisionMachine LCMClosure.DivisionConsumer LCMClosure.PrimeTrial LCMClosure.DivisionTrace LCMClosure.DivisionCover LCMClosure.DivisionAudit
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
+python3 fp_implementation_control.py "$out/fp-source-control" --semantic
 for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTNativeSuffix FFTAudit RoundingAudit; do compile . "OriginalClosure.$m"; done
 leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTFetched OriginalClosure.FFTNativeSuffix OriginalClosure.FFTAudit OriginalClosure.RoundingAudit
 python3 fft_guard_controls.py "$out/fft-guard-controls"
