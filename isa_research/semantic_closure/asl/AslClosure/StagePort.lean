@@ -1,6 +1,6 @@
 import AslClosure.StageBranch
 import AslClosure.StageTail
-import AslClosure.StageAccess
+import AslClosure.PageView
 import AslClosure.DescriptorUpdate
 import ASL.PlatformTranslation
 
@@ -9,11 +9,12 @@ open BinaryLCM.Reference BinaryLCM.ASL BinaryLCM.ASL.Platform
 set_option maxRecDepth 50000
 set_option maxHeartbeats 14000000
 
-/-- The inherited flat identity/range projection supplies the walk result.
-Permission is a separate source operation after this call. -/
-private def flatWalk : Invocation → Option (WalkResult Descriptor)
-  | .walk "AArch64.TranslationTableWalk" _ true a _ _ false false n =>
-      some ⟨⟨a,!(fitsPA a n),false⟩,some false⟩
+/-- Use the caller's three-page physical table image on matching mapped input
+cells. The explicit legacy interface remains available for other byte maps. -/
+private def resolveWalk (m : Memory) : Invocation → Option (WalkResult Tables.View)
+  | .walk "AArch64.TranslationTableWalk" _ true a _ _ false false _ => do
+      let v ← Tables.inspect m a
+      return ⟨v,some v.guarded⟩
   | _ => none
 
 private def unusedUpdate : Offside.Service (Update.Frame Unit) Bool where
@@ -38,41 +39,46 @@ theorem unset_status (f : Bool) (s : Bool) (a : Address) (m : Memory.Access) (w 
     updateStatus (none,none) f s a m w t h = none :=
   congrArg (Option.map Prod.snd) (Update.missing_af f f none () unusedUpdate)
 
-private def finish (m : Memory) (r : Request) (p : Phase Descriptor) (bits : UpdateFields) : Option Descriptor :=
-  let d : Tail.Record Unit UpdateFields := ⟨p.descriptor,(),3,true,bits⟩
+private def finish (m : Memory) (r : Request) (p : Phase Tables.View) (bits : UpdateFields) : Option Descriptor :=
+  let v := p.descriptor
+  let d : Tail.Record Unit UpdateFields := ⟨⟨v.address,!(fitsPA r.address r.size),false⟩,(),3,true,bits⟩
   Tail.execute r d p.permissionCheck
-    (fun _ a _ _ kind _ => some (!(Permission.region m kind a r.size))) updateStatus
+    (fun _ a _ _ kind _ => some (!(Tables.check v m a r.size kind))) updateStatus
 
-private theorem finish_flat (m : Memory) (r : Request) (d : Descriptor) (gp : Option Bool) :
-    finish m r ⟨d,true,gp⟩ flatUpdate =
-      some {d with fault := d.fault || !(m.accessible r.mode r.address r.size)} := by
+private theorem finish_flat (m : Memory) (r : Request) (v : Tables.View) (h : Tables.Summary m r.address v)
+    (gp : Option Bool) :
+    finish m r ⟨v,true,gp⟩ flatUpdate = some (stage1 m r.address r.size r.mode) := by
   rw [finish,Tail.result]
-  simp only [Permission.region_eq,flat_status]
-  cases d with
-  | mk a f s => cases f <;> rfl
+  simp only [h.grants,h.address,flat_status]
+  cases hf : fitsPA r.address r.size <;> cases ha : m.accessible r.mode r.address r.size <;> simp [stage1,hf,ha]
 
-theorem finish_unset (m : Memory) (r : Request) (d : Descriptor) (gp : Option Bool) :
-    finish m r ⟨d,true,gp⟩ (none,none) = none := by
+theorem finish_unset (m : Memory) (r : Request) (v : Tables.View) (gp : Option Bool) :
+    finish m r ⟨v,true,gp⟩ (none,none) = none := by
   rw [finish,Tail.result]
   simp only [unset_status]
-  cases d with
-  | mk a f s => cases f <;> rfl
+  cases h : fitsPA r.address r.size <;> rfl
 
-private theorem flat_phase (a : Address) (n : Nat) (kind : Memory.Access) :
-    historicalPhase (⟨a,kind,kind == .write,n⟩ : Request) (enable userBanks) none flatWalk =
-      some ⟨⟨a,!(fitsPA a n),false⟩,true,if kind == .fetch then some false else none⟩ := by
+private theorem resolved_phase (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access)
+    (v : Tables.View) (hv : Tables.inspect m a = some v) :
+    historicalPhase (⟨a,kind,kind == .write,n⟩ : Request) (enable userBanks) none (resolveWalk m) =
+      some ⟨v,true,if kind == .fetch then some v.guarded else none⟩ := by
   rw [historical_phase]
   have h : (enable userBanks).el1.getLsbD 0 = true := by simp [enable]
-  rw [h]
+  rw [h,applyBranch]
+  have call : resolveWalk m (walkArgs branchPlan 0 ⟨a,kind,kind == .write,n⟩) = some ⟨v,some v.guarded⟩ := by
+    change (do let x ← Tables.inspect m a; pure (⟨x,some x.guarded⟩ : WalkResult Tables.View)) = _
+    rw [hv]
+    rfl
+  simp only [ite_true,call,Option.bind_eq_bind,Option.bind_some]
   cases kind <;> rfl
 
 noncomputable def descriptor (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access) : Descriptor :=
   let r : Request := ⟨a,kind,kind == .write,n⟩
-  ((historicalPhase r (enable userBanks) none flatWalk).bind (fun p => finish m r p flatUpdate)).getD ⟨a,true,false⟩
+  ((historicalPhase r (enable userBanks) none (resolveWalk m)).bind (fun p => finish m r p flatUpdate)).getD ⟨a,true,false⟩
 
 theorem descriptor_eq : descriptor = stage1 := by
   funext m a n kind
-  simp only [descriptor,flat_phase,Option.bind_some,finish_flat,Option.getD_some]
-  simp [stage1]
+  obtain ⟨v,hv,summary⟩ := Tables.selected m a
+  simp only [descriptor,resolved_phase m a n kind v hv,Option.bind_some,finish_flat m ⟨a,kind,kind == .write,n⟩ v summary,Option.getD_some]
 
 end AslClosure.Ports.Stage

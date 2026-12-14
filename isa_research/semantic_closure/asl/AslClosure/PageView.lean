@@ -1,0 +1,100 @@
+import AslClosure.TableWalk
+
+namespace AslClosure.Ports.Tables
+open BinaryLCM.Reference
+
+def pageAt (a : Address) : Option Page :=
+  let p := a.toNat / 4096
+  if p = Page.code.number then some .code
+  else if p = Page.low.number then some .low
+  else if p = Page.high.number then some .high
+  else none
+
+def Page.protection : Page → Protection
+  | .code => ⟨true,false,true⟩
+  | .low | .high => ⟨true,true,false⟩
+
+def mapped (a : Address) : Option Protection := (pageAt a).map Page.protection
+
+theorem pageAt_number {a : Address} {k : Page} (h : pageAt a = some k) : a.toNat / 4096 = k.number := by
+  unfold pageAt at h
+  dsimp only at h
+  split at h
+  · cases h; assumption
+  · split at h
+    · cases h; assumption
+    · split at h
+      · cases h; assumption
+      · contradiction
+
+/-- Every byte must lie on this leaf with its representable permission mapping.
+This checks only input layout, before choosing the descriptor permission path. -/
+def covers (m : Memory) (k : Page) (a : Address) : Nat → Bool
+  | 0 => true
+  | n+1 => (pageAt a == some k && m.protection a == some k.protection) && covers m k (a+1) n
+
+private theorem uniform (m : Memory) (k : Page) (a : Address) (n : Nat) (mode : Memory.Access)
+    (h : covers m k a n = true) :
+    m.accessible mode a n = (n == 0 || Memory.permits mode (some k.protection)) := by
+  induction n generalizing a with
+  | zero => rfl
+  | succ n ih =>
+    simp only [covers,Bool.and_eq_true,beq_iff_eq] at h
+    rw [Memory.accessible,h.1.2,ih (a+1) h.2]
+    cases n <;> simp
+
+structure View where
+  address : Address
+  guarded : Bool
+  cached : Option (Page × Stage.Permission.Bits)
+
+def inspect (m : Memory) (a : Address) : Option View :=
+  match pageAt a with
+  | some k =>
+    if m.protection a == some k.protection then do
+      let t ← walk m a
+      return ⟨t.address,t.guardPage,some (k,t.rights)⟩
+    else some ⟨a,false,none⟩
+  | none => some ⟨a,false,none⟩
+
+def check (v : View) (m : Memory) (a : Address) (n : Nat) (mode : Memory.Access) : Bool :=
+  match v.cached with
+  | none => Stage.Permission.region m mode a n
+  | some (k,b) =>
+    if n != 0 && covers m k a n then
+      Stage.Permission.execute b false mode == some .clear
+    else Stage.Permission.region m mode a n
+
+structure Summary (m : Memory) (a : Address) (v : View) : Prop where
+  address : v.address = a
+  gp : v.guarded = false
+  grants : ∀ n mode, check v m a n mode = m.accessible mode a n
+
+private theorem fallback (m : Memory) (a : Address) : Summary m a ⟨a,false,none⟩ :=
+  ⟨rfl,rfl,fun n mode => Stage.Permission.region_eq m mode a n⟩
+
+theorem selected (m : Memory) (a : Address) : ∃ v, inspect m a = some v ∧ Summary m a v := by
+  cases hc : pageAt a with
+  | none => exact ⟨_,by simp [inspect,hc],fallback m a⟩
+  | some k =>
+    by_cases hp : m.protection a = some k.protection
+    · have pn := pageAt_number hc
+      obtain ⟨t,ht⟩ : ∃ t, walk m a = some t := ⟨_,reached m k a pn⟩
+      have id := identity m k a pn
+      have fl := leaf_flags m k a pn
+      simp only [ht,Option.map_some,Option.some.injEq,Prod.mk.injEq] at id fl
+      refine ⟨⟨t.address,t.guardPage,some (k,t.rights)⟩,by simp [inspect,hc,hp,ht],id,fl.2,?_⟩
+      intro n mode
+      by_cases covered : n != 0 && covers m k a n
+      · have pair : (n != 0) = true ∧ covers m k a n = true := by simpa only [Bool.and_eq_true] using covered
+        have original := uniform m k a n mode pair.2
+        have source := permissions m k a pn mode false
+        rw [ht] at source
+        simp only [Option.bind_some] at source
+        simp only [check,covered,ite_true,source,original]
+        have nz : n ≠ 0 := by simpa using pair.1
+        cases k <;> cases mode <;> simp [Page.protection,Memory.permits,nz]
+      · simp [check,covered,Stage.Permission.region_eq]
+    · exact ⟨_,by simp [inspect,hc,hp],fallback m a⟩
+
+end AslClosure.Ports.Tables
