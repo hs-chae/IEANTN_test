@@ -94,6 +94,13 @@ def build_hol(sb, hol, out):
         "gate.ml", "families.ml", "add_immediate.ml", "raw_branches.ml")]
     helper_load = "\n".join(f"loadt {json.dumps(str(f))};;" for f in helpers)
     load = "\n".join(f"loadt {json.dumps(str(HERE / f))};;" for f in HOL_FILES)
+    fp_tokens = HERE.parent / "OriginalClosure/FloatingTokens.lean"
+    fp_mask_mutation = out / "changed-floating-scalar-mask.lean"
+    fp_source = fp_tokens.read_text()
+    scalar_mask = '"N","4280351744"'
+    if scalar_mask not in fp_source:
+        raise ValueError("missing native scalar floating opcode mask")
+    fp_mask_mutation.write_text(fp_source.replace(scalar_mask, '"N","4280351745"', 1))
     division_tokens = HERE.parent / "LCMClosure/DivisionTokens.lean"
     division_bad = out / "changed-udiv-outcome.lean"
     original_division = division_tokens.read_text()
@@ -157,6 +164,14 @@ loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTMask.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTBranch.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/RegisterComplement.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/Return.ml"))};;
+loadt {json.dumps(str(HERE.parent / "OriginalClosure/FloatingSupport.ml"))};;
+let () =
+  let checked = closure_physical_check_roots closure_fp_absent_roots {json.dumps(str(fp_tokens))} in
+  if List.length checked <> 10 then failwith "missing original floating support root";
+  let refused = try ignore(closure_physical_check_roots closure_fp_absent_roots {json.dumps(str(fp_mask_mutation))}); false
+                with Failure _ -> true in
+  if not refused then failwith "changed floating opcode mask accepted";
+  closure_physical_write_roots closure_fp_absent_roots {json.dumps(str(out / "floating-absence.cert"))};;
 loadt {json.dumps(str(HERE.parent / "LCMClosure/PhysicalDivision.ml"))};;
 let division_typed = closure_physical_check_roots closure_udiv_physical_roots {json.dumps(str(division_tokens))};;
 let () = if List.length division_typed <> 1 then failwith "missing typed UDIV";;
