@@ -103,6 +103,8 @@ The complete original shared row `G6.pair.dm.533.sb.310` has 4,194,304 W/X MADD 
 
 The immutable conditional-select revision `018d6d5e` passed both kernels and leanchecker in 323.615 seconds and conditional-branch revision `b9b990a6` in 329.173 seconds. Receipts are saved under their revision IDs.
 
+The workload-level `Multiply.PrimeCover.source_step` theorem proves existence and uniqueness in both successor sets at the three binary PCs, equality of architectural outputs, the PC increment, preserved native history and the exact mathematical destination. `high_zero` characterizes the high-half overflow test, `add_minus_one` proves the guarded product-minus-one recurrence with X10 all ones, and `trial_remainder` proves the subtraction at 0x400058 computes the mathematical remainder when X13 holds the trial quotient. Native `CLOSURE_PRIME_{UMULH,MADD,MSUB}_STEP` retains each physical word's four byte conditions and full original successor relation.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
