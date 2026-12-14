@@ -1,0 +1,73 @@
+CHECKED RoundThirteen.decoder_iff_table: ∀ (f : Form) (i : ℕ) (w : BitVec 32),
+  Scalar.wordAt strictNu i = some w → (decode f w).isSome = RoundThirteen.tableTag f strictCode[i]?.join
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED RoundThirteen.strict_raw_sites: RoundThirteen.hits strictNu Form.compareRegs =
+    [26, 32, 36, 62, 68, 72, 76, 89, 111, 119, 133, 141, 155, 163] ∧
+  RoundThirteen.hits strictNu Form.compareZero = [] ∧ RoundThirteen.hits strictNu Form.select = [82]
+AXIOMS [propext, Quot.sound]
+CHECKED RoundThirteen.other_decoders_absent: ∀ {im : Image},
+  im = fftw ∨ im = scalarProgram ∨ im = fftProgram ∨ im = nu →
+    ∀ (f : Form) (i : ℕ) (w : BitVec 32), Scalar.wordAt im i = some w → decode f w = none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED RoundThirteen.mislabeled_control: Scalar.wordAt strictNu 26 = some 509944464 ∧
+  accepts Form.compareRegs 509944464 = true ∧
+    row strictNu 26 none = true ∧ RoundThirteen.checkedRow strictNu 26 none = false
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED RoundThirteen.admission_boundary: ¬Nu.nuValid RoundThirteen.nanCaller ∧
+  Nu.nuStep RoundThirteen.nanCaller = none ∧
+    ∀ (choice : Bool),
+      nuStep choice RoundThirteen.nanCaller =
+        some
+          (have __src := RoundThirteen.nanCaller;
+          { pc := 4194412, x := __src.x, v := __src.v, flags := 3, fpsr := 1 })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED RoundThirteen.enclosure_width: 6339 / 10 ^ 10 - 63376 / 10 ^ 11 =
+  70000 * (RoundThirteen.center + 1 / 10 ^ 15 - (RoundThirteen.center - 1 / 10 ^ 15))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.Raw.compare_states: ∀ (choice : Bool) (s : Strict.State) (n m : ℕ),
+  Nu.current strictNu strictCode s = some (Strict.Op.cmp n m) →
+    ∀ {a b : Arm.Value},
+      Arm.unpack64 s.v[n]! = some a → Arm.unpack64 s.v[m]! = some b → step choice s = Strict.tick strictNu strictCode s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.Raw.select_states: ∀ (choice : Bool) (s : Strict.State) (d n m c : ℕ),
+  Nu.current strictNu strictCode s = some (Strict.Op.select d n m c) →
+    c = 4 ∨ c = 9 → step choice s = Strict.tick strictNu strictCode s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.Raw.same: ∀ (choice : Bool) (s : Strict.State), step choice s = nuStep choice s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.Raw.application: ∃ t,
+  Scalar.EveryFirst step Nu.nuValid Nu.atReturn 12245 Strict.nuStart t ∧
+    t.v[0]! = 4514089386797470603 ∧
+      t.fpsr = 16 ∧
+        (∃ d, Arm.unpack64 t.v[0]! = some d ∧ |↑d.real - FKS2Numerics.v1.nuAsympE30| ≤ 1 / 10 ^ 15) ∧
+          63376 / 10 ^ 11 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 ≤ 6339 / 10 ^ 10
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.Raw.scheduled_enclosure: ∀ (choices : ℕ → Strict.State → Bool) (start : ℕ),
+  ∃ t,
+    Scalar.follow step choices start 12245 Strict.nuStart = some t ∧
+      Option.map Arm.Value.real (Arm.unpack64 t.v[0]!) = some RoundThirteen.center ∧
+        t.fpsr = 16 ∧
+          |FKS2Numerics.v1.nuAsympE30 - ↑RoundThirteen.center| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FPControl.Raw.application to RoundThirteen.raw_iff_table
+VALUE PATH OriginalClosure.FPControl.Raw.application to OriginalClosure.FPControl.Raw.read_result
+VALUE PATH OriginalClosure.FPControl.Raw.application to OriginalClosure.FPControl.recover
+VALUE PATH OriginalClosure.FPControl.Raw.application to OriginalClosure.FPControl.cmp_checked
+VALUE PATH OriginalClosure.FPControl.Raw.application to OriginalClosure.FPControl.sel_checked
+VALUE PATH OriginalClosure.FPControl.Raw.application to SemanticFP.Nu.return_error
+VALUE PATH OriginalClosure.FPControl.Raw.application to SemanticFP.Nu.returned_thresholds
+VALUE PATH OriginalClosure.FPControl.Raw.application to SemanticFP.Nu.readback
+VALUE PATH OriginalClosure.FPControl.Raw.application to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.FPControl.Raw.scheduled_enclosure to RoundThirteen.raw_iff_table
+VALUE PATH OriginalClosure.FPControl.Raw.scheduled_enclosure to RoundThirteen.scheduled_enclosure
+VALUE PATH OriginalClosure.FPControl.Raw.scheduled_enclosure to OriginalClosure.FPControl.recover
+VALUE PATH OriginalClosure.FPControl.Raw.scheduled_enclosure to SemanticFP.Nu.readback
+VALUE PATH OriginalClosure.FPControl.Raw.scheduled_enclosure to SemanticFP.Nu.return_error
+VALUE PATH OriginalClosure.FPControl.Raw.scheduled_enclosure to CompilerValidation.FPSource.Certified.forward_error
+VALUE PATH OriginalClosure.FPControl.Raw.compare_states to SemanticFP.compare_eq_reference
+VALUE PATH OriginalClosure.FPControl.Raw.compare_states to OriginalClosure.FPControl.reg_run
+VALUE PATH OriginalClosure.FPControl.Raw.compare_states to OriginalClosure.FPControl.signaling
+VALUE PATH OriginalClosure.FPControl.Raw.select_states to OriginalClosure.FPControl.select_run
+VALUE PATH OriginalClosure.FPControl.Raw.select_states to OriginalClosure.FPControl.all_conditions
+VALUE PATH OriginalClosure.FPControl.Raw.select_states to AslClosure.Legacy.Condition.sourced_equal

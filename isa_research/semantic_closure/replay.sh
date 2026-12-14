@@ -22,10 +22,10 @@ source "$ASL_MATH_ENV"
 export LEAN_PATH="$out:$ISA_BASE_REPLAY/transfer:$ISA_BASE_REPLAY/consumer:$ISA_BASE_REPLAY/fresh/.lake/build/lib/lean:$ISA_BASE_REPLAY/fp/.lake/build/lib/lean:$ASL_PREDECESSOR:$ASL_PREDECESSOR/baseline/source:$LEAN_PATH"
 modules=()
 compile() {
-  local src=$1 module=$2
+  local src=$1 module=$2 object_root=${3:-$out}
   local file=${module//./\/}
-  mkdir -p "$out/$(dirname "$file")"
-  (cd "$src" && lean -s 65536 -o "$out/$file.olean" "$file.lean") > "$out/$module.log" 2>&1 ||
+  mkdir -p "$object_root/$(dirname "$file")"
+  (cd "$src" && lean -s 65536 -o "$object_root/$file.olean" "$file.lean") > "$out/$module.log" 2>&1 ||
     { tail -40 "$out/$module.log"; exit 1; }
   modules+=("$module")
 }
@@ -61,6 +61,9 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
+compile . OriginalClosure.LiteralMemoryAudit
+leanchecker -v OriginalClosure.LiteralMemoryAudit
+python3 -c 'import sys; from pathlib import Path; import literal_memory_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
 compile . OriginalClosure.PrefetchAudit
 leanchecker -v OriginalClosure.PrefetchAudit
 python3 -c 'import sys; from pathlib import Path; import prefetch_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
@@ -115,12 +118,19 @@ scalar_modules=(ScalarDecode ScalarPorts ScalarWords ScalarExecute ScalarFetch S
 for m in "${scalar_modules[@]}"; do compile . "OriginalClosure.$m"; done
 leanchecker -v ScalarXML "${scalar_modules[@]/#/OriginalClosure.}"
 diff -u evidence/scalar-execution-lean.txt "$out/OriginalClosure.ScalarAudit.log"
+for m in NuImage FftwImage; do compile ../fp "FreshFP.$m" "${fp_objects[0]}"; done
+leanchecker -v FreshFP.NuImage FreshFP.FftwImage
 python3 fp_control_source.py "$ARM_XML_ARCHIVE" "$out/ControlXML.lean"
 compile "$out" ControlXML
 control_modules=(FPControlDecode FPControlWords FPCompareEffect FPSelectCondition FPControlOperands FPControlExecute FPControlFetch FPControlApplication FPControlExamples FPControlAudit)
 for m in "${control_modules[@]}"; do compile . "OriginalClosure.$m"; done
 leanchecker -v ControlXML "${control_modules[@]/#/OriginalClosure.}"
 diff -u evidence/fp-control-lean.txt "$out/OriginalClosure.FPControlAudit.log"
+round_thirteen=(RawControl CompleteDecode RawInventory Admission ReturnedControl ControlAudit SharpThreshold)
+for m in "${round_thirteen[@]}"; do compile review/round13 "$m"; done
+for m in FPRawDispatch FPControlAgreement FPRawAudit; do compile . "OriginalClosure.$m"; done
+leanchecker -v "${round_thirteen[@]}" OriginalClosure.FPRawDispatch OriginalClosure.FPControlAgreement OriginalClosure.FPRawAudit
+diff -u evidence/fp-control-workload-lean.txt "$out/OriginalClosure.FPRawAudit.log"
 python3 fp_control_mutations.py "$out/ControlXML.lean" "$out/fp-control-mutations"
 python3 scalar_controls.py "$out/ScalarXML.lean" "$out/scalar-controls"
 python3 fft_guard_controls.py "$out/fft-guard-controls"
