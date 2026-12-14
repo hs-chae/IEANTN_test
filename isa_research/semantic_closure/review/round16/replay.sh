@@ -5,6 +5,6 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
 export LEAN_PATH="$out:$LEAN_PATH"
-mods=(Lattice TinyRound TinyAdd TinyWords TinyStep TinyExamples TinyAudit)
+mods=(Lattice TinyRound TinyAdd TinyWords TinyStep TinyExamples TinyMixed TinyAudit)
 for mod in "${mods[@]}"; do lean -j4 -s 65536 -o "$out/$mod.olean" "$here/$mod.lean"; done
 (cd "$out" && leanchecker -v "${mods[@]}")
