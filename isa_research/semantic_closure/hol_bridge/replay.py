@@ -16,8 +16,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
                   "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer",
                   "RegMemoryFormulaTokens", "RegMemoryFormulaTerms", "RegMemoryFormulaTransfer",
-                  "RegMemoryComparison", "RegMemoryDispatch"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "Export.ml"]
+                  "RegMemoryComparison", "RegMemoryDispatch", "RegMemoryPath", "RegMemoryDataTrace"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -153,7 +153,8 @@ let () =
      CLOSURE_WTBZ_TOTAL; CLOSURE_WTBNZ_TOTAL; CLOSURE_XTBZ_TOTAL; CLOSURE_XTBNZ_TOTAL;
      CLOSURE_WMADD_TOTAL; CLOSURE_WMSUB_TOTAL; CLOSURE_XMADD_TOTAL; CLOSURE_XMSUB_TOTAL;
      CLOSURE_UMULH_TOTAL; CLOSURE_SMULH_TOTAL; CLOSURE_UMADDL_TOTAL; CLOSURE_UMSUBL_TOTAL;
-     CLOSURE_PRIME_UMULH_STEP; CLOSURE_PRIME_MADD_STEP; CLOSURE_PRIME_MSUB_STEP];
+     CLOSURE_PRIME_UMULH_STEP; CLOSURE_PRIME_MADD_STEP; CLOSURE_PRIME_MSUB_STEP;
+     CLOSURE_MEMORY_PICK_CHECKED; CLOSURE_MEMORY_FETCHED_PATH; CLOSURE_DISCARDED_LOAD];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """

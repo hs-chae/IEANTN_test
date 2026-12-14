@@ -173,3 +173,26 @@ rejected changing the first store event into a load. The clean replay also
 checked the previous symbolic multiply and physical PrimeCover memory
 conclusions. The exact source pins and certificate digests are in
 `replay-3b420dee.json`.
+
+## Finite memory paths and discarded data
+
+For any finite list of fetched W32/X64 register-offset memory instructions,
+`CLOSURE_MEMORY_FETCHED_PATH` equates the actual HOL ARM path with the path
+through the selected original formulas. Both sides check every physical fetch
+at its current source state. In Lean, `RegMemory.native_path`,
+`linux_path` and `access_projection` establish unique final states and
+an original complete Linux `StepsTrace` under the success conditions at every
+step. Prior native history is arbitrary. Its newly prepended events appear in
+reverse chronological order; the Linux memory-access projection lists exactly
+the same accesses chronologically.
+
+One physical word, `0xf87f681f` (LDR XZR,[X0,XZR]), distinguishes all
+2^64 input words in the original Linux one-step observation when DIT is off.
+At PC zero with X0=8, arbitrary data at address 8, and ordinary executable,
+readable bytes, native SB always prepends just the eight-byte load at 8.
+Linux observes the precise input word despite discarding the destination.
+With DIT on its whole observation is the same two events for every input.
+`CLOSURE_DISCARDED_LOAD` specializes the original arm theorem.
+`DataTrace.discarded_load` and `distinct_values` certify the unique steps,
+complete Linux traces and injectivity. The initial byte memory varies with the
+input. Codex `native_memory` authored these proofs. Independent audit is pending.
