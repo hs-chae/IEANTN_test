@@ -21,7 +21,8 @@ set_option maxHeartbeats 18000000 in
 run_cmd do
   let env := (← getEnv).setExporting false
   for (root,targets) in [(``EarlyReturn.tick,[``EarlyReturn.Consumer.run,``EarlyReturn.Consumer.returned,``EarlyReturn.interpreted,
-       ``EarlyReturn.original,``EarlyReturn.Input.statements,``EarlyReturn.Input.sequence]),
+       ``EarlyReturn.Control.run,``EarlyReturn.Control.named,``EarlyReturn.Control.bind,``EarlyReturn.Input.published,``EarlyReturn.original,``EarlyReturn.Input.statements,``EarlyReturn.Input.sequence]),
+      (``EarlyReturn.Inventory.site_typing,[``EarlyReturn.Inventory.entries,``EarlyReturn.Typing.partition]),
       (``EarlyReturn.Inventory.census_site,[``EarlyReturn.Inventory.entries,``EarlyReturn.sourced]),
       (``EarlyReturn.ACL.sequential,[``EarlyReturn.ACL.loaded,``BinaryLCM.LanguageReference.Lisp.stmtCases]),
       (``EarlyReturn.Typing.partition,[``EarlyReturn.Typing.source_rules,``EarlyReturn.Input.publishedTypes]),
@@ -32,7 +33,7 @@ run_cmd do
       unless found.contains target do throwError "missing {root} -> {target}"
       logInfo m!"VALUE {root} -> {target}"
   for n in [``EarlyReturn.bindings,``EarlyReturn.operands_iff,``EarlyReturn.sourced,``EarlyReturn.exits,
-      ``EarlyReturn.Inventory.census_site,``EarlyReturn.Inventory.dynamic_site,``EarlyReturn.Inventory.reached_totals,
+      ``EarlyReturn.Inventory.census_site,``EarlyReturn.Inventory.dynamic_site,``EarlyReturn.Inventory.site_typing,``EarlyReturn.Control.function_eq,``EarlyReturn.Inventory.reached_totals,
       ``EarlyReturn.ACL.sequential,``EarlyReturn.ACL.tuple_disagreement,``EarlyReturn.Typing.partition,``EarlyReturn.Typing.typed_empty_tuple,
       ``EarlyReturn.call_outcomes,``EarlyReturn.Consumer.run_function,``EarlyReturn.tick_eq,``EarlyReturn.first_returns] do
     let axs ← collectAxioms n

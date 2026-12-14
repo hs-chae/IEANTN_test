@@ -1,4 +1,5 @@
 import EarlyReturn.Consumer
+import EarlyReturn.Offside
 import Lean
 
 namespace EarlyReturn.Image
@@ -11,7 +12,7 @@ The equality attached to each replacement is submitted to the kernel. -/
 private partial def rebuild (n : Name) (memo : Memo) : MetaM (Memo × Option (Name × Name)) := do
   if let some cached := memo.find? n then return (memo,cached)
   let mut done := memo.insert n none
-  unless (`AslClosure).isPrefixOf (privateToUserName n) do return (done,none)
+  unless [`AslClosure,`BinaryLCM.ASL,`BinaryLCM.LanguageReference].any (·.isPrefixOf (privateToUserName n)) do return (done,none)
   let .defnInfo ci ← getConstInfo n | return (done,none)
   if ← isProp ci.type then return (done,none)
   let mut expr := ci.value
@@ -41,6 +42,7 @@ set_option maxRecDepth 65536 in
 set_option maxHeartbeats 18000000 in
 run_cmd liftTermElabM do
   let mem : Memo := ({} : Memo).insert ``AslClosure.Legacy.run (some (``Consumer.run,``Consumer.run_function))
+  let mem := mem.insert ``BinaryLCM.ASL.Offside.Code.run (some (``Control.run,``Control.function_eq))
   let (map,some _) ← rebuild ``AslClosure.tick mem | throwError "no actual tick path into the return evaluator"
   logInfo m!"{(map.toList.filter (·.2.isSome)).length} source-machine definitions or substitutions"
 
