@@ -1,7 +1,8 @@
 import EarlyReturn.Machine
-import EarlyReturn.Sites
+import EarlyReturn.Traces
 import EarlyReturn.ACL
 import EarlyReturn.Typing
+import EarlyReturn.Dialects
 import Lean
 open Lean Elab Command
 
@@ -22,6 +23,11 @@ run_cmd do
   let env := (← getEnv).setExporting false
   for (root,targets) in [(``EarlyReturn.tick,[``EarlyReturn.Consumer.run,``EarlyReturn.Consumer.returned,``EarlyReturn.interpreted,
        ``EarlyReturn.Control.run,``EarlyReturn.Control.named,``EarlyReturn.Control.bind,``EarlyReturn.Input.published,``EarlyReturn.original,``EarlyReturn.Input.statements,``EarlyReturn.Input.sequence]),
+      (``EarlyReturn.Traces.every_prefix,[``EarlyReturn.Inventory.site_graph,``EarlyReturn.Graphs.projection]),
+      (``EarlyReturn.Inventory.independently_typed_site,[``EarlyReturn.Inventory.site_typing,``EarlyReturn.Typing.partition]),
+      (``EarlyReturn.Dialects.literal_bare,[``EarlyReturn.Dialects.parsed,``EarlyReturn.Typing.source_rules,``EarlyReturn.Input.emptyFunction]),
+      (``EarlyReturn.Inventory.independent_site,[``EarlyReturn.Inventory.entries,``EarlyReturn.sourced]),
+      (``EarlyReturn.Inventory.site_graph,[``EarlyReturn.Graphs.projection,``EarlyReturn.Input.returnWrites]),
       (``EarlyReturn.Inventory.site_typing,[``EarlyReturn.Inventory.entries,``EarlyReturn.Typing.partition]),
       (``EarlyReturn.Inventory.census_site,[``EarlyReturn.Inventory.entries,``EarlyReturn.sourced]),
       (``EarlyReturn.ACL.sequential,[``EarlyReturn.ACL.loaded,``BinaryLCM.LanguageReference.Lisp.stmtCases]),
@@ -33,6 +39,7 @@ run_cmd do
       unless found.contains target do throwError "missing {root} -> {target}"
       logInfo m!"VALUE {root} -> {target}"
   for n in [``EarlyReturn.bindings,``EarlyReturn.operands_iff,``EarlyReturn.sourced,``EarlyReturn.exits,
+      ``EarlyReturn.Traces.every_prefix,``EarlyReturn.Traces.raw_rejects,``EarlyReturn.Inventory.independently_typed_site,``EarlyReturn.Dialects.literal_bare,``EarlyReturn.Dialects.grouped_pair,``EarlyReturn.Inventory.independent_site,``EarlyReturn.Inventory.site_graph,``EarlyReturn.Graphs.rules_loaded,``EarlyReturn.Graphs.contents,``EarlyReturn.Graphs.projection,
       ``EarlyReturn.Inventory.census_site,``EarlyReturn.Inventory.dynamic_site,``EarlyReturn.Inventory.site_typing,``EarlyReturn.Control.function_eq,``EarlyReturn.Inventory.reached_totals,
       ``EarlyReturn.ACL.sequential,``EarlyReturn.ACL.tuple_disagreement,``EarlyReturn.Typing.partition,``EarlyReturn.Typing.typed_empty_tuple,
       ``EarlyReturn.call_outcomes,``EarlyReturn.Consumer.run_function,``EarlyReturn.tick_eq,``EarlyReturn.first_returns] do

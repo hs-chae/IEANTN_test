@@ -24,7 +24,7 @@ export LD_LIBRARY_PATH="$ASL_Z3_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONDONTWRITEBYTECODE=1
 python3 prepare.py "$ASL_LEGACY" "$ASL_HERD" "$out/objects/EarlyReturn/Input.lean"
 (cd "$out/objects" && lean -s 65536 -o EarlyReturn/Input.olean EarlyReturn/Input.lean)
-for mod in Language Behavior Consumer Offside Rebuild Machine Typing ACL; do
+for mod in Language Behavior Graphs Consumer Offside Rebuild Machine Typing Dialects ACL; do
   lean -s 65536 -o "$out/objects/EarlyReturn/$mod.olean" "EarlyReturn/$mod.lean" >"$out/$mod.log"
 done
 python3 native.py "$ASL_LEGACY" "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$out/native" >"$out/native.json"
@@ -37,10 +37,15 @@ cmp "$out/sites.tsv" <(gzip -dc evidence/sites.tsv.gz)
 python3 declarations.py "$ASL_ARCHIVE" "$out/native/return-parser" "$ASL_LEGACY/prelude.asl" "$out" >"$out/declarations.json"
 cmp "$out/declarations.json" evidence/declarations.json
 cmp "$out/declarations.tsv" <(gzip -dc evidence/declarations.tsv.gz)
+python3 independent.py "$ASL_HERD" "$ASL_ARCHIVE" "$ASL_LEGACY" "$out" >"$out/independent.json"
+cmp "$out/independent.json" evidence/independent.json
+cmp "$out/independent.tsv" <(gzip -dc evidence/independent.tsv.gz)
+python3 independent_control.py "$ASL_LEGACY" "$out" >"$out/independent_controls.json"
+cmp "$out/independent_controls.json" evidence/independent_controls.json
 python3 census.py "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_LEGACY/prelude.asl" "$out/native/return-parser" "$out" >"$out/joined.json"
 cmp "$out/joined.json" evidence/joined.json
 (cd "$out/objects" && lean -s 65536 -o EarlyReturn/Inventory.olean EarlyReturn/Inventory.lean)
-for mod in Sites Audit; do
+for mod in Sites Traces Audit; do
   lean -s 65536 -o "$out/objects/EarlyReturn/$mod.olean" "EarlyReturn/$mod.lean" >"$out/$mod.log"
 done
 cat "$out/Audit.log" "$out/release.json"

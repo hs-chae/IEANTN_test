@@ -11,6 +11,13 @@ asli = "5565e7c78abb72a317940aafdd18b6be845b6640"
 eac1 = "66820445b78246a5c3672c798b8297dd612d1687"
 selections = [
     (legacy,asli,"asl.ott","grammar",553,554),
+    (legacy,asli,"asl.ott","functionHeader",242,242),
+    (legacy,asli,"asl.ott","tupleType",432,432),
+    (legacy,asli,"asl.ott","parentheses",745,746),
+    (legacy,asli,"tcheck.ml","parenthesesType",1442,1444),
+    (herd,eac1,"asllib/Parser0.mly","emptyFunction",450,457),
+    (herd,eac1,"asllib/Parser0.mly","makeFunction",53,57),
+    (herd,eac1,"asllib/Parser0.mly","publishedParens",369,379),
     (legacy,asli,"tcheck.ml","typing",1893,1906),
     (legacy,asli,"eval.ml","statements",633,637),
     (legacy,asli,"eval.ml","sequence",612,613),
