@@ -58,4 +58,6 @@ def firstPath := source StageBodies.firstStageTranslate
 def privilegePath := source StageBodies.accessIsPrivileged "boolean AArch64.AccessIsPrivileged(AccType acctype)"
 def levelPath := source StageBodies.accessUsesEL "bits(2) AArch64.AccessUsesEL(AccType acctype)"
 
+def archiveCharacters := characters
+
 end AslClosure.Ports.Stage.Syntax
