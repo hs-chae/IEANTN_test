@@ -1,0 +1,34 @@
+import AslClosure.WalkFront
+import AslClosure.TableWalk
+
+namespace AslClosure.Ports.Tables.Post
+open BinaryLCM BinaryLCM.ASL Offside Reference
+set_option maxRecDepth 65000
+set_option maxHeartbeats 18000000
+
+theorem upper_fault (va : Address) (mode : Memory.Access) (write : Bool) :
+    early Entry.startState (upperState va mode) va mode write = some ⟨.af,3,mode,write,false,false⟩ := by
+  rw [early,parsed]
+  change earlyEval code Entry.startState (upperState va mode) va (outOfRange 48) _ = _
+  rw [output_48]
+  have call : (fun n => af n mode write false false) = fun n => some ⟨.af,n,mode,write,false,false⟩ :=
+    funext (fun n => af_result n mode write false false)
+  rw [call]
+  rfl
+
+noncomputable def historicalFault (m : Memory) (a : Address) (mode : Memory.Access) (write : Bool) : Option Fault := do
+  let start ← Entry.startFor mode a
+  let (upper,none) ← Loop.oneOrTwo .historical (Loop.step start (Loop.hardware m mode start) a) (Loop.initial start) | none
+  early start upper a mode write
+
+theorem historical_access_flag (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
+    (mode : Memory.Access) (write : Bool) :
+    historicalFault m a mode write = some ⟨.af,3,mode,write,false,false⟩ := by
+  have bound : a.toNat < 2^25 := by
+    have hi : k.number ≤ 1057 := by cases k <;> decide
+    omega
+  have single := (policies m k a page mode).2.1
+  simp only [historicalFault,Entry.start_selected mode a Entry.noExtensions bound,Option.bind_eq_bind,Option.bind_some,
+    single,upper_fault]
+
+end AslClosure.Ports.Tables.Post

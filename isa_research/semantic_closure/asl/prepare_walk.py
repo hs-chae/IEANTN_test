@@ -54,7 +54,8 @@ with output.open("w") as out:
     for key, proc in (("shortHints", "ShortConvertAttrsHints"), ("walkDecode", "WalkAttrDecode"),
                       ("secure", "IsSecure"), ("host", "ELIsInHost"), ("secureEL2", "IsSecureEL2Enabled"),
                       ("ptw", "CreateAccessDescriptorPTW"), ("mpam", "GenMPAMcurEL"), ("defMpam", "DefaultMPAMinfo"),
-                      ("haveMpam", "HaveMPAMExt"), ("haveEMpam", "HaveEMPAMExt"), ("haveNv", "HaveNVExt")):
+                      ("haveMpam", "HaveMPAMExt"), ("haveEMpam", "HaveEMPAMExt"), ("haveNv", "HaveNVExt"), ("cnp", "HaveCommonNotPrivateTransExt"),
+                      ("afFault", "AArch64.AccessFlagFault")):
         element, = [s for s in root.iter("ps") if s.get("name", "").endswith("/" + proc)]
         a, b = spans[element]
         fragment = raw[a:b]
@@ -71,6 +72,7 @@ with output.open("w") as out:
     until, = [n for n, row in enumerate(rows) if row.strip() == "until blocktranslate;"]
     nv, = [row for row in rows[:repeat] if row.strip().startswith("apply_nvnv1_effect = ")]
     out.write(f"def nvSetup : String := {json.dumps(nv)}\n")
+    out.write(f"def post : List String := {json.dumps(rows[until+1:])}\n")
     out.write(f"def loopBody : List String := {json.dumps(rows[repeat+1:until])}\n")
     out.write(f"def fields : List String := {json.dumps(fields)}\n")
     out.write("end AslClosure.Ports.WalkInputs\n")

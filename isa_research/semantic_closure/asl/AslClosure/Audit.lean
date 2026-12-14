@@ -5,6 +5,7 @@ import AslClosure.DescriptorUpdate
 import AslClosure.WalkFlags
 import AslClosure.WorkloadTables
 import AslClosure.WalkHistorical
+import AslClosure.WalkEarly
 import AslClosure.StageTail
 import AslClosure.StageAccess
 import AslClosure.PageReturn
@@ -123,7 +124,9 @@ run_cmd do
     ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
-  for root in [``Ports.Tables.policies,``Ports.Tables.Loop.unique_trace,``Ports.Tables.Loop.historical_when,
+  checkPaths ``Ports.Tables.Post.historical_access_flag [``Ports.Tables.policies,``Ports.Tables.Post.upper_fault,
+    ``Ports.Tables.Post.af_result,``Ports.Tables.Post.make_fault]
+  for root in [``Ports.Tables.Post.historical_access_flag,``Ports.Tables.Post.af_result,``Ports.Tables.policies,``Ports.Tables.Loop.unique_trace,``Ports.Tables.Loop.historical_when,
     ``Ports.Tables.Loop.published_when,``Ports.Tables.Loop.first_step,``Ports.Tables.Loop.second_step,
     ``Ports.Tables.Read.table_access,``Ports.Tables.historical_on_page,``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.low_selected,
     ``Ports.Tables.Entry.common_selected,``Ports.Tables.Entry.first_table,``Ports.Tables.Entry.table_attrs,``Ports.Cache.old_shareable,``Ports.Cache.realized,``Ports.Cache.configured_fields,
