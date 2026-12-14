@@ -98,3 +98,5 @@ Integrated page projection 83bf1dc2, complete physical load/store interpretation
 
 
 Integrated 461cabee (verified minimality of the 15,244-pair verifier for the fixed outputs, exact original CT/PC/memory observers), e0804a92 (source translation prefix in actual tick and full return of the three-page loader), and 3b420dee (all eight complete native memory formulas recognized in the parameterized raw 262,144-word cell). Recomputed multiply receipt fingerprints for the extended common physical formula interpreter; raw classifications and counts are unchanged. Original 46ca6b93 cold replay still has its own immutable source snapshot.
+
+The immutable 3b420dee native replay passed both kernels in 467.428 s, including the negative control that changes a store event to a load. Receipt hol_bridge/replay-3b420dee.json (commit ddfb3c1d).
