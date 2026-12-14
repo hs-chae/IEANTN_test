@@ -22,8 +22,9 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "NarrowMemoryDecode", "NarrowMemoryAction", "NarrowMemoryTransfer", "NarrowMemoryComparison",
                   "MemoryOutsideTokens", "MemoryOutsideTerms", "MemoryOutsideDecode", "MemoryOutsideComparison",
                   "ImmediateMemoryPartition", "PrefetchTokens", "PrefetchTerms", "PrefetchDecode", "PrefetchComparison",
-                  "PrefetchAddress"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "Export.ml"]
+                  "PrefetchAddress", "LiteralMemoryTokens", "LiteralMemoryTerms", "LiteralMemoryDecode",
+                  "LiteralMemoryComparison", "LiteralMemoryDataTrace"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -122,6 +123,9 @@ closure_physical_write_roots closure_memory_outside_roots {json.dumps(str(out / 
 let prefetch_proofs = closure_physical_check_roots closure_prefetch_roots {json.dumps(str(HERE / "PrefetchTokens.lean"))};;
 let () = if List.length prefetch_proofs <> 2 || hyp CLOSURE_PRFUM_NONE <> [] || hyp CLOSURE_PRFM_REG_NONE <> [] then failwith "missing prefetch root";;
 closure_physical_write_roots closure_prefetch_roots {json.dumps(str(out / "prefetch-formulas.cert"))};;
+let literal_memory_proofs = closure_physical_check_roots closure_literal_roots {json.dumps(str(HERE / "LiteralMemoryTokens.lean"))};;
+let () = if List.length literal_memory_proofs <> 1 || hyp CLOSURE_LITERAL_MEMORY_NONE <> [] then failwith "missing literal memory root";;
+closure_physical_write_roots closure_literal_roots {json.dumps(str(out / "literal-memory-formulas.cert"))};;
 let () =
   let rejected = try ignore(closure_physical_check_roots closure_memory_family_formula_roots {json.dumps(str(reg_mutation))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -187,6 +191,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("literal-memory-formulas.cert", "LiteralMemoryTokens.lean", "LiteralMemoryTerms.lean", ["--token-module", "LiteralMemoryTokens"]),
         ("prefetch-formulas.cert", "PrefetchTokens.lean", "PrefetchTerms.lean", ["--token-module", "PrefetchTokens"]),
         ("outside-memory-formulas.cert", "MemoryOutsideTokens.lean", "MemoryOutsideTerms.lean", ["--outside-memory"]),
         ("narrow-memory-formulas.cert", "NarrowMemoryFormulaTokens.lean", "NarrowMemoryFormulaTerms.lean", ["--narrow"]),
@@ -236,6 +241,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["literal_memory_formulas_sha256"] = hashlib.sha256((HERE / "literal-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["prefetch_formulas_sha256"] = hashlib.sha256((HERE / "prefetch-formulas.cert").read_bytes()).hexdigest()
     receipt["outside_memory_formulas_sha256"] = hashlib.sha256((HERE / "outside-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["narrow_memory_formulas_sha256"] = hashlib.sha256((HERE / "narrow-memory-formulas.cert").read_bytes()).hexdigest()
