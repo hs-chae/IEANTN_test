@@ -3,6 +3,7 @@ import AslClosure.PortControls
 import AslClosure.StageBranch
 import AslClosure.DescriptorUpdate
 import AslClosure.WalkFlags
+import AslClosure.TableWalk
 import AslClosure.StageTail
 import AslClosure.StageAccess
 import AslClosure.PageReturn
@@ -82,6 +83,9 @@ run_cmd do
   checkPaths ``Ports.Stage.Tail.execute [``Ports.Stage.Syntax.firstPath,``Ports.StageBodies.firstStageTranslate,``Ports.Stage.Tail.suffix]
   checkPaths ``Ports.Stage.Permission.region [``Ports.Stage.Permission.execute,``Ports.Stage.Syntax.permissionPath,``Ports.Stage.Privilege.access,
     ``Ports.Stage.Privilege.level,``Ports.StageBodies.checkPermission,``Ports.StageBodies.accessUsesEL]
+  checkPaths ``Ports.Tables.walk [``Ports.Tables.parseLayout,``Ports.FlagInputs.tableRows,``Ports.Tables.fetch,
+    ``Ports.Tables.physical,``Ports.readBytes]
+  checkPaths ``Ports.Tables.permissions [``Ports.Tables.reached,``Ports.Tables.read_entries,``Ports.Stage.Permission.result]
   checkPaths ``Ports.Stage.WalkFlags.historicalCheck [``Ports.Stage.WalkFlags.leaf,``Ports.Stage.WalkFlags.historical,
     ``Ports.Stage.WalkFlags.guardValue,``Ports.FlagInputs.localRecord,``Ports.FlagInputs.updates,``Ports.Stage.Update.runFields]
   checkPaths ``Ports.Stage.Update.run [``Ports.Stage.Syntax.updatePath,``Ports.StageBodies.checkAndUpdateDescriptor,
@@ -94,7 +98,8 @@ run_cmd do
     ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
-  for root in [``Ports.Stage.WalkFlags.historical_check_fails,``Ports.Stage.WalkFlags.local_unset,
+  for root in [``Ports.Tables.identity,``Ports.Tables.permissions,``Ports.Tables.physical_reads,``Ports.Tables.leaf_flags,
+    ``Ports.Stage.WalkFlags.historical_check_fails,``Ports.Stage.WalkFlags.local_unset,
     ``Ports.Stage.WalkFlags.preserved,``Ports.Stage.finish_unset,``Ports.Stage.Update.missing_af,``Ports.Stage.Update.missing_ap,``Ports.Stage.Tail.result,``Ports.Stage.Permission.result,``Ports.Stage.Permission.region_eq,
     ``Ports.Stage.Permission.write_implies_read,``Ports.Stage.Privilege.unprivileged,``Ports.Stage.Update.no_update,``Ports.Stage.Update.no_update_evaluates,``Ports.Pages.first_returns,``Ports.Pages.entry_valid,``Ports.Pages.old_page_obstruction,``Ports.Pages.reached_fetch,``Ports.Pages.reached_store,``Ports.Pages.stage_fetch,``Ports.Pages.stage_store,
     ``Ports.Stage.historical_phase,``Ports.Stage.nested_only,``Ports.Stage.stage2_mode,``Ports.Stage.enabled_fetch,``Ports.Stage.enabled_data,``Ports.Stage.disabled,

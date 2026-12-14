@@ -31,6 +31,24 @@ with output.open("w") as out:
             start, = [i for i,line in enumerate(lines) if line.strip() == "if desc<10> == '0' then"]
             stop, = [i for i,line in enumerate(lines) if line.strip() == "result.descupdate.descaddr = descaddr;"]
             out.write(f"def updates : List String := {json.dumps(lines[start:stop+1])}\n")
+            # Character-for-character rows used by the regular two-level walk.
+            keys = ["grainsize = 12;", "stride = grainsize - 3;",
+                    "level = 4 - (1 + ((inputsize - grainsize - 1) DIV stride));",
+                    "addrselectbottom = (3-level)*stride + grainsize;",
+                    "bits(52) index = ZeroExtend(inputaddr<addrselecttop:addrselectbottom>:'000');",
+                    "descaddr.paddress.address = baseaddress OR index;",
+                    "desc = _Mem[descaddr2, 8, accdesc];",
+                    "baseaddress = ZeroExtend(desc<47:grainsize>:Zeros(grainsize));",
+                    "outputaddress = ZeroExtend(desc<47:addrselectbottom>:inputaddr<addrselectbottom-1:0>);",
+                    "xn = desc<54>;", "pxn = desc<53>;", "ap = desc<7:6>:'1';",
+                    "result.GP = desc<50>;", "result.addrdesc.paddress.address = outputaddress;"]
+            selected = []
+            for key in keys:
+                match = [l for l in lines if l.split("//")[0].strip() == key]
+                if not match:
+                    raise ValueError(key)
+                selected.append(match[0])
+            out.write(f"def tableRows : List String := {json.dumps(selected)}\n")
         else:
             out.write(f"def {name} : List String := {json.dumps(text.splitlines())}\n")
     for name,file,first,last in (("declaration","eval.ml",618,619),("localRecord","eval.ml",323,334),
