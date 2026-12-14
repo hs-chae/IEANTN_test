@@ -98,6 +98,10 @@ let () =
   write_results {json.dumps(str(out / "native-bcond.txt"))} [CLOSURE_BCOND_TOTAL];
   write_results {json.dumps(str(out / "native-comparebranch.txt"))} [CLOSURE_WCBZ_TOTAL; CLOSURE_WCBNZ_TOTAL; CLOSURE_XCBZ_TOTAL; CLOSURE_XCBNZ_TOTAL];
   write_results {json.dumps(str(out / "native-testbranch.txt"))} [CLOSURE_WTBZ_TOTAL; CLOSURE_WTBNZ_TOTAL; CLOSURE_XTBZ_TOTAL; CLOSURE_XTBNZ_TOTAL];
+  write_results {json.dumps(str(out / "native-macc.txt"))} [CLOSURE_WMADD_TOTAL; CLOSURE_WMSUB_TOTAL; CLOSURE_XMADD_TOTAL; CLOSURE_XMSUB_TOTAL];
+  write_results {json.dumps(str(out / "native-umaccl.txt"))} [CLOSURE_UMADDL_TOTAL; CLOSURE_UMSUBL_TOTAL];
+  write_results {json.dumps(str(out / "native-umulh.txt"))} [CLOSURE_UMULH_TOTAL];
+  write_results {json.dumps(str(out / "native-smulh.txt"))} [CLOSURE_SMULH_TOTAL];
   write_results {json.dumps(str(out / "native-select-row.txt"))}
     [CLOSURE_WCSEL_TOTAL; CLOSURE_WCSINC_TOTAL; CLOSURE_WCSINV_TOTAL; CLOSURE_WCSNEG_TOTAL;
      CLOSURE_XCSEL_TOTAL; CLOSURE_XCSINC_TOTAL; CLOSURE_XCSINV_TOTAL; CLOSURE_XCSNEG_TOTAL];

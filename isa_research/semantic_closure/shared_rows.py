@@ -49,6 +49,18 @@ for dm, sb, name, mask, value, count, instructions, domain in [
         ['CLOSURE_'+op+'_TOTAL' for op in instructions], 'TestBranchAudit',
         domain+' Exact raw inverse, all successor sets including denied fetch, nonrunning and unaligned states; original frame, taken bit, DIT and trace effects.')
 
+for sb, name, mask, value, count, instructions, domain in [
+    (310, 'macc', 0x7fe00000, 0x1b000000, 4194304, ['WMADD','WMSUB','XMADD','XMSUB'], '32/64-bit multiply-add and multiply-subtract'),
+    (325, 'umaccl', 0xffe00000, 0x9ba00000, 2097152, ['UMADDL','UMSUBL'], 'Widening unsigned multiply-accumulate'),
+    (323, 'umulh', 0xffe0fc00, 0x9bc07c00, 32768, ['UMULH'], 'Unsigned high half of full 128-bit product'),
+    (321, 'smulh', 0xffe0fc00, 0x9b407c00, 32768, ['SMULH'], 'Signed high half of full 128-bit product')]:
+    CLAIMS[f'G6.pair.dm.533.sb.{sb}'] = (
+        name, mask, value, count,
+        ['Multiply.ml','MultiplyDecode.lean','MultiplyMath.lean','MultiplyAction.lean','MultiplySimulation.lean',
+         'FamilyDecode.lean','FamilyAction.lean','BranchSimulation.lean'],
+        ['CLOSURE_'+op+'_TOTAL' for op in instructions], 'MultiplyAudit',
+        domain+'. Independent physical-word, signed/unsigned integer and two-sided all-state successor laws including full architectural frames, fetch failures and DIT observations.')
+
 COMMON = ['StatePorts.lean','StatePorts.ml','BitPorts.ml','BitPorts.lean','Logic.lean','Terms.lean','Tokens.lean',
           'terms.cert','Calculus.lean','Preservation.lean','Export.ml']
 

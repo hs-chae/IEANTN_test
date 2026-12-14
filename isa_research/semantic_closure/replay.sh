@@ -12,6 +12,8 @@ mkdir "$out"
 export ASL_OUT="$out" ASL_MATH_ENV="$ISA_BASE_REPLAY/transfer-env"
 export ELAN_TOOLCHAIN=leanprover/lean4:v4.34.0-rc2
 python3 dependencies.py "$ARM_XML_ARCHIVE"
+export ASL_SYSREG="${ASL_SYSREG:-${ARM_SYSREG_ARCHIVE:?Set the pinned 2019 SysReg archive}}"
+python3 legacy_round_source.py "$ASL_LEGACY"
 sysreg_args=()
 if [[ -n ${ARM_SYSREG_ARCHIVE:-} ]]; then sysreg_args=(--sysregs "$ARM_SYSREG_ARCHIVE"); fi
 python3 fp/source.py "$ARM_XML_ARCHIVE" "${sysreg_args[@]}"
@@ -49,14 +51,14 @@ leanchecker -v LCMClosure.NativeStore LCMClosure.NativeEndpoint LCMClosure.Issue
 compile . OriginalClosure.OriginalRows
 compile . OriginalClosure.Return
 compile . OriginalClosure.MemoryRow
-for m in DivisionAudit ShiftAudit ConditionalAudit SelectAudit TestBranchAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
-leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.ConditionalAudit OriginalClosure.SelectAudit OriginalClosure.TestBranchAudit OriginalClosure.BranchLookahead
+for m in DivisionAudit ShiftAudit ConditionalAudit SelectAudit TestBranchAudit MultiplyAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.ConditionalAudit OriginalClosure.SelectAudit OriginalClosure.TestBranchAudit OriginalClosure.MultiplyAudit OriginalClosure.BranchLookahead
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . LCMClosure.StoreLog
 compile . LCMClosure.LogAudit
-for m in UnsignedDivision DivisionDecoder DivisionMachine DivisionConsumer PrimeTrial DivisionTrace DivisionCover DivisionAudit; do compile . "LCMClosure.$m"; done
-leanchecker -v LCMClosure.UnsignedDivision LCMClosure.DivisionDecoder LCMClosure.DivisionMachine LCMClosure.DivisionConsumer LCMClosure.PrimeTrial LCMClosure.DivisionTrace LCMClosure.DivisionCover LCMClosure.DivisionAudit
+for m in RoundingInput LegacyRounding UnsignedDivision DivisionDecoder DivisionMachine DivisionConsumer PrimeTrial DivisionTrace DivisionCover DivisionAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v LCMClosure.LegacyRounding LCMClosure.UnsignedDivision LCMClosure.DivisionDecoder LCMClosure.DivisionMachine LCMClosure.DivisionConsumer LCMClosure.PrimeTrial LCMClosure.DivisionTrace LCMClosure.DivisionCover LCMClosure.DivisionAudit
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]

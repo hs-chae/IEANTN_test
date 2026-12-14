@@ -1,0 +1,107 @@
+CHECKED HOLBridge.Multiply.acc_complete: ∀ (w : BitVec 32),
+  w &&& 2145386496#32 = 452984832#32 ↔
+    w = HOLBridge.Multiply.operands (HOLBridge.Multiply.Kind.acc (w.getLsbD 31) (w.getLsbD 15)) w
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.long_complete: ∀ (w : BitVec 32),
+  w &&& 4292870144#32 = 2610954240#32 ↔ w = HOLBridge.Multiply.operands (HOLBridge.Multiply.Kind.long (w.getLsbD 15)) w
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.unsigned_high_complete: ∀ (w : BitVec 32),
+  w &&& 4292934656#32 = 2613083136#32 ↔ w = HOLBridge.Multiply.operands (HOLBridge.Multiply.Kind.high false) w
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.signed_high_complete: ∀ (w : BitVec 32),
+  w &&& 4292934656#32 = 2604694528#32 ↔ w = HOLBridge.Multiply.operands (HOLBridge.Multiply.Kind.high true) w
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.raw_fields: ∀ (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  have w := HOLBridge.Multiply.word k n m d a;
+  w.getLsbD 31 = HOLBridge.Multiply.width k ∧
+    BitVec.extractLsb' 21 3 w = HOLBridge.Multiply.code k ∧
+      w.getLsbD 15 = HOLBridge.Multiply.subtract k ∧
+        BitVec.extractLsb' 10 5 w = HOLBridge.Multiply.ra a k ∧
+          BitVec.extractLsb' 5 5 w = n ∧ BitVec.extractLsb' 16 5 w = m ∧ BitVec.extractLsb' 0 5 w = d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.raw_counts: 2 * 2 * 32 ^ 4 = 4194304 ∧ 2 * 32 ^ 4 = 2097152 ∧ 32 ^ 3 = 32768
+AXIOMS []
+CHECKED HOLBridge.Multiply.raw_decode: ∀ (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  Arm64.decode (HOLBridge.Multiply.word k n m d a) = some (HOLBridge.Multiply.action k n m d a)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.numeric: ∀ (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  (HOLBridge.Multiply.word k n m d a).toNat =
+    (match k with
+          | HOLBridge.Multiply.Kind.acc hi sub =>
+            ((452984832 + if hi = true then 2147483648 else 0) + if sub = true then 32768 else 0) + 1024 * a.toNat
+          | HOLBridge.Multiply.Kind.high sg => if sg = true then 2604694528 else 2613083136
+          | HOLBridge.Multiply.Kind.long sub => (2610954240 + if sub = true then 32768 else 0) + 1024 * a.toNat) +
+          65536 * m.toNat +
+        32 * n.toNat +
+      d.toNat
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.primecover_words: HOLBridge.Multiply.word (HOLBridge.Multiply.Kind.high false) 9 8 11 31 =
+    2613607723#32 ∧
+  HOLBridge.Multiply.word (HOLBridge.Multiply.Kind.acc true false) 8 9 11 10 = 2601068811#32 ∧
+    HOLBridge.Multiply.word (HOLBridge.Multiply.Kind.acc true true) 13 12 13 11 = 2601299373#32
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.integerGraph_iff: ∀ {n : Nat} (e : Int) (v : BitVec n),
+  HOLBridge.Multiply.integerGraph e v ↔ v = BitVec.ofInt n e
+AXIOMS [propext]
+CHECKED HOLBridge.Multiply.high_unsigned: ∀ (x y : BitVec 64),
+  (BitVec.truncate 64 ((BitVec.zeroExtend 128 x * BitVec.zeroExtend 128 y) >>> 64)).toNat = x.toNat * y.toNat / 2 ^ 64
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.high_signed: ∀ (x y : BitVec 64),
+  BitVec.ofInt 64 (HOLBridge.Multiply.highExpr true x y) =
+    BitVec.truncate 64 ((BitVec.signExtend 128 x * BitVec.signExtend 128 y) >>> 64)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Multiply.unsigned_low: ∀ {n : Nat} (x y a : BitVec n),
+  (BitVec.ofInt n (HOLBridge.Multiply.accExpr false x y a)).toNat = (a.toNat + x.toNat * y.toNat) % 2 ^ n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.unsigned_sub: ∀ {n : Nat} (x y a : BitVec n),
+  BitVec.ofInt n (HOLBridge.Multiply.accExpr true x y a) = BitVec.ofInt n (↑a.toNat - ↑x.toNat * ↑y.toNat)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.execution: ∀ {V O : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  Arm64.execInstPure (HOLBridge.Multiply.action k n m d a) s = HOLBridge.Multiply.doneState s k n m d a
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.graph_iff: ∀ {O V H : Type} (s : Arm64.CpuState O V) (h : H) (k : HOLBridge.Multiply.Kind)
+  (n m d a : BitVec 5) (t : HOLBridge.StatePorts.NativeFields H),
+  HOLBridge.Multiply.graph k n m d a { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t = { arch := HOLBridge.StatePorts.dm (HOLBridge.Multiply.doneState s k n m d a), history := h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Multiply.word k n m d a) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then HOLBridge.Multiply.doneState s k n m d a
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (k : HOLBridge.Multiply.Kind)
+  (n m d a : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Multiply.word k n m d a) →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+          [Arm64.Effect.nonDit (HOLBridge.Multiply.leak s k n m a)]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.all_outcomes_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields H) (y : Arm64.CpuState O V) (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Multiply.word k n m d a) →
+      (HOLBridge.Multiply.Bidirectional p s y k n m d a ↔
+        if y.pc.toNat % 4 = 0 then y.status = Arm64.ExecStatus.Running ∧ y.mem.canExec y.pc 4 = true
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Multiply.events: ∀ {H : Type} (p : Arm64.Program) (s u : Arm64.State) (h : H)
+  (t : HOLBridge.StatePorts.NativeFields H) (k : HOLBridge.Multiply.Kind) (n m d a : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Multiply.word k n m d a) →
+    HOLBridge.Multiply.nativeStep k n m d a { arch := HOLBridge.StatePorts.dm s, history := h } t →
+      t.history = h ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+              [Arm64.Effect.nonDit (HOLBridge.Multiply.leak s k n m a)]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]

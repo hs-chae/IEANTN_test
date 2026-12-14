@@ -1,3 +1,17 @@
+CHECKED LCMClosure.LegacyRounding.down_negative_fraction: ∀ q < 0,
+  q.den ≠ 1 → LCMClosure.LegacyRounding.down q = some (-⌊q⌋)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.LegacyRounding.down_exact_domain: ∀ (q : ℚ),
+  LCMClosure.LegacyRounding.down q = some ⌊q⌋ ↔ 0 ≤ q ∨ q.den = 1
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.LegacyRounding.up_all: ∀ (q : ℚ), LCMClosure.LegacyRounding.up q = some ⌈q⌉
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.LegacyRounding.guarded: ∀ (q : ℚ),
+  LCMClosure.LegacyRounding.towardsZero q = some (if q = 0 then 0 else if 0 ≤ q then ⌊q⌋ else ⌈q⌉)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.LegacyRounding.quotient_eq: LCMClosure.LegacyRounding.quotient =
+  BinaryLCM.LanguageReference.Arithmetic.referenceQuotient
+AXIOMS [propext, Classical.choice, Quot.sound]
 CHECKED LCMClosure.UnsignedDivision.real_step: ∀ (p : Arm64.CpuProgram) (s : BinaryLCM.Cpu) (n m d : BitVec 5),
   (s.mem Unit Unit).read32 (s.pc Unit Unit) = LCMClosure.UnsignedDivision.word n m d →
     (s.pc Unit Unit).toNat % 4 = 0 →
@@ -100,7 +114,7 @@ CHECKED LCMClosure.DivisionTrace.historical_from_trace: ∀ (p : Arm64.Program) 
       FreshTransfer.Grants s.mem →
         Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
 AXIOMS [propext, Classical.choice, Quot.sound]
-VALUE CLOSURE LCMClosure.UnsignedDivision.quantitative covers 33629 constants across all namespaces
+VALUE CLOSURE LCMClosure.UnsignedDivision.quantitative covers 33721 constants across all namespaces
 VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.buffer
 VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.edge
 VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.UnsignedDivision.real_step
@@ -109,6 +123,11 @@ VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.di
 VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.divide_run
 VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.library_correct
 VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.ASL.Multiply.ratio_iff
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.LegacyRounding.quotient_eq
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.LegacyRounding.guarded
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.LegacyRounding.down_source
+VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.LegacyRounding.up_source
+VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.LanguageReference.Arithmetic.actualRules_eq
 VALUE LCMClosure.UnsignedDivision.quantitative reaches HOLBridge.Division.fullStep
 VALUE LCMClosure.UnsignedDivision.quantitative reaches LCMClosure.NativeStore.returned_arch
 VALUE LCMClosure.UnsignedDivision.quantitative reaches BinaryLCM.quantitative_of_finite

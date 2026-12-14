@@ -1,5 +1,6 @@
 import LCMClosure.NativeEndpoint
 import Division
+import LCMClosure.LegacyRounding
 
 namespace LCMClosure.UnsignedDivision
 open Arm64 BinaryLCM BinaryLCM.ASL BinaryLCM.ASL.Multiply
@@ -15,13 +16,13 @@ def parameters (n m d : BitVec 5) : Params := ⟨d,n,m,none,some 64,none,some tr
     library for RoundTowardsZero, register access, and the unsigned conversion. -/
 noncomputable def source (n m d : BitVec 5) (s : Reference.State) : Option Reference.State := do
   let code ← Offside.program Inputs.udiv
-  let .next last ← code.run (serviceWith sourceLibrary (parameters n m d)) ⟨s,[],none⟩ | none
+  let .next last ← code.run (serviceWith LegacyRounding.library (parameters n m d)) ⟨s,[],none⟩ | none
   return last.state.advance
 
 theorem source_value (n m d : BitVec 5) (s : Reference.State) :
     source n m d s = some ((s.writeX d (if s.readX m == 0 then 0 else s.readX n / s.readX m)).advance) := by
   unfold source
-  rw [divide_source,library_correct]
+  rw [divide_source,LegacyRounding.library_eq,library_correct]
   exact divide_run (parameters n m d) s rfl rfl
 
 theorem original_fields (n m d : BitVec 5) :
