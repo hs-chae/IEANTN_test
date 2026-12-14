@@ -71,6 +71,10 @@ run_cmd do
     ``BinaryLCM.ASL.Platform.memWrite_eq]
   checkPaths ``tick [``Ports.Stage.descriptor,``Ports.Stage.historicalPhase,``Ports.Stage.parseBranch,
     ``Ports.Stage.currentM,``Ports.Stage.enable,``Ports.Stage.procNode]
+  checkPaths ``tick [``Ports.Stage.Tail.execute,``Ports.Stage.Permission.region,``Ports.Stage.Permission.execute,
+    ``Ports.Stage.Privilege.access,``Ports.Stage.Update.runFields,``Ports.Stage.flatUpdate]
+  checkPaths ``tick_eq [``Ports.Stage.Tail.result,``Ports.Stage.Permission.region_eq,
+    ``Ports.Stage.Permission.result,``Ports.Stage.Update.no_update]
   checkPaths ``tick_eq [``Ports.Stage.descriptor_eq,``Ports.Stage.historical_phase,``Ports.Stage.evaluated_mode]
   checkPaths ``memoryFetch [``Ports.Stage.descriptor,``Ports.fetch32,``Ports.readBytes,``Ports.parsePort,``Ports.Input.node]
   checkPaths ``memoryWrite [``Ports.Stage.descriptor,``Ports.write64,``Ports.writeBytes,``Ports.readField,``Ports.access]
@@ -87,7 +91,7 @@ run_cmd do
     ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
-  for root in [``Ports.Stage.Tail.result,``Ports.Stage.Permission.result,``Ports.Stage.Permission.region_eq,
+  for root in [``Ports.Stage.finish_unset,``Ports.Stage.Update.missing_af,``Ports.Stage.Update.missing_ap,``Ports.Stage.Tail.result,``Ports.Stage.Permission.result,``Ports.Stage.Permission.region_eq,
     ``Ports.Stage.Permission.write_implies_read,``Ports.Stage.Privilege.unprivileged,``Ports.Stage.Update.no_update,``Ports.Stage.Update.no_update_evaluates,``Ports.Pages.first_returns,``Ports.Pages.entry_valid,``Ports.Pages.old_page_obstruction,``Ports.Pages.reached_fetch,``Ports.Pages.reached_store,``Ports.Pages.stage_fetch,``Ports.Pages.stage_store,
     ``Ports.Stage.historical_phase,``Ports.Stage.nested_only,``Ports.Stage.stage2_mode,``Ports.Stage.enabled_fetch,``Ports.Stage.enabled_data,``Ports.Stage.disabled,
     ``fetch_aligned_bytes,``store_aligned_bytes,``Ports.kernel_field,``Ports.user_field,``Ports.initial_bound,``Ports.endian_fields,``Ports.fits_physical,``TranslationScope.no_uniform_page,
