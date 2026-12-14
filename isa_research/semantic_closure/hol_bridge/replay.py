@@ -36,8 +36,9 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "MemoryReservedDecode", "MemoryReservedComparison", "AddressingPartition", "AddressingComparison",
                   "AddressingOutside", "AddressingCounts", "StructureDecode", "StructureAction", "StructureOutsideTokens",
                   "StructureOutsideTerms", "StructureOutsideComparison", "StructureOutsideCounts", "StructureOneTokens", "StructureOneTerms", "StructureGraph",
-                  "StructureOneTransfer", "StructureOneAction", "StructureOneComparison"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "StructureOne.ml", "Export.ml"]
+                  "StructureOneTransfer", "StructureOneAction", "StructureOneComparison", "StructureManyTokens", "StructureManyTerms", "StructureManyLayout",
+                  "StructureManyTransfer", "StructureManyAction", "StructureManyComparison"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "StructureOne.ml", "StructureMany.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -139,6 +140,13 @@ def build_hol(sb, hol, out):
         raise ValueError("expected both vector D store operand selectors")
     changed_vector = out / "changed-vector-store-operand.lean"
     changed_vector.write_text(vec_literal.replace(lane_operand, lane_operand[:-2]+'5"', 1))
+    many_tokens = HERE / "StructureManyTokens.lean"
+    fourth_register = '"ADD5","V","2","A","C","WORD5","N","3"'
+    many_literal = many_tokens.read_text()
+    if many_literal.count(fourth_register) != 8:
+        raise ValueError("expected eight fourth vector-register selectors")
+    changed_register = out / "changed-fourth-vector.lean"
+    changed_register.write_text(many_literal.replace(fourth_register, fourth_register[:-2]+'2"', 1))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -189,6 +197,13 @@ let () =
   let rejected = try ignore(closure_physical_check_roots closure_struct_one_roots {json.dumps(str(changed_vector))}); false
                  with Failure msg when msg="EQ_MP" -> true in
   if not rejected then failwith "HOL accepted Rn instead of Rt as the vector store source";;
+let structure_many = closure_physical_check_roots closure_struct_many_roots {json.dumps(str(many_tokens))};;
+let () = if List.length structure_many <> 20 then failwith "incomplete multiple-register contiguous structures";;
+closure_physical_write_roots closure_struct_many_roots {json.dumps(str(out / "structure-many-formulas.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check_roots closure_struct_many_roots {json.dumps(str(changed_register))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted a repeated vector register in the four-register transfer";;
 let structure_reserved = closure_physical_check_roots closure_structure_outside_roots {json.dumps(str(HERE / "StructureOutsideTokens.lean"))};;
 let () = if List.length structure_reserved <> 12 then failwith "incomplete SIMD multiple structure complement";;
 closure_physical_write_roots closure_structure_outside_roots {json.dumps(str(out / "structure-outside-formulas.cert"))};;
@@ -287,6 +302,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("structure-many-formulas.cert", "StructureManyTokens.lean", "StructureManyTerms.lean", ["--token-module", "StructureManyTokens"]),
         ("structure-one-formulas.cert", "StructureOneTokens.lean", "StructureOneTerms.lean", ["--token-module", "StructureOneTokens"]),
         ("structure-outside-formulas.cert", "StructureOutsideTokens.lean", "StructureOutsideTerms.lean", ["--token-module", "StructureOutsideTokens"]),
         ("memory-reserved-formulas.cert", "MemoryReservedTokens.lean", "MemoryReservedTerms.lean", ["--token-module", "MemoryReservedTokens"]),
@@ -347,6 +363,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["structure_many_formulas_sha256"] = hashlib.sha256((HERE / "structure-many-formulas.cert").read_bytes()).hexdigest()
     receipt["structure_one_formulas_sha256"] = hashlib.sha256((HERE / "structure-one-formulas.cert").read_bytes()).hexdigest()
     receipt["structure_outside_formulas_sha256"] = hashlib.sha256((HERE / "structure-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["memory_reserved_formulas_sha256"] = hashlib.sha256((HERE / "memory-reserved-formulas.cert").read_bytes()).hexdigest()
