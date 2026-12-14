@@ -27,8 +27,10 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "WritebackDecode", "WritebackAction", "WritebackTransfer", "WritebackComparison",
                   "NarrowWritebackTokens", "NarrowWritebackTerms", "NarrowWritebackDecode", "NarrowWritebackAction",
                   "NarrowWritebackTransfer", "NarrowWritebackComparison", "WritebackOutsideTokens", "WritebackOutsideTerms",
-                  "WritebackOutsideDecode", "WritebackOutsideComparison", "WritebackPartition"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Export.ml"]
+                  "WritebackOutsideDecode", "WritebackOutsideComparison", "WritebackPartition",
+                  "UnscaledTokens", "UnscaledTerms", "UnscaledOutsideTokens", "UnscaledOutsideTerms",
+                  "UnscaledDecode", "UnscaledAction", "UnscaledTransfer", "UnscaledComparison", "UnscaledEntries"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -110,6 +112,13 @@ def build_hol(sb, hol, out):
     if narrow_lit.count('"SX8D"') != 2:
         raise ValueError("wrong number of signed-byte writeback-to-W roots")
     narrow_mutation.write_text(narrow_lit.replace('"SX8D"', '"ZX8D"', 1))
+    unscaled = HERE / "UnscaledTokens.lean"
+    address_mutation = out / "changed-unscaled-base.lean"
+    address_token = '"GPRS","V","1","V","4","A","C","SX9","V","3"'
+    unscaled_lit = unscaled.read_text()
+    if unscaled_lit.count(address_token) != 16:
+        raise ValueError("wrong number of original unscaled narrow effective addresses")
+    address_mutation.write_text(unscaled_lit.replace(address_token, address_token.replace('"4"','"2"'), 1))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -152,6 +161,16 @@ closure_physical_write_roots closure_nwb_roots {json.dumps(str(out / "narrow-wri
 let outside_wb_proofs = closure_physical_check_roots closure_wb_outside_roots {json.dumps(str(HERE / "WritebackOutsideTokens.lean"))};;
 let () = if List.length outside_wb_proofs <> 1 || hyp CLOSURE_WB_OUTSIDE_NONE <> [] then failwith "missing raw signed W/X complement";;
 closure_physical_write_roots closure_wb_outside_roots {json.dumps(str(out / "writeback-outside-formulas.cert"))};;
+let unscaled_proofs = closure_physical_check_roots closure_unscaled_roots {json.dumps(str(unscaled))};;
+let () = if List.length unscaled_proofs <> 12 then failwith "incomplete original unscaled roots";;
+closure_physical_write_roots closure_unscaled_roots {json.dumps(str(out / "unscaled-formulas.cert"))};;
+let unsupported_unscaled_proofs = closure_physical_check_roots closure_unscaled_outside_roots {json.dumps(str(HERE / "UnscaledOutsideTokens.lean"))};;
+let () = if List.length unsupported_unscaled_proofs <> 1 || hyp CLOSURE_UNSCALED_OUTSIDE_NONE <> [] then failwith "missing unscaled complement";;
+closure_physical_write_roots closure_unscaled_outside_roots {json.dumps(str(out / "unscaled-outside-formulas.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check_roots closure_unscaled_roots {json.dumps(str(address_mutation))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted Rt for Rn in the unscaled store address";;
 let () =
   let rejected = try ignore(closure_physical_check_roots closure_nwb_roots {json.dumps(str(narrow_mutation))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -225,6 +244,8 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("unscaled-formulas.cert", "UnscaledTokens.lean", "UnscaledTerms.lean", ["--token-module", "UnscaledTokens"]),
+        ("unscaled-outside-formulas.cert", "UnscaledOutsideTokens.lean", "UnscaledOutsideTerms.lean", ["--token-module", "UnscaledOutsideTokens"]),
         ("narrow-writeback-formulas.cert", "NarrowWritebackTokens.lean", "NarrowWritebackTerms.lean", ["--token-module", "NarrowWritebackTokens"]),
         ("writeback-outside-formulas.cert", "WritebackOutsideTokens.lean", "WritebackOutsideTerms.lean", ["--token-module", "WritebackOutsideTokens"]),
         ("writeback-formulas.cert", "WritebackTokens.lean", "WritebackTerms.lean", ["--token-module", "WritebackTokens"]),
@@ -278,6 +299,8 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["unscaled_formulas_sha256"] = hashlib.sha256((HERE / "unscaled-formulas.cert").read_bytes()).hexdigest()
+    receipt["unscaled_outside_formulas_sha256"] = hashlib.sha256((HERE / "unscaled-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["narrow_writeback_formulas_sha256"] = hashlib.sha256((HERE / "narrow-writeback-formulas.cert").read_bytes()).hexdigest()
     receipt["writeback_outside_formulas_sha256"] = hashlib.sha256((HERE / "writeback-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["writeback_formulas_sha256"] = hashlib.sha256((HERE / "writeback-formulas.cert").read_bytes()).hexdigest()
