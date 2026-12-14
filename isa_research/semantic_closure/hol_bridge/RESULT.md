@@ -281,3 +281,8 @@ from the identical typed literal consumed by Lean. The certificate SHA-256 is
 `39fcf97cbe1251cd6a8552e6122ae4a03ab407cc03c92c26858179e3ed5fda71`.
 Codex `native_memory` authored and development-checked these proofs. Independent
 mathematical audit and other instruction families remain open.
+
+The clean immutable `b0df3d37` byte/halfword revision passed the original
+HOL kernel, original Linux Lean sources and leanchecker in 538.918 seconds.
+All eight regenerated source formulas were checked and every formula artifact
+was reproduced. The original revisions and hashes are in `replay-b0df3d37.json`.
