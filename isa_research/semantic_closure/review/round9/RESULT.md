@@ -25,6 +25,14 @@ original first-return readbacks. WeightedHistorical.lean uses the separate alter
 certificate to reproduce the historical divisor-sum inequality for n ≥ 10,712,529, with
 Dusart 2018 Proposition 5.4 as its analytic hypothesis.
 
+The same 454 disjoint windows prove a stronger result. Every nondecreasing natural-valued
+per-prime cost is minimized by the same backward pool. For example the minimum sum of
+witness values is 11,341,360; the sum of the original returned primes is 11,407,312.
+MonotoneCosts.lean proves this comparison. MachineComparison.lean proves on one authenticated
+first-return trace that the original pool has minimum global cardinality and its verifier
+cost exceeds the other pool's globally minimal cost by exactly 31. All 15,244 required
+pairs for the original pool occur on this very trace.
+
 The independent Python forward weighted shortest-path search and backward selection found
 the same optimum. All mathematical endpoint claims above are Lean proofs, independent of
 the Python run. The original working snapshot is deed0ba4d34b74e781be743115322325306ad73c.
