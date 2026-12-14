@@ -1,3 +1,4 @@
+import OverflowTie
 import OverflowPhysical
 import OverflowExamples
 import OverflowMixed
@@ -31,3 +32,4 @@ run_cmd liftTermElabM do
   mark `AddOverflow.vector_physical [`OriginalClosure.Scalar.wordAt,`OriginalClosure.Vector.resolves,`AddOverflow.plus_tie,`AddOverflow.minus_tie]
   mark `AddOverflow.scalar_status [`AddOverflow.status_observer,`AddOverflow.scalar_result]
   mark `AddOverflow.vector_status [`AddOverflow.status_observer,`AddOverflow.vector_result]
+  mark `AddOverflow.tie_even [`AddOverflow.large_word,`ExactTiny.on_lattice,`SemanticFP.tie_even_word,`AddOverflow.preserves]
