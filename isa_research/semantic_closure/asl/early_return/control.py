@@ -24,4 +24,10 @@ with tempfile.TemporaryDirectory() as d:
     for s,err in invalid:
         file.write_text(s+"\n");out=call(file,[])
         if not out.returncode or err not in (out.stdout+out.stderr): raise ValueError((s,out))
-print(json.dumps({"commands":cmds,"observations":values,"rejected":[{"source":s,"outcome":e} for s,e in invalid]},indent=2))
+    file.write_text("() UnitBare()\n    return;\n")
+    unit = call(file,["UnitBare()"])
+    if unit.returncode or unit.stderr or "Error Value.Return(0)" not in unit.stdout: raise ValueError(unit)
+    file.write_text("() BadEmptyTuple()\n    return ();\n")
+    empty = call(file,[])
+    if not empty.returncode or "Parser error" not in (empty.stdout+empty.stderr): raise ValueError(empty)
+print(json.dumps({"unit_function_bare":"accepted; call escapes with Value.Return(0)","empty_tuple_literal":"parser-error","commands":cmds,"observations":values,"rejected":[{"source":s,"outcome":e} for s,e in invalid]},indent=2))

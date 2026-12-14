@@ -1,4 +1,7 @@
 import EarlyReturn.Machine
+import EarlyReturn.Sites
+import EarlyReturn.ACL
+import EarlyReturn.Typing
 import Lean
 open Lean Elab Command
 
@@ -19,6 +22,9 @@ run_cmd do
   let env := (← getEnv).setExporting false
   for (root,targets) in [(``EarlyReturn.tick,[``EarlyReturn.Consumer.run,``EarlyReturn.Consumer.returned,``EarlyReturn.interpreted,
        ``EarlyReturn.original,``EarlyReturn.Input.statements,``EarlyReturn.Input.sequence]),
+      (``EarlyReturn.Inventory.census_site,[``EarlyReturn.Inventory.entries,``EarlyReturn.sourced]),
+      (``EarlyReturn.ACL.sequential,[``EarlyReturn.ACL.loaded,``BinaryLCM.LanguageReference.Lisp.stmtCases]),
+      (``EarlyReturn.Typing.partition,[``EarlyReturn.Typing.source_rules,``EarlyReturn.Input.publishedTypes]),
       (``EarlyReturn.sourced,[``EarlyReturn.bindings,``EarlyReturn.exact_return,``EarlyReturn.operands_iff]),
       (``EarlyReturn.first_returns,[``EarlyReturn.Consumer.run_agrees,``EarlyReturn.Consumer.returned_eq,``AslClosure.Ports.Pages.first_returns])] do
     let found := reachable env [root] {}
@@ -26,6 +32,8 @@ run_cmd do
       unless found.contains target do throwError "missing {root} -> {target}"
       logInfo m!"VALUE {root} -> {target}"
   for n in [``EarlyReturn.bindings,``EarlyReturn.operands_iff,``EarlyReturn.sourced,``EarlyReturn.exits,
+      ``EarlyReturn.Inventory.census_site,``EarlyReturn.Inventory.dynamic_site,``EarlyReturn.Inventory.reached_totals,
+      ``EarlyReturn.ACL.sequential,``EarlyReturn.ACL.tuple_disagreement,``EarlyReturn.Typing.partition,``EarlyReturn.Typing.typed_empty_tuple,
       ``EarlyReturn.call_outcomes,``EarlyReturn.Consumer.run_function,``EarlyReturn.tick_eq,``EarlyReturn.first_returns] do
     let axs ← collectAxioms n
     unless axs.all ([`propext,`Classical.choice,`Quot.sound].contains ·) do throwError "unexpected axioms for {n}: {axs}"

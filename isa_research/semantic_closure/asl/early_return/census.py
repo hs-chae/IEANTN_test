@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Bind actual OCaml return dispatches to original numbered XML statements."""
+import argparse
+from collections import Counter, defaultdict
+import csv
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import xml.etree.ElementTree as ET
+
+from inventory import returns
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[3]
+PINS = {
+    'binary_lcm/image/primecover.elf': '00aa604ff00cb0f45ec7750281815900c9a4e76a9cbff04f5b35e93d402a1e1e',
+    'isa_research/fp/inputs/fftw-output.elf': '91545fcab63699326eac336d0438198d7f77aa4957b12faceb0dd9e7acd3aa5d',
+    'isa_research/fp/inputs/fftw-scalar.elf': '32ac33f10d6eb1017f633b911970224337fe1994146f5134237d8269b8aea9a1',
+    'isa_research/fp/inputs/fftw-strict.elf': '999c76a20c92b8b509e21022c2558365d3b1eb02700d0af3eac5aa1e7756d004',
+    'isa_research/fp/inputs/nu-folded.elf': 'f3dd10da9f2b35ac397c054154f26f8cb94a9f35a2c730c671250ee330059330',
+    'isa_research/fp/inputs/nu-fenv-strict.elf': '407f71671ee3f170378d5a005dddb1e22020f19024960a9d71332104700090f9',
+}
+SHAPES = {'void':'b', 'one':'v', 'tuple:2':'p', 'tuple:3':'t', 'tuple:4':'q'}
+CANONICAL = './ISA_A64_xml_v86A-2019-12/shared_pseudocode.xml'
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def prelude_sites(prelude, parser):
+    source = prelude.read_text()
+    lines = source.splitlines()
+    items = list(returns(source))
+    kinds = subprocess.run([parser,prelude],input=''.join(stmt+'\n' for _,_,stmt in items),text=True,check=True,capture_output=True)
+    sites = {}
+    for (n,_,stmt),kind in zip(items,kinds.stdout.splitlines(),strict=True):
+        j = n-1
+        while j >= 0 and (not lines[j].strip() or lines[j][0].isspace() or lines[j].startswith('//')):
+            j -= 1
+        key = lines[j].strip(), n-j,kind
+        if key in sites or kind not in SHAPES: raise ValueError(key)
+        sites[key] = n,stmt
+    return sites
+
+
+def generate(xml, prelude, parser, out):
+    for filename, expected in PINS.items():
+        if digest(REPO / filename) != expected: raise ValueError(filename)
+    root = ET.parse(xml)
+    tags = {id(section):p.get('name') for p in root.iter('ps') for section in p.findall('pstext')}
+    names = {i:tags[id(section)] for i,section in enumerate(root.iter('pstext'))}
+    with (out/'sites.tsv').open() as source:
+        rows = list(csv.DictReader(source,delimiter='\t'))
+    lookup = defaultdict(list)
+    for i,row in enumerate(rows):
+        if row['file'] == CANONICAL:
+            lookup[names[int(row['section_ordinal'])],int(row['line']),row['slices_ast']].append(i)
+    pre = prelude_sites(prelude,parser)
+    trace = json.loads((out/'native.json').read_text())['return_sites']
+    counts = Counter()
+    mappings = []
+    used = set()
+    for site in trace:
+        key = site['section'],site['line_in_section'],site['form']
+        origin = site['origin']
+        if origin == 'Arm XML':
+            [i] = lookup[key]
+            if i in used: raise ValueError(i)
+            used.add(i)
+            mappings.append(dict(census_index=i,**site))
+            counts[rows[i]['raw_ast']+' -> '+site['form']] += site['evaluations']
+        elif origin == 'ASLi prelude':
+            n,stmt = pre[key]
+            mappings.append(dict(prelude_line=n,statement_sha256=hashlib.sha256(stmt.encode()).hexdigest(),**site))
+        elif origin == 'supplied PE or test driver':
+            mappings.append(site)
+        else: raise ValueError(origin)
+    with (out/'objects/EarlyReturn/Inventory.lean').open('w') as fp:
+        def put(s): print(s,file=fp)
+        put('import EarlyReturn.Behavior\nnamespace EarlyReturn.Inventory')
+        put('set_option maxRecDepth 60000\nset_option maxHeartbeats 40000000')
+        put('inductive Shape | bare | single | tuple (arity : Nat) deriving DecidableEq, Inhabited')
+        put('structure Entry where\n  shape : Shape\n  rawAccepted : Bool\n  deriving DecidableEq, Inhabited')
+        put('def tsvSHA : String := '+json.dumps(digest(out/'sites.tsv')))
+        for k,v in SHAPES.items():
+            form = {'void':'.bare','one':'.single'}.get(k,'.tuple '+k.split(':')[-1]);put(f'private def {v} : Entry := ⟨{form},true⟩');put(f'private def {v}r : Entry := ⟨{form},false⟩')
+        put('def entries : Array Entry := #[')
+        words = [SHAPES[r['slices_ast']]+('' if r['raw_ast']==r['slices_ast'] else 'r') for r in rows]
+        for i in range(0,len(words),64): put('  '+','.join(words[i:i+64])+(',' if i+64<len(words) else ''))
+        put(']\ntheorem size_eq : entries.size = 4520 := rfl')
+        put('structure Seen where\n  index : Fin 4520\n  count : Nat\n  observed : Shape\n  checked : (entries[index.val]! ).shape = observed')
+        for j,s in enumerate(s for s in mappings if 'census_index' in s):
+            v=SHAPES[s['form']];put(f'private def seen{j} : Seen := ⟨{s["census_index"]},{s["evaluations"]},{v}.shape,rfl⟩')
+        put('def reached : List Seen := ['+','.join('seen'+str(i) for i in range(len(used)))+']')
+        put('theorem reached_totals : reached.length = 59 ∧ (reached.map Seen.count).sum = 272249 := by decide +kernel')
+        put('end EarlyReturn.Inventory')
+    return {'six_elf_sha256':PINS,'source_files':dict(sorted(Counter(r['file'] for r in rows).items())),
+            'source_trace_raw_parse':dict(sorted(counts.items())),'prelude_return_positions':len(pre),
+            'generated_lean_sha256':digest(out/'objects/EarlyReturn/Inventory.lean'),'mappings':mappings}
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for name in ('xml','prelude','parser','out'): p.add_argument(name,type=Path)
+    a=p.parse_args()
+    print(json.dumps(generate(a.xml,a.prelude,a.parser,a.out),indent=2))

@@ -1,0 +1,24 @@
+import EarlyReturn.Inventory
+
+namespace EarlyReturn.Inventory
+
+def entry (i : Fin 4520) : Entry := entries[i.val]'(by rw [size_eq]; exact i.isLt)
+
+def Shape.instantiate (operand : Nat → ε) : Shape → Term ε
+  | .bare => .bare
+  | .single => .single (operand 0)
+  | .tuple n => .tuple ((List.range n).map operand)
+
+def atSite (raw : Bool) (i : Fin 4520) (operand : Nat → ε) : Option (Term ε) :=
+  if raw && !(entry i).rawAccepted then none else some ((entry i).shape.instantiate operand)
+
+theorem census_site (raw : Bool) (i : Fin 4520) (operand : Nat → ε)
+    (eval : ε → σ → Result σ χ (Value α)) (s : σ) (out : Result σ χ (List (Value α))) :
+    ((atSite raw i operand).bind (interpreted eval s) = some out) ↔
+      (raw = false ∨ (entry i).rawAccepted = true) ∧ Published eval ((entry i).shape.instantiate operand) s out := by
+  cases raw <;> cases h : (entry i).rawAccepted <;> simp [atSite,h,sourced]
+
+theorem dynamic_site (x : Seen) : (entry x.index).shape = x.observed := by
+  rw [← x.checked]; simp [entry,Nat.lt_of_lt_of_eq x.index.isLt size_eq.symm]
+
+end EarlyReturn.Inventory

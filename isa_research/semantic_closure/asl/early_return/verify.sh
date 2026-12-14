@@ -24,7 +24,7 @@ export LD_LIBRARY_PATH="$ASL_Z3_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONDONTWRITEBYTECODE=1
 python3 prepare.py "$ASL_LEGACY" "$ASL_HERD" "$out/objects/EarlyReturn/Input.lean"
 (cd "$out/objects" && lean -s 65536 -o EarlyReturn/Input.olean EarlyReturn/Input.lean)
-for mod in Language Behavior Consumer Machine Audit; do
+for mod in Language Behavior Consumer Machine Typing ACL; do
   lean -s 65536 -o "$out/objects/EarlyReturn/$mod.olean" "EarlyReturn/$mod.lean" >"$out/$mod.log"
 done
 python3 native.py "$ASL_LEGACY" "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$out/native" >"$out/native.json"
@@ -34,4 +34,10 @@ cmp "$out/controls.json" evidence/controls.json
 python3 inventory.py "$ASL_ARCHIVE" "$out/native/return-parser" "$ASL_LEGACY/prelude.asl" "$out" >"$out/release.json"
 cmp "$out/release.json" evidence/release.json
 cmp "$out/sites.tsv" <(gzip -dc evidence/sites.tsv.gz)
+python3 census.py "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_LEGACY/prelude.asl" "$out/native/return-parser" "$out" >"$out/joined.json"
+cmp "$out/joined.json" evidence/joined.json
+(cd "$out/objects" && lean -s 65536 -o EarlyReturn/Inventory.olean EarlyReturn/Inventory.lean)
+for mod in Sites Audit; do
+  lean -s 65536 -o "$out/objects/EarlyReturn/$mod.olean" "EarlyReturn/$mod.lean" >"$out/$mod.log"
+done
 cat "$out/Audit.log" "$out/release.json"
