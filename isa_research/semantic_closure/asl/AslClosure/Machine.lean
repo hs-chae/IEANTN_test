@@ -2,6 +2,7 @@ import AslClosure.Published
 import AslClosure.Procedures
 import AslClosure.Endian
 import AslClosure.MemoryPorts
+import AslClosure.StagePort
 import ASLLang.Machine
 
 namespace AslClosure
@@ -112,6 +113,7 @@ run_cmd liftTermElabM do
   let links := links.insert ``LanguageReference.condition (some (``Legacy.Condition.sourced,``Legacy.Condition.sourced_equal))
   let endian := `BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.Platform.bigEndian»
   let links := links.insert endian (some (``Legacy.Endian.sourced,``Legacy.Endian.sourced_equal))
+  let links := links.insert ``ASL.Platform.stage1 (some (``Ports.Stage.descriptor,``Ports.Stage.descriptor_eq))
   let links := links.insert ``Reference.Memory.fetch32 (some (``Ports.fetch32,``Ports.fetch32_eq))
   let links := links.insert ``Reference.Memory.write64 (some (``Ports.write64,``Ports.write64_eq))
   let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick links | throwError "no replacements"

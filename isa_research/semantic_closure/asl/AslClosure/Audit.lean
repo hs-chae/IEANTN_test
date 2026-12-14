@@ -66,8 +66,11 @@ run_cmd do
     ``binary_implements,``unary_implements,``typed_binary,``DDI.rule_binding,``DDI.legacy_satisfies,``DDI.unique,``legacy_read,``acl_read]
   checkPaths ``store_aligned [``Legacy.Endian.selection,``Legacy.Endian.sourced_equal,
     ``BinaryLCM.ASL.Platform.memWrite_eq]
-  checkPaths ``memoryFetch [``Ports.fetch32,``Ports.readBytes,``Ports.parsePort,``Ports.Input.node]
-  checkPaths ``memoryWrite [``Ports.write64,``Ports.writeBytes,``Ports.readField,``Ports.access]
+  checkPaths ``tick [``Ports.Stage.descriptor,``Ports.Stage.historicalPhase,``Ports.Stage.parseBranch,
+    ``Ports.Stage.currentM,``Ports.Stage.enable,``Ports.Stage.procNode]
+  checkPaths ``tick_eq [``Ports.Stage.descriptor_eq,``Ports.Stage.historical_phase,``Ports.Stage.evaluated_mode]
+  checkPaths ``memoryFetch [``Ports.Stage.descriptor,``Ports.fetch32,``Ports.readBytes,``Ports.parsePort,``Ports.Input.node]
+  checkPaths ``memoryWrite [``Ports.Stage.descriptor,``Ports.write64,``Ports.writeBytes,``Ports.readField,``Ports.access]
   checkPaths ``Ports.Stage.historicalPhase [``Ports.Stage.parseBranch,``Ports.Stage.parse,``Ports.Stage.modeLines,
     ``Ports.Stage.walkLines,``Ports.Stage.beforeCall,``Ports.Stage.procNode,``Ports.registry,
     ``Ports.Stage.applyBranch,``Ports.Stage.eval,``Ports.Stage.currentM,``Ports.viaCurrent,
