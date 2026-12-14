@@ -1,0 +1,34 @@
+binary-isa 275de306e7337a078f3d116bc2edc69baaabf118
+DeepMind arm64-semantics 72cffaefbd014bdc9dea1765251eb851cf02914a
+s2n-bignum aa59eba476b9f08fd1f09b6db5ede656f2f48eb0
+HOL Light a4e3638841f84c246c7fd58f092f1f2734a0514d
+Auditor: semantic_review, independent Codex agent. Lean v4.34.0-rc2.
+Start in isa_research/semantic_closure/review/round6.
+
+source /tmp/jason-r6-env
+bash replay.sh
+  Recompile the 8 published division/source/trace modules, including the published DivisionAudit,
+  from the exact reviewed revision. Compile all 10 review modules and replay with leanchecker.
+  canonical, trial_events, from_trials, historical, reached_count, Checker.checked_cover and extra_return_step use only
+  propext, Classical.choice and Quot.sound where applicable.
+  VALUE CLOSURE RoundSix.historical covers 25561 constants across all namespaces.
+  The rejected old paths are ISAConsumer.returned_cover, ISAConsumer.expected_checked,
+  BinaryLCM.primeTest_sound, BinaryLCM.covered_of_returned, LCMClosure.DivisionTrace.historical_from_trace,
+  LCMClosure.DivisionTrace.cover and LCMSourcePV.prime_cover_checked.
+  The executable trace-index checker accepts the complete divisor list for 13, rejects a missing
+  divisor with a repeated observation and rejects a complete denominator list for composite 49.
+  VALUE CLOSURE RoundSix.reached_count covers 11840 constants across all namespaces.
+
+python3 binding.py
+  Exit 0. In a fresh temporary checkout, G3 accepted published sources and rejected both
+  isa_research/fp/FreshFP/Binary64.lean and isa_research/fp_process/ScalarProcess/Machine.lean
+  mutations. Restoring each source restored acceptance. 192 sources bound.
+out=$(mktemp -d)
+(cd ../.. && python3 fp_implementation_control.py "$out/control" --semantic)
+  Exit 0. The changed multiplier was rejected by source identity; the altered source was
+  separately compiled to prove 1*1=+0 and the corresponding positive arithmetic proof failed.
+
+(cd ../.. && python3 verify.py)
+  Exit 2. G0 2, G1 13, G2 48, G3 58, G4 5, G5 95, G6 922, G7 8, G8 5 unresolved.
+python3 /ryu/hyunsik/.codex/skills/lean-source-math-audit/scripts/validate_ledger.py --scope scope.csv --ledger ledger.csv --require-final
+  Exit 0. 9 internal declarations; both DivisionTrace and DivisionCover inspected.
