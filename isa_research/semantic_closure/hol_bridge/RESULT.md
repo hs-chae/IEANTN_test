@@ -547,3 +547,11 @@ general register postindex, and all physical operands including R31.
 The matched entry theorem requires the actual source decode to succeed.
 Development auditor was the native-memory Codex lane using the HOL and
 Lean kernels. Immutable replay and ten frozen pair/outer rows are pending.
+
+### Immutable two-, three- and four-register LD1/ST1 receipt
+
+Source `3242b47f` passed both original kernels in 995.383 seconds.
+All twenty native propositions, the retyped fourth-register mutation
+control, and the imported external comparison audit passed. The frozen
+validator checked all twenty pair and source rows, totalling 1,351,680
+words. Auditor was the native-memory Codex lane.
