@@ -373,3 +373,50 @@ Codex `native_memory` authored and development-checked this proof. Independent
 audit remains open.
 
 Immutable W/X writeback replay of `c29b6342` passed in 644.690s. The clean original HOL byte-for-byte export and exact Lean audit/leanchecker export match `evidence/native-writeback.txt` and `evidence/writeback-lean.txt`. The four complete SB 332/334 pair and outer rows validate over 4,194,304 words. Auditor: Codex native-memory lane, original HOL Light and Lean 4 kernels. The whole DM 679 outer and the other addressing modes remain separate.
+
+## Complete pre/post-indexed signed-imm9 partition
+
+The Lean theorem `WritebackPartition.fetched_comparison` links a single
+byte-fetched relation to all 25 original HOL Light conclusions and the original
+Linux `Step` over 16,777,216 words (`0x3f200400 = 0x38000400`). The
+three disjoint raw subdomains contain 8,388,608 narrow shared encodings,
+4,194,304 W/X shared encodings and 4,194,304 original-SB-stuck encodings.
+Each narrow source cell contains 1,048,576 encodings, including 31,744
+unpredictable non-SP alias encodings. The original Linux decoder rejects the
+alias in stores, unsigned loads and signed-to-W or signed-to-X loads. For
+valid shared operations, the theorem gives both directions of successor
+matching, register and byte-map updates, exact permissions, all indexing
+modes and the data-dependent versus DIT-masked event sequence. In the
+SB-stuck complement Linux decodes 1,016,832 signed word-to-X load encodings
+and rejects 3,177,472. Its original signed load applies writeback, memory
+and stack checks and reveals its four-byte payload exactly when DIT is off.
+Nonrunning endpoints have no original Linux transition throughout.
+
+Auditor: Codex native-memory lane. Development original HOL reconstruction,
+Lean kernel and proof-value dependency audit passed. The signed-to-W versus
+unsigned mutation was deliberately rejected by the original HOL kernel.
+Immutable fresh replay and the 16 narrow ledger bindings will be recorded
+after the frozen source replay. The full DM 679 outer includes unscaled and
+register-offset modes and remains a separate obligation.
+
+Immutable replay of `3fe99696` passed both original kernels in 693.179s. All 25 reimported original HOL formulas matched byte-for-byte. Lean kernel-checked the common fetched comparison and 16 row bindings; the proof-value audit reached all 25 literals, the three original Linux decode theorems and actual original step. All 16 complete narrow original pair/outer obligations validate.
+
+## Complete unscaled signed-imm9 memory family
+
+The original models now have a single typed, byte-fetched comparison for all
+8,388,608 unscaled words (`0x3f200c00 = 0x38000000`). Native ARM and Linux
+share five complete original selectors covering 6,291,456 words. The other
+2,097,152 have no original native successor. Linux decodes 524,288 LDURSW
+and 524,288 PRFUM forms there and rejects the remaining 1,048,576. The
+effective DM 679 share of this mask is 7,864,320 after earlier DM 621
+prefetch dispatch. Coincident data and base registers are permitted across
+all twelve shared leaves, including stores; each state, fault, permission and
+DIT trace case is explicit. The permission realization is necessary and
+sufficient for every byte image and register assignment.
+
+Auditor: Codex native-memory lane. Development original HOL reimport and
+Lean kernel checked 12 full native load/store roots plus the unsupported
+complement. The well-typed substitution of Rt for Rn in the store address
+failed original HOL reconstruction. Clean dual replay and ledger receipts
+are pending. The remaining DM 679 register addressing and its complete
+outside pair are separate.

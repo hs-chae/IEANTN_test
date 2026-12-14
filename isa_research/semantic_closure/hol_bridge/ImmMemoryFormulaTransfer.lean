@@ -37,7 +37,7 @@ private def connect (l8 : Lanes8) (l4 : Lanes4) (w b : Bool) (base off : BitVec 
     (a p v : BitVec 64) (m : ByteMap) :=
   move.eval (Env.nil (φ := sourceMoveTypes)) (addGraph base off) (addGraph s.arch.pc 4)
     (dataPort l8 l4 w b s d) (resultState w b s d) t a p v m
-private def wires (l8 : Lanes8) (l4 : Lanes4) (w b : Bool) (base off : BitVec 64) (d : BitVec 5) (s t : State) :=
+def wires (l8 : Lanes8) (l4 : Lanes4) (w b : Bool) (base off : BitVec 64) (d : BitVec 5) (s t : State) :=
   let port := connect l8 l4 w b base off d s t
   if w then ∃ a p v z, port a p v z else ∃ a p, ∃ v : BitVec 32, ∃ z, port a p (v.zeroExtend 64) z
 
@@ -87,7 +87,7 @@ private theorem stored [VmMeta Meta] (w : Bool) (s : CpuState O Meta) (h : Histo
       else (s.mem.write32 a (v.truncate 32)).read8) =
     ⟨dm (RegisterOffset.doneState w false s a d),RegMemory.event w false a::h⟩ := by cases w <;> rfl
 
-private theorem wires_unique [VmMeta Meta] (w b : Bool) (s : CpuState O Meta) (h : History)
+theorem wires_unique [VmMeta Meta] (w b : Bool) (s : CpuState O Meta) (h : History)
     (base off : BitVec 64) (d : BitVec 5) (t : State) :
     wires laneValue Word32Bus.laneValue w b base off d ⟨dm s,h⟩ t ↔
     t=⟨dm (RegisterOffset.doneState w b s (base+off) d),RegMemory.event w b (base+off)::h⟩ := by

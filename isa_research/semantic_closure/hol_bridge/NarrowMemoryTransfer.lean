@@ -62,12 +62,14 @@ private def patch (half : Bool) (a v : BitVec 64) (m : BitVec 64 → BitVec 8) (
 def event (half sign b : Bool) (a : BitVec 64) : EventPorts.Payload :=
   .inl (if sign || b then .inl (a,length half) else .inr (a,length half))
 
-private def post (half sign b : Bool) (off : BitVec 64) (n d : BitVec 5) (s : State) : State :=
-  let a := s.arch.regs n + off
+def postAt (half sign b : Bool) (a : BitVec 64) (d : BitVec 5) (s : State) : State :=
   let m := s.arch.bytes
   let regs := if sign || b then updated s.arch.regs d (loaded half sign b m a) else s.arch.regs
   let bytes := if sign || b then m else patch half a (zr s.arch d) m
   ⟨⟨s.arch.pc+4,regs,s.arch.vectors,s.arch.flags,bytes⟩,event half sign b a :: s.history⟩
+
+private def post (half sign b : Bool) (off : BitVec 64) (n d : BitVec 5) (s : State) :=
+  postAt half sign b (s.arch.regs n + off) d s
 
 theorem exact_wires (half sign b : Bool) (R : State → State → Prop) (n : BitVec 5) (i : BitVec 12)
     (d : BitVec 5) (s t : State) : interpret (outcome half sign b) R n i d s t ↔ s.arch.pc.toNat%4=0 ∧
@@ -114,16 +116,12 @@ private theorem load_correct (h sg b : Bool) (m : Mem Meta) (a : BitVec 64) :
     simp only [BitVec.getLsbD_setWidth,BitVec.getLsbD_signExtend,hq,h64,decide_true,Bool.true_and]
   cases h <;> cases sg <;> cases b <;> simp [loaded,extend,size,Mem.readSized,Mem.read16,BitVec.truncate,signed] <;> bv_normalize
 
-private theorem post_correct [VmMeta Meta] (h sg b : Bool) (n : BitVec 5) (i : BitVec 12) (d : BitVec 5)
+theorem post_at [VmMeta Meta] (h sg b : Bool) (a : BitVec 64) (d : BitVec 5)
     (s : CpuState O Meta) (hist : History) :
-    let a := address h i (dm s) n
-    post h sg b (offset h i) n d ⟨dm s,hist⟩=⟨dm (doneState h sg b s a d),event h sg b a::hist⟩ := by
-  let a := address h i (dm s) n
-  have addr : (dm s).regs n+offset h i=a := rfl
+    postAt h sg b a d ⟨dm s,hist⟩=⟨dm (doneState h sg b s a d),event h sg b a::hist⟩ := by
   have regs := FamilyMemory.update_read s d (loaded h sg b s.mem.read8 a)
   rw [load_correct] at regs
-  unfold post
-  simp only [addr]
+  unfold postAt
   change (⟨⟨s.pc+4, if sg || b then updated (dm s).regs d (loaded h sg b s.mem.read8 a) else (dm s).regs,
     (dm s).vectors,(dm s).flags,if sg || b then s.mem.read8 else patch h a (zr (dm s) d) s.mem.read8⟩,
     event h sg b a::hist⟩ : State)=_
@@ -137,7 +135,7 @@ theorem outcome_iff [VmMeta Meta] (h sg b : Bool) (R : State → State → Prop)
     let a := address h i (dm s) n
     interpret (outcome h sg b) R n i d ⟨dm s,hist⟩ t ↔ s.pc.toNat%4=0 ∧ (ready (dm s) n →
       t=⟨dm (doneState h sg b s a d),event h sg b a::hist⟩) := by
-  rw [exact_wires,post_correct]
+  rw [exact_wires,post,post_at]
   apply and_congr Iff.rfl
   exact imp_congr_right fun _ => eq_comm
 
