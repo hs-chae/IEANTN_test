@@ -23,7 +23,7 @@ let closure_physical_ports =
   "WRITE8MAP",`\a:int64. write(bytes8 a):byte->(int64->byte)->int64->byte`;
   "WRITE16MAP",`\a:int64. write(bytes16 a):int16->(int64->byte)->int64->byte`; "VAL12",`val:12 word->num`; "STEP",`arm`; "AND",`(/\)`; "IMP",`(==>)`; "MOD",`(MOD)`;
   "WORD64",`word:num->int64`; "WORD8",`word:num->8 word`; "WORD5",`word:num->5 word`;
-  "PLUS",`word_add:int64->int64->int64`; "VAL",`val:int64->num`; "IVAL",`ival:int64->int`;
+  "ADD5",`word_add:5 word->5 word->5 word`; "PLUS",`word_add:int64->int64->int64`; "VAL",`val:int64->num`; "IVAL",`ival:int64->int`;
   "IADD",`(+):int->int->int`; "ISUB",`(-):int->int->int`; "IMUL",`(*):int->int->int`;
   "NMUL",`(*):num->num->num`; "NDIV",`(DIV)`; "INTN",`(&):num->int`;
   "PC",`read PC`; "GPRS",`read registers`; "VECS",`read simdregisters`;

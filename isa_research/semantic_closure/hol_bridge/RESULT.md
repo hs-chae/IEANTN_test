@@ -507,3 +507,18 @@ the immutable proof objects with identical stdout and passed `leanchecker`.
 The frozen selector audit checked all 1,056 cubes, all 19 nonempty
 source overlaps and the 6,201,344-word outside pair. Auditor was the
 native-memory Codex lane. Residual shared operations remain separately tracked.
+
+### Contiguous two-, three- and four-vector LD1/ST1 selectors
+
+Twenty full original HOL transfer propositions cover the ten original SB
+rows for the supported Q pair, D/Q triple and D/Q quadruple in bare and
+post-index modes. The checked Lean census is 1,351,680 words, including
+1,310,720 post-index words and 40,960 bare words. The original physical
+register sequence wraps modulo 32. Generic byte-map and SIMD-register
+inductions connect each projected memory transfer to real Linux execution.
+The checked fetched comparison includes all status, fetch, SP and permission
+complements, the whole contiguous event, DIT and source history, and the
+necessary and sufficient common entry permissions. Development auditor:
+native-memory Codex lane with original HOL and Lean kernels. Immutable
+replay and twenty frozen pair/outer rows are pending. Five interleaved
+selectors remain for full DM 949 closure.
