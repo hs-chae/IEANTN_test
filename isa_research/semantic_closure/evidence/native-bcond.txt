@@ -1,0 +1,16 @@
+forall f c s t.
+    read memory s (read PC s) =
+    word (val (word (1409286144 + val f * 32 + val c)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (1409286144 + val f * 32 + val c)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (1409286144 + val f * 32 + val c)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (1409286144 + val f * 32 + val c)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump (closure_test_cc c (read flags s))
+         (word_sx (word (val f * 4)))
+         s
+         t)

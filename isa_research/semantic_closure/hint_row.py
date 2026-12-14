@@ -72,6 +72,12 @@ def validate(spec, row):
 def replayed(out):
     expected = {'branch-lookahead-lean.txt': out/'OriginalClosure.BranchLookahead.log',
                 'division-row-lean.txt': out/'OriginalClosure.DivisionAudit.log',
+                'bcond-lean.txt': out/'OriginalClosure.TestBranchAudit.log',
+                'native-bcond.txt': out/'original-kernels/native-bcond.txt',
+                'comparebranch-lean.txt': out/'OriginalClosure.TestBranchAudit.log',
+                'native-comparebranch.txt': out/'original-kernels/native-comparebranch.txt',
+                'testbranch-lean.txt': out/'OriginalClosure.TestBranchAudit.log',
+                'native-testbranch.txt': out/'original-kernels/native-testbranch.txt',
                 'select-row-lean.txt': out/'OriginalClosure.SelectAudit.log',
                 'native-select-row.txt': out/'original-kernels/native-select-row.txt',
                 'conditional-reg-lean.txt': out/'OriginalClosure.ConditionalAudit.log',

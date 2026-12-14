@@ -1,0 +1,110 @@
+CHECKED HOLBridge.TestBranch.flags_complete: ∀ (w : BitVec 32),
+  w &&& 4278190096#32 = 1409286144#32 ↔ w = HOLBridge.TestBranch.word (HOLBridge.TestBranch.flagsOf w)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.TestBranch.compare_complete: ∀ (w : BitVec 32),
+  w &&& 2113929216#32 = 872415232#32 ↔ w = HOLBridge.TestBranch.word (HOLBridge.TestBranch.compareOf w)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.TestBranch.bit_complete: ∀ (w : BitVec 32),
+  w &&& 2113929216#32 = 905969664#32 ↔ w = HOLBridge.TestBranch.word (HOLBridge.TestBranch.bitOf w)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.TestBranch.flags_fields: ∀ (f : BitVec 19) (c : BitVec 4),
+  HOLBridge.TestBranch.flagsOf (HOLBridge.TestBranch.word (HOLBridge.TestBranch.Form.flags f c)) =
+    HOLBridge.TestBranch.Form.flags f c
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.compare_fields: ∀ (hi nz : Bool) (f : BitVec 19) (r : BitVec 5),
+  HOLBridge.TestBranch.compareOf (HOLBridge.TestBranch.word (HOLBridge.TestBranch.Form.compare hi nz f r)) =
+    HOLBridge.TestBranch.Form.compare hi nz f r
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.bit_fields: ∀ (hi nz : Bool) (f : BitVec 14) (r b : BitVec 5),
+  HOLBridge.TestBranch.bitOf (HOLBridge.TestBranch.word (HOLBridge.TestBranch.Form.bit hi nz f r b)) =
+    HOLBridge.TestBranch.Form.bit hi nz f r b
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.raw_decode: ∀ (a : HOLBridge.TestBranch.Form),
+  Arm64.decode (HOLBridge.TestBranch.word a) = some (HOLBridge.TestBranch.action a)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.raw_counts: 2 ^ 19 * 2 ^ 4 = 8388608 ∧
+  2 * 2 * 2 ^ 19 * 32 = 67108864 ∧ 2 * 2 * 2 ^ 14 * 32 * 32 = 67108864
+AXIOMS []
+CHECKED HOLBridge.TestBranch.numeric: ∀ (a : HOLBridge.TestBranch.Form),
+  (HOLBridge.TestBranch.word a).toNat =
+    match a with
+    | HOLBridge.TestBranch.Form.flags f c => 1409286144 + 32 * f.toNat + c.toNat
+    | HOLBridge.TestBranch.Form.compare hi nz f r =>
+      ((872415232 + if hi = true then 2147483648 else 0) + if nz = true then 16777216 else 0) + 32 * f.toNat + r.toNat
+    | HOLBridge.TestBranch.Form.bit hi nz f r b =>
+      ((905969664 + if hi = true then 2147483648 else 0) + if nz = true then 16777216 else 0) + 524288 * b.toNat +
+          32 * f.toNat +
+        r.toNat
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.TestBranch.offset14: ∀ (f : BitVec 14),
+  (BitVec.signExtend 64 f <<< 2).toInt = if f.toNat < 8192 then ↑(4 * f.toNat) else ↑(4 * f.toNat) - 65536
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.offset19: ∀ (f : BitVec 19),
+  (BitVec.signExtend 64 f <<< 2).toInt = if f.toNat < 262144 then ↑(4 * f.toNat) else ↑(4 * f.toNat) - 2097152
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.execution: ∀ {V O : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (a : HOLBridge.TestBranch.Form),
+  Arm64.execInstPure (HOLBridge.TestBranch.action a) s = HOLBridge.TestBranch.doneState s a
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.graph_iff: ∀ {O V H : Type} (s : Arm64.CpuState O V) (h : HOLBridge.DirectBranch.History H)
+  (a : HOLBridge.TestBranch.Form) (t : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H)),
+  HOLBridge.TestBranch.graph a { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t =
+      { arch := HOLBridge.StatePorts.dm (HOLBridge.TestBranch.doneState s a),
+        history :=
+          Sum.inl
+              { source := s.pc, destination := HOLBridge.TestBranch.target a (HOLBridge.StatePorts.dm s),
+                taken := HOLBridge.TestBranch.taken a (HOLBridge.StatePorts.dm s) } ::
+            h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (a : HOLBridge.TestBranch.Form),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.TestBranch.word a) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then HOLBridge.TestBranch.doneState s a
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (a : HOLBridge.TestBranch.Form),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.TestBranch.word a) →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+          [Arm64.Effect.nonDit (HOLBridge.TestBranch.leak s a)]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.all_outcomes_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H)) (y : Arm64.CpuState O V)
+  (a : HOLBridge.TestBranch.Form),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.TestBranch.word a) →
+      (HOLBridge.TestBranch.Bidirectional p s y a ↔
+        if y.pc.toNat % 4 = 0 then
+          y.status = Arm64.ExecStatus.Running ∧
+            (y.mem.canExec y.pc 4 = true ∨
+              HOLBridge.TestBranch.taken a (HOLBridge.StatePorts.dm y) = true ∧ HOLBridge.TestBranch.zero a)
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.unchanged_iff: ∀ {O V : Type} (s : Arm64.CpuState O V) (a : HOLBridge.TestBranch.Form),
+  HOLBridge.StatePorts.dm (HOLBridge.TestBranch.doneState s a) = HOLBridge.StatePorts.dm s ↔
+    HOLBridge.TestBranch.taken a (HOLBridge.StatePorts.dm s) = true ∧ HOLBridge.TestBranch.zero a
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.TestBranch.events: ∀ {H : Type} (p : Arm64.Program) (s u : Arm64.State)
+  (h : HOLBridge.DirectBranch.History H) (t : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History H))
+  (a : HOLBridge.TestBranch.Form),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.TestBranch.word a) →
+    HOLBridge.TestBranch.nativeStep a { arch := HOLBridge.StatePorts.dm s, history := h } t →
+      t.history =
+          Sum.inl
+              { source := s.pc, destination := HOLBridge.TestBranch.target a (HOLBridge.StatePorts.dm s),
+                taken := HOLBridge.TestBranch.taken a (HOLBridge.StatePorts.dm s) } ::
+            h ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true ∧ s.dit = false then [Arm64.Effect.nonDit (HOLBridge.TestBranch.leak s a)]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]

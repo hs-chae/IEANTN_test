@@ -1,0 +1,102 @@
+forall f r b s t.
+    read memory s (read PC s) =
+    word
+    (val (word (905969664 + val b * 524288 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (905969664 + val b * 524288 + val f * 32 + val r)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (905969664 + val b * 524288 + val f * 32 + val r)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (905969664 + val b * 524288 + val f * 32 + val r)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (~bit (val b)
+           (word_zx (if r = word 31 then word 0 else read registers s r)))
+         (word_sx (word (val f * 4)))
+         s
+         t)
+forall f r b s t.
+    read memory s (read PC s) =
+    word
+    (val (word (922746880 + val b * 524288 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (922746880 + val b * 524288 + val f * 32 + val r)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (922746880 + val b * 524288 + val f * 32 + val r)) DIV 65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (922746880 + val b * 524288 + val f * 32 + val r)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (bit (val b)
+         (word_zx (if r = word 31 then word 0 else read registers s r)))
+         (word_sx (word (val f * 4)))
+         s
+         t)
+forall f r b s t.
+    read memory s (read PC s) =
+    word
+    (val (word (3053453312 + val b * 524288 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (3053453312 + val b * 524288 + val f * 32 + val r)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (3053453312 + val b * 524288 + val f * 32 + val r)) DIV
+      65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (3053453312 + val b * 524288 + val f * 32 + val r)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (~bit (32 + val b)
+           (if r = word 31 then word 0 else read registers s r))
+         (word_sx (word (val f * 4)))
+         s
+         t)
+forall f r b s t.
+    read memory s (read PC s) =
+    word
+    (val (word (3070230528 + val b * 524288 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word
+    ((val (word (3070230528 + val b * 524288 + val f * 32 + val r)) DIV 256) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word
+    ((val (word (3070230528 + val b * 524288 + val f * 32 + val r)) DIV
+      65536) MOD
+     256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (3070230528 + val b * 524288 + val f * 32 + val r)) DIV
+      16777216) MOD
+     256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (bit (32 + val b)
+         (if r = word 31 then word 0 else read registers s r))
+         (word_sx (word (val f * 4)))
+         s
+         t)

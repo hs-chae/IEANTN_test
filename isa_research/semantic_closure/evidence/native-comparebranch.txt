@@ -1,0 +1,68 @@
+forall f r s t.
+    read memory s (read PC s) =
+    word (val (word (872415232 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (872415232 + val f * 32 + val r)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (872415232 + val f * 32 + val r)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word ((val (word (872415232 + val f * 32 + val r)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (word_zx (if r = word 31 then word 0 else read registers s r) =
+          word 0)
+         (word_sx (word (val f * 4)))
+         s
+         t)
+forall f r s t.
+    read memory s (read PC s) =
+    word (val (word (889192448 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (889192448 + val f * 32 + val r)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (889192448 + val f * 32 + val r)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word ((val (word (889192448 + val f * 32 + val r)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (~(word_zx (if r = word 31 then word 0 else read registers s r) =
+            word 0))
+         (word_sx (word (val f * 4)))
+         s
+         t)
+forall f r s t.
+    read memory s (read PC s) =
+    word (val (word (3019898880 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (3019898880 + val f * 32 + val r)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (3019898880 + val f * 32 + val r)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (3019898880 + val f * 32 + val r)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         ((if r = word 31 then word 0 else read registers s r) = word 0)
+         (word_sx (word (val f * 4)))
+         s
+         t)
+forall f r s t.
+    read memory s (read PC s) =
+    word (val (word (3036676096 + val f * 32 + val r)) MOD 256) /\
+    read memory s (word_add (read PC s) (word 1)) =
+    word ((val (word (3036676096 + val f * 32 + val r)) DIV 256) MOD 256) /\
+    read memory s (word_add (read PC s) (word 2)) =
+    word ((val (word (3036676096 + val f * 32 + val r)) DIV 65536) MOD 256) /\
+    read memory s (word_add (read PC s) (word 3)) =
+    word
+    ((val (word (3036676096 + val f * 32 + val r)) DIV 16777216) MOD 256)
+    ==> (arm s t <=>
+         val (read PC s) MOD 4 = 0 /\
+         closure_cond_jump
+         (~((if r = word 31 then word 0 else read registers s r) = word 0))
+         (word_sx (word (val f * 4)))
+         s
+         t)

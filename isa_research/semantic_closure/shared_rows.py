@@ -35,6 +35,20 @@ for sid, operand, value in [('271','reg',0x3a400000),('274','imm',0x3a400800)]:
         ['CLOSURE_'+w+op+'_'+operand.upper() for w in ('W','X') for op in ('CCMN','CCMP')],
         'ConditionalAudit','Conditional compare with '+operand+' operand. All widths, actions, register and operand fields, four-bit condition and fallback NZCV. Both directions and all fetch, status and trace complements.')
 
+for dm, sb, name, mask, value, count, instructions, domain in [
+    (393, 256, 'bcond', 0xff000010, 0x54000000, 8388608, ['BCOND'],
+     'B.cond across all conditions and signed 19-bit fields.'),
+    (373, 258, 'comparebranch', 0x7e000000, 0x34000000, 67108864,
+     ['WCBZ','WCBNZ','XCBZ','XCBNZ'], 'Compare branches across W/X, zero/nonzero, all registers and 19-bit offsets.'),
+    (381, 262, 'testbranch', 0x7e000000, 0x36000000, 67108864,
+     ['WTBZ','WTBNZ','XTBZ','XTBNZ'], 'Test branches across zero/nonzero, every bit of all registers and 14-bit offsets.')]:
+    CLAIMS[f'G6.pair.dm.{dm}.sb.{sb}'] = (
+        name, mask, value, count,
+        ['ConditionalBranches.ml','TestBranchDecode.lean','TestBranchAction.lean','TestBranchSimulation.lean',
+         'CondFlags.ml','CondFlags.lean','FamilyDecode.lean','FamilyAction.lean','Branches.ml','BranchSimulation.lean'],
+        ['CLOSURE_'+op+'_TOTAL' for op in instructions], 'TestBranchAudit',
+        domain+' Exact raw inverse, all successor sets including denied fetch, nonrunning and unaligned states; original frame, taken bit, DIT and trace effects.')
+
 COMMON = ['StatePorts.lean','StatePorts.ml','BitPorts.ml','BitPorts.lean','Logic.lean','Terms.lean','Tokens.lean',
           'terms.cert','Calculus.lean','Preservation.lean','Export.ml']
 
