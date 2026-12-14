@@ -196,3 +196,28 @@ With DIT on its whole observation is the same two events for every input.
 `DataTrace.discarded_load` and `distinct_values` certify the unique steps,
 complete Linux traces and injectivity. The initial byte memory varies with the
 input. Codex `native_memory` authored these proofs. Independent audit is pending.
+
+## Unsigned immediate W32/X64 memory
+
+The full `G6.pair.dm.668.sb.336` cell has 16,777,216 encodings (8,388,608
+loads and 8,388,608 stores). Its native outer leaf is
+`G6.sb.336.bf800000.b9000000`. The four native roots `CLOSURE_IMM_XSTR`,
+`CLOSURE_IMM_XLDR`, `CLOSURE_IMM_WSTR` and `CLOSURE_IMM_WLDR` derive
+from the pinned original decoder and `arm` relation. They quantify separately
+over Rn, all 12 immediate bits, Rt, and both full states. Byte order, scaled
+offset, modular address/PC, register-31 roles, full byte-map updates, retained
+native events, and the unrestricted successor set for a bad SP all remain in
+the actual proof. The native kernel accepted `EQ_MP` on the four closed
+complete root literals.
+
+Lean proves the encoding mask in both directions and recovers every field.
+`Physical.ImmMemory.all_source_roots` gives a single fetched relation
+satisfying the four source statements. `raw_comparison_iff` identifies exactly
+when the two complete projected successor sets agree, including misaligned
+fetch, halted status, failed SP, denied execution and denied data access.
+`observations` retains the complete original Linux trace and prior native
+history on successful SP entries. `matched_entries` proves when a total shared
+byte map has a permitted original representative, including executable/writable
+non-overlap for stores. The larger DeepMind outer leaf includes additional
+cells. Same-author extension and validation by Codex `native_memory`; independent
+mathematical audit is pending.

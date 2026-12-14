@@ -5,8 +5,8 @@ open Arm64 HOLBridge.StatePorts HOLBridge.DeepMind
 open HOLBridge.FamilyMemory (rowWord bytesAt ready ready_iff fetched_bytes)
 open HOLBridge.RegisterOffset (address allowed doneState access baseEvent packed)
 
-/-- Input fields are read anew at each step, even when a preceding store
-    changes the byte image or arithmetic wraps at the top of RAM. -/
+/-- Input fields are read anew at each step, including after a successful store
+    or when address arithmetic wraps at the top of RAM. -/
 structure Fields where
   wide : Bool
   load : Bool

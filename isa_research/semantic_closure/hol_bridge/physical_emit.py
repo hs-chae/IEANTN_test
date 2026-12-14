@@ -5,9 +5,9 @@ from pathlib import Path
 
 LEAF = {label: label.lower() for label in (
     "STEP AND IMP MOD WORD64 WORD8 WORD5 PLUS VAL IVAL IADD ISUB IMUL NMUL NDIV INTN "
-    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS RX4 RX0 RX11 DIVIDES SHL ZX3 VAL3 LIMB PAIR STORE LOAD CONS BUS8 MOVE BUS4 ZX2 VAL2 GUARDED").split()}
+    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS RX4 RX0 RX11 DIVIDES SHL ZX3 VAL3 LIMB PAIR STORE LOAD CONS BUS8 MOVE BUS4 ZX2 VAL2 GUARDED VAL12").split()}
 TYPE = dict(P="P", STATE="St", W64="W", W32="D", W128="V", W5="I", W8="Byte", W4="F",
-            INT="Z", NAT="N", HIST="H", W3="Lane", W2="Lane4", EVENT="Ev", ADDRSIZE="Pair")
+            W12="Imm", INT="Z", NAT="N", HIST="H", W3="Lane", W2="Lane4", EVENT="Ev", ADDRSIZE="Pair")
 
 
 def dtype(tokens):
@@ -61,7 +61,7 @@ def split_full(term):
         quantifiers.append(domain)
         body = body[2][2]
     assert quantifiers[-2:] == ["St","St"]
-    assert all(t == "I" for t in quantifiers[:-2])
+    assert all(t == "I" for t in quantifiers[:-2]) or quantifiers[:-2] == ["I", "Imm", "I"]
     assert body[0] == "app" and body[1][:2] == ("app", ("op","imp"))
     assert body[2][0] == "app" and body[2][1] == (
         "app", ("typed","eq","P"), ("app",("app",("op","step"),("V",1)),("V",0)))
@@ -108,5 +108,15 @@ if __name__ == "__main__":
     parser.add_argument("--family", action="store_true")
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--memory-family", action="store_true")
+    parser.add_argument("--immediate", action="store_true")
     args = parser.parse_args()
-    emit(args.certificate, args.tokens, "RegMemoryFormulaTokens" if args.memory_family else "MemoryFormulaTokens" if args.memory else "MultiplyFormulaTokens" if args.family else "PhysicalTokens")
+    module = "PhysicalTokens"
+    if args.immediate:
+        module = "ImmMemoryFormulaTokens"
+    elif args.memory_family:
+        module = "RegMemoryFormulaTokens"
+    elif args.memory:
+        module = "MemoryFormulaTokens"
+    elif args.family:
+        module = "MultiplyFormulaTokens"
+    emit(args.certificate, args.tokens, module)
