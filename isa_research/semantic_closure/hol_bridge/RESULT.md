@@ -422,3 +422,19 @@ are pending. The remaining DM 679 register addressing and its complete
 outside pair are separate.
 
 Immutable replay of `f88d830b` passed both original kernels in 750.163s. The 13 reimported HOL formulas, exact Lean types, legal axiom sets and dependency paths matched the normalized records. The frozen validator passed on all ten complete unscaled pair and outer rows.
+
+### Complete register-offset addressing mask
+
+Original HOL Light reconstructed 46 byte/halfword formulas and five disjoint
+unsupported formulas, supplementing the eight W/X roots. Lean checked the
+universal bidirectional fetched comparison, every original Linux step and DIT
+trace, and permission realization for arbitrary byte images and independent
+Rn, Rm and Rt. Kernel counts over 8,388,608 words give 1,441,792 with a
+successor instruction in both decoders, 327,680 only in native HOL, 1,703,936
+only in Linux and 4,915,200 in neither. All ten native-only variants are byte
+transfers with S=1. Their native outcome still executes the transfer on an
+aligned ready base; the original Linux step halts a running machine and its
+trace contains only PC. The register family is checked in development by the
+Codex native-memory lane; immutable replay and the 24 frozen row receipts
+are pending. The complete effective DM 679 row additionally needs the two
+remaining reserved addressing cubes and cross-mode composition.
