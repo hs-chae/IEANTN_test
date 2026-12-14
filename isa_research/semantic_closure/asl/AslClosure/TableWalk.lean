@@ -1,4 +1,5 @@
 import AslClosure.WalkRepeat
+import AslClosure.WalkRecord
 import AslClosure.TableImage
 import AslClosure.TableSource
 
@@ -6,6 +7,7 @@ namespace AslClosure.Ports.Tables
 open BinaryLCM.Reference
 set_option maxRecDepth 32000
 set_option maxHeartbeats 9000000
+attribute [local irreducible] Post.finish
 
 inductive Page | code | low | high deriving DecidableEq
 def Page.number : Page → Nat | .code => 0x400 | .low => 0x420 | .high => 0x421
@@ -27,11 +29,22 @@ structure Translation where
   leafAddress : Address
   tableWord : BitVec 64
   leafWord : BitVec 64
+  attrs : Cache.Attrs
+  requests : Stage.WalkFlags.Fields
 
-private def leafResult (p : Layout) (va t1 t2 : Address) (d1 d2 : BitVec 64) : Translation :=
-  ⟨BitVec.ofNat 64 ((frameNumber p d2)*2^p.grain + va.toNat % 2^p.grain),
-    ⟨BitVec.ofNat 3 (((d2.toNat / 2^p.apLow % 2^(p.apHigh+1-p.apLow))*2)+1),
-     d2.getLsbD p.xn,d2.getLsbD p.pxn⟩,d2.getLsbD p.guarded,d2.getLsbD 10,t1,t2,d1,d2⟩
+def corrected : Stage.WalkFlags.Fields := ⟨Stage.flatUpdate.1,Stage.flatUpdate.2⟩
+
+private def returned (r : Post.Record) (t1 t2 : Address) (d1 d2 : BitVec 64) : Option Translation :=
+  match r.status with
+  | .clear => some ⟨r.address,r.perms,r.gp,d2.getLsbD 10,t1,t2,d1,d2,r.attrs,r.flags⟩
+  | _ => none
+
+private def leafResult (k : Page) (a : Address) (m : Memory.Access) (t1 t2 : Address) : Translation :=
+  let r := Post.expected a m k.entry corrected
+  ⟨r.address,r.perms,k.entry.getLsbD 50,k.entry.getLsbD 10,t1,t2,last ||| 3,k.entry,Cache.expected false,corrected⟩
+
+private theorem from_leaf (k : Page) (a : Address) (m : Memory.Access) (t1 t2 : Address) :
+    returned (Post.expected a m k.entry corrected) t1 t2 (last ||| 3) k.entry = some (leafResult k a m t1 t2) := by rfl
 
 /-- The two-level normal leaf path with zero inherited table restrictions. The
 physical fetches use the original physical-byte port. Block descriptors, misses
@@ -48,7 +61,8 @@ noncomputable def walk (m : Memory) (va : Address) (mode : Memory.Access := .rea
   let d1 ← upper.word
   let t2 ← leaf.effective
   let d2 ← leaf.word
-  return leafResult p va t1 t2 d1 d2
+  let .inr result ← Post.finish start leaf va mode (mode == .write) corrected | none
+  returned result t1 t2 d1 d2
 
 private theorem table_index (k : Page) (a : Address) (page : a.toNat / 4096 = k.number) :
     slotAddress regular root a 24 21 = root + 16 := by
@@ -70,10 +84,9 @@ private theorem fetch_leaf (m : Memory) (k : Page) : fetch m k.location = k.entr
   · exact fetch_low _
   · exact fetch_high _
 
-def upperState (a : Address) (mode : Memory.Access) :=
-  Loop.nextTable (Loop.afterFetch (Loop.initial Entry.startState) a mode (last ||| 3))
+def upperState (a : Address) (mode : Memory.Access) := Post.upper a mode
 
-def leafState (k : Page) (a : Address) (mode : Memory.Access) := Loop.atLeaf (Loop.afterFetch (upperState a mode) a mode k.entry)
+def leafState (k : Page) (a : Address) (mode : Memory.Access) := Post.leaf a mode k.entry
 
 theorem policies (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number) (mode : Memory.Access) :
     let body := Loop.step Entry.startState (Loop.hardware m mode Entry.startState) a
@@ -94,7 +107,7 @@ theorem policies (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = 
 
 theorem reached (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
     (mode : Memory.Access := .read) :
-    walk m a mode = some (leafResult regular a (root+16) k.location (last ||| 3) k.entry) := by
+    walk m a mode = some (leafResult k a mode (root+16) k.location) := by
   have bound : a.toNat < 2^25 := by
     have hi : k.number ≤ 1057 := by cases k <;> decide
     omega
@@ -104,20 +117,31 @@ theorem reached (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k
   have two := (policies m k a page mode).1
   simp only [walk,parsed,Entry.start_selected mode a Entry.noExtensions bound,Option.bind_eq_bind,Option.bind_some,
     two]
-  change some (leafResult regular a (Loop.addressFor a (Loop.initial Entry.startState)) (Loop.addressFor a upper)
-    (last ||| 3) k.entry) = _
-  rw [t1,t2]
+  have known : k.entry = codeLeaf ∨ k.entry = lowLeaf ∨ k.entry = highLeaf := by cases k <;> simp [Page.entry]
+  have returnedLeaf : Post.finish Entry.startState (leafState k a mode) a mode (mode == .write) corrected =
+      some (.inr (Post.expected a mode k.entry corrected)) := Post.record_result a mode _ _ known _
+  rw [returnedLeaf]
+  change returned (Post.expected a mode k.entry corrected) (Loop.addressFor a (Loop.initial Entry.startState))
+    (Loop.addressFor a upper) (last ||| 3) k.entry = _
+  refine (from_leaf k a mode _ _).trans ?_
+  exact congrArg₂ (fun x y => some (leafResult k a mode x y)) t1 t2
 
-private theorem page_frame (k : Page) : frameNumber regular k.entry = k.number := by cases k <;> decide +kernel
+private theorem page_frame (k : Page) : (k.entry.extractLsb' 12 36).toNat = k.number := by cases k <;> decide +kernel
 
 theorem identity (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
     (lookup : Memory.Access := .read) :
     (walk m a lookup).map Translation.address = some a := by
   rw [reached m k a page lookup]
-  change some (BitVec.ofNat 64 (frameNumber regular k.entry*4096 + a.toNat % 4096)) = some a
-  rw [page_frame,← page]
+  change some ((BitVec.ofNat 48 ((k.entry.extractLsb' 12 36).toNat * 4096 + (a.extractLsb' 0 12).toNat)).setWidth 64) = some a
+  have lo : (a.extractLsb' 0 12).toNat = a.toNat % 4096 := by simp [BitVec.extractLsb'_toNat]
+  have size : k.number ≤ 1057 := by cases k <;> decide
+  rw [lo,page_frame,← page]
   have eq : a.toNat / 4096 * 4096 + a.toNat % 4096 = a.toNat := by omega
-  simp [eq]
+  rw [eq]
+  apply congrArg some
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_setWidth,BitVec.toNat_ofNat]
+  omega
 
 theorem permissions (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number) (mode : Memory.Access)
     (wxn : Bool) (lookup : Memory.Access := .read) :
@@ -127,7 +151,7 @@ theorem permissions (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096
   rw [reached m k a page lookup]
   simp only [Option.bind_some,Stage.Permission.result]
   cases k <;> cases mode <;> cases wxn <;>
-    simp [Stage.Permission.allowed,leafResult,Page.entry,regular,codeLeaf,lowLeaf,highLeaf]
+    simp [Stage.Permission.allowed,leafResult,Post.expected,Post.permissionBits,Page.entry,codeLeaf,lowLeaf,highLeaf]
 
 theorem leaf_flags (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
     (lookup : Memory.Access := .read) :

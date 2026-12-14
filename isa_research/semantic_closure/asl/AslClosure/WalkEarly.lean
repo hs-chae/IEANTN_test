@@ -31,4 +31,35 @@ theorem historical_access_flag (m : Memory) (k : Page) (a : Address) (page : a.t
   simp only [historicalFault,Entry.start_selected mode a Entry.noExtensions bound,Option.bind_eq_bind,Option.bind_some,
     single,upper_fault]
 
+/-- The same post-loop evaluator used by the corrected machine returns the fault
+when the original interpreter stops after the upper descriptor. -/
+theorem returned_upper (a : Address) (m : Memory.Access) (wr : Bool) (init : Stage.WalkFlags.Fields) :
+    finish Entry.startState (upperState a m) a m wr init = some (.inl ⟨.af,3,m,wr,false,false⟩) := by
+  rw [finish,parsed]
+  simp only [Option.bind_eq_bind,Option.bind_some]
+  unfold calls
+  change postResult code Entry.startState (upperState a m) a
+    ⟨outOfRange 48,fun n => af n m wr false false,_,_,_,_,_,_⟩ init = _
+  rw [output_48]
+  have call : (fun n => af n m wr false false) = fun n => some ⟨.af,n,m,wr,false,false⟩ :=
+    funext (fun n => af_result n m wr false false)
+  rw [call]
+  rfl
+
+noncomputable def historicalResult (m : Memory) (a : Address) (mode : Memory.Access) (wr : Bool) : Option (Sum Fault Record) := do
+  let init ← Stage.WalkFlags.historical
+  let start ← Entry.startFor mode a
+  let (upper,none) ← Loop.oneOrTwo .historical (Loop.step start (Loop.hardware m mode start) a) (Loop.initial start) | none
+  finish start upper a mode wr init
+
+theorem historical_record_fault (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
+    (mode : Memory.Access) (wr : Bool) :
+    historicalResult m a mode wr = some (.inl ⟨.af,3,mode,wr,false,false⟩) := by
+  have bound : a.toNat < 2^25 := by
+    have hi : k.number ≤ 1057 := by cases k <;> decide
+    omega
+  have single := (policies m k a page mode).2.1
+  simp only [historicalResult,Stage.WalkFlags.local_unset,Entry.start_selected mode a Entry.noExtensions bound,
+    Option.bind_eq_bind,Option.bind_some,single,returned_upper]
+
 end AslClosure.Ports.Tables.Post
