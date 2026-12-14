@@ -51,8 +51,8 @@ leanchecker -v LCMClosure.NativeStore LCMClosure.NativeEndpoint LCMClosure.Issue
 compile . OriginalClosure.OriginalRows
 compile . OriginalClosure.Return
 compile . OriginalClosure.MemoryRow
-for m in DivisionAudit ShiftAudit ConditionalAudit SelectAudit TestBranchAudit MultiplyAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
-leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.ConditionalAudit OriginalClosure.SelectAudit OriginalClosure.TestBranchAudit OriginalClosure.MultiplyAudit OriginalClosure.BranchLookahead
+for m in DivisionAudit ShiftAudit ConditionalAudit SelectAudit TestBranchAudit MultiplyAudit MultiplyOutside MultiplyPartition MultiplyParentAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.ConditionalAudit OriginalClosure.SelectAudit OriginalClosure.TestBranchAudit OriginalClosure.MultiplyAudit OriginalClosure.MultiplyOutside OriginalClosure.MultiplyPartition OriginalClosure.MultiplyParentAudit OriginalClosure.BranchLookahead
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . LCMClosure.StoreLog

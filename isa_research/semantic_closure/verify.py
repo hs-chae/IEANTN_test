@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 
+import multiply_rows
 import division_row
 import rounding_row
 import shared_rows
@@ -37,6 +38,7 @@ def identities(spec, row):
 VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate,
               return_row.KEY: return_row.validate,
               division_row.KEY: division_row.validate, rounding_row.KEY: rounding_row.validate,
+              **dict.fromkeys(multiply_rows.KEYS, multiply_rows.validate),
               **dict.fromkeys(shared_rows.CLAIMS, shared_rows.validate),
               **dict.fromkeys(original_rows.KINDS, original_rows.validate)}
 

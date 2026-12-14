@@ -105,3 +105,46 @@ CHECKED HOLBridge.Multiply.events: ∀ {H : Type} (p : Arm64.Program) (s u : Arm
               [Arm64.Effect.nonDit (HOLBridge.Multiply.leak s k n m a)]
             else []
 AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.MulFamily.exact_original: ∀ (k : HOLBridge.Multiply.Kind)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.MulFamily.original k) R ↔
+    ∀ (n m d a : BitVec 5) (s t : HOLBridge.Physical.State),
+      HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Multiply.word k n m d a) →
+        (R s t ↔ HOLBridge.Physical.MulFamily.sourceStep k n m d a s t)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.MulFamily.original_comparison_iff: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (k : HOLBridge.Multiply.Kind) (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.MulFamily.original k) R →
+    ∀ (n m d a : BitVec 5) (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Multiply.word k n m d a) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            if y.pc.toNat % 4 = 0 then y.status = Arm64.ExecStatus.Running ∧ y.mem.canExec y.pc 4 = true
+            else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.MulFamily.guard_iff: ∀ (k : HOLBridge.Multiply.Kind)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop) (n m d a : BitVec 5)
+  (s t : HOLBridge.Physical.State),
+  HOLBridge.Physical.MulFamily.guard k R n m d a s t ↔
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Multiply.word k n m d a)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.MulFamily.outcome_iff: ∀ (k : HOLBridge.Multiply.Kind)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop) (n m d a : BitVec 5)
+  (s t : HOLBridge.Physical.State),
+  HOLBridge.Physical.MulFamily.outcome k R n m d a s t ↔ HOLBridge.Multiply.nativeStep k n m d a s t
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.MulFamily.observations: ∀ (k : HOLBridge.Multiply.Kind)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.MulFamily.original k) R →
+    ∀ (n m d a : BitVec 5) (p : Arm64.Program) (s u : Arm64.State) (h : HOLBridge.Physical.History)
+      (t : HOLBridge.Physical.State),
+      HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Multiply.word k n m d a) →
+        R { arch := HOLBridge.StatePorts.dm s, history := h } t →
+          t.history = h ∧
+            Arm64.stepEffects p s u =
+              Arm64.Effect.pc s.pc ::
+                if s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+                  [Arm64.Effect.nonDit (HOLBridge.Multiply.leak s k n m a)]
+                else []
+AXIOMS [propext, Classical.choice, Quot.sound]

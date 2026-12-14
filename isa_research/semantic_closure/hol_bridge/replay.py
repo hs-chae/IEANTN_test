@@ -90,6 +90,7 @@ loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTMask.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/FFTBranch.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/RegisterComplement.ml"))};;
 loadt {json.dumps(str(HERE.parent / "OriginalClosure/Return.ml"))};;
+loadt {json.dumps(str(HERE.parent / "OriginalClosure/MultiplyOutside.ml"))};;
 let () =
   logical_check_endpoints ();
   let write_results file ths =
@@ -104,6 +105,8 @@ let () =
   write_results {json.dumps(str(out / "native-bcond.txt"))} [CLOSURE_BCOND_TOTAL];
   write_results {json.dumps(str(out / "native-comparebranch.txt"))} [CLOSURE_WCBZ_TOTAL; CLOSURE_WCBNZ_TOTAL; CLOSURE_XCBZ_TOTAL; CLOSURE_XCBNZ_TOTAL];
   write_results {json.dumps(str(out / "native-testbranch.txt"))} [CLOSURE_WTBZ_TOTAL; CLOSURE_WTBNZ_TOTAL; CLOSURE_XTBZ_TOTAL; CLOSURE_XTBNZ_TOTAL];
+  write_results {json.dumps(str(out / "native-multiply-actions.txt"))} (Array.to_list closure_multiply_decodes);
+  write_results {json.dumps(str(out / "native-multiply-outside.txt"))} [CLOSURE_MUL_OUTSIDE_NONE; CLOSURE_MUL_OUTSIDE_TOTAL];
   write_results {json.dumps(str(out / "native-macc.txt"))} [CLOSURE_WMADD_TOTAL; CLOSURE_WMSUB_TOTAL; CLOSURE_XMADD_TOTAL; CLOSURE_XMSUB_TOTAL];
   write_results {json.dumps(str(out / "native-umaccl.txt"))} [CLOSURE_UMADDL_TOTAL; CLOSURE_UMSUBL_TOTAL];
   write_results {json.dumps(str(out / "native-umulh.txt"))} [CLOSURE_UMULH_TOTAL];

@@ -1,0 +1,30 @@
+forall n m d a.
+    decode
+    (word (452984832 + val m * 65536 + val a * 1024 + val n * 32 + val d)) =
+    SOME (arm_MADD (WREG' d) (WREG' n) (WREG' m) (WREG' a))
+forall n m d a.
+    decode
+    (word (453017600 + val m * 65536 + val a * 1024 + val n * 32 + val d)) =
+    SOME (arm_MSUB (WREG' d) (WREG' n) (WREG' m) (WREG' a))
+forall n m d a.
+    decode
+    (word (2600468480 + val m * 65536 + val a * 1024 + val n * 32 + val d)) =
+    SOME (arm_MADD (XREG' d) (XREG' n) (XREG' m) (XREG' a))
+forall n m d a.
+    decode
+    (word (2600501248 + val m * 65536 + val a * 1024 + val n * 32 + val d)) =
+    SOME (arm_MSUB (XREG' d) (XREG' n) (XREG' m) (XREG' a))
+forall n m d.
+    decode (word (2613083136 + val m * 65536 + val n * 32 + val d)) =
+    SOME (arm_UMULH (XREG' d) (XREG' n) (XREG' m))
+forall n m d.
+    decode (word (2604694528 + val m * 65536 + val n * 32 + val d)) =
+    SOME (arm_SMULH (XREG' d) (XREG' n) (XREG' m))
+forall n m d a.
+    decode
+    (word (2610954240 + val m * 65536 + val a * 1024 + val n * 32 + val d)) =
+    SOME (arm_UMADDL (XREG' d) (WREG' n) (WREG' m) (XREG' a))
+forall n m d a.
+    decode
+    (word (2610987008 + val m * 65536 + val a * 1024 + val n * 32 + val d)) =
+    SOME (arm_UMSUBL (XREG' d) (WREG' n) (WREG' m) (XREG' a))

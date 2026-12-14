@@ -1,4 +1,4 @@
-import MultiplySimulation
+import MultiplyFormulaTransfer
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -13,3 +13,12 @@ run_cmd liftTermElabM do
     unless axs.all (#[`propext,`Classical.choice,`Quot.sound].contains ·) do throwError "unexpected axioms {root}: {axs}"
     let info ← getConstInfo root
     logInfo m!"CHECKED {root}: {info.type}\nAXIOMS {axs}"
+
+run_cmd liftTermElabM do
+  for n in [`HOLBridge.Physical.MulFamily.exact_original,`HOLBridge.Physical.MulFamily.original_comparison_iff,
+      `HOLBridge.Physical.MulFamily.guard_iff,`HOLBridge.Physical.MulFamily.outcome_iff,
+      `HOLBridge.Physical.MulFamily.observations] do
+    let axs ← collectAxioms n
+    unless axs.all (#[`propext,`Classical.choice,`Quot.sound].contains ·) do throwError "unexpected axioms {n}: {axs}"
+    let info ← getConstInfo n
+    logInfo m!"CHECKED {n}: {info.type}\nAXIOMS {axs}"

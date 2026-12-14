@@ -1,0 +1,102 @@
+CHECKED OriginalClosure.MultiplyOutside.reconstruct: ∀ (w : BitVec 32),
+  OriginalClosure.MultiplyOutside.assemble (BitVec.extractLsb' 31 1 w) (BitVec.extractLsb' 24 7 w)
+      (BitVec.extractLsb' 21 3 w) (BitVec.extractLsb' 16 5 w) (BitVec.extractLsb' 15 1 w) (BitVec.extractLsb' 10 5 w)
+      (BitVec.extractLsb' 5 5 w) (BitVec.extractLsb' 0 5 w) =
+    w
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.classify: ∀ (sf : BitVec 1) (op : BitVec 3) (m : BitVec 5) (sub : BitVec 1)
+  (a n d : BitVec 5),
+  OriginalClosure.MultiplyOutside.outside (OriginalClosure.MultiplyOutside.assemble sf 27 op m sub a n d) ↔
+    OriginalClosure.MultiplyOutside.fieldsOutside sf op sub a
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.raw_parts: ∀ (w : BitVec 32),
+  w &&& 2130706432#32 = 452984832#32 →
+    w =
+      OriginalClosure.MultiplyOutside.assemble (BitVec.extractLsb' 31 1 w) 27 (BitVec.extractLsb' 21 3 w)
+        (BitVec.extractLsb' 16 5 w) (BitVec.extractLsb' 15 1 w) (BitVec.extractLsb' 10 5 w) (BitVec.extractLsb' 5 5 w)
+        (BitVec.extractLsb' 0 5 w)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.decode_outside: ∀ (w : BitVec 32),
+  OriginalClosure.MultiplyOutside.outside w →
+    Arm64.decode w =
+      if OriginalClosure.MultiplyOutside.active w = true then some (OriginalClosure.MultiplyOutside.instruction w)
+      else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.raw_counts: have keys :=
+  List.map (fun z => (BitVec.ofNat 1 (z / 512), BitVec.ofNat 3 (z / 64), BitVec.ofNat 1 (z / 32), BitVec.ofNat 5 z))
+    (List.range 1024);
+have complement :=
+  List.filter
+    (fun x =>
+      match x with
+      | (s, k, u, a) => decide (k ≠ 0 ∧ ¬(s = 1 ∧ k = 5) ∧ ¬(s = 1 ∧ (k = 2 ∨ k = 6) ∧ u = 0 ∧ a = 31)))
+    keys;
+have signed :=
+  List.filter
+    (fun x =>
+      match x with
+      | (s, k, fst, snd) => s == 1 && k == 1)
+    complement;
+complement.length * 32 ^ 3 = 27197440 ∧
+  signed.length * 32 ^ 3 = 2097152 ∧ (complement.length - signed.length) * 32 ^ 3 = 25100288
+AXIOMS []
+CHECKED OriginalClosure.MultiplyOutside.word_value: ∀ (sub : Bool) (x y : BitVec 32) (a : BitVec 64),
+  BitVec.ofInt 64 (OriginalClosure.MultiplyOutside.integer sub x y a) =
+    if sub = true then a - BitVec.signExtend 64 x * BitVec.signExtend 64 y
+    else a + BitVec.signExtend 64 x * BitVec.signExtend 64 y
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.execution: ∀ {V O : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (w : BitVec 32),
+  Arm64.execInstPure (OriginalClosure.MultiplyOutside.instruction w) s = OriginalClosure.MultiplyOutside.result s w
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.fetch: ∀ {O V : Type} (p : Arm64.CpuProgram O V) (s : Arm64.CpuState O V)
+  (w : BitVec 32),
+  OriginalClosure.MultiplyOutside.outside w →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) w →
+      p.fetchMem s.mem s.pc =
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ OriginalClosure.MultiplyOutside.active w = true then
+          some (OriginalClosure.MultiplyOutside.instruction w)
+        else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (w : BitVec 32),
+  OriginalClosure.MultiplyOutside.outside w →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) w →
+      (Arm64.Step p s t ↔ s.status = Arm64.ExecStatus.Running ∧ t = OriginalClosure.MultiplyOutside.outcome s w)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (w : BitVec 32),
+  OriginalClosure.MultiplyOutside.outside w →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) w →
+      Arm64.stepEffects p s t =
+        Arm64.Effect.pc s.pc ::
+          if
+              s.pc.toNat % 4 = 0 ∧
+                s.mem.canExec s.pc 4 = true ∧ OriginalClosure.MultiplyOutside.active w = true ∧ s.dit = false then
+            [Arm64.Effect.nonDit (OriginalClosure.MultiplyOutside.leak s w)]
+          else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.MultiplyOutside.empty_iff: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : Arm64.CpuState O V) (w : BitVec 32),
+  OriginalClosure.MultiplyOutside.outside w →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) w →
+      ((∀ (t : Arm64.CpuState O V), ¬Arm64.Step p s t) ↔ s.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.MultiplyPartition.shared_image: ∀ (w : BitVec 32) {k : HOLBridge.Multiply.Kind},
+  OriginalClosure.MultiplyPartition.shared w = some k → w = HOLBridge.Multiply.operands k w
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.MultiplyPartition.outside_iff: ∀ (w : BitVec 32),
+  w &&& 2130706432#32 = 452984832#32 →
+    (OriginalClosure.MultiplyPartition.shared w = none ↔ OriginalClosure.MultiplyOutside.outside w)
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.MultiplyPartition.whole: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (w : BitVec 32) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O V),
+  w &&& 2130706432#32 = 452984832#32 →
+    HOLBridge.StatePorts.Related s y →
+      HOLBridge.FamilyMemory.bytesAt s.arch w →
+        (OriginalClosure.MultiplyPartition.compares p w s y ↔
+          match OriginalClosure.MultiplyPartition.shared w with
+          | some val =>
+            if y.pc.toNat % 4 = 0 then y.status = Arm64.ExecStatus.Running ∧ y.mem.canExec y.pc 4 = true
+            else y.status ≠ Arm64.ExecStatus.Running
+          | none => y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]

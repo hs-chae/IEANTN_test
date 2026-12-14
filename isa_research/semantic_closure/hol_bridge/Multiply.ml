@@ -9,7 +9,7 @@ let CLOSURE_INTEGER_WORD = prove
     REWRITE_TAC[closure_integer_word;closure_frame;GSYM th;INT_OF_NUM_EQ;VAL_EQ]) THEN
   SIMP_TAC[VAL_IVAL_REM;INT_REM_IVAL_IWORD;LE_REFL]);;
 
-let closure_multiply row =
+let closure_multiply_pair row =
   let high=(row=4 || row=5) and long=(row>=6) in
   let wide=(row>=2) and sub=(row land 1 <> 0) in
   let base=(if row<4 then (if wide then 0x9b000000 else 0x1b000000)
@@ -57,8 +57,11 @@ let closure_multiply row =
     CONV_TAC(DEPTH_CONV UNWIND_CONV) THEN ONCE_REWRITE_TAC[CLOSURE_ARM_EQUAL] THEN
     REWRITE_TAC[armstate_COMPONENTS;WRITE_COMPONENT_COMPOSE] THEN
     CONV_TAC(TOP_DEPTH_CONV COMPONENT_READ_OVER_WRITE_CONV) THEN MESON_TAC[]) in
-  closure_fetched_total vars cert;;
-let closure_multiply_totals = Array.init 8 closure_multiply;;
+  GENL vars dec,closure_fetched_total vars cert;;
+let closure_multiply_pairs = Array.init 8 closure_multiply_pair;;
+let closure_multiply row = snd closure_multiply_pairs.(row);;
+let closure_multiply_totals = Array.map snd closure_multiply_pairs;;
+let closure_multiply_decodes = Array.map fst closure_multiply_pairs;;
 let CLOSURE_WMADD_TOTAL=closure_multiply_totals.(0) and CLOSURE_WMSUB_TOTAL=closure_multiply_totals.(1)
 and CLOSURE_XMADD_TOTAL=closure_multiply_totals.(2) and CLOSURE_XMSUB_TOTAL=closure_multiply_totals.(3)
 and CLOSURE_UMULH_TOTAL=closure_multiply_totals.(4) and CLOSURE_SMULH_TOTAL=closure_multiply_totals.(5)

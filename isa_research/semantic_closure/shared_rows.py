@@ -57,6 +57,8 @@ for sb, name, mask, value, count, instructions, domain in [
     CLAIMS[f'G6.pair.dm.533.sb.{sb}'] = (
         name, mask, value, count,
         ['Multiply.ml','MultiplyDecode.lean','MultiplyMath.lean','MultiplyAction.lean','MultiplySimulation.lean',
+         'PhysicalFormula.ml','PhysicalLanguage.lean','MultiplyFormulaTransfer.lean','MultiplyFormulaTerms.lean',
+         'MultiplyFormulaTokens.lean','multiply-formulas.cert',
          'FamilyDecode.lean','FamilyAction.lean','BranchSimulation.lean'],
         ['CLOSURE_'+op+'_TOTAL' for op in instructions], 'MultiplyAudit',
         domain+'. Independent physical-word, signed/unsigned integer and two-sided all-state successor laws including full architectural frames, fetch failures and DIT observations.')
