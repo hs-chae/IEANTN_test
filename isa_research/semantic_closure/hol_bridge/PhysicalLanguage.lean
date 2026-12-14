@@ -1,5 +1,6 @@
 import MultiplySites
 import EventPorts
+import WideByteMap
 
 namespace HOLBridge.Physical
 open HOLBridge.StatePorts HOLBridge.DeepMind HOLBridge.Ports
@@ -122,6 +123,13 @@ inductive Op : Ty → Type where
 
   | falseP : Op P
   | and32 : Op (D ⇒ₚ D ⇒ₚ D)
+  | putv : Op (I ⇒ₚ V ⇒ₚ (I ⇒ₚ V) ⇒ₚ I ⇒ₚ V)
+  | low64v : Op (V ⇒ₚ W)
+  | zx64v : Op (W ⇒ₚ V)
+  | read64map : Op (W ⇒ₚ M ⇒ₚ W)
+  | read128map : Op (W ⇒ₚ M ⇒ₚ V)
+  | write64map : Op (W ⇒ₚ W ⇒ₚ M ⇒ₚ M)
+  | write128map : Op (W ⇒ₚ V ⇒ₚ M ⇒ₚ M)
   | sx32w : Op (D ⇒ₚ W)
   | val9 : Op (Disp9 ⇒ₚ N)
   | sx9 : Op (Disp9 ⇒ₚ W)
@@ -137,6 +145,9 @@ def Op.tokens : Op t → List String
   | .ex t => "X"::sourceTypes t
   | .nat n => ["N",toString n]
   | .falseP => ["C","FALSE"] | .and32 => ["C","AND32"]
+  | .putv => ["C","PUTV"] | .low64v => ["C","LOW64V"] | .zx64v => ["C","ZX64V"]
+  | .read64map => ["C","READ64MAP"] | .read128map => ["C","READ128MAP"]
+  | .write64map => ["C","WRITE64MAP"] | .write128map => ["C","WRITE128MAP"]
   | .sx32w => ["C","SX32W"]
   | .val9 => ["C","VAL9"] | .sx9 => ["C","SX9"]
   | .zx12 => ["C","ZX12"]
@@ -188,6 +199,10 @@ def sourceMoveTypes : String → Type
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .falseP => False | .and32 => fun (x y : BitVec 32) => x &&& y
+  | .putv => fun (i : BitVec 5) (x : BitVec 128) (r : BitVec 5 → BitVec 128) (j : BitVec 5) => if j=i then x else r j
+  | .low64v => BitVec.truncate 64 | .zx64v => BitVec.zeroExtend 128
+  | .read64map => WideByteMap.read64 | .read128map => WideByteMap.read128
+  | .write64map => WideByteMap.writeSpan 8 | .write128map => WideByteMap.writeSpan 16
   | .sx32w => BitVec.signExtend 64
   | .val9 => BitVec.toNat | .sx9 => BitVec.signExtend 64
   | .zx12 => BitVec.zeroExtend 64
