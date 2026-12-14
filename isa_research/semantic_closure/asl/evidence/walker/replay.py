@@ -71,6 +71,14 @@ types = ["AccType", "Fault", "FullAddress", "FaultRecord", "MemType", "DeviceTyp
 faults = ["AArch64.CreateFaultRecord", "AArch64.AccessFlagFault", "AArch64.TranslationFault",
           "AArch64.AddressSizeFault", "AArch64.NoFault"]
 header = "\n".join(body(name) for name in types + faults) + "\n" + (here / "environment.asl").read_text()
+cache_and_ptw = ["MAIR", "SCTLR", "Cacheability", "Allocation", "DefaultPARTID", "DefaultPMG", "DefaultMPAMinfo",
+                 "GenMPAMcurEL", "CreateAccessDescriptorPTW", "MemAttrDefaults", "S1CacheDisabled",
+                 "ShortConvertAttrsHints", "LongConvertAttrsHints", "WalkAttrDecode", "AArch64.S1AttrDecode"]
+helper_slices = {}
+for name in cache_and_ptw:
+    text, changes = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_:+ -]+)>", r"[\1]", body(name))
+    helper_slices[name] = changes
+    header += "\n" + text + "\n"
 entry = (here / "entry.asl").read_text()
 raw = body("AArch64.TranslationTableWalk")
 slices, count = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_: -]+)>", r"[\1]", raw)
@@ -131,15 +139,21 @@ with tempfile.TemporaryDirectory() as tmp:
                     result["contiguous"], flags["descaddr"]["paddress"]["address"]) != (
                     {"address": va, "NS": 1}, 3, 4096, {"ap": ap, "xn": xn, "xxn": 0, "pxn": 0}, 0, False, leaf):
                     raise ValueError(result)
+                hint = {"attrs": 3, "hints": 3, "transient": False}
+                attrs = addr["memattrs"]
+                if (attrs["memtype"], attrs["shareable"], attrs["outershareable"], attrs["tagged"], attrs["inner"], attrs["outer"]) != (
+                        "MemType_Normal", False, False, False, hint, hint):
+                    raise ValueError(attrs)
             observed.append({"guard": "original" if native_guard else "explicitly negated", "input": hex(va),
                              "access": access, "write": wr, "size": size, "table_reads": reads,
                              "last_descriptor": hex(last), "fault": fault, "address": hex(addr["paddress"]["address"]),
-                             "permissions": result["perms"], "level": result["level"], "block_size": result["blocksize"],
+                             "permissions": result["perms"], "memory_attributes": addr["memattrs"], "level": result["level"], "block_size": result["blocksize"],
                              "CnP": result["CnP"], "AF": flags["AF"], "AP": flags["AP"], "record_sha256": sha(lines[3*i].encode())})
 print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary_sha256": sha((interpreter / "asli").read_bytes()),
                   "walker_sha256": sha(raw.encode()), "native_body_sha256": sha(typed.encode()),
                   "width_locals": ["bits(52) baseaddress", "bits(52) outputaddress"], "slice_delimiters": count,
                   "group_field_delimiters": 1, "raw_parser_failure": "first IsZero(inputaddr<top:inputsize>)",
                   "unannotated_type_failure": "ZeroExtend for baseaddress", "original_types": types, "original_fault_functions": faults,
-                  "supplied_environment": "environment.asl and entry.asl provide PE helpers, attribute/access stubs and a monitored two-level physical table",
+                  "complete_cache_and_access_declarations": cache_and_ptw, "helper_slice_conversions": helper_slices,
+                  "supplied_environment": "PE register banks, feature controls and monitored physical memory. Read-time assertions check complete walk/cache hints and default MPAM fields.",
                   "results": observed}, indent=2))

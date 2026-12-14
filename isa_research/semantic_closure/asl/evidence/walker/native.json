@@ -34,7 +34,41 @@
     "AArch64.AddressSizeFault",
     "AArch64.NoFault"
   ],
-  "supplied_environment": "environment.asl and entry.asl provide PE helpers, attribute/access stubs and a monitored two-level physical table",
+  "complete_cache_and_access_declarations": [
+    "MAIR",
+    "SCTLR",
+    "Cacheability",
+    "Allocation",
+    "DefaultPARTID",
+    "DefaultPMG",
+    "DefaultMPAMinfo",
+    "GenMPAMcurEL",
+    "CreateAccessDescriptorPTW",
+    "MemAttrDefaults",
+    "S1CacheDisabled",
+    "ShortConvertAttrsHints",
+    "LongConvertAttrsHints",
+    "WalkAttrDecode",
+    "AArch64.S1AttrDecode"
+  ],
+  "helper_slice_conversions": {
+    "MAIR": 0,
+    "SCTLR": 0,
+    "Cacheability": 0,
+    "Allocation": 0,
+    "DefaultPARTID": 1,
+    "DefaultPMG": 1,
+    "DefaultMPAMinfo": 0,
+    "GenMPAMcurEL": 0,
+    "CreateAccessDescriptorPTW": 0,
+    "MemAttrDefaults": 0,
+    "S1CacheDisabled": 0,
+    "ShortConvertAttrsHints": 0,
+    "LongConvertAttrsHints": 7,
+    "WalkAttrDecode": 1,
+    "AArch64.S1AttrDecode": 15
+  },
+  "supplied_environment": "PE register banks, feature controls and monitored physical memory. Read-time assertions check complete walk/cache hints and default MPAM fields.",
   "results": [
     {
       "guard": "original",
@@ -66,6 +100,23 @@
         "pxn": 0,
         "xn": 0,
         "xxn": 0
+      },
+      "memory_attributes": {
+        "device": "UNINITIALIZED",
+        "inner": {
+          "attrs": 0,
+          "hints": 0,
+          "transient": "UNINITIALIZED"
+        },
+        "memtype": "UNINITIALIZED",
+        "outer": {
+          "attrs": 0,
+          "hints": 0,
+          "transient": "UNINITIALIZED"
+        },
+        "outershareable": "UNINITIALIZED",
+        "shareable": "UNINITIALIZED",
+        "tagged": "UNINITIALIZED"
       },
       "level": "UNINITIALIZED",
       "block_size": "UNINITIALIZED",
@@ -105,6 +156,23 @@
         "xn": 0,
         "xxn": 0
       },
+      "memory_attributes": {
+        "device": "UNINITIALIZED",
+        "inner": {
+          "attrs": 0,
+          "hints": 0,
+          "transient": "UNINITIALIZED"
+        },
+        "memtype": "UNINITIALIZED",
+        "outer": {
+          "attrs": 0,
+          "hints": 0,
+          "transient": "UNINITIALIZED"
+        },
+        "outershareable": "UNINITIALIZED",
+        "shareable": "UNINITIALIZED",
+        "tagged": "UNINITIALIZED"
+      },
       "level": "UNINITIALIZED",
       "block_size": "UNINITIALIZED",
       "CnP": 0,
@@ -142,6 +210,23 @@
         "pxn": 0,
         "xn": 0,
         "xxn": 0
+      },
+      "memory_attributes": {
+        "device": "UNINITIALIZED",
+        "inner": {
+          "attrs": 0,
+          "hints": 0,
+          "transient": "UNINITIALIZED"
+        },
+        "memtype": "UNINITIALIZED",
+        "outer": {
+          "attrs": 0,
+          "hints": 0,
+          "transient": "UNINITIALIZED"
+        },
+        "outershareable": "UNINITIALIZED",
+        "shareable": "UNINITIALIZED",
+        "tagged": "UNINITIALIZED"
       },
       "level": "UNINITIALIZED",
       "block_size": "UNINITIALIZED",
@@ -181,12 +266,29 @@
         "xn": 0,
         "xxn": 0
       },
+      "memory_attributes": {
+        "device": "DeviceType_GRE",
+        "inner": {
+          "attrs": 3,
+          "hints": 3,
+          "transient": false
+        },
+        "memtype": "MemType_Normal",
+        "outer": {
+          "attrs": 3,
+          "hints": 3,
+          "transient": false
+        },
+        "outershareable": false,
+        "shareable": false,
+        "tagged": false
+      },
       "level": 3,
       "block_size": 4096,
       "CnP": 0,
       "AF": "UNINITIALIZED",
       "AP": "UNINITIALIZED",
-      "record_sha256": "112c39e0d07912de2cd6a05d2ff6b9a0380052cce7380cd1239506fba7f37dbe"
+      "record_sha256": "a2b51e2edcf29eedefaf7c8833820ea8215014651170603300f9033ca516f1c2"
     },
     {
       "guard": "explicitly negated",
@@ -219,12 +321,29 @@
         "xn": 1,
         "xxn": 0
       },
+      "memory_attributes": {
+        "device": "DeviceType_GRE",
+        "inner": {
+          "attrs": 3,
+          "hints": 3,
+          "transient": false
+        },
+        "memtype": "MemType_Normal",
+        "outer": {
+          "attrs": 3,
+          "hints": 3,
+          "transient": false
+        },
+        "outershareable": false,
+        "shareable": false,
+        "tagged": false
+      },
       "level": 3,
       "block_size": 4096,
       "CnP": 0,
       "AF": "UNINITIALIZED",
       "AP": "UNINITIALIZED",
-      "record_sha256": "585f43699e709ba1cf1d7d254e80d301177df1b520e36b46c2e2f33ca0d526ac"
+      "record_sha256": "9d22413258f353470d070aed598edaa2719a74e354f1ebba95062a9ccf66f74c"
     },
     {
       "guard": "explicitly negated",
@@ -257,12 +376,29 @@
         "xn": 1,
         "xxn": 0
       },
+      "memory_attributes": {
+        "device": "DeviceType_GRE",
+        "inner": {
+          "attrs": 3,
+          "hints": 3,
+          "transient": false
+        },
+        "memtype": "MemType_Normal",
+        "outer": {
+          "attrs": 3,
+          "hints": 3,
+          "transient": false
+        },
+        "outershareable": false,
+        "shareable": false,
+        "tagged": false
+      },
       "level": 3,
       "block_size": 4096,
       "CnP": 0,
       "AF": "UNINITIALIZED",
       "AP": "UNINITIALIZED",
-      "record_sha256": "465537578e30dd6e30383891d5cc651e2f5656408091a1e6707a15eebeb98bd6"
+      "record_sha256": "d9e8e9107d9f2177b6892edc503c46bcd3a7d69e9a14cbc415696350c62e7e92"
     }
   ]
 }
