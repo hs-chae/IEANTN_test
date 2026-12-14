@@ -1,0 +1,168 @@
+CHECKED LCMClosure.ArchitecturalEq.decoded_reads: ∀ {w : UInt32} {i : FreshA64.Instr},
+  FreshA64.decode w = some i → ∀ k ∈ FreshA64.readRegs i, k < 32
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.ArchitecturalEq.step: ∀ {x y : FreshA64.State},
+  LCMClosure.ArchitecturalEq x y →
+    ∀ (map : FreshA64.FlatMap), Option.Rel LCMClosure.ArchitecturalEq (FreshA64.stepIn map x) (FreshA64.stepIn map y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.ArchitecturalEq.run: ∀ {x y : FreshA64.State},
+  LCMClosure.ArchitecturalEq x y →
+    ∀ (map : FreshA64.FlatMap) (stop : FreshA64.Word) (fuel : ℕ),
+      Option.Rel LCMClosure.ArchitecturalEq (FreshA64.runToIn map stop fuel x) (FreshA64.runToIn map stop fuel y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.ArchitecturalEq.private_injective: ∀ (s : FreshA64.State),
+  Function.Injective (LCMClosure.ArchitecturalEq.privateRegs s)
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.ArchitecturalEq.all_private_runs: ∀ (s : FreshA64.State) (bits : ℕ → Bool) (map : FreshA64.FlatMap)
+  (stop : FreshA64.Word) (fuel : ℕ),
+  Option.Rel LCMClosure.ArchitecturalEq (FreshA64.runToIn map stop fuel s)
+    (FreshA64.runToIn map stop fuel (LCMClosure.ArchitecturalEq.privateRegs s bits))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.CheckedDivision.both_iff: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : Arm64.CpuState O V) (x : FreshA64.State),
+  LCMClosure.ArchitecturalEq (FreshTransfer.project s) x →
+    ∀ (align : Bool) (n m d : BitVec 5),
+      s.mem.read32 s.pc = LCMClosure.UnsignedDivision.word n m d →
+        (LCMClosure.CheckedDivision.Both p s x align ↔
+          (s.status = Arm64.ExecStatus.Running ↔ LCMClosure.CheckedDivision.FetchOK s))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.CheckedDivision.full: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : Arm64.CpuState O V) (x : FreshA64.State),
+  LCMClosure.ArchitecturalEq (FreshTransfer.project s) x →
+    ∀ (align : Bool) (n m d : BitVec 5),
+      s.mem.read32 s.pc = LCMClosure.UnsignedDivision.word n m d →
+        (∀ (u : Arm64.CpuState O V),
+            Arm64.Step p s u ↔
+              s.status = Arm64.ExecStatus.Running ∧
+                u =
+                  if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+                    HOLBridge.Division.result s (LCMClosure.UnsignedDivision.word n m d) false
+                  else
+                    { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+                      tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+                      status := Arm64.ExecStatus.Halted, os := s.os }) ∧
+          (FreshA64.stepIn (LCMClosure.translatedMap s.mem align) x =
+              if LCMClosure.CheckedDivision.FetchOK s then
+                some (FreshA64.exec (FreshA64.Instr.udiv d.toNat n.toNat m.toNat) x)
+              else none) ∧
+            LCMClosure.ArchitecturalEq
+              (FreshTransfer.project (HOLBridge.Division.result s (LCMClosure.UnsignedDivision.word n m d) false))
+              (FreshA64.exec (FreshA64.Instr.udiv d.toNat n.toNat m.toNat) x)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalDivision.actual_words: BinaryLCM.site 15 = 4194364 ∧
+  BinaryLCM.loadedWord 15 = LCMClosure.UnsignedDivision.word 11 2 11 ∧
+    BinaryLCM.site 21 = 4194388 ∧
+      BinaryLCM.loadedWord 21 = LCMClosure.UnsignedDivision.word 11 12 13 ∧
+        BinaryLCM.site 25 = 4194404 ∧ BinaryLCM.loadedWord 25 = LCMClosure.UnsignedDivision.word 11 12 13
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalDivision.original: HOLBridge.Physical.interpret HOLBridge.Physical.xudiv
+  LCMClosure.PhysicalDivision.empty
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalDivision.exact_original: ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret HOLBridge.Physical.xudiv R ↔
+    ∀ (n m d : BitVec 5) (s t : HOLBridge.Physical.State),
+      HOLBridge.FamilyMemory.bytesAt s.arch (LCMClosure.UnsignedDivision.word n m d) → ¬R s t
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalDivision.three: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.Physical.State) (d : Arm64.CpuState O V) (x : FreshA64.State),
+  HOLBridge.StatePorts.Related s d →
+    LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+      ∀ (alignment : Bool) (n m rd : BitVec 5),
+        HOLBridge.FamilyMemory.bytesAt s.arch (LCMClosure.UnsignedDivision.word n m rd) →
+          HOLBridge.Physical.interpret HOLBridge.Physical.xudiv LCMClosure.PhysicalDivision.empty ∧
+            ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+              HOLBridge.Physical.interpret HOLBridge.Physical.xudiv R →
+                (((∀ (t : HOLBridge.Physical.State),
+                      R s t →
+                        ∃ u v,
+                          Arm64.Step p d u ∧
+                            FreshA64.stepIn (LCMClosure.translatedMap d.mem alignment) x = some v ∧
+                              HOLBridge.StatePorts.Related t u ∧
+                                LCMClosure.ArchitecturalEq (FreshTransfer.project u) v) ∧
+                    (∀ (u : Arm64.CpuState O V),
+                        Arm64.Step p d u →
+                          ∃ t v,
+                            R s t ∧
+                              FreshA64.stepIn (LCMClosure.translatedMap d.mem alignment) x = some v ∧
+                                HOLBridge.StatePorts.Related t u ∧
+                                  LCMClosure.ArchitecturalEq (FreshTransfer.project u) v) ∧
+                      ∀ (v : FreshA64.State),
+                        FreshA64.stepIn (LCMClosure.translatedMap d.mem alignment) x = some v →
+                          ∃ t u,
+                            R s t ∧
+                              Arm64.Step p d u ∧
+                                HOLBridge.StatePorts.Related t u ∧
+                                  LCMClosure.ArchitecturalEq (FreshTransfer.project u) v) ↔
+                  d.status ≠ Arm64.ExecStatus.Running ∧ ¬LCMClosure.CheckedDivision.FetchOK d)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalDivision.at_trial: ∀ (p : Arm64.Program) (s : Arm64.State) {value divisor : ℕ},
+  RoundSix.AtTrial s value divisor →
+    ∀ (history : HOLBridge.Physical.History) (x : FreshA64.State),
+      LCMClosure.ArchitecturalEq (FreshTransfer.project s) x →
+        ∀ (align : Bool),
+          (∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+              HOLBridge.Physical.interpret HOLBridge.Physical.xudiv R →
+                ∀ (t : HOLBridge.Physical.State), ¬R { arch := HOLBridge.StatePorts.dm s, history := history } t) ∧
+            (∀ (t : Arm64.CpuState Arm64.LinuxOsState Arm64.LinuxVmMeta),
+                Arm64.Step p s t ↔ t = LCMClosure.TrialArithmetic.quotientState s) ∧
+              (∃ y,
+                  FreshA64.stepIn (LCMClosure.translatedMap s.mem align) x = some y ∧
+                    LCMClosure.ArchitecturalEq (FreshTransfer.project (LCMClosure.TrialArithmetic.quotientState s)) y) ∧
+                LCMClosure.UnsignedDivision.source 11 12 13
+                    (BinaryLCM.Reference.project (LCMClosure.TrialArithmetic.integerView s)) =
+                  some
+                    (BinaryLCM.Reference.project
+                      (HOLBridge.Division.result (LCMClosure.TrialArithmetic.integerView s)
+                        LCMClosure.TrialArithmetic.divWord false))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalDivision.each_trial: ∀ (p : Arm64.Program) (s : Arm64.State),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        ∃ f tr,
+          RoundSix.First p s f tr ∧
+            (∀ (u : Arm64.State) (es : List Arm64.Effect), RoundSix.First p s u es → u = f ∧ es = tr) ∧
+              ∀ (i : Fin FreshA64.Application.expected.length) (j : ℕ),
+                2 ≤ j →
+                  j * j ≤ FreshA64.Application.expected[↑i] →
+                    ∃ a pre tail,
+                      LCMClosure.DivisionTrace.Before p s a pre ∧
+                        RoundSix.AtTrial a FreshA64.Application.expected[↑i] j ∧
+                          tr = pre ++ Arm64.stepEffects p a (LCMClosure.TrialArithmetic.quotientState a) ++ tail ∧
+                            (∀ (h : HOLBridge.Physical.History)
+                                (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+                                HOLBridge.Physical.interpret HOLBridge.Physical.xudiv R →
+                                  ∀ (t : HOLBridge.Physical.State),
+                                    ¬R { arch := HOLBridge.StatePorts.dm a, history := h } t) ∧
+                              (∀ (u : Arm64.CpuState Arm64.LinuxOsState Arm64.LinuxVmMeta),
+                                  Arm64.Step p a u ↔ u = LCMClosure.TrialArithmetic.quotientState a) ∧
+                                ∀ (x : FreshA64.State),
+                                  LCMClosure.ArchitecturalEq (FreshTransfer.project a) x →
+                                    ∀ (align : Bool),
+                                      ∃ y,
+                                        FreshA64.stepIn (LCMClosure.translatedMap a.mem align) x = some y ∧
+                                          LCMClosure.ArchitecturalEq
+                                            (FreshTransfer.project (LCMClosure.TrialArithmetic.quotientState a)) y
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.ArchitecturalEq.all_private_runs covers 2212 constants across all namespaces
+VALUE LCMClosure.ArchitecturalEq.all_private_runs reaches LCMClosure.ArchitecturalEq.run
+VALUE LCMClosure.ArchitecturalEq.all_private_runs reaches LCMClosure.ArchitecturalEq.step
+VALUE LCMClosure.ArchitecturalEq.all_private_runs reaches LCMClosure.ArchitecturalEq.decoded_reads
+VALUE LCMClosure.ArchitecturalEq.all_private_runs reaches FreshA64.eval_congr_regs
+VALUE CLOSURE LCMClosure.PhysicalDivision.three covers 5500 constants across all namespaces
+VALUE LCMClosure.PhysicalDivision.three reaches LCMClosure.PhysicalDivision.exact_original
+VALUE LCMClosure.PhysicalDivision.three reaches HOLBridge.Physical.xudiv_structure
+VALUE LCMClosure.PhysicalDivision.three reaches LCMClosure.PhysicalDivision.bytes
+VALUE LCMClosure.PhysicalDivision.three reaches LCMClosure.PhysicalDivision.original
+VALUE LCMClosure.PhysicalDivision.three reaches LCMClosure.CheckedDivision.full
+VALUE LCMClosure.PhysicalDivision.three reaches HOLBridge.Division.fullStep
+VALUE LCMClosure.PhysicalDivision.three reaches LCMClosure.UnsignedDivision.fresh_decode
+VALUE LCMClosure.PhysicalDivision.three reaches LCMClosure.ArchitecturalEq.executed
+VALUE CLOSURE LCMClosure.PhysicalDivision.each_trial covers 16801 constants across all namespaces
+VALUE LCMClosure.PhysicalDivision.each_trial reaches LCMClosure.PhysicalDivision.at_trial
+VALUE LCMClosure.PhysicalDivision.each_trial reaches LCMClosure.PhysicalDivision.exact_original
+VALUE LCMClosure.PhysicalDivision.each_trial reaches HOLBridge.Physical.xudiv_structure
+VALUE LCMClosure.PhysicalDivision.each_trial reaches LCMClosure.TrialArithmetic.same_trace
+VALUE LCMClosure.PhysicalDivision.each_trial reaches LCMClosure.UnsignedDivision.produced
+VALUE LCMClosure.PhysicalDivision.each_trial reaches LCMClosure.CheckedDivision.full
+VALUE LCMClosure.PhysicalDivision.each_trial reaches LCMClosure.ArchitecturalEq.decoded_reads

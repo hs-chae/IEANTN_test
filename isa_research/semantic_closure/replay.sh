@@ -72,6 +72,10 @@ leanchecker -v LCMClosure.RoundingControls LCMClosure.LegacyRounding LCMClosure.
 for m in TrialCertificate TrialRun TrialReach UniqueTrace EventTrials GapCertificate TrialChecker Distinct ExtraStep RoundSixAudit; do compile review/round6 "$m"; done
 for m in TrialArithmetic TrialSegment TrialWitness TrialCover TrialAudit; do compile . "LCMClosure.$m"; done
 leanchecker -v TrialCertificate TrialRun TrialReach UniqueTrace EventTrials GapCertificate TrialChecker Distinct ExtraStep RoundSixAudit LCMClosure.TrialArithmetic LCMClosure.TrialSegment LCMClosure.TrialWitness LCMClosure.TrialCover LCMClosure.TrialAudit
+python3 division_physical.py "$out/original-kernels/udiv-formula.cert"
+for m in ArchitecturalQuotient CheckedDivision DivisionTokens DivisionTerms PhysicalDivision DivisionHandoff DivisionSitesAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v LCMClosure.ArchitecturalQuotient LCMClosure.CheckedDivision LCMClosure.DivisionTokens LCMClosure.DivisionTerms LCMClosure.PhysicalDivision LCMClosure.DivisionHandoff LCMClosure.DivisionSitesAudit
+diff -u evidence/physical-division-lean.txt "$out/LCMClosure.DivisionSitesAudit.log"
 round_seven=(Grammar Authenticated PhysicalObservation Decoder Transcript Receipt Visible WrongImage RoundSevenAudit)
 for m in "${round_seven[@]}"; do compile review/round7 "$m"; done
 leanchecker -v "${round_seven[@]}"

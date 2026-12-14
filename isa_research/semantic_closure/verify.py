@@ -12,6 +12,7 @@ import sys
 import branch_families
 import memory_rows
 import multiply_rows
+import division_physical
 import division_row
 import rounding_row
 import shared_rows
@@ -40,6 +41,7 @@ def identities(spec, row):
 VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate,
               return_row.KEY: return_row.validate,
               division_row.KEY: division_row.validate, rounding_row.KEY: rounding_row.validate,
+              **dict.fromkeys(division_physical.SITES, division_physical.validate),
               **dict.fromkeys(memory_rows.KEYS, memory_rows.validate),
               **dict.fromkeys(branch_families.KEYS, branch_families.validate),
               **dict.fromkeys(multiply_rows.KEYS, multiply_rows.validate),
