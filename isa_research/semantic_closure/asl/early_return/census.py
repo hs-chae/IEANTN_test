@@ -79,7 +79,9 @@ def generate(xml, prelude, parser, out):
         else: raise ValueError(origin)
     with (out/'declarations.tsv').open() as d:
         declarations = list(csv.DictReader(d,delimiter='\t'))
-    if len(declarations) != len(rows): raise ValueError('declaration count')
+    with (out/'independent.tsv').open() as f:
+        independent = list(csv.DictReader(f,delimiter='\t'))
+    if len(declarations) != len(rows) or len(independent) != len(rows): raise ValueError('source count')
     with (out/'objects/EarlyReturn/Inventory.lean').open('w') as fp:
         def put(s): print(s,file=fp)
         put('import EarlyReturn.Behavior\nnamespace EarlyReturn.Inventory')
@@ -87,20 +89,22 @@ def generate(xml, prelude, parser, out):
         put('inductive Shape | bare | single | tuple (arity : Nat) deriving DecidableEq, Inhabited')
         put('inductive Decl | proc | fun_ | varset | arrset | varget | arrget deriving DecidableEq, Inhabited')
         put('def Decl.hasReturn : Decl → Bool | .proc | .varset | .arrset => false | _ => true')
-        put('structure Entry where\n  shape : Shape\n  rawAccepted : Bool\n  decl : Decl\n  signature : decl.hasReturn = (shape != .bare)')
-        put('instance : Inhabited Entry := ⟨⟨.bare,true,.proc,rfl⟩⟩')
+        put('structure Entry where\n  shape : Shape\n  rawAccepted : Bool\n  decl : Decl\n  publishedShape : Shape\n  publishedHasReturn : Bool\n  sameSlot : decl.hasReturn = publishedHasReturn\n  sameSyntax : shape = publishedShape\n  signature : decl.hasReturn = (shape != .bare)')
+        put('instance : Inhabited Entry := ⟨⟨.bare,true,.proc,.bare,false,rfl,rfl,rfl⟩⟩')
         put('def tsvSHA : String := '+json.dumps(digest(out/'sites.tsv')))
+        put('def independentSHA : String := '+json.dumps(digest(out/'independent.tsv')))
         put('def declarationsSHA : String := '+json.dumps(digest(out/'declarations.tsv')))
         spelling = {'void':'.bare','one':'.single','tuple:2':'.tuple 2','tuple:3':'.tuple 3','tuple:4':'.tuple 4'}
         tags = {'function':'fun_','procedure':'proc','variable setter':'varset','array setter':'arrset','variable getter':'varget','array getter':'arrget'}
         words = []
         defined = set()
-        for r,d in zip(rows,declarations,strict=True):
+        for r,d,other in zip(rows,declarations,independent,strict=True):
+            if int(other['site_index']) != len(words) or other['statement_sha256'] != r['statement_sha256']: raise ValueError(other)
             if r['slices_ast'] != d['statement_ast'] or int(d['site_index']) != len(words): raise ValueError(d)
             decl=tags[d['original_declaration_ast']]; raw=r['raw_ast']==r['slices_ast']
             code=SHAPES[r['slices_ast']]+('' if raw else 'r')+'_'+decl
             if code not in defined:
-                put(f'private def {code} : Entry := ⟨{spelling[r["slices_ast"]]},{str(raw).lower()},.{decl},rfl⟩')
+                put(f'private def {code} : Entry := ⟨{spelling[r["slices_ast"]]},{str(raw).lower()},.{decl},{spelling[other["raw_EAC1_AST"]]},{str(other["raw_EAC1_declaration"] in {"function","getter"}).lower()},rfl,rfl,rfl⟩')
                 defined.add(code)
             words.append(code)
         put('def entries : Array Entry := #[')
