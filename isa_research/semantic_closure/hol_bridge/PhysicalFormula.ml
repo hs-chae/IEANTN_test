@@ -1,0 +1,95 @@
+(* Reify the complete kernel conclusion. Each port is a closed original HOL
+   expression at one exact type. The input and output directions are separate. *)
+let closure_physical_state = `:armstate`;;
+let closure_physical_types =
+ ["STATE",`:armstate`; "W64",`:int64`; "W128",`:int128`; "W8",`:8 word`;
+  "W5",`:5 word`; "W4",`:4 word`; "INT",`:int`; "NAT",`:num`;
+  "HIST", type_of `read events (s:armstate)`];;
+
+let closure_physical_ports =
+ ["STEP",`arm`; "AND",`(/\)`; "IMP",`(==>)`; "MOD",`(MOD)`;
+  "WORD64",`word:num->int64`; "WORD8",`word:num->8 word`; "WORD5",`word:num->5 word`;
+  "PLUS",`word_add:int64->int64->int64`; "VAL",`val:int64->num`; "IVAL",`ival:int64->int`;
+  "IADD",`(+):int->int->int`; "ISUB",`(-):int->int->int`; "IMUL",`(*):int->int->int`;
+  "NMUL",`(*):num->num->num`; "NDIV",`(DIV)`; "INTN",`(&):num->int`;
+  "PC",`read PC`; "GPRS",`read registers`; "VECS",`read simdregisters`;
+  "NZCV",`read flags`; "BYTES",`read memory`; "HISTORY",`read events`;
+  "RECORD",`armstate_RECORD`; "PUT",`\i:5 word. write (element i):(int64->(5 word->int64)->5 word->int64)`;
+  "SUM",`closure_word64_sum`; "INTEGER",`closure_integer_word:int->int64->bool`;
+  "FRAME",`closure_frame:int64->int64->armstate->armstate->bool`];;
+
+let rec closure_physical_ty t =
+  if t=bool_ty then ["P"] else if can dest_fun_ty t then
+    let a,b=dest_fun_ty t in "F"::(closure_physical_ty a @ closure_physical_ty b)
+  else [fst(find(fun (_,ty)->ty=t) closure_physical_types)];;
+
+let rec closure_physical_expr env t =
+  if is_numeral t then ["N";string_of_num(dest_numeral t)] else
+  try let label,_=find(fun (_,p)->aconv p t) closure_physical_ports in ["C";label]
+  with Failure _ ->
+  match t with
+  | Var _ -> ["V";string_of_int(index t env)]
+  | Const("=",ty) -> "E"::closure_physical_ty(fst(dest_fun_ty ty))
+  | Const(("!"|"?") as n,ty) ->
+      (if n="!" then "Q" else "X")::closure_physical_ty(fst(dest_fun_ty(fst(dest_fun_ty ty))))
+  | Comb(Const("write",_),Comb(Const("element",_),i)) ->
+      "A"::"C"::"PUT"::closure_physical_expr env i
+  | Comb(f,x) -> "A"::(closure_physical_expr env f @ closure_physical_expr env x)
+  | Abs(v,b) -> "L"::(closure_physical_ty(type_of v) @ closure_physical_expr(v::env)b)
+  | _ -> failwith("unknown physical primitive "^string_of_term t);;
+
+let rec closure_physical_read_ty = function
+  | "P"::more -> bool_ty,more
+  | "F"::more -> let a,m=closure_physical_read_ty more in
+                 let b,m=closure_physical_read_ty m in mk_fun_ty a b,m
+  | n::more -> assoc n closure_physical_types,more
+  | [] -> failwith "truncated physical type";;
+
+let rec closure_physical_read env = function
+  | "N"::n::more -> mk_numeral(num_of_string n),more
+  | "V"::i::more -> el (int_of_string i) env,more
+  | "C"::op::more -> assoc op closure_physical_ports,more
+  | ("E"|"Q"|"X" as op)::more ->
+      let ty,m=closure_physical_read_ty more in
+      mk_const((if op="E" then "=" else if op="Q" then "!" else "?"),[ty,`:A`]),m
+  | "A"::more -> let f,m=closure_physical_read env more in
+                 let x,m=closure_physical_read env m in mk_comb(f,x),m
+  | "L"::more -> let ty,m=closure_physical_read_ty more in
+                 let v=mk_var("v"^string_of_int(length env),ty) in
+                 let b,m=closure_physical_read(v::env)m in mk_abs(v,b),m
+  | _ -> failwith "truncated physical expression";;
+
+let closure_physical_roots =
+ ["umulh",CLOSURE_PRIME_UMULH_STEP; "madd",CLOSURE_PRIME_MADD_STEP; "msub",CLOSURE_PRIME_MSUB_STEP];;
+let closure_physical_write path =
+  let oc=open_out_bin path in
+  List.iter(fun (label,th) -> if hyp th<>[] then failwith "open input theorem";
+    Printf.fprintf oc "%s %s\n" label (String.concat " " (closure_physical_expr [] (concl th))))
+    closure_physical_roots;
+  close_out oc;;
+
+(* Check each Lean literal against the original proof by kernel conversion and
+   EQ_MP. A reused port at a different source type fails at mk_comb. *)
+let closure_physical_check path =
+  let ic=open_in path in
+  let expect s=if input_line ic<>s then failwith "unexpected physical-token syntax" in
+  expect "namespace HOLBridge.Physical";
+  let imported=List.map(fun(label,native) ->
+    let line=input_line ic and prefix="def "^label^"Tokens : List String := [" in
+    let p=String.length prefix and n=String.length line in
+    if n<=p || String.sub line 0 p<>prefix || line.[n-1]<>']' then failwith "bad physical literal";
+    let unquote x =
+      let n=String.length x in
+      if n<3 || x.[0]<>'"' || x.[n-1]<>'"' then failwith "bad physical token";
+      let token=String.sub x 1 (n-2) in
+      String.iter(fun c->if not(c>='A' && c<='Z' || c>='0' && c<='9') then failwith "invalid physical character") token;
+      token in
+    let parsed=List.map unquote (String.split_on_char ',' (String.sub line p (n-p-1))) in
+    let abstracted,tail=closure_physical_read [] parsed in
+    if tail<>[] then failwith "trailing physical syntax";
+    let eq=CONV_RULE (RAND_CONV (DEPTH_CONV BETA_CONV)) (REFL abstracted) in
+    let root=EQ_MP (SYM eq) native in
+    if hyp root<>[] then failwith "open source formula"; root) closure_physical_roots in
+  expect "end HOLBridge.Physical";
+  (try ignore(input_line ic); failwith "extra physical root" with End_of_file -> ());
+  close_in ic;imported;;

@@ -1,0 +1,120 @@
+import MultiplySites
+import EventPorts
+
+namespace HOLBridge.Physical
+open HOLBridge.StatePorts HOLBridge.DeepMind HOLBridge.Ports
+
+abbrev History := List EventPorts.Payload
+abbrev State := NativeFields History
+abbrev St := Ty.atom "STATE"
+abbrev W := Ty.atom "W64"
+abbrev I := Ty.atom "W5"
+abbrev Byte := Ty.atom "W8"
+abbrev F := Ty.atom "W4"
+abbrev V := Ty.atom "W128"
+abbrev H := Ty.atom "HIST"
+abbrev N := Ty.atom "NAT"
+abbrev Z := Ty.atom "INT"
+abbrev P := Ty.prop
+infixr:25 " ⇒ₚ " => Ty.arr
+
+def carriers : String → Type
+  | "STATE" => State
+  | "W64" => BitVec 64
+  | "W128" => BitVec 128
+  | "W8" => BitVec 8
+  | "W5" => BitVec 5
+  | "W4" => BitVec 4
+  | "INT" => Int
+  | "NAT" => Nat
+  | "HIST" => History
+  | _ => PUnit
+
+inductive Op : Ty → Type where
+  | step : Op (St ⇒ₚ St ⇒ₚ P)
+  | and : Op (P ⇒ₚ P ⇒ₚ P)
+  | imp : Op (P ⇒ₚ P ⇒ₚ P)
+  | eq (t : Ty) : Op (t ⇒ₚ t ⇒ₚ P)
+  | all (t : Ty) : Op ((t ⇒ₚ P) ⇒ₚ P)
+  | ex (t : Ty) : Op ((t ⇒ₚ P) ⇒ₚ P)
+  | nat (n : Nat) : Op N
+  | mod : Op (N ⇒ₚ N ⇒ₚ N)
+  | word64 : Op (N ⇒ₚ W)
+  | word8 : Op (N ⇒ₚ Byte)
+  | word5 : Op (N ⇒ₚ I)
+  | plus : Op (W ⇒ₚ W ⇒ₚ W)
+  | val : Op (W ⇒ₚ N)
+  | ival : Op (W ⇒ₚ Z)
+  | iadd : Op (Z ⇒ₚ Z ⇒ₚ Z)
+  | isub : Op (Z ⇒ₚ Z ⇒ₚ Z)
+  | imul : Op (Z ⇒ₚ Z ⇒ₚ Z)
+  | nmul : Op (N ⇒ₚ N ⇒ₚ N)
+  | ndiv : Op (N ⇒ₚ N ⇒ₚ N)
+  | intn : Op (N ⇒ₚ Z)
+  | pc : Op (St ⇒ₚ W)
+  | gprs : Op (St ⇒ₚ I ⇒ₚ W)
+  | vecs : Op (St ⇒ₚ I ⇒ₚ V)
+  | nzcv : Op (St ⇒ₚ F)
+  | bytes : Op (St ⇒ₚ W ⇒ₚ Byte)
+  | history : Op (St ⇒ₚ H)
+  | record : Op (W ⇒ₚ (I ⇒ₚ W) ⇒ₚ (I ⇒ₚ V) ⇒ₚ F ⇒ₚ (W ⇒ₚ Byte) ⇒ₚ H ⇒ₚ St)
+  | put : Op (I ⇒ₚ W ⇒ₚ (I ⇒ₚ W) ⇒ₚ I ⇒ₚ W)
+  | sum : Op (W ⇒ₚ W ⇒ₚ W ⇒ₚ P)
+  | integer : Op (Z ⇒ₚ W ⇒ₚ P)
+  | frame : Op (W ⇒ₚ W ⇒ₚ St ⇒ₚ St ⇒ₚ P)
+
+def sourceTypes : Ty → List String
+  | .prop => ["P"]
+  | .atom n => [n]
+  | .arr a b => "F"::(sourceTypes a ++ sourceTypes b)
+
+def Op.tokens : Op t → List String
+  | .eq t => "E"::sourceTypes t
+  | .all t => "Q"::sourceTypes t
+  | .ex t => "X"::sourceTypes t
+  | .nat n => ["N",toString n]
+  | .step => ["C","STEP"] | .and => ["C","AND"] | .imp => ["C","IMP"] | .mod => ["C","MOD"]
+  | .word64 => ["C","WORD64"] | .word8 => ["C","WORD8"] | .word5 => ["C","WORD5"]
+  | .plus => ["C","PLUS"] | .val => ["C","VAL"] | .ival => ["C","IVAL"] | .iadd => ["C","IADD"]
+  | .isub => ["C","ISUB"] | .imul => ["C","IMUL"] | .nmul => ["C","NMUL"] | .ndiv => ["C","NDIV"]
+  | .intn => ["C","INTN"] | .pc => ["C","PC"] | .gprs => ["C","GPRS"] | .vecs => ["C","VECS"]
+  | .nzcv => ["C","NZCV"] | .bytes => ["C","BYTES"] | .history => ["C","HISTORY"]
+  | .record => ["C","RECORD"] | .put => ["C","PUT"] | .sum => ["C","SUM"]
+  | .integer => ["C","INTEGER"] | .frame => ["C","FRAME"]
+
+def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
+  | .step => stepRel
+  | .and => And | .imp => fun p q => p → q
+  | .eq _ => Eq | .all _ => fun f => ∀ x, f x | .ex _ => fun f => ∃ x, f x
+  | .nat n => n | .mod => Nat.mod
+  | .word64 => BitVec.ofNat 64 | .word8 => BitVec.ofNat 8 | .word5 => BitVec.ofNat 5
+  | .plus => fun (a b : BitVec 64) => a+b | .val => BitVec.toNat | .ival => BitVec.toInt
+  | .iadd => Int.add | .isub => Int.sub | .imul => Int.mul | .nmul => Nat.mul | .ndiv => Nat.div
+  | .intn => Int.ofNat
+  | .pc => fun s => s.arch.pc | .gprs => fun s => s.arch.regs | .vecs => fun s => s.arch.vectors
+  | .nzcv => fun s => s.arch.flags | .bytes => fun s => s.arch.bytes | .history => NativeFields.history
+  | .record => fun p r v f m e => ⟨⟨p,r,v,f,m⟩,e⟩
+  | .put => fun (i : BitVec 5) (x : BitVec 64) (r : BitVec 5 → BitVec 64) (j : BitVec 5) => if j=i then x else r j
+  | .sum => addGraph | .integer => Multiply.integerGraph | .frame => frameGraph State
+
+inductive Expr : List Ty → Ty → Type where
+  | atom : Op t → Expr Γ t
+  | var : Var Γ t → Expr Γ t
+  | app : Expr Γ (a ⇒ₚ b) → Expr Γ a → Expr Γ b
+  | lam (a : Ty) : Expr (a::Γ) b → Expr Γ (a ⇒ₚ b)
+
+def Expr.tokens : Expr Γ t → List String
+  | .atom f => f.tokens
+  | .var v => ["V",toString v.idx]
+  | .app f x => "A"::(f.tokens++x.tokens)
+  | .lam a b => "L"::(sourceTypes a++b.tokens)
+
+def Expr.eval (σ : ∀ {t}, Op t → t.denote carriers) : Expr Γ t → Env carriers Γ → t.denote carriers
+  | .atom op, _ => σ op
+  | .var v, e => e v
+  | .app f x, e => f.eval σ e (x.eval σ e)
+  | .lam _ b, e => fun x => b.eval σ (e.cons x)
+
+def interpret (e : Expr [] t) (R : State → State → Prop) := e.eval (Op.denote R) Env.nil
+
+end HOLBridge.Physical
