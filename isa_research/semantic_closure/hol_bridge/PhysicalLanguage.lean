@@ -118,6 +118,9 @@ inductive Op : Ty → Type where
   | write8map : Op (W ⇒ₚ Byte ⇒ₚ M ⇒ₚ M)
   | write16map : Op (W ⇒ₚ Half ⇒ₚ M ⇒ₚ M)
 
+  | falseP : Op P
+  | and32 : Op (D ⇒ₚ D ⇒ₚ D)
+
 def sourceTypes : Ty → List String
   | .prop => ["P"]
   | .atom n => [n]
@@ -128,6 +131,7 @@ def Op.tokens : Op t → List String
   | .all t => "Q"::sourceTypes t
   | .ex t => "X"::sourceTypes t
   | .nat n => ["N",toString n]
+  | .falseP => ["C","FALSE"] | .and32 => ["C","AND32"]
   | .zx12 => ["C","ZX12"]
   | .zx8d => ["C","ZX8D"]
   | .zx16d => ["C","ZX16D"]
@@ -176,6 +180,7 @@ def sourceMoveTypes : String → Type
   | _ => State
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
+  | .falseP => False | .and32 => fun (x y : BitVec 32) => x &&& y
   | .zx12 => BitVec.zeroExtend 64
   | .zx8d => BitVec.zeroExtend 32
   | .zx16d => BitVec.zeroExtend 32

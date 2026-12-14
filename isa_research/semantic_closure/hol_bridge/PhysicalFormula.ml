@@ -8,7 +8,7 @@ let closure_physical_types =
   "HIST", type_of `read events (s:armstate)`];;
 
 let closure_physical_ports =
- ["ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
+ ["FALSE",`F`; "AND32",`word_and:int32->int32->int32`; "ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
   "SX8W",`word_sx:byte->int64`; "SX8D",`word_sx:byte->int32`;
   "SX16W",`word_sx:int16->int64`; "SX16D",`word_sx:int16->int32`;
   "LOW8D",`word_zx:int32->byte`; "LOW16D",`word_zx:int32->int16`;

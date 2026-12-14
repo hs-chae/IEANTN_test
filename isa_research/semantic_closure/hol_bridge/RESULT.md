@@ -252,3 +252,32 @@ executable representatives and full native/Linux memory effects.
 `all_source_roots` satisfies all eight source statements with one fetched
 relation; `raw_comparison_iff` uses it directly. The proof author and
 development checker is Codex `native_memory`. Independent review is pending.
+
+## Complete unsigned-immediate load/store mask
+
+All 67,108,864 words matching 0x3f000000/0x39000000 now have a single fetched
+comparison. `ImmediateMemoryPartition.all_roots` satisfies the twelve shared
+full original HOL memory formulas and the remaining native stuck formula.
+`comparison` establishes the exact bidirectional successor criterion for any
+relation interpreting those formulas, every related entry state, and the
+original Linux `Step`. `fetched_comparison` instantiates it directly.
+`split`, `field_bijection`, `low_independent` and `counts` check the
+partition of words and the counts using Lean's kernel.
+
+Effective Linux row 668 has 62,914,560 words. Its five shared cells contain
+50,331,648 words. Another 12,582,912 are SB-outside, of which 4,194,304 are
+Linux LDRSW and 8,388,608 are reserved. The 4,194,304-word priority prefetch
+row 613 is also SB-outside. On all 16,777,216 outside words an original SB
+state has no successor. Every running Linux state has the exact successor
+in `MemOutside.fullStep`, including failed fetch, reserved decode, SP faults
+and permission faults. `fullTrace` computes every Linux effect. In particular
+an executable, aligned instruction fetch for PRFM advances the PC and emits
+the target address as a zero-byte read for every hint, DIT state, data
+permission and SP alignment (`prefetch_hint`).
+
+The original HOL decoder rejection and byte-guarded `arm s t <=> F` are in
+`MemoryOutside.ml`. The native kernel reconstructed the source proposition
+from the identical typed literal consumed by Lean. The certificate SHA-256 is
+`39fcf97cbe1251cd6a8552e6122ae4a03ab407cc03c92c26858179e3ed5fda71`.
+Codex `native_memory` authored and development-checked these proofs. Independent
+mathematical audit and other instruction families remain open.
