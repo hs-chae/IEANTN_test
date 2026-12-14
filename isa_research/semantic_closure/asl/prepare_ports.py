@@ -16,6 +16,7 @@ ap.add_argument("shared", type=Path)
 ap.add_argument("sysreg", type=Path)
 ap.add_argument("asli", type=Path)
 ap.add_argument("output", type=Path)
+ap.add_argument("--stage-output", type=Path)
 args = ap.parse_args()
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -72,6 +73,7 @@ with args.output.open("w") as out, tarfile.open(args.sysreg) as archive:
         out.write(f"def {name} : String := {json.dumps(raw)}\n")
     out.write("def fields : List (String × String × String × List String) := [\n")
     rows = []
+    mode_fields = []
     for idx, expected in enumerate(members, 1):
         member = f"SysReg_xml_v86A-2019-12/AArch64-sctlr_el{idx}.xml"
         data = archive.extractfile(member).read()
@@ -89,7 +91,7 @@ with args.output.open("w") as out, tarfile.open(args.sysreg) as archive:
             selected = []
             for field in group.findall("field"):
                 key = field.findtext("field_name")
-                if key not in ("A","EE","E0E"):
+                if key not in ("A","EE","E0E") and not (idx == 1 and key == "M"):
                     continue
                 tags = ("field_name","field_msb","field_lsb")
                 patterns = [f"<{t}>{field.findtext(t)}</{t}>" for t in tags]
@@ -98,6 +100,46 @@ with args.output.open("w") as out, tarfile.open(args.sysreg) as archive:
                 match = re.search(r"\s*".join(map(re.escape,patterns)),field_raw)
                 if match is None:
                     raise ValueError((member,key))
-                selected.append(match.group(0))
+                if key == "M":
+                    mode_fields.append((name,size,cond,match.group(0)))
+                else:
+                    selected.append(match.group(0))
             rows.append(f"({json.dumps(name)},{json.dumps(size)},{json.dumps(cond)},{json.dumps(selected)})")
     out.write(",\n".join(rows) + "]\nend AslClosure.Ports.Input\n")
+
+if args.stage_output is not None:
+    symbol = "aarch64/translation/translation/AArch64.FirstStageTranslate"
+    found = [p for p in document.iter("ps") if p.get("name") == symbol]
+    if len(found) != 1:
+        raise ValueError(symbol)
+    elem = found[0]
+    start, end = spans[elem]
+    fragment = shared[start:end]
+    if digest(fragment) != "32c1976046e995268c21ed3d681f592d271f261da48129ca72272b852cf4e823":
+        raise ValueError("FirstStageTranslate fragment")
+    reopened = ET.fromstring(fragment)
+    if ET.tostring(reopened) != ET.tostring(ET.fromstring(ET.tostring(elem))):
+        raise ValueError("FirstStageTranslate span")
+    with args.stage_output.open("w") as stage:
+        stage.write("import ASL.DecodeXML\nnamespace AslClosure.Ports.StageInput\nopen BinaryLCM.ASL\n")
+        stage.write(f"def node : XML.Element := {xml_node(elem)}\n")
+        pstext = reopened.find("pstext")
+        children = list(pstext)
+        if len(children) <= 9 or children[6].text != "AArch64.TranslationTableWalk" or children[9].text != "IsFault":
+            raise ValueError("unexpected FirstStageTranslate prefix boundary")
+        for label,count in (("mode",6),("walk",9)):
+            pieces = [pstext.text or ""]
+            for child in children[:count]:
+                pieces.extend(("".join(child.itertext()), child.tail or ""))
+            lines = "".join(pieces).split("\n")
+            stage.write(f"def {label}Pieces : List String := {json.dumps(pieces)}\n")
+            stage.write(f"def {label} : List String := {json.dumps(lines)}\n")
+        if len(mode_fields) != 1:
+            raise ValueError("SCTLR_EL1 M field missing or ambiguous")
+        name, size, condition, raw_mode = mode_fields[0]
+        stage.write(f"def modeField : String × String × String × String := ({json.dumps(name)},{json.dumps(size)},{json.dumps(condition)},{json.dumps(raw_mode)})\n")
+        eval_data = subprocess.check_output(["git","-C",str(args.asli),"show",f"{REV}:eval.ml"])
+        if digest(eval_data) != FILES["eval.ml"]:
+            raise ValueError("eval.ml")
+        stage.write(f"def unknownBits : String := {json.dumps(eval_data.decode().splitlines()[369].strip())}\n")
+        stage.write("end AslClosure.Ports.StageInput\n")

@@ -27,8 +27,8 @@ private def parseField (width : Nat) (s : String) : Option (String × Nat) := do
   guard (lo == hi && hi < width)
   return (field,lo)
 
-def layout : Option (List Layout) :=
-  Input.fields.mapM fun (raw,width,cond,fs) => do
+def parseLayouts (entries : List (String × String × String × List String)) : Option (List Layout) :=
+  entries.mapM fun (raw,width,cond,fs) => do
     let bank ← tag "reg_short_name" raw
     let n ← Lexer.decimal width
     guard (n == 64)
@@ -38,6 +38,8 @@ def layout : Option (List Layout) :=
     | "When HCR_EL2.E2H == 0b1 and HCR_EL2.TGE == 0b1" => some .host
     | _ => none
     return ⟨bank,form,← fs.mapM (parseField n)⟩
+
+def layout : Option (List Layout) := parseLayouts Input.fields
 
 def layoutTable : List Layout := [
   ⟨"SCTLR_EL1",.any,[("EE",25),("E0E",24),("A",1)]⟩,
