@@ -522,3 +522,12 @@ necessary and sufficient common entry permissions. Development auditor:
 native-memory Codex lane with original HOL and Lean kernels. Immutable
 replay and twenty frozen pair/outer rows are pending. Five interleaved
 selectors remain for full DM 949 closure.
+
+### Immutable single-vector LD1/ST1 receipt
+
+Source `85dbc00d` replayed both original kernels in 915.255 seconds.
+All eight native propositions and the well-typed store-Rt/Rn mutation
+control passed. The imported external comparison passed its independent
+Lean kernel registration and dependency audit. The frozen validator
+checked all four complete SB cubes, their four DM 949 pairs and
+540,672 raw words. Auditor was the native-memory Codex lane.

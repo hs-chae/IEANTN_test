@@ -1,0 +1,175 @@
+CHECKED HOLBridge.Physical.StructureOne.exact_original: ∀ (q ld wb : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.StructureOne.leaf q ld wb).original R ↔
+    ∀ (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5) (s t : HOLBridge.Physical.State),
+      HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Physical.StructureOne.word q ld wb n m z d) →
+        (R s t ↔ HOLBridge.Physical.StructureOne.graph q ld wb n m d s t)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.wires: ∀ (q ld wb : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop) (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5)
+  (s t : HOLBridge.Physical.State),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.StructureOne.leaf q ld wb).outcome R n m z d s t ↔
+    HOLBridge.Physical.StructureOne.graph q ld wb n m d s t
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.instruction: ∀ (q ld wb : Bool) (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5),
+  HOLBridge.StructureMemory.domain (HOLBridge.Physical.StructureOne.word q ld wb n m z d) ∧
+    HOLBridge.StructureMemory.actual (HOLBridge.Physical.StructureOne.word q ld wb n m z d) =
+      some (HOLBridge.Physical.StructureOne.inst q ld wb n m z d)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.execution: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (q ld wb : Bool)
+  (n m d : BitVec 5) (z : BitVec 2) (s : Arm64.CpuState O Meta),
+  Arm64.execInstPure (HOLBridge.Physical.StructureOne.inst q ld wb n m z d) s =
+    if Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true then
+      if HOLBridge.Physical.StructureOne.allowed q ld n s = true then
+        HOLBridge.Physical.StructureOne.result q ld wb n m d s
+      else s.setStatus (Arm64.ExecStatus.Exception "permission fault")
+    else s.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.projected: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (q ld wb : Bool)
+  (n m d : BitVec 5) (s : Arm64.CpuState O Meta) (hist : HOLBridge.Physical.History),
+  (HOLBridge.Physical.StructureOne.after q ld wb n m d { arch := HOLBridge.StatePorts.dm s, history := hist }).arch =
+    HOLBridge.StatePorts.dm (HOLBridge.Physical.StructureOne.result q ld wb n m d s)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.total: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (q ld wb : Bool)
+  (p : Arm64.CpuProgram O Meta) (s u : Arm64.CpuState O Meta) (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.Physical.StructureOne.word q ld wb n m z d →
+    (Arm64.Step p s u ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        u =
+          if HOLBridge.StructureMemory.enabled s then
+            if Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true then
+              if HOLBridge.Physical.StructureOne.allowed q ld n s = true then
+                HOLBridge.Physical.StructureOne.result q ld wb n m d s
+              else s.setStatus (Arm64.ExecStatus.Exception "permission fault")
+            else s.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.trace: ∀ (q ld wb : Bool) (p : Arm64.Program) (s u : Arm64.State)
+  (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.Physical.StructureOne.word q ld wb n m z d →
+    Arm64.stepEffects p s u =
+      Arm64.Effect.pc s.pc ::
+        if HOLBridge.StructureMemory.enabled s then
+          HOLBridge.StructureMemory.transferTrace true ld q 1 (Arm64.Reg.fromSPBits n) s u
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.complete: ∀ (r : BitVec 32),
+  HOLBridge.Physical.StructureOne.domain r →
+    r =
+      HOLBridge.Physical.StructureOne.word (r.getLsbD 30) (r.getLsbD 22) (r.getLsbD 23) (BitVec.extractLsb' 5 5 r)
+        (BitVec.extractLsb' 16 5 r) (BitVec.extractLsb' 10 2 r) (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.all_roots: HOLBridge.Physical.StructureOne.originals
+  HOLBridge.Physical.StructureOne.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (q ld wb : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.StructureOne.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        ∀ (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5),
+          HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Physical.StructureOne.word q ld wb n m z d) →
+            (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+                ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+              if y.pc.toNat % 4 = 0 then
+                y.status = Arm64.ExecStatus.Running ∧
+                  y.mem.canExec y.pc 4 = true ∧
+                    HOLBridge.FamilyMemory.ready s.arch n ∧ HOLBridge.Physical.StructureOne.allowed q ld n y = true
+              else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Physical.StructureOne.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      have r := HOLBridge.Physical.RegMemory.fetchWord s.arch;
+      have n := BitVec.extractLsb' 5 5 r;
+      ((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.StructureOne.rowStep s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.StructureOne.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        if y.pc.toNat % 4 = 0 then
+          y.status = Arm64.ExecStatus.Running ∧
+            y.mem.canExec y.pc 4 = true ∧
+              HOLBridge.FamilyMemory.ready s.arch n ∧
+                HOLBridge.Physical.StructureOne.allowed (r.getLsbD 30) (r.getLsbD 22) n y = true
+        else y.status ≠ Arm64.ExecStatus.Running
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.observations: ∀ (q ld wb : Bool) (p : Arm64.Program) (s u : Arm64.State)
+  (hist : HOLBridge.Physical.History) (t : HOLBridge.Physical.State) (n m : BitVec 5) (z : BitVec 2) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Physical.StructureOne.word q ld wb n m z d) →
+    HOLBridge.Physical.StructureOne.rowStep { arch := HOLBridge.StatePorts.dm s, history := hist } t →
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+          t.history =
+            (HOLBridge.Physical.StructureOne.after q ld wb n m d
+                { arch := HOLBridge.StatePorts.dm s, history := hist }).history) ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true then
+              HOLBridge.StructureMemory.transferTrace true ld q 1 (Arm64.Reg.fromSPBits n) s u
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.matched_entries: ∀ {O : Type} (q ld wb : Bool)
+  (arch : HOLBridge.StatePorts.Arch) (hist : HOLBridge.Physical.History) (seed : Arm64.CpuState O) (n m : BitVec 5)
+  (z : BitVec 2) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt arch (HOLBridge.Physical.StructureOne.word q ld wb n m z d) →
+    arch.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        ((∃ y,
+            HOLBridge.StatePorts.Related { arch := arch, history := hist } y ∧
+              y.status Unit = Arm64.ExecStatus.Running ∧
+                (y.pc Unit).toNat % 4 = 0 ∧
+                  (y.mem Unit).read32 (y.pc Unit) = HOLBridge.Physical.StructureOne.word q ld wb n m z d ∧
+                    (y.mem Unit).canExec (y.pc Unit) 4 = true ∧
+                      Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                        HOLBridge.Physical.StructureOne.allowed q ld n y = true) ↔
+          HOLBridge.FamilyMemory.ready arch n ∧
+            (ld = false →
+              HOLBridge.SiteMemory.separateFor (HOLBridge.Physical.StructureOne.width q) arch.pc (arch.regs n)))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.StructureOne.census: (HOLBridge.Physical.StructureOutside.count fun x x_1 op x_2 =>
+      op == 7#4) =
+    540672 ∧
+  (HOLBridge.Physical.StructureOutside.count fun wb x op x_1 => !wb && op == 7#4) = 16384 ∧
+    (HOLBridge.Physical.StructureOutside.count fun wb x op x_1 => wb && op == 7#4) = 524288
+AXIOMS [propext]
+CHECKED HOLBridge.WideByteMap.read64_eq: ∀ {Meta : Type} (m : Arm64.Mem Meta) (a : BitVec 64),
+  HOLBridge.WideByteMap.read64 a m.read8 = m.read64 a
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.WideByteMap.read128_eq: ∀ {Meta : Type} (m : Arm64.Mem Meta) (a : BitVec 64),
+  HOLBridge.WideByteMap.read128 a m.read8 = m.read128 a
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.WideByteMap.write64_eq: ∀ {Meta : Type} [inst : Arm64.VmMeta Meta] (m : Arm64.Mem Meta)
+  (a v : BitVec 64), HOLBridge.WideByteMap.writeSpan 8 a v m.read8 = (m.write64 a v).read8
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.WideByteMap.write128_eq: ∀ {Meta : Type} [inst : Arm64.VmMeta Meta] (m : Arm64.Mem Meta)
+  (a : BitVec 64) (v : BitVec 128), HOLBridge.WideByteMap.writeSpan 16 a v m.read8 = (m.write128 a v).read8
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.StructureOne.fetched_comparison covers 4207 constants across all namespaces
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.complete
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.all_roots
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.comparison
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.projected
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.exact_original
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.wires
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.total
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureOne.execution
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.StructureGraph.compare
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.StructureMemory.fullStep
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.StructureMemory.decode_row
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.WideByteMap.write64_eq
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.WideByteMap.write128_eq
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1DstoreBase_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1DstorePost_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1DloadBase_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1DloadPost_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1QstoreBase_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1QstorePost_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1QloadBase_structure
+VALUE HOLBridge.Physical.StructureOne.fetched_comparison reaches HOLBridge.Physical.v1QloadPost_structure
+VALUE CLOSURE HOLBridge.Physical.StructureOne.observations covers 4523 constants across all namespaces
+VALUE HOLBridge.Physical.StructureOne.observations reaches HOLBridge.Physical.StructureOne.exact_original
+VALUE HOLBridge.Physical.StructureOne.observations reaches HOLBridge.StructureMemory.fullTrace
+VALUE HOLBridge.Physical.StructureOne.observations reaches HOLBridge.StructureMemory.contiguous_trace
