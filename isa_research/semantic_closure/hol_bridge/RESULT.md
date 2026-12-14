@@ -226,3 +226,8 @@ The clean `d7edecf2` path and discarded-load revision passed native HOL and
 Lean/leanchecker in 469.244 seconds. The run reconstructed the source-selected
 list theorem, looked up the actual fixed load, and audited the conditional-DIT
 observation theorem and raw memory family. See `replay-d7edecf2.json`.
+
+The immutable `f3d98349` immediate-family revision passed both original kernels
+and leanchecker in 510.282 seconds. Its four regenerated source propositions
+have SHA-256 `b137174b11e63dd1c505d09f01c924e3bc23617f82c81e60325e63a53637f39f`.
+The exact revisions, module list and digests are in `replay-f3d98349.json`.
