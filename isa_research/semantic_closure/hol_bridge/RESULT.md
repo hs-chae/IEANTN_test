@@ -455,3 +455,10 @@ selector priorities. The two new reserved HOL formulas reimported against the
 original native relation. Auditor: Codex native-memory lane. Development
 kernel checks passed through the total comparison and counts. Immutable
 dual-kernel replay and full-outer frozen receipts are pending.
+
+Immutable original dual replay of register-offset source revision
+`ff4dbad4` passed in 828.156s. All 59 formulas reproduced exactly;
+substituting unsigned for signed W-index extension failed native
+reconstruction. A separate clean `leanchecker` pass checked the exact
+root types and value dependencies, including every original formula.
+All 24 new frozen pair/outer rows passed the validator.

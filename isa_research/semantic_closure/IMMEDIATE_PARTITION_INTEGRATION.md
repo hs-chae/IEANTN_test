@@ -79,3 +79,12 @@ with `evidence/unscaled.json`. Compile and leancheck
 `OriginalClosure.UnscaledAudit.log`, and call `unscaled_rows.replayed(out)`
 and `validate(spec,row)`. The 13-root partition covers 8,388,608 raw words,
 including the earlier 524,288-word DM 621 PRFUM selection.
+
+## Complete register-offset grid
+
+Register the 24 keys in `register_grid_rows.KEYS` as `PROVED_DISCREPANCY`
+with `evidence/register-grid.json`. Compile and check
+`OriginalClosure.RegisterGridAudit`, retain its exact stdout as
+`OriginalClosure.RegisterGridAudit.log`, then call `register_grid_rows.replayed(out)`
+and `validate(spec,row)`. The immutable source revision is `ff4dbad4`.
+The raw mask includes the eight older W/X roots and the earlier DM625 hint.

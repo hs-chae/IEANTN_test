@@ -1,0 +1,318 @@
+CHECKED HOLBridge.Physical.RegisterPartition.all_roots: HOLBridge.Physical.RegisterPartition.originals
+  HOLBridge.Physical.RegisterPartition.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.gap_fields: ∀ (k : HOLBridge.Unscaled.Kind)
+  (g : HOLBridge.Physical.RegisterPartition.Gap) (o : BitVec 3) (sh : BitVec 1),
+  HOLBridge.Physical.RegisterPartition.slot k o sh = HOLBridge.Physical.RegisterPartition.Slot.missing g ↔
+    HOLBridge.Physical.RegisterPartition.selectedFields g k o sh
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.slot_fields: ∀ (k : HOLBridge.Unscaled.Kind) (o : BitVec 3)
+  (sh : BitVec 1),
+  HOLBridge.Physical.RegisterPartition.correct k o sh (HOLBridge.Physical.RegisterPartition.slot k o sh) = true
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.narrow_total: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (key : HOLBridge.Physical.RegisterNarrow.Key) (n m d : BitVec 5) (s : Arm64.CpuState O Meta)
+  (h : HOLBridge.Physical.History) (t : HOLBridge.Physical.State),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) ((HOLBridge.Physical.RegisterNarrow.leaf key).word n m d) →
+    have x := HOLBridge.Physical.RegisterNarrow.leaf key;
+    have ea := HOLBridge.RegisterGrid.address x.kind x.option x.scaled (HOLBridge.StatePorts.dm s) n m;
+    HOLBridge.Physical.RegisterPartition.rowStep { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+      s.pc.toNat % 4 = 0 ∧
+        (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+          t =
+            { arch := HOLBridge.StatePorts.dm (HOLBridge.Unscaled.result x.kind s ea d),
+              history := HOLBridge.Physical.Narrow.event x.half x.sign x.control ea :: h })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.narrow_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (key : HOLBridge.Physical.RegisterNarrow.Key) (n m d : BitVec 5) (p : Arm64.CpuProgram O Meta)
+  (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch ((HOLBridge.Physical.RegisterNarrow.leaf key).word n m d) →
+      (((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.RegisterPartition.rowStep s t →
+              ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u →
+              ∃ t, HOLBridge.Physical.RegisterPartition.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        if y.pc.toNat % 4 = 0 then
+          y.status = Arm64.ExecStatus.Running ∧
+            y.mem.canExec y.pc 4 = true ∧
+              HOLBridge.FamilyMemory.ready s.arch n ∧
+                HOLBridge.RegisterGrid.valid (HOLBridge.Physical.RegisterNarrow.leaf key).kind
+                      (HOLBridge.Physical.RegisterNarrow.leaf key).option
+                      (HOLBridge.Physical.RegisterNarrow.leaf key).scaled =
+                    true ∧
+                  HOLBridge.Unscaled.allowed (HOLBridge.Physical.RegisterNarrow.leaf key).kind y
+                      (HOLBridge.RegisterGrid.address (HOLBridge.Physical.RegisterNarrow.leaf key).kind
+                        (HOLBridge.Physical.RegisterNarrow.leaf key).option
+                        (HOLBridge.Physical.RegisterNarrow.leaf key).scaled s.arch n m) =
+                    true
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.RegisterPartition.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.RegisterGrid.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            HOLBridge.Physical.RegisterPartition.agree (HOLBridge.Physical.RegMemory.fetchWord s.arch) s.arch y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.RegisterGrid.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      (((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.RegisterPartition.rowStep s t →
+              ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u →
+              ∃ t, HOLBridge.Physical.RegisterPartition.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        HOLBridge.Physical.RegisterPartition.agree (HOLBridge.Physical.RegMemory.fetchWord s.arch) s.arch y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.byte_scale: ∀ (key : HOLBridge.Physical.RegisterNarrow.Key),
+  HOLBridge.RegisterGrid.valid (HOLBridge.Physical.RegisterNarrow.leaf key).kind
+        (HOLBridge.Physical.RegisterNarrow.leaf key).option (HOLBridge.Physical.RegisterNarrow.leaf key).scaled =
+      false ↔
+    (HOLBridge.Physical.RegisterNarrow.leaf key).half = false ∧
+      (HOLBridge.Physical.RegisterNarrow.leaf key).scaled = 1#1
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.byte_scale_outcome: ∀ (key : HOLBridge.Physical.RegisterNarrow.Key),
+  (HOLBridge.Physical.RegisterNarrow.leaf key).half = false ∧
+      (HOLBridge.Physical.RegisterNarrow.leaf key).scaled = 1#1 →
+    ∀ (p : Arm64.Program) (s u : Arm64.State) (hist : HOLBridge.Physical.History) (t : HOLBridge.Physical.State)
+      (n m d : BitVec 5),
+      HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s)
+          ((HOLBridge.Physical.RegisterNarrow.leaf key).word n m d) →
+        have x := HOLBridge.Physical.RegisterNarrow.leaf key;
+        have ea := HOLBridge.RegisterGrid.address x.kind x.option x.scaled (HOLBridge.StatePorts.dm s) n m;
+        (HOLBridge.Physical.RegisterPartition.rowStep { arch := HOLBridge.StatePorts.dm s, history := hist } t ↔
+            s.pc.toNat % 4 = 0 ∧
+              (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+                t =
+                  { arch := HOLBridge.StatePorts.dm (HOLBridge.Unscaled.result x.kind s ea d),
+                    history := HOLBridge.Physical.Narrow.event x.half x.sign x.control ea :: hist })) ∧
+          (Arm64.Step p s u ↔
+              s.status = Arm64.ExecStatus.Running ∧
+                u =
+                  { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+                    tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+                    status := Arm64.ExecStatus.Halted, os := s.os }) ∧
+            Arm64.stepEffects p s u = [Arm64.Effect.pc s.pc]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.matched_entries: ∀ {O : Type} (arch : HOLBridge.StatePorts.Arch)
+  (seed : Arm64.CpuState O) (hist : HOLBridge.Physical.History) (key : HOLBridge.Physical.RegisterNarrow.Key)
+  (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt arch ((HOLBridge.Physical.RegisterNarrow.leaf key).word n m d) →
+    arch.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        have x := HOLBridge.Physical.RegisterNarrow.leaf key;
+        have ea := HOLBridge.RegisterGrid.address x.kind x.option x.scaled arch n m;
+        (∃ y,
+            HOLBridge.StatePorts.Related { arch := arch, history := hist } y ∧
+              y.status Unit = Arm64.ExecStatus.Running ∧
+                (y.pc Unit).toNat % 4 = 0 ∧
+                  (y.mem Unit).read32 (y.pc Unit) = x.word n m d ∧
+                    (y.mem Unit).canExec (y.pc Unit) 4 = true ∧
+                      HOLBridge.RegisterGrid.valid x.kind x.option x.scaled = true ∧
+                        Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                          HOLBridge.Unscaled.allowed x.kind y ea = true) ↔
+          HOLBridge.RegisterGrid.valid x.kind x.option x.scaled = true ∧
+            HOLBridge.FamilyMemory.ready arch n ∧
+              ((x.sign || x.control) = false →
+                HOLBridge.SiteMemory.separateFor (HOLBridge.NarrowMemory.length x.half) arch.pc ea)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.observations: ∀ (p : Arm64.Program) (s u : Arm64.State)
+  (hist : HOLBridge.Physical.History) (t : HOLBridge.Physical.State) (key : HOLBridge.Physical.RegisterNarrow.Key)
+  (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) ((HOLBridge.Physical.RegisterNarrow.leaf key).word n m d) →
+    HOLBridge.Physical.RegisterPartition.rowStep { arch := HOLBridge.StatePorts.dm s, history := hist } t →
+      have x := HOLBridge.Physical.RegisterNarrow.leaf key;
+      have ea := HOLBridge.RegisterGrid.address x.kind x.option x.scaled (HOLBridge.StatePorts.dm s) n m;
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+          t.history = HOLBridge.Physical.Narrow.event x.half x.sign x.control ea :: hist) ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true ∧ HOLBridge.RegisterGrid.valid x.kind x.option x.scaled = true then
+              HOLBridge.RegisterGrid.trace x.kind n ea s u
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterPartition.counts: (HOLBridge.Physical.RegisterPartition.words fun x x_1 x_2 =>
+      true) =
+    8388608 ∧
+  (HOLBridge.Physical.RegisterPartition.words fun k o sh =>
+        HOLBridge.Physical.RegisterPartition.nativeOK k o sh && HOLBridge.Physical.RegisterPartition.linuxOK k o sh) =
+      1441792 ∧
+    (HOLBridge.Physical.RegisterPartition.words fun k o sh =>
+          HOLBridge.Physical.RegisterPartition.nativeOK k o sh &&
+            !HOLBridge.Physical.RegisterPartition.linuxOK k o sh) =
+        327680 ∧
+      (HOLBridge.Physical.RegisterPartition.words fun k o sh =>
+            !HOLBridge.Physical.RegisterPartition.nativeOK k o sh &&
+              HOLBridge.Physical.RegisterPartition.linuxOK k o sh) =
+          1703936 ∧
+        (HOLBridge.Physical.RegisterPartition.words fun k o sh =>
+              !HOLBridge.Physical.RegisterPartition.nativeOK k o sh &&
+                !HOLBridge.Physical.RegisterPartition.linuxOK k o sh) =
+            4915200 ∧
+          (HOLBridge.Physical.RegisterPartition.words fun k x x_1 => decide (HOLBridge.Unscaled.hint k)) = 524288 ∧
+            (HOLBridge.Physical.RegisterPartition.words fun k o sh =>
+                !HOLBridge.Physical.RegisterPartition.nativeOK k o sh && !decide (HOLBridge.Unscaled.hint k)) =
+              6094848
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.RegisterGrid.fields: ∀ (k : HOLBridge.Unscaled.Kind) (o : BitVec 3) (sh : BitVec 1)
+  (n m d : BitVec 5),
+  have r := HOLBridge.RegisterGrid.word k o sh n m d;
+  HOLBridge.Unscaled.kind r = k ∧
+    BitVec.extractLsb' 5 5 r = n ∧
+      BitVec.extractLsb' 16 5 r = m ∧
+        BitVec.extractLsb' 0 5 r = d ∧
+          BitVec.extractLsb' 13 3 r = o ∧
+            BitVec.extractLsb' 12 1 r = sh ∧
+              r.getLsbD 12 = sh.getLsbD 0 ∧
+                BitVec.extractLsb' 30 2 r = HOLBridge.RegisterGrid.sizeBits k ∧
+                  BitVec.extractLsb' 22 2 r = BitVec.extractLsb' 1 2 (HOLBridge.RegisterGrid.high k) ∧
+                    r.getLsbD 21 = true ∧ BitVec.extractLsb' 10 2 r = 2#2
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterGrid.complete: ∀ (r : BitVec 32),
+  HOLBridge.RegisterGrid.domain r ↔
+    r =
+      HOLBridge.RegisterGrid.word (HOLBridge.Unscaled.kind r) (BitVec.extractLsb' 13 3 r) (BitVec.extractLsb' 12 1 r)
+        (BitVec.extractLsb' 5 5 r) (BitVec.extractLsb' 16 5 r) (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterGrid.decode_word: ∀ (k : HOLBridge.Unscaled.Kind) (o : BitVec 3) (sh : BitVec 1)
+  (n m d : BitVec 5),
+  Arm64.decode (HOLBridge.RegisterGrid.word k o sh n m d) = HOLBridge.RegisterGrid.action k o sh n m d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterGrid.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (k : HOLBridge.Unscaled.Kind) (o : BitVec 3) (sh : BitVec 1) (n m d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.RegisterGrid.word k o sh n m d →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if HOLBridge.RegisterGrid.enabled k o sh s then
+            HOLBridge.RegisterGrid.checked k n d (HOLBridge.RegisterGrid.address k o sh (HOLBridge.StatePorts.dm s) n m)
+              s
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.RegisterGrid.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (k : HOLBridge.Unscaled.Kind)
+  (o : BitVec 3) (sh : BitVec 1) (n m d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.RegisterGrid.word k o sh n m d →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if HOLBridge.RegisterGrid.enabled k o sh s then
+          HOLBridge.RegisterGrid.trace k n (HOLBridge.RegisterGrid.address k o sh (HOLBridge.StatePorts.dm s) n m) s t
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterNarrow.exact_original: ∀ (k : HOLBridge.Physical.RegisterNarrow.Key)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.RegisterNarrow.leaf k).original R ↔
+    ∀ (n m d : BitVec 5) (s t : HOLBridge.Physical.State),
+      HOLBridge.FamilyMemory.bytesAt s.arch ((HOLBridge.Physical.RegisterNarrow.leaf k).word n m d) →
+        (R s t ↔ HOLBridge.Physical.RegisterNarrow.sourceStep k n m d s t)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterNarrow.exact_wires: ∀ (k : HOLBridge.Physical.RegisterNarrow.Key)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop) (n m d : BitVec 5) (s t : HOLBridge.Physical.State),
+  have x := HOLBridge.Physical.RegisterNarrow.leaf k;
+  HOLBridge.Physical.interpret x.outcome R n m d s t ↔
+    s.arch.pc.toNat % 4 = 0 ∧
+      (HOLBridge.FamilyMemory.ready s.arch n →
+        HOLBridge.Physical.Narrow.postAt x.half x.sign x.control
+            (s.arch.regs n + HOLBridge.Physical.RegisterNarrow.index✝ x s.arch m) d s =
+          t)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.RegisterNarrow.outcome_iff: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (k : HOLBridge.Physical.RegisterNarrow.Key) (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop)
+  (n m d : BitVec 5) (s : Arm64.CpuState O Meta) (h : HOLBridge.Physical.History) (t : HOLBridge.Physical.State),
+  have x := HOLBridge.Physical.RegisterNarrow.leaf k;
+  have ea := HOLBridge.RegisterGrid.address x.kind x.option x.scaled (HOLBridge.StatePorts.dm s) n m;
+  HOLBridge.Physical.interpret x.outcome R n m d { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    s.pc.toNat % 4 = 0 ∧
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+        t =
+          { arch := HOLBridge.StatePorts.dm (HOLBridge.Unscaled.result x.kind s ea d),
+            history := HOLBridge.Physical.Narrow.event x.half x.sign x.control ea :: h })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.RegisterPartition.fetched_comparison covers 5061 constants across all namespaces
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterPartition.all_roots
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterPartition.gap_fields
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterPartition.narrow_total
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterPartition.narrow_comparison
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterPartition.rejected_original
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.RegisterGrid.complete
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.RegisterGrid.decode_word
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.RegisterGrid.fullStep
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterNarrow.exact_original
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterNarrow.exact_wires
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.RegisterNarrow.outcome_iff
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBstoreUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBstoreUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBstoreXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBstoreSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBstoreSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBloadUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBloadUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBloadXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBloadSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBloadSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedXUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedXUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedXXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedXXS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedXSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedXSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedWUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedWUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedWXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedWXS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedWSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rBsignedWSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHstoreUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHstoreUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHstoreXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHstoreXS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHstoreSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHstoreSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHloadUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHloadUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHloadXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHloadXS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHloadSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHloadSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedXUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedXUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedXXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedXXS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedXSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedXSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedWUXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedWUXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedWXS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedWXS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedWSXTWS0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.rHsignedWSXTWS1_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.xstr0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.xstr3_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.xldr0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.xldr3_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.wstr0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.wstr2_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.wldr0_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.wldr2_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.badOption_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.xSigned_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.wideWIndex_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.wideSignedOp_structure
+VALUE HOLBridge.Physical.RegisterPartition.fetched_comparison reaches HOLBridge.Physical.byteXScale_structure
+VALUE CLOSURE HOLBridge.Physical.RegisterPartition.observations covers 5355 constants across all namespaces
+VALUE HOLBridge.Physical.RegisterPartition.observations reaches HOLBridge.Physical.RegisterPartition.narrow_total
+VALUE HOLBridge.Physical.RegisterPartition.observations reaches HOLBridge.RegisterGrid.fullTrace
+VALUE CLOSURE HOLBridge.Physical.RegisterPartition.byte_scale_outcome covers 6030 constants across all namespaces
+VALUE HOLBridge.Physical.RegisterPartition.byte_scale_outcome reaches HOLBridge.Physical.RegisterPartition.byte_scale
+VALUE HOLBridge.Physical.RegisterPartition.byte_scale_outcome reaches HOLBridge.Physical.RegisterPartition.narrow_total
+VALUE HOLBridge.Physical.RegisterPartition.byte_scale_outcome reaches HOLBridge.RegisterGrid.fullStep
+VALUE HOLBridge.Physical.RegisterPartition.byte_scale_outcome reaches HOLBridge.RegisterGrid.fullTrace
