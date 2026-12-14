@@ -68,12 +68,14 @@ def make():
         store = row["xml_page"] == "str_reg_gen.xml"
         if store:
             stores.append(i)
-        sites.append(dict(id=key, word=f"0x{w:08x}", root=None if store else "G2Review.nonstore_edges",
+        sites.append(dict(id=key, word=f"0x{w:08x}", root="G2Review.checked_store" if store else "G2Review.nonstore_edges",
                           division_root="G2Review.both_sources" if division else None))
     if divs != UDIV or stores != [34] or len(set(physical_words)) != 38:
         raise ValueError("physical partition")
-    return dict(version=1, scope_sha256=FROZEN, elf_sha256=digest(image), routine_sha256=digest(code),
+    return dict(version=2, scope_sha256=FROZEN, elf_sha256=digest(image), routine_sha256=digest(code),
+                projected_sites=41, projected_unique_words=38, aggregate_root="G2Review.all_sites",
                 projected_nonstore_sites=40, projected_nonstore_unique_words=37,
+                store_scope="All targets with PE alignment enforcement enabled, every represented byte and protection.",
                 reached_udiv_sites=3, reached_udiv_unique_words=2, family_words=32768,
                 projection="Both checked machines return the related successor or both return none.",
                 whole_rows_promoted=[], sites=sites)
@@ -102,14 +104,14 @@ def main():
     receipt = json.loads((HERE / "ledger.json").read_text())
     ledger = rows(CLOSURE / "obligations.csv")
     check(receipt, ledger)
-    for name in ("promote_projection", "hide_dependency", "admit_store", "drop_repeated_word"):
+    for name in ("promote_projection", "hide_dependency", "use_nonstore_proof_for_store", "drop_repeated_word"):
         altered, altered_ledger = copy.deepcopy(receipt), copy.deepcopy(ledger)
         row = next(r for r in altered_ledger if r["id"] == "G2.site.21")
         if name == "promote_projection":
             row["status"] = "PROVED_EQUIVALENCE"
         elif name == "hide_dependency":
             row["gate_dependencies"] = "G0"
-        elif name == "admit_store":
+        elif name == "use_nonstore_proof_for_store":
             altered["sites"][34]["root"] = "G2Review.nonstore_edges"
         else:
             altered["sites"].pop(25)
@@ -119,7 +121,7 @@ def main():
             print(f"REJECTED {name}")
         else:
             raise ValueError(f"accepted negative control {name}")
-    print("41 ELF site words, 40 checked non-store sites (37 distinct), 3 UDIV sites (2 distinct), 0 whole-row promotions")
+    print("41 checked ELF sites (38 distinct), 40 non-store and one all-address store; 3 UDIV sites, 0 whole-row promotions")
 
 
 if __name__ == "__main__":

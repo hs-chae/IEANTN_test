@@ -40,5 +40,13 @@ theorem write_total (m : Reference.Memory) (a : Address) (v : BitVec 64) :
       unfoldMemService
       simp [memWriteCode,Code.run,Lexer.decimal,denied,guard,Configuration.noNV2,ok]
 
+/-- The rebuilt interpreter uses this same total write law, including every
+    failed alignment, translation and permission check. -/
+theorem source_write_total (m : Reference.Memory) (a : Address) (v : BitVec 64) :
+    AslClosure.memoryWrite m a v =
+      if aligned a 8 && fitsPA a 8 && m.accessible .write a 8 then some (m.write64 a v) else none := by
+  rw [AslClosure.memoryWrite_original,write_total]
+
+#print axioms source_write_total
 #print axioms write_total
 end G2Review
