@@ -343,3 +343,8 @@ The immutable `e9c3950b` prefetch revision passed original HOL and original
 Linux Lean/leanchecker in 556.248 seconds. The four complete original
 rows have the exact normalized exports in `../evidence/prefetch.json` and
 the native receipt is `replay-e9c3950b.json`.
+
+The immutable `8ef8cfb7` literal-memory revision passed original HOL and
+original Linux Lean/leanchecker in 572.549 seconds. The audited value
+paths and normalized complete original proposition are recorded in
+`../evidence/literal-memory.json` and `replay-8ef8cfb7.json`.
