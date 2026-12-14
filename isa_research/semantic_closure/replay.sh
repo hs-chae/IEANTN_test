@@ -29,8 +29,7 @@ compile() {
     { tail -40 "$out/$module.log"; exit 1; }
   modules+=("$module")
 }
-compile asl AslClosure.StagePages
-leanchecker -v AslClosure.StagePages
+leanchecker -v AslClosure.StagePages AslClosure.PageReturn AslClosure.StagePort
 for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions RawStep Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
 for m in Logical BitMask Periodic FFTMask; do compile . "OriginalClosure.$m"; done
 compile . LCMClosure.StructuralAudit
@@ -68,6 +67,9 @@ round_seven=(Grammar Authenticated PhysicalObservation Decoder Transcript Receip
 for m in "${round_seven[@]}"; do compile review/round7 "$m"; done
 leanchecker -v "${round_seven[@]}"
 diff -u review/round7/ancestry.txt "$out/RoundSevenAudit.log"
+round_eight=(CallerViews Syscalls ObserverChoice Portable)
+for m in "${round_eight[@]}"; do compile review/round8 "$m"; done
+leanchecker -v "${round_eight[@]}"
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
