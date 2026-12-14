@@ -52,7 +52,9 @@ with output.open("w") as out:
     from dom import ranges
     spans = dict(zip(root.iter(), ranges(raw), strict=True))
     for key, proc in (("shortHints", "ShortConvertAttrsHints"), ("walkDecode", "WalkAttrDecode"),
-                      ("secure", "IsSecure"), ("host", "ELIsInHost"), ("secureEL2", "IsSecureEL2Enabled")):
+                      ("secure", "IsSecure"), ("host", "ELIsInHost"), ("secureEL2", "IsSecureEL2Enabled"),
+                      ("ptw", "CreateAccessDescriptorPTW"), ("mpam", "GenMPAMcurEL"), ("defMpam", "DefaultMPAMinfo"),
+                      ("haveMpam", "HaveMPAMExt"), ("haveEMpam", "HaveEMPAMExt"), ("haveNv", "HaveNVExt")):
         element, = [s for s in root.iter("ps") if s.get("name", "").endswith("/" + proc)]
         a, b = spans[element]
         fragment = raw[a:b]
@@ -65,5 +67,10 @@ with output.open("w") as out:
     if rows[first-1].strip() != "if !secondstage then" or rows[stop-1].strip() != "else":
         raise ValueError("first stage branch boundaries")
     out.write(f"def firstStage : List String := {json.dumps(rows[first-1:stop-1])}\n")
+    repeat, = [n for n, row in enumerate(rows) if row.strip() == "repeat"]
+    until, = [n for n, row in enumerate(rows) if row.strip() == "until blocktranslate;"]
+    nv, = [row for row in rows[:repeat] if row.strip().startswith("apply_nvnv1_effect = ")]
+    out.write(f"def nvSetup : String := {json.dumps(nv)}\n")
+    out.write(f"def loopBody : List String := {json.dumps(rows[repeat+1:until])}\n")
     out.write(f"def fields : List String := {json.dumps(fields)}\n")
     out.write("end AslClosure.Ports.WalkInputs\n")
