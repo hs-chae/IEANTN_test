@@ -1,0 +1,154 @@
+Standalone checker: Lean 4.34.0-rc2 at toolchain commit 6a10ac8c22beadecabdbb0919c2b50214762f91d (x86_64 Linux).
+Review author and object checker: OpenAI Codex /root/trace_review in local dedicated worktree.
+Public baseline and direct review-branch parent: 85e317cd73807b3d3b0f9a339fe6d6dfda29e49f.
+Local code head: 3729dfa50ab07ed215b9c136aecd98780d1ff73f
+16/16 current review objects explicitly replayed. Each checker exited zero. Timings are seconds and peak resident KB supplied by GNU time.
+The intermediate three-object physical/special replay used the prior 14-root audit; the final 15-root audit was replayed after adding IXC, then two more roots were independently checked in RawExceptional.
+
+replaying RawReturn
+replaying RawSpecial
+replaying FiniteRound
+replaying FiniteGrid
+56.24 seconds 20551680 KB
+
+replaying RawMachine
+replaying RawCompatible
+replaying RawFinite
+42.49 seconds 14651168 KB
+
+replaying RawInvalid
+replaying RawAccuracy
+replaying NaNCount
+replaying RawOrder
+56.65 seconds 21388560 KB
+
+replaying RawAudit
+replaying RawControls
+replaying RawPhysical
+44.70 seconds 14719076 KB
+
+replaying RawAudit
+replaying RawInexact
+29.51 seconds 10913156 KB
+
+replaying RawExceptional
+15.45 seconds 6792472 KB
+
+Git source blob / .olean SHA-256 / module
+3c91bc1100e4644a49b21c722e32d0b1f2564dba 415e75a90356556fb2d51fde393851830e9b93003e59aba95657495270e25aa7 FiniteGrid
+99eda3f49130fd902f81a4486ef7817f3105b10c 37654903f20041f088af89a64a3841def7b62571863facb8d6e08235c825bab0 FiniteRound
+7a8417a8b1c9a2f56e267d911e8ef6eb4e1b01c4 832cd113df60049b871589b26b124b8f7b657ed695e2b31f90560991808afccb RawSpecial
+92a37a8af82382cae874fc5e38fcbc39d4506af3 5f0c5c3dad46b464487a23515fe94e97df7aa6f6f42ced20fb97727395494c45 RawReturn
+5213f7c135b38820cb8760cfc0ca375a333f9e5e b32653e02338b797d01560b9d77497082dca1d824c7e9efe948680d57f4b4377 RawFinite
+2e327522f5f59e191235983e54827f5e45610855 3c7bd390b6b7ad7a8b267a986c2ca280179748dd084110b9e91b8c99d1eb6e43 RawCompatible
+026596b4a5ef45dd7d44daffa1ab082d1e96d021 ff21c914f8de353fd7e21e744778f712b20b467d1ee6444e43eb4ccbe99fc64c RawMachine
+ef9def6e55b6dc99694d809a03aff72a292a5452 1deb348153d04c6601b61600aab670dbbec310b1fd75b991c1cf11db169d405f RawOrder
+8d37233c64b2313cec787ab188127b640e59571e 20547ccd71da9912d47cca70b1af4c477608da5c8a8df8630b85646a4851e4fa NaNCount
+276b073a0ba8dfca93de5700529ea1069d6a8dfe 7b8e36c7516253b1d4c7e5def84dba374d5a21d3bcd0ed70aef682ace9c00854 RawAccuracy
+3bf4c94695863a4f628ab2cadced0220ebc2b590 49d7811f09676a73a7c9e4b735a6268c588de266d62395b48ceaa84b8782cb7e RawInvalid
+653436c01bee73b4e91b38c6b12dd96153bf1af1 a5e2e34d9ab62526621b6f5f1bc800239d65c3533d6c614a4c58a407335b4606 RawPhysical
+81fb7569ac23a6225647648b2b8ad39ac08ce2d2 10ad549a9696c315ca8a019e6deb99ec2dd3b69649181266fcb4ea3cc51f55d9 RawControls
+96cd48dd0389755ec5a1947da5a966e81ec36cd0 69d29e373d64d8f32375099e9a92cd288cfba8c63324498216980e72e77d7ac9 RawInexact
+3e79c0ff325aaae0ee9b55e5c04d34bb0b35bd12 a7f69341b0b7bd44fd3ff39c97f89b4a66f8814230bf0e1606849404e67677ca RawAudit
+4b29e711f25510e000f897d572abd6e864862e76 77e651190ae8e757eb2af412ec3f730aef25ae811a4e889004bb00c6e3834319 RawExceptional
+
+Source objects on the public baseline
+b8c4eeb6cb928833ea84218abaf79ef61e3e8aa6 isa_research/semantic_closure/OriginalClosure/NormalAddMachine.lean
+65e8773df4a3072206f980cfbcba805d2216defc isa_research/semantic_closure/OriginalClosure/NormalVectorMachine.lean
+3345a115efc60f2aa2625a2c7144d70fbf529f0c isa_research/semantic_closure/OriginalClosure/TinyWorkload.lean
+287708787de6322079b983ebb9f106889217cee8 isa_research/semantic_closure/OriginalClosure/ImmediateFloat.lean
+a9add2253a8d3afd85aeef20cad16550ff8667fb isa_research/semantic_closure/fp/SemanticFP/NaNSource.lean
+4ece76fb06c67ddcf9d2bd733887bfa845abd20d isa_research/semantic_closure/fp/SemanticFP/UnpackSource.lean
+77ff3b97c92c15676eb00a31da79871215e78944 isa_research/semantic_closure/fp/SemanticFP/UnpackCorrespondence.lean
+4d9e979d0bd7b14d51fa0dbb1df8382b37a2b215 isa_research/semantic_closure/fp/SemanticFP/OperandBody.lean
+45355fb7fe09180bfadb99c9c9f2c7a8de75e5bd isa_research/semantic_closure/fp/SemanticFP/OperandActions.lean
+3fa4cd5164b4db795c561df1de9390e61f135b00 isa_research/semantic_closure/fp/SemanticFP/StatusSource.lean
+50371bcac2b3951d95745b29e7d30fbec7ce2ef8 isa_research/semantic_closure/fp/SemanticFP/RegisterSource.lean
+217432042e3dc43bdd3440303ba3f10b7c1dbba2 isa_research/semantic_closure/fp/SemanticFP/SpecialSource.lean
+5304b982c06f9f6de253a209b1f11d28f8a840f1 isa_research/semantic_closure/fp/SemanticFP/RoundSource.lean
+d7c3bc08fa0beb3524b72cb6054328bf7c38acac isa_research/semantic_closure/fp/SemanticFP/WordRounding.lean
+
+17 proof roots with 66 required value paths, allowed axiom checks and selected forbidden paths.
+VALUE PATH RawAdd.raw_total to RawAdd.source_eq
+VALUE PATH RawAdd.raw_total to SemanticFP.UnpackSource.fixed_status
+VALUE PATH RawAdd.raw_total to SemanticFP.NaNSource.priorities
+VALUE PATH RawAdd.raw_total to SemanticFP.NaNSource.quiet_eq
+VALUE PATH RawAdd.raw_total to SemanticFP.OperandBody.select_eq
+VALUE PATH RawAdd.raw_total to SemanticFP.OperandBody.stmt_eq
+VALUE PATH RawAdd.raw_total to RawAdd.finite_total
+VALUE PATH RawAdd.raw_total to RawAdd.grid
+VALUE PATH RawAdd.raw_total to ExactTiny.round_exact
+VALUE PATH RawAdd.raw_total to SemanticFP.RoundSource.round_agrees
+VALUE PATH RawAdd.raw_total to AddOverflow.round_large
+VALUE PATH RawAdd.raw_total to SemanticFP.RegisterSource.a64_eq
+AXIOMS RawAdd.raw_total [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.preserves to RawAdd.standard_result
+VALUE PATH RawAdd.preserves to RawAdd.old_round
+VALUE PATH RawAdd.preserves to RawAdd.tiny_word
+VALUE PATH RawAdd.preserves to RawAdd.overflow_round
+VALUE PATH RawAdd.preserves to AddOverflow.accepted
+AXIOMS RawAdd.preserves [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.correct_finite to SemanticFP.returned_word_is_nearest
+VALUE PATH RawAdd.correct_finite to RawAdd.tiny_value
+VALUE PATH RawAdd.correct_finite to RawAdd.cancellation
+AXIOMS RawAdd.correct_finite [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.ties_even to SemanticFP.returned_word_tie_even
+VALUE PATH RawAdd.ties_even to RawAdd.grid
+VALUE PATH RawAdd.ties_even to RawAdd.correct_overflow
+AXIOMS RawAdd.ties_even [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.swap_iff to RawAdd.quiet_injective
+VALUE PATH RawAdd.swap_iff to RawAdd.source_eq
+VALUE PATH RawAdd.swap_iff to RawAdd.special_swap
+VALUE PATH RawAdd.swap_iff to RawAdd.nan_eq
+AXIOMS RawAdd.swap_iff [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.exact_count to RawAdd.swap_iff
+VALUE PATH RawAdd.exact_count to RawAdd.populations
+VALUE PATH RawAdd.exact_count to Finset.offDiag_card
+AXIOMS RawAdd.exact_count [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.invalid_observer to RawAdd.finite_total
+VALUE PATH RawAdd.invalid_observer to RawAdd.source_eq
+VALUE PATH RawAdd.invalid_observer to RawAdd.invalid
+AXIOMS RawAdd.invalid_observer [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.vector_invalid to RawAdd.invalid_observer
+VALUE PATH RawAdd.vector_invalid to RawAdd.vector_result
+AXIOMS RawAdd.vector_invalid [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.scalar_total to OriginalClosure.Scalar.Raw.decode
+VALUE PATH RawAdd.scalar_total to RawAdd.raw_total
+VALUE PATH RawAdd.scalar_total to RawAdd.scalar_result
+AXIOMS RawAdd.scalar_total [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.vector_total to OriginalClosure.Vector.resolve
+VALUE PATH RawAdd.vector_total to RawAdd.raw_total
+VALUE PATH RawAdd.vector_total to RawAdd.vector_result
+AXIOMS RawAdd.vector_total [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.scalar_site to OriginalClosure.Scalar.wordAt
+VALUE PATH RawAdd.scalar_site to RawAdd.second_signal
+VALUE PATH RawAdd.scalar_site to RawAdd.scalar_result
+AXIOMS RawAdd.scalar_site [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.vector_site to OriginalClosure.Scalar.wordAt
+VALUE PATH RawAdd.vector_site to RawAdd.lower_two_units
+VALUE PATH RawAdd.vector_site to RawAdd.second_signal
+VALUE PATH RawAdd.vector_site to RawAdd.vector_result
+AXIOMS RawAdd.vector_site [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.different_payloads to RawAdd.reverse_parses
+VALUE PATH RawAdd.different_payloads to RawAdd.frozen_word
+VALUE PATH RawAdd.different_payloads to SemanticFP.NaNSource.selectParser
+VALUE PATH RawAdd.different_payloads to SemanticFP.NaNSource.quiet_eq
+AXIOMS RawAdd.different_payloads [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.controls to SemanticFP.UnpackSource.read_status
+VALUE PATH RawAdd.controls to ExactTiny.exact_ufe
+VALUE PATH RawAdd.controls to ExactTiny.exact_ixe
+AXIOMS RawAdd.controls [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.finite_ixc to RawAdd.tiny_sticky
+VALUE PATH RawAdd.finite_ixc to RawAdd.normal_round
+VALUE PATH RawAdd.finite_ixc to SemanticFP.rounded_word_value
+VALUE PATH RawAdd.finite_ixc to SemanticFP.Arm.mantissa_formula
+VALUE PATH RawAdd.finite_ixc to SemanticFP.RoundSource.round_agrees
+AXIOMS RawAdd.finite_ixc [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.status_swap to RawAdd.swap_iff
+VALUE PATH RawAdd.status_swap to RawAdd.left_signal
+VALUE PATH RawAdd.status_swap to RawAdd.left_quiet
+AXIOMS RawAdd.status_swap [propext, Classical.choice, Quot.sound]
+VALUE PATH RawAdd.both_infinite to RawAdd.source_eq
+VALUE PATH RawAdd.both_infinite to RawAdd.special_eq
+VALUE PATH RawAdd.both_infinite to RawAdd.nan_eq
+AXIOMS RawAdd.both_infinite [propext, Classical.choice, Quot.sound]
