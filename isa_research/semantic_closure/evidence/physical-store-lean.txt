@@ -1,0 +1,151 @@
+CHECKED LCMClosure.PhysicalStoreSite.image_site: BinaryLCM.site 34 = 4194440 ∧
+  BinaryLCM.loadedWord 34 = HOLBridge.SiteMemory.raw false ∧
+    FreshA64.decode { toBitVec := HOLBridge.SiteMemory.raw false } = some (FreshA64.Instr.strReg 11 4 0 true)
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.original: HOLBridge.Physical.interpret (HOLBridge.Physical.MemSite.original false)
+  LCMClosure.PhysicalStoreSite.native
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.original_unique: ∀
+  {R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop},
+  HOLBridge.Physical.interpret (HOLBridge.Physical.MemSite.original false) R →
+    ∀ (s t : HOLBridge.Physical.State),
+      HOLBridge.SiteMemory.image false s.arch → (R s t ↔ LCMClosure.PhysicalStoreSite.native s t)
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.outcomes: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.Physical.State) (d : Arm64.CpuState O V) (x : FreshA64.State) (align : Bool),
+  HOLBridge.StatePorts.Related s d →
+    LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+      HOLBridge.SiteMemory.image false s.arch →
+        (∀ (t : HOLBridge.Physical.State),
+            LCMClosure.PhysicalStoreSite.native s t ↔
+              d.pc.toNat % 4 = 0 ∧
+                t =
+                  { arch := HOLBridge.StatePorts.dm (HOLBridge.SiteMemory.success false d),
+                    history := HOLBridge.Physical.MemSite.event false (HOLBridge.SiteMemory.ea d) :: s.history }) ∧
+          (∀ (u : Arm64.CpuState O V),
+              Arm64.Step p d u ↔
+                d.status = Arm64.ExecStatus.Running ∧
+                  u =
+                    if d.pc.toNat % 4 = 0 ∧ d.mem.canExec d.pc 4 = true then
+                      if d.mem.canWrite (HOLBridge.SiteMemory.ea d) 8 = true then HOLBridge.SiteMemory.success false d
+                      else d.setStatus (Arm64.ExecStatus.Exception "permission fault")
+                    else
+                      { regs := d.regs, vregs := d.vregs, sp := d.sp, pc := d.pc, pstate := d.pstate, mem := d.mem,
+                        tpidrEl0 := d.tpidrEl0, fpsr := d.fpsr, dit := d.dit, exclFails := d.exclFails,
+                        status := Arm64.ExecStatus.Halted, os := d.os }) ∧
+            FreshA64.stepIn (LCMClosure.translatedMap d.mem align) x =
+              if LCMClosure.PhysicalStoreSite.Granted d align then
+                some (FreshA64.exec (FreshA64.Instr.strReg 11 4 0 true) x)
+              else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.sharp: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.Physical.State) (d : Arm64.CpuState O V) (x : FreshA64.State) (align : Bool),
+  HOLBridge.StatePorts.Related s d →
+    LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+      HOLBridge.SiteMemory.image false s.arch →
+        (LCMClosure.PhysicalStoreSite.Correspond p s d x align ↔
+          d.status = Arm64.ExecStatus.Running ∧ LCMClosure.PhysicalStoreSite.Granted d align ∨
+            d.pc.toNat % 4 ≠ 0 ∧ d.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.full_original: ∀ {O V : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.Physical.State) (d : Arm64.CpuState O V) (x : FreshA64.State) (align : Bool),
+  HOLBridge.StatePorts.Related s d →
+    LCMClosure.ArchitecturalEq (FreshTransfer.project d) x →
+      HOLBridge.SiteMemory.image false s.arch →
+        HOLBridge.Physical.interpret (HOLBridge.Physical.MemSite.original false) LCMClosure.PhysicalStoreSite.native ∧
+          ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+            HOLBridge.Physical.interpret (HOLBridge.Physical.MemSite.original false) R →
+              (LCMClosure.PhysicalStoreSite.CorrespondUsing R p s d x align ↔
+                d.status = Arm64.ExecStatus.Running ∧ LCMClosure.PhysicalStoreSite.Granted d align ∨
+                  d.pc.toNat % 4 ≠ 0 ∧ d.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.observations: ∀ (p : Arm64.Program) (s t : HOLBridge.Physical.State)
+  (d u : Arm64.State),
+  HOLBridge.StatePorts.Related s d →
+    LCMClosure.PhysicalStoreSite.native s t →
+      t.history = HOLBridge.Physical.MemSite.event false (HOLBridge.SiteMemory.ea d) :: s.history ∧
+        Arm64.stepEffects p d u =
+          Arm64.Effect.pc d.pc ::
+            if d.mem.canExec d.pc 4 = true ∧ d.mem.canWrite (HOLBridge.SiteMemory.ea d) 8 = true then
+              HOLBridge.SiteMemory.baseEvent false (HOLBridge.SiteMemory.ea d) ::
+                if d.dit = true then []
+                else [Arm64.Effect.nonDit [HOLBridge.SiteMemory.packed u.mem (HOLBridge.SiteMemory.ea d)]]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.from_native: ∀ {O V : Type} (s : HOLBridge.Physical.State)
+  (seed : Arm64.CpuState O V) (attrs : BitVec 64 → Option (Arm64.Perm × V)),
+  ∃ d x,
+    HOLBridge.StatePorts.Related s d ∧
+      LCMClosure.ArchitecturalEq (FreshTransfer.project d) x ∧
+        (∀ (i : BitVec 64), d.mem.perm i = Option.map Prod.fst (attrs i)) ∧
+          FreshTransfer.extra d = FreshTransfer.extra seed
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.from_linux: ∀ {O V : Type} (d : Arm64.CpuState O V)
+  (h : HOLBridge.Physical.History),
+  ∃ s x, HOLBridge.StatePorts.Related s d ∧ s.history = h ∧ LCMClosure.ArchitecturalEq (FreshTransfer.project d) x
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.from_independent: ∀ (x : FreshA64.State) (map : FreshA64.FlatMap)
+  (seed : Arm64.CpuState) (history : HOLBridge.Physical.History),
+  (∃ s d,
+      HOLBridge.StatePorts.Related s d ∧
+        s.history = history ∧
+          LCMClosure.ArchitecturalEq (FreshTransfer.project d) x ∧
+            LCMClosure.translatedMap (d.mem Unit Unit) map.alignData = map ∧
+              FreshTransfer.extra d = FreshTransfer.extra seed) ↔
+    LCMClosure.Coherent map
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.issued: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ (i : Fin FreshA64.Application.expected.length) (h : HOLBridge.Physical.History),
+      ∃ before after,
+        LCMClosure.Prefix LCMClosure.NativeStore.tick a before ∧
+          before.pc = BinaryLCM.site 34 ∧
+            LCMClosure.NativeStore.tick before = some after ∧
+              have s := { arch := HOLBridge.StatePorts.dm (BinaryLCM.Reference.realize before), history := h };
+              ∃ t,
+                LCMClosure.PhysicalStoreSite.native s t ∧
+                  (∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+                      HOLBridge.Physical.interpret (HOLBridge.Physical.MemSite.original false) R →
+                        ∀ (v : HOLBridge.Physical.State), R s v ↔ v = t) ∧
+                    t.arch.bytes = after.mem.byte ∧
+                      t.history = HOLBridge.Physical.MemSite.event false (BinaryLCM.slot ↑i) :: h ∧
+                        HOLBridge.DeepMind.storeGraph (BinaryLCM.slot ↑i)
+                          (BitVec.ofNat 64 FreshA64.Application.expected[↑i]) before.mem.byte t.arch.bytes
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.cover: ∀ (p : Arm64.CpuProgram) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ (h : HOLBridge.Physical.History) {x : ℝ},
+      3273 ≤ x →
+        x < 89693 →
+          ∃ i before t,
+            LCMClosure.Prefix LCMClosure.NativeStore.tick a before ∧
+              before.pc = BinaryLCM.site 34 ∧
+                LCMClosure.PhysicalStoreSite.native
+                    { arch := HOLBridge.StatePorts.dm (BinaryLCM.Reference.realize before), history := h } t ∧
+                  have q := (LCMClosure.PhysicalStoreSite.readWord t (BinaryLCM.slot ↑i)).toNat;
+                  Nat.Prime q ∧ x < ↑q ∧ ↑q < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.PhysicalStoreSite.historical: ∀ (p : Arm64.CpuProgram),
+  Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.PhysicalStoreSite.full_original covers 5934 constants across all namespaces
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches LCMClosure.PhysicalStoreSite.original
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches LCMClosure.PhysicalStoreSite.sharp
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches LCMClosure.PhysicalStoreSite.outcomes
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches HOLBridge.Physical.MemSite.exact_original
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches HOLBridge.Physical.siteStr_structure
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches HOLBridge.Physical.MemSite.deterministic
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches HOLBridge.SiteMemory.step
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches LCMClosure.Store.checked_step
+VALUE LCMClosure.PhysicalStoreSite.full_original reaches LCMClosure.Store.common_successors
+VALUE CLOSURE LCMClosure.PhysicalStoreSite.historical covers 33818 constants across all namespaces
+VALUE LCMClosure.PhysicalStoreSite.historical reaches LCMClosure.PhysicalStoreSite.cover
+VALUE LCMClosure.PhysicalStoreSite.historical reaches LCMClosure.PhysicalStoreSite.issued
+VALUE LCMClosure.PhysicalStoreSite.historical reaches LCMClosure.PhysicalStoreSite.original_unique
+VALUE LCMClosure.PhysicalStoreSite.historical reaches HOLBridge.Physical.MemSite.exact_original
+VALUE LCMClosure.PhysicalStoreSite.historical reaches HOLBridge.Physical.MemSite.deterministic
+VALUE LCMClosure.PhysicalStoreSite.historical reaches LCMClosure.NativeStore.each_write
+VALUE LCMClosure.PhysicalStoreSite.historical reaches HOLBridge.DeepMind.read64_graph
+VALUE LCMClosure.PhysicalStoreSite.historical reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.PhysicalStoreSite.historical excludes LCMClosure.NativeStore.quantitative_from_stores
+VALUE LCMClosure.PhysicalStoreSite.historical excludes LCMSourcePV.prime_cover_checked

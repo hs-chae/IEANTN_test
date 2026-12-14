@@ -1,0 +1,163 @@
+CHECKED HOLBridge.ImmediateMemory.complete: ∀ (r : BitVec 32),
+  r &&& 3212836864#32 = 3103784960#32 ↔
+    r =
+      HOLBridge.ImmediateMemory.word (r.getLsbD 30) (r.getLsbD 22) (BitVec.extractLsb' 5 5 r)
+        (BitVec.extractLsb' 10 12 r) (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.ImmediateMemory.fields: ∀ (wide b : Bool) (n : BitVec 5) (i : BitVec 12) (d : BitVec 5),
+  (HOLBridge.ImmediateMemory.word wide b n i d).getLsbD 30 = wide ∧
+    (HOLBridge.ImmediateMemory.word wide b n i d).getLsbD 22 = b ∧
+      BitVec.extractLsb' 5 5 (HOLBridge.ImmediateMemory.word wide b n i d) = n ∧
+        BitVec.extractLsb' 10 12 (HOLBridge.ImmediateMemory.word wide b n i d) = i ∧
+          BitVec.extractLsb' 0 5 (HOLBridge.ImmediateMemory.word wide b n i d) = d ∧
+            (BitVec.extractLsb' 30 2 (HOLBridge.ImmediateMemory.word wide b n i d) = if wide = true then 3#2 else 2#2) ∧
+              BitVec.extractLsb' 22 2 (HOLBridge.ImmediateMemory.word wide b n i d) = if b = true then 1#2 else 0#2
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.ImmediateMemory.count: 2 * 2 * 2 ^ 12 * 2 ^ 5 * 2 ^ 5 = 16777216
+AXIOMS []
+CHECKED HOLBridge.ImmediateMemory.decode_word: ∀ (wide b : Bool) (n : BitVec 5) (i : BitVec 12) (d : BitVec 5),
+  Arm64.decode (HOLBridge.ImmediateMemory.word wide b n i d) = some (HOLBridge.ImmediateMemory.action wide b n i d)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.ImmediateMemory.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s u : Arm64.CpuState O V) (w b : Bool) (n : BitVec 5) (i : BitVec 12) (d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.ImmediateMemory.word w b n i d →
+    (Arm64.Step p s u ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        u =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+            if Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true then
+              if
+                  HOLBridge.RegisterOffset.allowed w b s
+                      (HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm s) n) =
+                    true then
+                HOLBridge.RegisterOffset.doneState w b s
+                  (HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm s) n) d
+              else s.setStatus (Arm64.ExecStatus.Exception "permission fault")
+            else s.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.ImmediateMemory.fullTrace: ∀ (p : Arm64.Program) (s u : Arm64.State) (w b : Bool) (n : BitVec 5)
+  (i : BitVec 12) (d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.ImmediateMemory.word w b n i d →
+    Arm64.stepEffects p s u =
+      Arm64.Effect.pc s.pc ::
+        if
+            s.pc.toNat % 4 = 0 ∧
+              s.mem.canExec s.pc 4 = true ∧
+                Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true ∧
+                  HOLBridge.RegisterOffset.allowed w b s
+                      (HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm s) n) =
+                    true then
+          HOLBridge.RegisterOffset.baseEvent w b
+              (HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm s) n) ::
+            if s.dit = true then []
+            else
+              [Arm64.Effect.nonDit
+                  [HOLBridge.RegisterOffset.packed w (if b = true then s.mem else u.mem)
+                      (HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm s) n)]]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ImmMemory.all_source_roots: ∀ (w b : Bool),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.ImmMemory.original w b) HOLBridge.Physical.ImmMemory.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ImmMemory.native_total: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (w b : Bool)
+  (n : BitVec 5) (i : BitVec 12) (d : BitVec 5) (s : Arm64.CpuState O Meta) (h : HOLBridge.Physical.History)
+  (t : HOLBridge.Physical.State),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.ImmediateMemory.word w b n i d) →
+    have a := HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm s) n;
+    HOLBridge.Physical.ImmMemory.rowStep { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+      s.pc.toNat % 4 = 0 ∧
+        (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+          t =
+            { arch := HOLBridge.StatePorts.dm (HOLBridge.RegisterOffset.doneState w b s a d),
+              history := HOLBridge.Physical.RegMemory.event w b a :: h })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ImmMemory.matched_entries: ∀ {O : Type} (a : HOLBridge.StatePorts.Arch)
+  (seed : Arm64.CpuState O) (h : HOLBridge.Physical.History) (w b : Bool) (n : BitVec 5) (i : BitVec 12) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt a (HOLBridge.ImmediateMemory.word w b n i d) →
+    a.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        ((∃ y,
+            HOLBridge.StatePorts.Related { arch := a, history := h } y ∧
+              y.status Unit = Arm64.ExecStatus.Running ∧
+                (y.pc Unit).toNat % 4 = 0 ∧
+                  (y.mem Unit).read32 (y.pc Unit) = HOLBridge.ImmediateMemory.word w b n i d ∧
+                    (y.mem Unit).canExec (y.pc Unit) 4 = true ∧
+                      Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                        HOLBridge.RegisterOffset.allowed w b y (HOLBridge.ImmediateMemory.address w i a n) = true) ↔
+          HOLBridge.FamilyMemory.ready a n ∧
+            (b = false →
+              HOLBridge.SiteMemory.separateFor (HOLBridge.RegisterOffset.width w) a.pc
+                (HOLBridge.ImmediateMemory.address w i a n)))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ImmMemory.original_comparison_iff: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (w b : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.ImmMemory.original w b) R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta) (n : BitVec 5)
+      (i : BitVec 12) (d : BitVec 5),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.ImmediateMemory.word w b n i d) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            if y.pc.toNat % 4 = 0 then
+              y.status = Arm64.ExecStatus.Running ∧
+                y.mem.canExec y.pc 4 = true ∧
+                  HOLBridge.FamilyMemory.ready s.arch n ∧
+                    HOLBridge.RegisterOffset.allowed w b y (HOLBridge.ImmediateMemory.address w i s.arch n) = true
+            else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ImmMemory.raw_comparison_iff: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Physical.RegMemory.fetchWord s.arch &&& 3212836864#32 = 3103784960#32 →
+      have r := HOLBridge.Physical.RegMemory.fetchWord s.arch;
+      have w := r.getLsbD 30;
+      have b := r.getLsbD 22;
+      have n := BitVec.extractLsb' 5 5 r;
+      have i := BitVec.extractLsb' 10 12 r;
+      ((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.ImmMemory.rowStep s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.ImmMemory.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        if y.pc.toNat % 4 = 0 then
+          y.status = Arm64.ExecStatus.Running ∧
+            y.mem.canExec y.pc 4 = true ∧
+              HOLBridge.FamilyMemory.ready s.arch n ∧
+                HOLBridge.RegisterOffset.allowed w b y (HOLBridge.ImmediateMemory.address w i s.arch n) = true
+        else y.status ≠ Arm64.ExecStatus.Running
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ImmMemory.observations: ∀ (p : Arm64.Program) (y u : Arm64.State)
+  (h : HOLBridge.Physical.History) (t : HOLBridge.Physical.State) (w b : Bool) (n : BitVec 5) (i : BitVec 12)
+  (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm y) (HOLBridge.ImmediateMemory.word w b n i d) →
+    HOLBridge.Physical.ImmMemory.rowStep { arch := HOLBridge.StatePorts.dm y, history := h } t →
+      have a := HOLBridge.ImmediateMemory.address w i (HOLBridge.StatePorts.dm y) n;
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm y) n →
+          t.history = HOLBridge.Physical.RegMemory.event w b a :: h) ∧
+        Arm64.stepEffects p y u =
+          Arm64.Effect.pc y.pc ::
+            if
+                y.mem.canExec y.pc 4 = true ∧
+                  Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                    HOLBridge.RegisterOffset.allowed w b y a = true then
+              HOLBridge.RegisterOffset.baseEvent w b a ::
+                if y.dit = true then []
+                else [Arm64.Effect.nonDit [HOLBridge.RegisterOffset.packed w (if b = true then y.mem else u.mem) a]]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.ImmMemory.raw_comparison_iff covers 4314 constants across all namespaces
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.ImmediateMemory.complete
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.ImmediateMemory.decode_word
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.ImmediateMemory.fullStep
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.ImmMemory.native_total
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.ImmMemory.all_source_roots
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.ImmMemory.exact_original
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.ImmMemory.outcome_iff
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.ImmMemory.guard_iff
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.immWstr_structure
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.immWldr_structure
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.immXstr_structure
+VALUE HOLBridge.Physical.ImmMemory.raw_comparison_iff reaches HOLBridge.Physical.immXldr_structure

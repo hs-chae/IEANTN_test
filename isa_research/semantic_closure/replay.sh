@@ -60,6 +60,11 @@ leanchecker -v OriginalClosure.BranchFamilies OriginalClosure.BranchFamiliesAudi
 diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAudit.log"
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
+compile . OriginalClosure.ImmediateMemoryAudit
+for m in PhysicalStoreSite PhysicalStoreConsumer PhysicalStoreAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v OriginalClosure.ImmediateMemoryAudit LCMClosure.PhysicalStoreSite LCMClosure.PhysicalStoreConsumer LCMClosure.PhysicalStoreAudit
+diff -u evidence/immediate-memory-lean.txt "$out/OriginalClosure.ImmediateMemoryAudit.log"
+diff -u evidence/physical-store-lean.txt "$out/LCMClosure.PhysicalStoreAudit.log"
 compile . LCMClosure.StoreLog
 compile . LCMClosure.LogAudit
 for m in RoundingInput LegacyRounding RoundingControls UnsignedDivision DivisionDecoder DivisionMachine DivisionConsumer PrimeTrial DivisionTrace DivisionCover DivisionAudit; do compile . "LCMClosure.$m"; done
@@ -74,9 +79,13 @@ diff -u review/round7/ancestry.txt "$out/RoundSevenAudit.log"
 round_eight=(CallerViews Syscalls ObserverChoice Portable)
 for m in "${round_eight[@]}"; do compile review/round8 "$m"; done
 leanchecker -v "${round_eight[@]}"
-round_nine=(PrimeWindows WeightedCover WeightedMinimum MinimumCover WeightedHistorical MonotoneCosts MachineComparison)
+round_nine=(PrimeWindows WeightedCover WeightedMinimum MinimumCover WeightedHistorical MonotoneCosts MachineComparison WeightedAudit)
 for m in "${round_nine[@]}"; do compile review/round9 "$m"; done
 leanchecker -v "${round_nine[@]}"
+diff -u review/round9/ancestry.txt "$out/WeightedAudit.log"
+for m in SourceReturn ReturnControl ReturnAudit; do compile review/round10 "$m"; done
+leanchecker -v SourceReturn ReturnControl ReturnAudit
+diff -u review/round10/ancestry.txt "$out/ReturnAudit.log"
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
