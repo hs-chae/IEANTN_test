@@ -1,0 +1,264 @@
+CHECKED HOLBridge.Physical.Addressing.identified: ∀ (q : HOLBridge.Physical.Addressing.Mode) (r : BitVec 32),
+  HOLBridge.Physical.Addressing.area q r ↔
+    HOLBridge.Physical.Addressing.broad r ∧ HOLBridge.Physical.Addressing.locate r = q
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.effective_iff: ∀ (r : BitVec 32),
+  HOLBridge.Physical.Addressing.effective r ↔
+    HOLBridge.Physical.Addressing.broad r ∧
+      HOLBridge.Physical.Addressing.locate r ≠ HOLBridge.Physical.Addressing.Mode.atomic ∧
+        ¬HOLBridge.Physical.Addressing.hintI r ∧ ¬HOLBridge.Physical.Addressing.hintR r
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.disjoint: ∀ (q t : HOLBridge.Physical.Addressing.Mode) (r : BitVec 32),
+  HOLBridge.Physical.Addressing.area q r → HOLBridge.Physical.Addressing.area t r → q = t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.at_mode: ∀ (q : HOLBridge.Physical.Addressing.Mode)
+  (s t : HOLBridge.Physical.State),
+  HOLBridge.Physical.Addressing.area q (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+    (HOLBridge.Physical.Addressing.rowStep s t ↔ HOLBridge.Physical.Addressing.relation q s t)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.all_roots: HOLBridge.Physical.Addressing.originals
+  HOLBridge.Physical.Addressing.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.Addressing.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.Physical.Addressing.effective (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            HOLBridge.Physical.Addressing.agree (HOLBridge.Physical.RegMemory.fetchWord s.arch) s.arch y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Physical.Addressing.effective (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      (((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.Addressing.rowStep s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.Addressing.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        HOLBridge.Physical.Addressing.agree (HOLBridge.Physical.RegMemory.fetchWord s.arch) s.arch y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.outside_stuck: ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.Addressing.originals R →
+    ∀ (s t : HOLBridge.Physical.State),
+      HOLBridge.Physical.Addressing.effective (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+        HOLBridge.Physical.Addressing.unsupported (HOLBridge.Physical.RegMemory.fetchWord s.arch) = true → ¬R s t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.outside_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.Addressing.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.Physical.Addressing.effective (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          HOLBridge.Physical.Addressing.unsupported (HOLBridge.Physical.RegMemory.fetchWord s.arch) = true →
+            (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+                ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+              y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.fields: ∀ (v : BitVec 11) (n m d : BitVec 5),
+  HOLBridge.Physical.Addressing.key (HOLBridge.Physical.Addressing.image v n m d) = v ∧
+    BitVec.extractLsb' 5 5 (HOLBridge.Physical.Addressing.image v n m d) = n ∧
+      BitVec.extractLsb' 16 5 (HOLBridge.Physical.Addressing.image v n m d) = m ∧
+        BitVec.extractLsb' 0 5 (HOLBridge.Physical.Addressing.image v n m d) = d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.complete: ∀ (r : BitVec 32),
+  HOLBridge.Physical.Addressing.broad r ↔
+    r =
+      HOLBridge.Physical.Addressing.image (HOLBridge.Physical.Addressing.key r) (BitVec.extractLsb' 5 5 r)
+        (BitVec.extractLsb' 16 5 r) (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.independent: ∀ (v : BitVec 11) (n m d n' m' d' : BitVec 5),
+  (HOLBridge.Physical.Addressing.effective (HOLBridge.Physical.Addressing.image v n m d) ↔
+      HOLBridge.Physical.Addressing.effective (HOLBridge.Physical.Addressing.image v n' m' d')) ∧
+    HOLBridge.Physical.Addressing.unsupported (HOLBridge.Physical.Addressing.image v n m d) =
+      HOLBridge.Physical.Addressing.unsupported (HOLBridge.Physical.Addressing.image v n' m' d')
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.effective_bit: ∀ (r : BitVec 32),
+  HOLBridge.Physical.Addressing.effectiveBit r = true ↔ HOLBridge.Physical.Addressing.effective r
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.Addressing.census: (HOLBridge.Physical.Addressing.count fun x => true) = 67108864 ∧
+  HOLBridge.Physical.Addressing.count HOLBridge.Physical.Addressing.effectiveBit = 57671680 ∧
+    (HOLBridge.Physical.Addressing.count fun r =>
+          HOLBridge.Physical.Addressing.effectiveBit r && HOLBridge.Physical.Addressing.unsupported r) =
+        37027840 ∧
+      (HOLBridge.Physical.Addressing.count fun r =>
+            HOLBridge.Physical.Addressing.effectiveBit r && !HOLBridge.Physical.Addressing.unsupported r) =
+          20643840 ∧
+        (HOLBridge.Physical.Addressing.count fun r =>
+              HOLBridge.Physical.Addressing.effectiveBit r &&
+                  decide (HOLBridge.Physical.Addressing.locate r = HOLBridge.Physical.Addressing.Mode.writeback) &&
+                HOLBridge.Physical.Addressing.unsupported r) =
+            4194304 ∧
+          (HOLBridge.Physical.Addressing.count fun r =>
+                HOLBridge.Physical.Addressing.effectiveBit r &&
+                    decide (HOLBridge.Physical.Addressing.locate r = HOLBridge.Physical.Addressing.Mode.unscaled) &&
+                  HOLBridge.Physical.Addressing.unsupported r) =
+              1572864 ∧
+            (HOLBridge.Physical.Addressing.count fun r =>
+                  HOLBridge.Physical.Addressing.effectiveBit r &&
+                      decide (HOLBridge.Physical.Addressing.locate r = HOLBridge.Physical.Addressing.Mode.reg) &&
+                    HOLBridge.Physical.Addressing.unsupported r) =
+                6094848 ∧
+              (HOLBridge.Physical.Addressing.count fun r =>
+                    HOLBridge.Physical.Addressing.effectiveBit r &&
+                      decide
+                        (HOLBridge.Physical.Addressing.locate r = HOLBridge.Physical.Addressing.Mode.reservedImm)) =
+                  8388608 ∧
+                (HOLBridge.Physical.Addressing.count fun r =>
+                    HOLBridge.Physical.Addressing.effectiveBit r &&
+                      decide
+                        (HOLBridge.Physical.Addressing.locate r = HOLBridge.Physical.Addressing.Mode.reservedReg)) =
+                  16777216
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.ReservedMemory.exact_original: ∀ (reg : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.ReservedMemory.original reg) R ↔
+    ∀ (r : BitVec 32) (s t : HOLBridge.Physical.State),
+      HOLBridge.MemoryReserved.domain reg r ∧ HOLBridge.FamilyMemory.bytesAt s.arch r → ¬R s t
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.ReservedMemory.fullFetch: ∀ {Meta O : Type} [Arm64.VmMeta Meta] (reg : Bool)
+  (p : Arm64.CpuProgram O Meta) (y : Arm64.CpuState O Meta),
+  HOLBridge.MemoryReserved.domain reg (y.mem.read32 y.pc) → p.fetchMem y.mem y.pc = none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ReservedMemory.fullStep: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (reg : Bool)
+  (p : Arm64.CpuProgram O Meta) (y u : Arm64.CpuState O Meta),
+  HOLBridge.MemoryReserved.domain reg (y.mem.read32 y.pc) →
+    (Arm64.Step p y u ↔
+      y.status = Arm64.ExecStatus.Running ∧
+        u =
+          { regs := y.regs, vregs := y.vregs, sp := y.sp, pc := y.pc, pstate := y.pstate, mem := y.mem,
+            tpidrEl0 := y.tpidrEl0, fpsr := y.fpsr, dit := y.dit, exclFails := y.exclFails,
+            status := Arm64.ExecStatus.Halted, os := y.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ReservedMemory.fullTrace: ∀ (reg : Bool) (p : Arm64.Program) (s t : Arm64.State),
+  HOLBridge.MemoryReserved.domain reg (s.mem.read32 s.pc) → Arm64.stepEffects p s t = [Arm64.Effect.pc s.pc]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.ReservedMemory.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (reg : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.ReservedMemory.original reg) R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.MemoryReserved.domain reg (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.Addressing.fetched_comparison covers 5666 constants across all namespaces
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.Addressing.all_roots
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.Addressing.comparison
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.Addressing.identified
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.Addressing.effective_iff
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.WritebackPartition.comparison
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.comparison
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.RegisterPartition.comparison
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.ReservedMemory.fullStep
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.MemoryReserved.decode_none
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postWstr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postWldr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postXstr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postXldr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preWstr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preWldr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preXstr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preXldr_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postBstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postBload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postBsignedX_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postBsignedW_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postHstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postHload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postHsignedX_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.postHsignedW_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preBstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preBload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preBsignedX_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preBsignedW_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preHstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preHload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preHsignedX_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.preHsignedW_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.outsideWB_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uBstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uBload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uBsignedX_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uBsignedW_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uHstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uHload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uHsignedX_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uHsignedW_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uWstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uWload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uXstore_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.uXload_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.outsideUnscaled_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBstoreUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBstoreUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBstoreXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBstoreSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBstoreSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBloadUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBloadUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBloadXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBloadSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBloadSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedXUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedXUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedXXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedXXS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedXSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedXSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedWUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedWUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedWXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedWXS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedWSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rBsignedWSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHstoreUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHstoreUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHstoreXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHstoreXS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHstoreSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHstoreSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHloadUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHloadUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHloadXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHloadXS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHloadSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHloadSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedXUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedXUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedXXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedXXS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedXSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedXSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedWUXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedWUXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedWXS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedWXS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedWSXTWS0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.rHsignedWSXTWS1_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.xstr0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.xstr3_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.xldr0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.xldr3_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.wstr0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.wstr2_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.wldr0_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.wldr2_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.badOption_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.xSigned_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.wideWIndex_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.wideSignedOp_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.byteXScale_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.unusedImm9_structure
+VALUE HOLBridge.Physical.Addressing.fetched_comparison reaches HOLBridge.Physical.unusedReg_structure
+VALUE CLOSURE HOLBridge.Physical.Addressing.outside_stuck covers 2966 constants across all namespaces
+VALUE HOLBridge.Physical.Addressing.outside_stuck reaches HOLBridge.Physical.WBOutside.exact_original
+VALUE HOLBridge.Physical.Addressing.outside_stuck reaches HOLBridge.Physical.UnscaledRow.outside_iff
+VALUE HOLBridge.Physical.Addressing.outside_stuck reaches HOLBridge.Physical.RegisterPartition.rejected_original
+VALUE HOLBridge.Physical.Addressing.outside_stuck reaches HOLBridge.Physical.ReservedMemory.exact_original
+VALUE CLOSURE HOLBridge.Physical.Addressing.outside_comparison covers 5653 constants across all namespaces
+VALUE HOLBridge.Physical.Addressing.outside_comparison reaches HOLBridge.Physical.Addressing.comparison
+VALUE CLOSURE HOLBridge.Physical.ReservedMemory.fullTrace covers 4160 constants across all namespaces
+VALUE HOLBridge.Physical.ReservedMemory.fullTrace reaches HOLBridge.MemoryReserved.decode_none

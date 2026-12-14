@@ -1,0 +1,19 @@
+# Published scalar, vector and DUP review
+
+Published snapshot `320a40b4291a4aacc1c71224eb4ed37edb3464d5`. Independent reviewer OpenAI Codex `/root/trace_review` derived the counterexamples and family partition from the frozen semantics, then authored and ran the QEMU probes. Three of three review objects passed standalone Lean kernel replay. The exact object identities and checker timings are in [kernel.txt](kernel.txt). Review branch created at 18:37:59 PST, December 13, 2026. The last three-object checker invocation took 211.38 seconds.
+
+## What remains incomplete?
+
+The published scalar `nu_states` and vector `two_lane_states` equate optional transitions for every represented state under their instruction-site premises. The old scalar and vector executors both return `none` on one pair of normal finite words, `0010000000000001` and `8010000000000000`, even though their exact sum is the least positive subnormal. This happens at the strict ν scalar FADD PC `0x400024` and the strict FFT two-lane FADD PC `0x210b34`, for either profile choice and every prior vector seed. The upper lane computes 1+1. The scalar ELF and FFT ELF supply the raw instruction fields to [executable.py](executable.py). The emulator returned raw low word 1 in both cases, high word 2.0 in the vector case, and FPSR 0. See [Subnormal.lean](Subnormal.lean) and [executable.json](executable.json).
+
+The published specific FFT DUP theorem consumes both 64-bit lanes. Its underlying generic `execute` permits a result indexed by `Fin words`. At `words=0` arbitrary unequal source-register values become indistinguishable even though the outcome reports a write. [OutputWidth.lean](OutputWidth.lean) checks this precision limit. Source blobs for `DupMachine`, `ScalarRawApplications` and `VectorAgreement` are respectively `7d1e705a147a11b6a9c4fda13a822c8e035c1558`, `2a980b05776fd6d4ca75f634eadafc8e6b025153`, `9cf6a683e72c5cc4b6741c21412fd02d97fca351`.
+
+## Which finding survives an executable test?
+
+Exactly 59,392 of the 65,536 register DUP words in this encoding class pass the archived XML geometry test. The old decoder admits 1,024 and misses 58,368 allocated words. Of the missing words, 1,024 flip the ignored bit of the admitted two-lane binary64 instruction, and 57,344 use another geometry. The remaining 6,144 words are reserved in this encoding class. [AllocatedDup.lean](AllocatedDup.lean) proves these counts for every source and destination register, including register number 31. All 2,048 raw two-lane words produced the same lane values in their canonical/alternate pairs in QEMU 6.2. Two reserved encodings generated SIGILL.
+
+The published `Dup.amendment` changes one fetched instruction in the semantic model. [amendment.py](amendment.py) independently edits the actual ELF file offset `0xb8c`. Each of three programs reached PC `0x210b8c` once. Flipping bit 20 preserved all 1,554 emitted bytes and the 17 coefficient words. Substituting XZR for X8 changed exactly coefficients 1 through 16. The three ELF hashes, stdout hashes and all observed coefficient words are in [amendment.json](amendment.json). The published source blobs for `DupDecode` and `DupApplication` are `b7cd60e2ece6ad8bac8e9669046bb5e670dc36d5` and `94769482b2e5a5f67e5131223de711667a913c04`.
+
+## How does this help IEANTN?
+
+For the degree-16 polynomial, the observed invariance of all 17 coefficient words survives a real encoding change. One register field change destroys 16 of those outputs. The ν and FFT counterexamples specify the exact domain restriction required when reusing the machine semantics on other inputs, without changing the published fixed returns. [Round 16](../round16/RESULT.md) formally repairs the exact-tiny result branch. The standalone kernel checks and emulator runs were performed by the same reviewer. The latter are an independent implementation-level comparison on the named software emulator; hardware conformance remains open.

@@ -88,3 +88,13 @@ with `evidence/register-grid.json`. Compile and check
 `OriginalClosure.RegisterGridAudit.log`, then call `register_grid_rows.replayed(out)`
 and `validate(spec,row)`. The immutable source revision is `ff4dbad4`.
 The raw mask includes the eight older W/X roots and the earlier DM625 hint.
+
+## Whole DM 679 addressing selector
+
+For the two keys in `addressing_rows.KEYS`, mark the effective DM outer
+`PROVED_DISCREPANCY` and the full outside pair `PROVED_UNSUPPORTED` with
+`evidence/addressing.json`. Compile and leancheck `OriginalClosure.AddressingAudit`,
+retain its stdout in `OriginalClosure.AddressingAudit.log`, and call
+`addressing_rows.replayed(out)` plus `validate(spec,row)`.
+The validator independently binds all 29 original dispatch pairs and the
+three earlier first-match exclusions to the kernel census.

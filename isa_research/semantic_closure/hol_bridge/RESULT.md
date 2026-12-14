@@ -462,3 +462,23 @@ substituting unsigned for signed W-index extension failed native
 reconstruction. A separate clean `leanchecker` pass checked the exact
 root types and value dependencies, including every original formula.
 All 24 new frozen pair/outer rows passed the validator.
+
+### Original AdvSIMD structure-memory complement
+
+For DM 949, both raw first-match masks, every field, the original Linux
+decoder, all successors and DIT effects reduce in the Lean kernel. The
+raw 8,650,752-word union contains 6,201,344 words outside every native
+selector. Twelve original HOL raw no-successor formulas cover that entire
+complement and reconstructed from their typed literals. Its two-way
+transition comparison holds exactly at non-running Linux entries. The
+remaining 2,449,408 words intersect nineteen native selectors. They include
+several distinct contiguous and interleaved vector operations. The native
+successor comparisons on these shared selectors remain open. Development
+auditor: Codex native-memory lane; the complement's cold replay is pending.
+
+Immutable DM679 source revision `30c7ac5a` replayed both original kernels
+in 877.406s. The 99 typed native propositions and normalized original-root
+dependency audit matched the stored evidence. The frozen dispatch validator
+exhausted 2,048 physical key assignments, checked register independence and
+all 29 first-match pairs. Both the full effective outer and its complete
+outside pair passed.
