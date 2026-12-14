@@ -16,8 +16,10 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
                   "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer",
                   "RegMemoryFormulaTokens", "RegMemoryFormulaTerms", "RegMemoryFormulaTransfer",
-                  "RegMemoryComparison", "RegMemoryDispatch"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "Export.ml"]
+                  "RegMemoryComparison", "RegMemoryDispatch", "RegMemoryPath", "RegMemoryDataTrace",
+                  "ImmMemoryFormulaTokens", "ImmMemoryFormulaTerms", "ImmMemoryDecode", "ImmMemoryAction",
+                  "ImmMemoryFormulaTransfer", "ImmMemoryComparison"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -146,6 +148,9 @@ closure_physical_write_roots closure_memory_formula_roots {json.dumps(str(out / 
 let reg_memory_proofs = closure_physical_check_roots closure_memory_family_formula_roots {json.dumps(str(reg_tokens))};;
 let () = if List.length reg_memory_proofs <> 8 || hyp CLOSURE_PHYSICAL_GUARDED <> [] then failwith "incomplete register-offset proof set";;
 closure_physical_write_roots closure_memory_family_formula_roots {json.dumps(str(out / "reg-memory-formulas.cert"))};;
+let imm_memory_proofs = closure_physical_check_roots closure_imm_roots {json.dumps(str(HERE / "ImmMemoryFormulaTokens.lean"))};;
+let () = if List.length imm_memory_proofs <> 4 then failwith "incomplete immediate memory row";;
+closure_physical_write_roots closure_imm_roots {json.dumps(str(out / "imm-memory-formulas.cert"))};;
 let () =
   let rejected = try ignore(closure_physical_check_roots closure_memory_family_formula_roots {json.dumps(str(reg_mutation))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -195,7 +200,8 @@ let () =
      CLOSURE_WTBZ_TOTAL; CLOSURE_WTBNZ_TOTAL; CLOSURE_XTBZ_TOTAL; CLOSURE_XTBNZ_TOTAL;
      CLOSURE_WMADD_TOTAL; CLOSURE_WMSUB_TOTAL; CLOSURE_XMADD_TOTAL; CLOSURE_XMSUB_TOTAL;
      CLOSURE_UMULH_TOTAL; CLOSURE_SMULH_TOTAL; CLOSURE_UMADDL_TOTAL; CLOSURE_UMSUBL_TOTAL;
-     CLOSURE_PRIME_UMULH_STEP; CLOSURE_PRIME_MADD_STEP; CLOSURE_PRIME_MSUB_STEP];
+     CLOSURE_PRIME_UMULH_STEP; CLOSURE_PRIME_MADD_STEP; CLOSURE_PRIME_MSUB_STEP;
+     CLOSURE_MEMORY_PICK_CHECKED; CLOSURE_MEMORY_FETCHED_PATH; CLOSURE_DISCARDED_LOAD];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
@@ -209,6 +215,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("imm-memory-formulas.cert", "ImmMemoryFormulaTokens.lean", "ImmMemoryFormulaTerms.lean", ["--immediate"]),
         ("reg-memory-formulas.cert", "RegMemoryFormulaTokens.lean", "RegMemoryFormulaTerms.lean", ["--memory-family"]),
         ("multiply-formulas.cert", "MultiplyFormulaTokens.lean", "MultiplyFormulaTerms.lean", ["--family"]),
     ]
@@ -254,6 +261,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["immediate_memory_formulas_sha256"] = hashlib.sha256((HERE / "imm-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["register_memory_formulas_sha256"] = hashlib.sha256((HERE / "reg-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["multiply_formulas_sha256"] = hashlib.sha256((HERE / "multiply-formulas.cert").read_bytes()).hexdigest()
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)

@@ -8,6 +8,7 @@ abbrev History := List EventPorts.Payload
 abbrev State := NativeFields History
 abbrev St := Ty.atom "STATE"
 abbrev W := Ty.atom "W64"
+abbrev Imm := Ty.atom "W12"
 abbrev D := Ty.atom "W32"
 abbrev I := Ty.atom "W5"
 abbrev Byte := Ty.atom "W8"
@@ -29,6 +30,7 @@ def carriers : String → Type
   | "W64" => BitVec 64
   | "W32" => BitVec 32
   | "W128" => BitVec 128
+  | "W12" => BitVec 12
   | "W8" => BitVec 8
   | "W5" => BitVec 5
   | "W4" => BitVec 4
@@ -98,6 +100,8 @@ inductive Op : Ty → Type where
       (W ⇒ₚ W ⇒ₚ W ⇒ₚ M ⇒ₚ St) ⇒ₚ St ⇒ₚ W ⇒ₚ W ⇒ₚ W ⇒ₚ M ⇒ₚ P)
   | frame : Op (W ⇒ₚ W ⇒ₚ St ⇒ₚ St ⇒ₚ P)
 
+  | val12 : Op (Imm ⇒ₚ N)
+
 def sourceTypes : Ty → List String
   | .prop => ["P"]
   | .atom n => [n]
@@ -108,6 +112,7 @@ def Op.tokens : Op t → List String
   | .all t => "Q"::sourceTypes t
   | .ex t => "X"::sourceTypes t
   | .nat n => ["N",toString n]
+  | .val12 => ["C","VAL12"]
   | .step => ["C","STEP"] | .and => ["C","AND"] | .imp => ["C","IMP"] | .mod => ["C","MOD"]
   | .word64 => ["C","WORD64"] | .word8 => ["C","WORD8"] | .word5 => ["C","WORD5"]
   | .plus => ["C","PLUS"] | .val => ["C","VAL"] | .ival => ["C","IVAL"] | .iadd => ["C","IADD"]
@@ -142,6 +147,7 @@ def sourceMoveTypes : String → Type
   | _ => State
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
+  | .val12 => BitVec.toNat
   | .step => stepRel
   | .and => And | .imp => fun p q => p → q
   | .eq _ => Eq | .all _ => fun f => ∀ x, f x | .ex _ => fun f => ∃ x, f x

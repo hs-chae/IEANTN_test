@@ -65,7 +65,7 @@ theorem guard_iff (w b k : Bool) (R : State → State → Prop) (n m d : BitVec 
 abbrev ByteMap := BitVec 64 → BitVec 8
 abbrev Lanes8 := BitVec 64 → BitVec 3 → BitVec 8
 abbrev Lanes4 := BitVec 32 → BitVec 2 → BitVec 8
-private def dataPort (l8 : Lanes8) (l4 : Lanes4) (wide b : Bool) (s : State) (d : BitVec 5)
+def dataPort (l8 : Lanes8) (l4 : Lanes4) (wide b : Bool) (s : State) (d : BitVec 5)
     (a v : BitVec 64) (z : ByteMap) : Prop :=
   if wide then
     let block := bus.eval (Env.nil (φ := busTypes)) (laneAddress a) (l8 v) s.arch.bytes
@@ -76,7 +76,7 @@ private def dataPort (l8 : Lanes8) (l4 : Lanes4) (wide b : Bool) (s : State) (d 
 
 def event (wide b : Bool) (a : BitVec 64) : EventPorts.Payload :=
   EventPorts.fromMem (.inl (RegisterOffset.access wide b a))
-private def resultState (wide b : Bool) (s : State) (d : BitVec 5) (a p v : BitVec 64) (z : ByteMap) : State :=
+def resultState (wide b : Bool) (s : State) (d : BitVec 5) (a p v : BitVec 64) (z : ByteMap) : State :=
   ⟨⟨p,if b then updated s.arch.regs d v else s.arch.regs,s.arch.vectors,s.arch.flags,z⟩,event wide b a::s.history⟩
 private def transfer (l8 : Lanes8) (l4 : Lanes4) (wide b k : Bool) (n m d : BitVec 5) (s t : State)
     (a p v : BitVec 64) (z : ByteMap) := move.eval (Env.nil (φ := sourceMoveTypes))

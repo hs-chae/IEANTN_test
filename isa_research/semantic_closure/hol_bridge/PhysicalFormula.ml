@@ -4,11 +4,11 @@ let closure_physical_state = `:armstate`;;
 let closure_physical_types =
  ["STATE",`:armstate`; "W64",`:int64`; "W32",`:int32`; "W128",`:int128`; "W8",`:8 word`;
   "W5",`:5 word`; "W4",`:4 word`; "INT",`:int`; "NAT",`:num`;
-  "W3",`:3 word`; "W2",`:2 word`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
+  "W3",`:3 word`; "W2",`:2 word`; "W12",`:12 word`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
   "HIST", type_of `read events (s:armstate)`];;
 
 let closure_physical_ports =
- ["STEP",`arm`; "AND",`(/\)`; "IMP",`(==>)`; "MOD",`(MOD)`;
+ ["VAL12",`val:12 word->num`; "STEP",`arm`; "AND",`(/\)`; "IMP",`(==>)`; "MOD",`(MOD)`;
   "WORD64",`word:num->int64`; "WORD8",`word:num->8 word`; "WORD5",`word:num->5 word`;
   "PLUS",`word_add:int64->int64->int64`; "VAL",`val:int64->num`; "IVAL",`ival:int64->int`;
   "IADD",`(+):int->int->int`; "ISUB",`(-):int->int->int`; "IMUL",`(*):int->int->int`;
