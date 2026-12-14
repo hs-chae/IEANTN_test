@@ -61,6 +61,9 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
+compile . OriginalClosure.PrefetchAudit
+leanchecker -v OriginalClosure.PrefetchAudit
+python3 -c 'import sys; from pathlib import Path; import prefetch_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
 compile . OriginalClosure.ImmediatePartitionAudit
 leanchecker -v OriginalClosure.ImmediatePartitionAudit
 python3 -c 'import sys; from pathlib import Path; import memory_partition_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
@@ -112,6 +115,13 @@ scalar_modules=(ScalarDecode ScalarPorts ScalarWords ScalarExecute ScalarFetch S
 for m in "${scalar_modules[@]}"; do compile . "OriginalClosure.$m"; done
 leanchecker -v ScalarXML "${scalar_modules[@]/#/OriginalClosure.}"
 diff -u evidence/scalar-execution-lean.txt "$out/OriginalClosure.ScalarAudit.log"
+python3 fp_control_source.py "$ARM_XML_ARCHIVE" "$out/ControlXML.lean"
+compile "$out" ControlXML
+control_modules=(FPControlDecode FPControlWords FPCompareEffect FPSelectCondition FPControlOperands FPControlExecute FPControlFetch FPControlApplication FPControlExamples FPControlAudit)
+for m in "${control_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v ControlXML "${control_modules[@]/#/OriginalClosure.}"
+diff -u evidence/fp-control-lean.txt "$out/OriginalClosure.FPControlAudit.log"
+python3 fp_control_mutations.py "$out/ControlXML.lean" "$out/fp-control-mutations"
 python3 scalar_controls.py "$out/ScalarXML.lean" "$out/scalar-controls"
 python3 fft_guard_controls.py "$out/fft-guard-controls"
 compile . OriginalClosure.HintCoverage

@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import branch_families
+import prefetch_rows
 import memory_partition_rows
 import memory_rows
 import multiply_rows
@@ -43,6 +44,7 @@ VALIDATORS = {'G0.identity': identities, hint_row.KEY: hint_row.validate,
               return_row.KEY: return_row.validate,
               division_row.KEY: division_row.validate, rounding_row.KEY: rounding_row.validate,
               **dict.fromkeys(division_physical.SITES, division_physical.validate),
+              **dict.fromkeys(prefetch_rows.KEYS, prefetch_rows.validate),
               **dict.fromkeys(memory_partition_rows.KEYS, memory_partition_rows.validate),
               **dict.fromkeys(memory_rows.KEYS, memory_rows.validate),
               **dict.fromkeys(branch_families.KEYS, branch_families.validate),
