@@ -14,8 +14,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "Export.ml"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -72,6 +72,12 @@ def build_hol(sb, hol, out):
         "gate.ml", "families.ml", "add_immediate.ml", "raw_branches.ml")]
     helper_load = "\n".join(f"loadt {json.dumps(str(f))};;" for f in helpers)
     load = "\n".join(f"loadt {json.dumps(str(HERE / f))};;" for f in HOL_FILES)
+    physical_tokens = HERE / "PhysicalTokens.lean"
+    bad_tokens = out / "mutated-physical-tokens.lean"
+    literal = physical_tokens.read_text()
+    if literal.count('"ISUB"') != 1:
+        raise ValueError("expected one physical MSUB operation")
+    bad_tokens.write_text(literal.replace('"ISUB"', '"IADD"'))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -117,6 +123,13 @@ let () =
   write_results {json.dumps(str(out / "native-fftmask.txt"))} [FFT_MASK_RAW; FFT_MASK_STEP; FFT_MASK_FINITE];
   write_results {json.dumps(str(out / "native-logical.txt"))} (LOGICAL_RAW_ALIASES @ [LOGICAL_MASK_POSITION]);
   write_results {json.dumps(str(out / "native-hints.txt"))} [CLOSURE_HINT_DOMAIN; CLOSURE_HINT_STEP; CLOSURE_HINT_OUTSIDE_ALL];;
+let physical_proofs = closure_physical_check {json.dumps(str(physical_tokens))};;
+let () = if List.length physical_proofs <> 3 then failwith "incomplete physical proof set";;
+closure_physical_write {json.dumps(str(out / "physical.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check {json.dumps(str(bad_tokens))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted mutation of a native integer instruction";;
 let proofs = closure_check_lean_tokens {json.dumps(str(HERE / "Tokens.lean"))};;
 closure_write {json.dumps(str(out / "terms.cert"))};;
 let () =
@@ -169,6 +182,13 @@ exit 0;;
     log = (out / "hol.log").read_text()
     if "HOLBRIDGE_NATIVE_CHECKED" not in log or "\nException:" in log or "\nError:" in log:
         raise ValueError(f"kernel replay failed; see {out / 'hol.log'}")
+    physical = out / "physical.cert"
+    if physical.read_bytes() != (HERE / "physical.cert").read_bytes():
+        raise ValueError("original full successor formulas differ from the retained certificate")
+    for generated, flags in (("PhysicalTokens.lean", ["--tokens"]), ("PhysicalTerms.lean", [])):
+        actual = subprocess.check_output([sys.executable, HERE / "physical_emit.py", physical, *flags])
+        if actual != (HERE / generated).read_bytes():
+            raise ValueError(f"unreproducible physical formula artifact: {generated}")
     cert = out / "terms.cert"
     if cert.read_bytes() != (HERE / "terms.cert").read_bytes():
         raise ValueError("original definitions differ from the retained certificate")
@@ -201,6 +221,7 @@ def main():
         build_hol(args.sb, args.hol, args.out)
         receipt["kernels"].append("hol")
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
+    receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
     print(json.dumps(receipt, indent=2))
 
