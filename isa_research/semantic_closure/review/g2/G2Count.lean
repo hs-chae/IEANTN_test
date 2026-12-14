@@ -7,13 +7,13 @@ open Arm64 BinaryLCM BinaryLCM.Reference BinaryLCM.ASL LCMClosure LCMClosure.Uns
     succeeds beyond the selected 48-bit platform. All registers are arbitrary. -/
 theorem discrepancy_iff (a : Reference.State) (n m d : BitVec 5)
     (raw : a.mem.fetch32 a.pc = word n m d) :
-    divisionTick a ≠ UnsignedDivision.tick a ↔
+    divisionTick a ≠ UnsignedDivision.legacyTick a ↔
       a.pc.extractLsb' 0 2 = 0 ∧ a.mem.accessible .fetch a.pc 4 = true ∧ Platform.fitsPA a.pc 4 = false := by
   obtain ⟨sel,f⟩ := fields n m d
-  rw [repair_iff,UnsignedDivision.tick]
+  rw [repair_iff,UnsignedDivision.legacyTick]
   unfold Reference.State.fetch
   by_cases ok : a.pc.extractLsb' 0 2 = 0 ∧ a.mem.accessible .fetch a.pc 4 = true
-  · simp [ok,raw,sel,f,source_value]
+  · simp [ok,raw,executeFetched,sel,f,source_value]
   · rw [ite_eq_right ok]
     cases Platform.fitsPA a.pc 4 <;> simp
     exact fun low => Bool.eq_false_iff.mpr fun fetch => ok ⟨low,fetch⟩
@@ -45,7 +45,7 @@ theorem address_bad (j : Fin (2^62)) :
 theorem indexed_disagreement (a : Reference.State) (atIndex : Fin (2^62))
     (pc : a.pc = address atIndex) (perm : a.mem.accessible .fetch a.pc 4 = true)
     (n m d : BitVec 5) (raw : a.mem.fetch32 a.pc = word n m d) :
-    divisionTick a ≠ UnsignedDivision.tick a ↔ 2^46 ≤ atIndex.val := by
+    divisionTick a ≠ UnsignedDivision.legacyTick a ↔ 2^46 ≤ atIndex.val := by
   have bits : a.pc.extractLsb' 0 2 = 0 := by
     rw [←BitVec.toNat_inj]
     change a.pc.toNat % 4 = 0
@@ -69,7 +69,7 @@ theorem install_word (a : Reference.State) (pc : Address) (w : BitVec 32) :
 
 theorem realized_discrepancy (a : Reference.State) (j : Fin (2^62)) (n m d : BitVec 5) :
     let v := install a (address j) (word n m d)
-    divisionTick v ≠ UnsignedDivision.tick v ↔ 2^46 ≤ j.val := by
+    divisionTick v ≠ UnsignedDivision.legacyTick v ↔ 2^46 ≤ j.val := by
   exact indexed_disagreement _ j rfl rfl n m d (install_word ..)
 
 def highIndices : {j : Fin (2^62) // 2^46 ≤ j.val} ≃ Fin (2^62 - 2^46) where
@@ -87,7 +87,7 @@ theorem discrepancy_count :
 theorem realized_count (a : Reference.State) (n m d : BitVec 5) :
     Nat.card {j : Fin (2^62) //
       let v := install a (address j) (word n m d)
-      divisionTick v ≠ UnsignedDivision.tick v} = 4611615649683210240 := by
+      divisionTick v ≠ UnsignedDivision.legacyTick v} = 4611615649683210240 := by
   let e := Equiv.subtypeEquivRight (fun j : Fin (2^62) => realized_discrepancy a j n m d)
   exact (Nat.card_congr e).trans ((Nat.card_eq_fintype_card).trans discrepancy_count)
 

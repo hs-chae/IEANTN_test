@@ -9,14 +9,22 @@ set_option maxRecDepth 24000
 def select (w : BitVec 32) := (w &&& 0xffe0fc00#32 == 0x9ac00800#32)
 def fromWord (w : BitVec 32) := (w.extractLsb' 5 5,w.extractLsb' 16 5,w.extractLsb' 0 5)
 
-/-- The fetched physical encoding selects the parsed Arm source. Other
-    instructions retain their existing source/native-store semantics. -/
-noncomputable def tick (a : Reference.State) : Option Reference.State := do
-  let w ← a.fetch
+/-- The successful instruction fetch supplies the only word dispatched here. -/
+noncomputable def executeFetched (a : Reference.State) (w : BitVec 32) : Option Reference.State :=
   if select w then
     let (n,m,d) := fromWord w
     source n m d a
   else NativeStore.tick a
+
+/-- Frozen pre-repair entry. Its simple fetch lacks the selected 48-bit
+    identity-translation check. Kept as a regression witness. -/
+noncomputable def legacyTick (a : Reference.State) : Option Reference.State :=
+  a.fetch.bind (executeFetched a)
+
+/-- The production division application uses the released source memory fetch,
+    including the configured four-byte physical-range and permission checks. -/
+noncomputable def tick (a : Reference.State) : Option Reference.State :=
+  (AslClosure.memoryFetch a).bind (executeFetched a)
 
 private theorem wordSites (i : Fin 41) :
     select (loadedWord i)=true → let (n,m,d) := fromWord (loadedWord i)
@@ -27,13 +35,12 @@ private theorem wordSites (i : Fin 41) :
 
 private theorem fetched (i : Fin 41) (s : Cpu) (pc : s.pc=site i)
     (raw : s.mem.read32 s.pc=loadedWord i) (grant : s.mem.canExec s.pc 4=true) :
-    (Reference.project s).fetch=some (loadedWord i) := by
-  have low : ∀ j : Fin 41, (site j).extractLsb' 0 2=0 := by decide +kernel
+    AslClosure.memoryFetch (Reference.project s) = some (loadedWord i) := by
+  have loc : (Reference.project s).pc = site i := pc
   have permission := (Reference.accessible_fetch_project s.mem s.pc 4).trans grant
-  have ok : (Reference.project s).pc.extractLsb' 0 2 = 0 ∧
-      (Reference.project s).mem.accessible .fetch (Reference.project s).pc 4 = true :=
-    ⟨show s.pc.extractLsb' 0 2=0 from pc ▸ low i,permission⟩
-  rw [Reference.State.fetch,ite_eq_left ok]
+  have ⟨aligned,inRange⟩ := Platform.sitePlatform i
+  rw [AslClosure.memoryFetch_original,Platform.fetch_eq _
+    (loc ▸ aligned) (loc ▸ inRange) permission]
   exact congrArg some ((Reference.load32_project s.mem s.pc).trans raw)
 
 theorem edge (p : CpuProgram Unit Unit) : Edge tick := by
@@ -41,6 +48,7 @@ theorem edge (p : CpuProgram Unit Unit) : Edge tick := by
   have image := fetched i s pc bytes grant
   unfold tick
   rw [image]
+  simp only [Option.bind_some,executeFetched]
   by_cases choose : select (loadedWord i)=true
   · obtain ⟨raw,decoded,plain⟩ := wordSites i choose
     let f := fromWord (loadedWord i)
