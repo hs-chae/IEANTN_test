@@ -61,6 +61,15 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
+compile . OriginalClosure.UnscaledAudit
+leanchecker -v OriginalClosure.UnscaledAudit
+python3 -c 'import sys; from pathlib import Path; import unscaled_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
+compile . OriginalClosure.NarrowWritebackAudit
+leanchecker -v OriginalClosure.NarrowWritebackAudit
+python3 -c 'import sys; from pathlib import Path; import narrow_writeback_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
+compile . OriginalClosure.WritebackAudit
+leanchecker -v OriginalClosure.WritebackAudit
+python3 -c 'import sys; from pathlib import Path; import writeback_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
 compile . OriginalClosure.LiteralMemoryAudit
 leanchecker -v OriginalClosure.LiteralMemoryAudit
 python3 -c 'import sys; from pathlib import Path; import literal_memory_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
@@ -106,6 +115,10 @@ for m in DivisionReceipt DivisionQuadrants PrefilledTrials DivisionAudit; do com
 leanchecker -v DivisionReceipt DivisionQuadrants PrefilledTrials DivisionAudit
 diff -u review/round12/ancestry.txt "$out/DivisionAudit.log"
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
+round_fourteen=(Measured Scheduled MeasuredRoute OriginalSchedule Accounting RowPartition TotalLength Mutation Codec Census ExactReturn Lossless GuardReadback Audit14)
+for m in "${round_fourteen[@]}"; do compile review/round14 "$m"; done
+leanchecker -v "${round_fourteen[@]}"
+diff -u review/round14/ancestry.txt "$out/Audit14.log"
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
@@ -131,7 +144,31 @@ for m in "${round_thirteen[@]}"; do compile review/round13 "$m"; done
 for m in FPRawDispatch FPControlAgreement FPRawAudit; do compile . "OriginalClosure.$m"; done
 leanchecker -v "${round_thirteen[@]}" OriginalClosure.FPRawDispatch OriginalClosure.FPControlAgreement OriginalClosure.FPRawAudit
 diff -u evidence/fp-control-workload-lean.txt "$out/OriginalClosure.FPRawAudit.log"
+compile review/round14 PublicFPBoundary
+leanchecker -v PublicFPBoundary
 python3 fp_control_mutations.py "$out/ControlXML.lean" "$out/fp-control-mutations"
+python3 vector_source.py "$ARM_XML_ARCHIVE" "$out/VectorXML.lean"
+compile "$out" VectorXML
+vector_modules=(WordTable VectorDecode VectorWords VectorElem VectorExecute VectorFetch VectorTables VectorSteps VectorApplications VectorExamples VectorAgreement VectorInventory VectorAudit)
+for m in "${vector_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v VectorXML "${vector_modules[@]/#/OriginalClosure.}"
+diff -u evidence/vector-workload-lean.txt "$out/OriginalClosure.VectorAudit.log"
+scalar_raw=(ScalarRawWords ScalarRawSteps ScalarRawApplications ScalarRawInventory ScalarRawClosure ScalarRawAudit)
+for m in "${scalar_raw[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v "${scalar_raw[@]/#/OriginalClosure.}"
+diff -u evidence/scalar-workload-lean.txt "$out/OriginalClosure.ScalarRawAudit.log"
+python3 move_source.py "$ARM_XML_ARCHIVE" "$out/MoveXML.lean"
+compile "$out" MoveXML
+dup_modules=(DupDecode DupExecute DupMachine DupApplication DupInventory DupAudit)
+for m in "${dup_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v MoveXML "${dup_modules[@]/#/OriginalClosure.}"
+diff -u evidence/dup-workload-lean.txt "$out/OriginalClosure.DupAudit.log"
+python3 dup_mutation.py "$out/MoveXML.lean" "$out/dup-controls"
+compile review/round15 Subnormal
+leanchecker -v Subnormal
+python3 scalar_inventory.py
+python3 vector_inventory.py
+python3 vector_mutations.py "$out/VectorXML.lean" "$out/vector-controls"
 python3 scalar_controls.py "$out/ScalarXML.lean" "$out/scalar-controls"
 python3 fft_guard_controls.py "$out/fft-guard-controls"
 compile . OriginalClosure.HintCoverage

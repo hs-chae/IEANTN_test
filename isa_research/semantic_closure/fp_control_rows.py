@@ -52,13 +52,8 @@ def primecover_words(spec):
     return ranges
 
 
-def receipt(spec):
-    static = json.loads(subprocess.check_output([sys.executable, '-I', REVIEW/'control_elf.py']))
-    witnessed = json.loads((REVIEW/'physical.json').read_text())
-    del witnessed['nu-fenv-strict.elf']['qemu']
-    if static != witnessed:
-        raise ValueError('physical floating ABI inventory differs from the reviewed ELF sources')
-    modules = ['OriginalClosure.FPRawAudit', 'ControlAudit']
+def proof_sources(roots):
+    modules = list(roots)
     paths = set()
     while modules:
         name = modules.pop()
@@ -67,6 +62,16 @@ def receipt(spec):
         if source is not None and source not in paths:
             paths.add(source)
             modules.extend(re.findall(r'^import ([\w.]+)', source.read_text(), re.M))
+    return paths
+
+
+def receipt(spec):
+    static = json.loads(subprocess.check_output([sys.executable, '-I', REVIEW/'control_elf.py']))
+    witnessed = json.loads((REVIEW/'physical.json').read_text())
+    del witnessed['nu-fenv-strict.elf']['qemu']
+    if static != witnessed:
+        raise ValueError('physical floating ABI inventory differs from the reviewed ELF sources')
+    paths = proof_sources(['OriginalClosure.FPRawAudit', 'ControlAudit'])
     fp_replay = json.loads((HERE/'fp/evidence/replay.json').read_text())
     checked = fp_replay['task_replay']['checked_modules']
     numerical = dependency_files(ROOT, checked)

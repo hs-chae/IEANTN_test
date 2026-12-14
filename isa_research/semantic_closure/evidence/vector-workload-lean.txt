@@ -1,0 +1,169 @@
+CHECKED OriginalClosure.Vector.half_masks: ∀ (f : Form),
+  Option.map (fun d => (d.code.mask, d.code.value)) (halfDiagram f) = some (3219192832, halfTag f)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.covers_precisions: ∀ (f : Form) (i : ℕ) (w : BitVec 32),
+  Scalar.wordAt FreshFP.fftProgram i = some w → broad f w = true → ∃ d n m, w = pack f d n m
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.physical_site: ∀ (im : FreshFP.Image) (f : Form) (i : ℕ) (w : BitVec 32),
+  Scalar.wordAt im i = some w → (i ∈ hits im f ↔ broad f w = true)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.vector_sites: hits FreshFP.fftProgram Form.add = [141] ∧
+  hits FreshFP.fftProgram Form.mul = [139, 140, 180, 181, 182, 183, 190, 191, 193, 194]
+AXIOMS [propext]
+CHECKED OriginalClosure.Vector.absent_elsewhere: ∀ (f : Form),
+  hits FreshFP.fftw f = [] ∧ hits FreshFP.scalarProgram f = [] ∧ hits FreshFP.strictNu f = [] ∧ hits FreshFP.nu f = []
+AXIOMS [propext]
+CHECKED OriginalClosure.Vector.each_lane_inexact: ∀ (seed : BitVec 128) (status : ℕ),
+  loop Form.add 2 (packed OriginalClosure.Vector.one✝ OriginalClosure.Vector.one✝)
+        (packed OriginalClosure.Vector.one✝ OriginalClosure.Vector.halfUlp✝) seed status =
+      some (packed 4611686018427387904 OriginalClosure.Vector.one✝, status ||| 16) ∧
+    loop Form.add 2 (packed OriginalClosure.Vector.one✝ OriginalClosure.Vector.one✝)
+        (packed OriginalClosure.Vector.halfUlp✝ OriginalClosure.Vector.one✝) seed status =
+      some (packed OriginalClosure.Vector.one✝ 4611686018427387904, status ||| 16)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.two_lane_states: ∀ (choice : Bool) (seed : BitVec 128) (s : FreshFP.FFTCore.S)
+  (op : FreshFP.Float64.BinOp) (d n m : ℕ),
+  SemanticFP.FFT.current FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable s =
+      some (FreshFP.FFTCore.Instr.bin op d n m true) →
+    step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable choice seed s =
+      FreshFP.FFTCore.tickIn FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.workload_closure: ∃ t,
+  Every (step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4959 FreshFP.FFTCore.concreteEntry
+      t ∧
+    t.pc = 2165788 ∧ t.fpsr = 16 ∧ SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.diagram_parsed: ∀ (f : Form),
+  diagram f = some { code := { mask := 3214998528, value := tag f }, fields := fields }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.formats: ∀ (f : Form) (sz q : Bool),
+  geometry f sz q =
+    if sz = true then if q = true then some (64, 128, 2) else none
+    else if q = true then some (32, 128, 4) else some (32, 64, 2)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.physical_image: ∀ (f : Form) (w : BitVec 32),
+  physical f w = true ↔ ∃ d n m, w = pack f d n m
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.resolves: ∀ (f : Form) (d n m : BitVec 5),
+  resolve f (pack f d n m) = some (d.toNat, n.toNat, m.toNat, 2)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.range_eq: ∀ (write : Bool) (n e width : ℕ),
+  range write n e width = if (e + 1) * width ≤ n ∧ width > 0 then some (e * width, width) else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.replacement_bit: ∀ {n width : ℕ} (x : BitVec n) (start : ℕ) (v : BitVec width),
+  ∀ i < n,
+    (replaceBits x start v).getLsbD i = if start ≤ i ∧ i < start + width then v.getLsbD (i - start) else x.getLsbD i
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Vector.loop_two: ∀ (f : Form) (al ah bl bh : UInt64) (seed : BitVec 128) (status : ℕ),
+  loop f 2 (packed al ah) (packed bl bh) seed status = do
+    let __x ← SemanticFP.Arm.sourceBinary (operator f) al bl
+    match __x with
+      | (l, ix) => do
+        let __x ← SemanticFP.Arm.sourceBinary (operator f) ah bh
+        match __x with
+          | (h, iy) =>
+            pure
+              (packed l h, SemanticFP.RegisterSource.inexactFPSR (SemanticFP.RegisterSource.inexactFPSR status ix) iy)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.vector_write: ∀ {words : ℕ} (before : Fin words → UInt64) (lo hi : UInt64)
+  (sve clear : Bool) (vl : ℕ) (j : Fin words),
+  writeZ before (packed lo hi) sve clear vl j =
+    if (clear || decide (↑j < if sve = true then vl else 2)) = true then if ↑j = 0 then lo else if ↑j = 1 then hi else 0
+    else before j
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.tags: ∀ {im : FreshFP.Image} {code : Array (Option FreshFP.FFTCore.Instr)},
+  Scalar.bound (row im) code = true →
+    im.text.size ≤ 4 * code.size →
+      ∀ (i : ℕ) (f : Form), Option.any (physical f) (Scalar.wordAt im i) = tableTag f code[i]?.join
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.step_eq: ∀ {l : FreshFP.FFTCore.Layout} {code : Array (Option FreshFP.FFTCore.Instr)},
+  Scalar.bound (row l.im) code = true →
+    Scalar.bound (Scalar.fftRow l.im) code = true →
+      l.im.text.size ≤ 4 * code.size →
+        ∀ (choice : Bool) (seed : BitVec 128), step l code choice seed = SemanticFP.FFT.step l code
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.vector_step: ∀ (choice : Bool) (seed : BitVec 128),
+  step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable choice seed =
+    SemanticFP.FFT.step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.scalar_step: ∀ (choice : Bool) (seed : BitVec 128),
+  step FreshFP.Scalar.layout FreshFP.Scalar.ops choice seed =
+    SemanticFP.FFT.step FreshFP.Scalar.layout FreshFP.Scalar.ops
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.harness_step: ∀ (choice : Bool) (seed : BitVec 128),
+  step ScalarProcess.harnessLayout (↑ScalarProcess.executableHarness) choice seed =
+    SemanticFP.FFT.step ScalarProcess.harnessLayout ↑ScalarProcess.executableHarness
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.returned: ∀ {choice : Bool} {seed : BitVec 128} {t : FreshFP.FFTCore.S},
+  SemanticFP.Path (step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable choice seed)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4959 FreshFP.FFTCore.concreteEntry
+      t →
+    SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+      ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.polynomial: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    schedule (step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) inputs i 4959
+          FreshFP.FFTCore.concreteEntry =
+        some t ∧
+      t.pc = 2165788 ∧
+        t.fpsr = 16 ∧
+          SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Vector.native_polynomial: ∀ (p : Arm64.CpuProgram)
+  (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  schedule (native p) inputs i 4955 FreshFP.FFTCore.concreteEntry = some FFTApplication.guardEntry ∧
+    FFTNativeSuffix.Chain p 5 (FFTNativeSuffix.embed FFTApplication.guardEntry) FFTNativeSuffix.finish ∧
+      FFTNativeSuffix.finish.pc Unit Unit = 2165800#64 ∧
+        FFTNativeSuffix.finish.fpsr Unit Unit = 16#32 ∧
+          SemanticFP.FFTError.Enclosed (FFTNativeSuffix.coeff FFTNativeSuffix.finish) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.vector_step
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.vector_table
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.step_eq
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.tags
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.observed_eq
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.loop_two
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.body_parsed
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.slices_parsed
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.range_eq
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.replacement_bit
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.vector_write
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.resolves
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Vector.diagram_parsed
+VALUE PATH OriginalClosure.Vector.polynomial to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.Vector.polynomial to SemanticFP.Arm.sourceBinary
+VALUE PATH OriginalClosure.Vector.polynomial to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.Vector.polynomial to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.vector_step
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.vector_table
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.step_eq
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.tags
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.observed_eq
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.loop_two
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.body_parsed
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.slices_parsed
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.range_eq
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.replacement_bit
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.vector_write
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.resolves
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Vector.diagram_parsed
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.Vector.native_polynomial to SemanticFP.Arm.sourceBinary
+VALUE PATH OriginalClosure.Vector.native_polynomial to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.Vector.native_polynomial to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.Vector.workload_closure to OriginalClosure.Vector.vector_step
+VALUE PATH OriginalClosure.Vector.workload_closure to OriginalClosure.Vector.loop_two
+VALUE PATH OriginalClosure.Vector.workload_closure to SemanticFP.FFT.vectorBody
+VALUE PATH OriginalClosure.Vector.workload_closure to SemanticFP.FFT.step_correct
+VALUE PATH OriginalClosure.Vector.workload_closure to SemanticFP.produced_word
+VALUE PATH OriginalClosure.Vector.two_lane_states to OriginalClosure.Vector.vector_step
+VALUE PATH OriginalClosure.Vector.two_lane_states to SemanticFP.operate_eq_reference
+VALUE PATH OriginalClosure.Vector.two_lane_states to SemanticFP.Arm.binary_source_agrees
+VALUE PATH OriginalClosure.Vector.two_lane_states to SemanticFP.FFT.lane_flags
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.FFTNativeSuffix.result
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.FFTNativeSuffix.returned
+VALUE PATH OriginalClosure.Vector.native_polynomial to OriginalClosure.FFTApplication.fetchedStep

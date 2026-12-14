@@ -1,0 +1,85 @@
+CHECKED OriginalClosure.Dup.source_mask: diagram =
+  some
+    { code := { mask := 3219192832, value := 234884096 },
+      fields := [("Rd", 0, 5), ("Rn", 5, 5), ("imm4", 11, 4), ("imm5", 16, 5), ("op", 29, 1), ("Q", 30, 1)] }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.geometry_eq: ∀ (q : Bool) (imm : BitVec 5),
+  geometry q imm =
+    have size := sizeOf imm;
+    if size ≤ 3 ∧ (size ≠ 3 ∨ q = true) then
+      have e := 8 <<< size;
+      have w := if q = true then 128 else 64;
+      some (e, w, w / e)
+    else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.families: (List.filter
+        (fun i => (OriginalClosure.Dup.fast✝ false (BitVec.ofNat 5 i)).isSome) (List.range 32)).length =
+    28 ∧
+  (List.filter (fun i => (OriginalClosure.Dup.fast✝ true (BitVec.ofNat 5 i)).isSome) (List.range 32)).length = 30
+AXIOMS [propext]
+CHECKED OriginalClosure.Dup.two_lanes: ∀ (q : Bool) (imm : BitVec 5),
+  geometry q imm = some (64, 128, 2) ↔ q = true ∧ (imm.toNat = 8 ∨ imm.toNat = 24)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.packed_fields: ∀ (q : Bool) (imm d n : BitVec 5),
+  fields (pack q imm d n) = some (q, imm, d.toFin, n.toFin)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.x64: ∀ (x : ℕ → UInt64) (n : Fin 32), xread x (↑n) 64 = some (if ↑n = 31 then 0 else x ↑n)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.filled_double: ∀ (element : UInt64) (initial : BitVec 128),
+  fill 128 64 element initial = some (Vector.packed element element)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.double_result: ∀ {words : ℕ} (spec : Scalar.Setup) (imm d n : BitVec 5),
+  imm.toNat = 8 ∨ imm.toNat = 24 →
+    ∀ (x : ℕ → UInt64) (z : ℕ → Fin words → UInt64) (initial : BitVec 128) (status : ℕ),
+      execute spec (pack true imm d n) x z initial status =
+        match Scalar.expectedTarget spec.controls with
+        | some el => some (Outcome.access el)
+        | none =>
+          have value := if n.toNat = 31 then 0 else x n.toNat;
+          some
+            (Outcome.write d.toFin
+              (Vector.writeZ (z d.toNat) (Vector.packed value value) spec.sve spec.zeroUpper spec.vl) status)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.old_alias_failure: ∀ (d n : Fin 32),
+  FreshFP.FFTCore.decode (pack true 24 { toFin := d } { toFin := n }).toNat = none ∧
+    ∀ (choice : Bool) (seed : BitVec 128) (s : FreshFP.FFTCore.S),
+      physical_step (some (pack true 24 { toFin := d } { toFin := n })) choice seed s =
+        physical_step (some (pack true 8 { toFin := d } { toFin := n })) choice seed s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.raw_site: Scalar.wordAt FreshFP.FFTCore.vectorLayout.im 163 = some (pack true 8 1 8) ∧
+  pack true 8 1 8 = 1309150465#32 ∧ pack true 24 1 8 = 1310199041#32
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Dup.locations: hits FreshFP.fftProgram = [163] ∧
+  hits FreshFP.fftw = [] ∧ hits FreshFP.scalarProgram = [] ∧ hits FreshFP.strictNu = [] ∧ hits FreshFP.nu = []
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Dup.physical_site: ∀ (im : FreshFP.Image) (i : ℕ) (w : BitVec 32),
+  Scalar.wordAt im i = some w → (i ∈ hits im ↔ accepts w = true)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.step_eq: ∀ (choice : Bool) (seed : BitVec 128),
+  step choice seed = SemanticFP.FFT.step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.amendment: ∀ (alt choice : Bool) (seed : BitVec 128),
+  amended alt choice seed = step choice seed
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Dup.polynomial: ∀ (alt : Bool) (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule (amended alt) inputs i 4959 FreshFP.FFTCore.concreteEntry = some t ∧
+      t.pc = 2165788 ∧
+        t.fpsr = 16 ∧
+          SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.amendment
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.step_eq
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.image
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.same_action
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.double_result
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.packed_fields
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.two_lanes
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.geometry_eq
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.parsed
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.body_parsed
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.x64
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Dup.filled_double
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Vector.range_eq
+VALUE PATH OriginalClosure.Dup.polynomial to OriginalClosure.Scalar.Raw.vector_polynomial

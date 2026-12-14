@@ -1,0 +1,107 @@
+CHECKED OriginalClosure.Scalar.Raw.which_iff: ∀ (w : BitVec 32) (op : FreshFP.Float64.BinOp),
+  which w = some op ↔ physical op w
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.decoded_fields: ∀ {w : BitVec 32} {op : FreshFP.Float64.BinOp} {d n m : ℕ},
+  decode (some w) = some (op, d, n, m) ↔ physical op w ∧ ↑(r w 0) = d ∧ ↑(r w 5) = n ∧ ↑(r w 16) = m
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.precision_masks: ∀ (op : FreshFP.Float64.BinOp),
+  Option.map (fun d => (d.code.mask, d.code.value)) (rawDiagram op) = some (4280351744, base op)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.actual_counts: counts FreshFP.fftProgram = [64, 63, 49, 0] ∧
+  counts FreshFP.scalarProgram = [64, 63, 67, 0] ∧
+    counts FreshFP.strictNu = [23, 2, 23, 17] ∧ counts FreshFP.fftw = [0, 0, 0, 0] ∧ counts FreshFP.nu = [0, 0, 0, 0]
+AXIOMS [propext]
+CHECKED OriginalClosure.Scalar.Raw.admitted_precision: ∀ {im : FreshFP.Image},
+  im = FreshFP.fftProgram ∨ im = FreshFP.scalarProgram ∨ im = FreshFP.strictNu ∨ im = FreshFP.fftw ∨ im = FreshFP.nu →
+    ∀ (op : FreshFP.Float64.BinOp) (i : ℕ) (w : BitVec 32),
+      wordAt im i = some w →
+        broad op w = true → physical op w ∧ decode (some w) = some (op, ↑(r w 0), ↑(r w 5), ↑(r w 16))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.erased_tag: wordAt FreshFP.strictNu 9 = some 509618240#32 ∧
+  decode (wordAt FreshFP.strictNu 9) = some (FreshFP.Float64.BinOp.add, 0, 2, 0) ∧
+    nuRow FreshFP.strictNu 9 none = true ∧ decode (wordAt FreshFP.strictNu 9) ≠ nuTag none
+AXIOMS [propext]
+CHECKED OriginalClosure.Scalar.Raw.nu_states: ∀ (choice : Bool) (s : FreshFP.Strict.State) {op : FreshFP.Float64.BinOp}
+  {d n m : ℕ},
+  SemanticFP.Nu.current FreshFP.strictNu FPControl.strictCode s = some (FreshFP.Strict.Op.bin op d n m) →
+    nu choice s = FreshFP.Strict.tick FreshFP.strictNu FPControl.strictCode s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.fft_states: ∀ {l : FreshFP.FFTCore.Layout}
+  {code : Array (Option FreshFP.FFTCore.Instr)},
+  audited fftTag l.im code = true →
+    l.im.text.size ≤ 4 * code.size →
+      bound (fftRow l.im) code = true →
+        bound (Vector.row l.im) code = true →
+          ∀ (s : FreshFP.FFTCore.S) (choice : Bool) (seed : BitVec 128) {op : FreshFP.Float64.BinOp} {d n m : ℕ},
+            SemanticFP.FFT.current l code s = some (FreshFP.FFTCore.Instr.bin op d n m false) →
+              fft l code choice seed s = FreshFP.FFTCore.tickIn l code s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.nu_closure: ∃ t,
+  EveryFirst nu SemanticFP.Nu.nuValid SemanticFP.Nu.atReturn 12245 FreshFP.Strict.nuStart t ∧
+    t.v[0]! = 4514089386797470603 ∧ t.fpsr = 16
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.vector_closure: ∃ t,
+  Vector.Every (fft FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4959 FreshFP.FFTCore.concreteEntry
+      t ∧
+    t.pc = 2165788 ∧ t.fpsr = 16 ∧ SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.strict_return: ∀ (choices : ℕ → FreshFP.Strict.State → Bool) (start : ℕ),
+  ∃ t,
+    follow nu choices start 12245 FreshFP.Strict.nuStart = some t ∧
+      Option.map SemanticFP.Arm.Value.real (SemanticFP.Arm.unpack64 t.v[0]!) = some RoundThirteen.center ∧
+        t.fpsr = 16 ∧
+          |FKS2Numerics.v1.nuAsympE30 - ↑RoundThirteen.center| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.polynomial: ∀ (seed : BitVec 128),
+  ∃ t,
+    EveryFirst (process seed) (SemanticFP.Process.valid FreshFP.Scalar.ops) SemanticFP.Process.atWrite 10814
+        ScalarProcess.initial t ∧
+      SemanticFP.FFTError.Enclosed (ScalarProcess.coeffAt t t.x[1]!) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.scheduled_write: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule (fun choice seed => process seed choice) inputs i 10814 ScalarProcess.initial = some t ∧
+      SemanticFP.FFTError.Enclosed (ScalarProcess.coeffAt t t.x[1]!) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.Raw.vector_polynomial: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule (fft FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) inputs i 4959
+          FreshFP.FFTCore.concreteEntry =
+        some t ∧
+      t.pc = 2165788 ∧
+        t.fpsr = 16 ∧
+          SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.Scalar.Raw.nu_eq
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.Scalar.Raw.at_pc
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.Scalar.Raw.nu_table
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.FPControl.Raw.scheduled_enclosure
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.FPControl.recover
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.Scalar.nu_step_eq
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.Scalar.observed_eq
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to SemanticFP.Nu.return_error
+VALUE PATH OriginalClosure.Scalar.Raw.strict_return to CompilerValidation.FPSource.Certified.forward_error
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to OriginalClosure.Scalar.Raw.fft_eq
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to OriginalClosure.Scalar.Raw.at_pc
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to OriginalClosure.Scalar.fft_step_eq
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to OriginalClosure.Scalar.observed_eq
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.Scalar.Raw.scheduled_write to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to OriginalClosure.Scalar.Raw.fft_eq
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to OriginalClosure.Scalar.Raw.at_pc
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to OriginalClosure.Scalar.fft_step_eq
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to OriginalClosure.Scalar.observed_eq
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to SemanticFP.FFTError.enclosures
+VALUE PATH OriginalClosure.Scalar.Raw.vector_polynomial to SemanticFP.FFTError.polynomial
+VALUE PATH OriginalClosure.Scalar.Raw.admitted_precision to OriginalClosure.Scalar.Raw.all_double
+VALUE PATH OriginalClosure.Scalar.Raw.admitted_precision to RoundThirteen.physical_word
+VALUE PATH OriginalClosure.Scalar.Raw.admitted_precision to OriginalClosure.Scalar.Raw.which_iff
+VALUE PATH OriginalClosure.Scalar.Raw.admitted_precision to OriginalClosure.Scalar.source_parse
