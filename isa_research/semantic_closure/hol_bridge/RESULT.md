@@ -231,3 +231,87 @@ The immutable `f3d98349` immediate-family revision passed both original kernels
 and leanchecker in 510.282 seconds. Its four regenerated source propositions
 have SHA-256 `b137174b11e63dd1c505d09f01c924e3bc23617f82c81e60325e63a53637f39f`.
 The exact revisions, module list and digests are in `replay-f3d98349.json`.
+
+## Byte and halfword unsigned-immediate addressing
+
+Another 33,554,432 words form four 8,388,608-word cells intersecting DM outer
+668 with SB 347, 367, 392 and 413. These are the unsigned byte and halfword
+loads/stores, and the signed byte and halfword loads to W32 or X64. The source
+roots in `NarrowMemory.ml` preserve every register bit, address, immediate,
+destination alias, wrapping halfword update, SP and event input. Native
+`CLOSURE_NARROW_READ8/WRITE8/READ16/WRITE16` independently connect the typed
+byte-map primitives to native components, including the two wrapping locations
+of a halfword. Their comparison uses the original model sources and retains the
+physical distinction between sign extension to 64 bits and sign extension to
+32 bits followed by zero extension.
+
+`NarrowMemory.complete` and `decode_word` identify the joint raw mask
+0xbf000000/0x39000000 and the original decoder result. `Physical.Narrow`
+proves the exact forward/backward successor condition for all states, joint
+executable representatives and full native/Linux memory effects.
+`all_source_roots` satisfies all eight source statements with one fetched
+relation; `raw_comparison_iff` uses it directly. The proof author and
+development checker is Codex `native_memory`. Independent review is pending.
+
+## Complete unsigned-immediate load/store mask
+
+All 67,108,864 words matching 0x3f000000/0x39000000 now have a single fetched
+comparison. `ImmediateMemoryPartition.all_roots` satisfies the twelve shared
+full original HOL memory formulas and the remaining native stuck formula.
+`comparison` establishes the exact bidirectional successor criterion for any
+relation interpreting those formulas, every related entry state, and the
+original Linux `Step`. `fetched_comparison` instantiates it directly.
+`split`, `field_bijection`, `low_independent` and `counts` check the
+partition of words and the counts using Lean's kernel.
+
+Effective Linux row 668 has 62,914,560 words. Its five shared cells contain
+50,331,648 words. Another 12,582,912 are SB-outside, of which 4,194,304 are
+Linux LDRSW and 8,388,608 are reserved. The 4,194,304-word priority prefetch
+row 613 is also SB-outside. On all 16,777,216 outside words an original SB
+state has no successor. Every running Linux state has the exact successor
+in `MemOutside.fullStep`, including failed fetch, reserved decode, SP faults
+and permission faults. `fullTrace` computes every Linux effect. In particular
+an executable, aligned instruction fetch for PRFM advances the PC and emits
+the target address as a zero-byte read for every hint, DIT state, data
+permission and SP alignment (`prefetch_hint`).
+
+The original HOL decoder rejection and byte-guarded `arm s t <=> F` are in
+`MemoryOutside.ml`. The native kernel reconstructed the source proposition
+from the identical typed literal consumed by Lean. The certificate SHA-256 is
+`39fcf97cbe1251cd6a8552e6122ae4a03ab407cc03c92c26858179e3ed5fda71`.
+Codex `native_memory` authored and development-checked these proofs. Independent
+mathematical audit and other instruction families remain open.
+
+The clean immutable `b0df3d37` byte/halfword revision passed the original
+HOL kernel, original Linux Lean sources and leanchecker in 538.918 seconds.
+All eight regenerated source formulas were checked and every formula artifact
+was reproduced. The original revisions and hashes are in `replay-b0df3d37.json`.
+
+## Unscaled and register-offset prefetch
+
+DM outer rows 621 and 625 each cover 524,288 words. Every word is outside
+the original SB decoder. The full HOL byte-guarded roots in `Prefetch.ml`
+were reimported into the original kernel from the same typed literals that
+Lean interprets. The unscaled form accepts all signed imm9 fields. Half of
+the register-offset encodings yield Linux PRFM and half are reserved. The
+raw inverse, arbitrary operand fields and exact 262,144/262,144 split are
+kernel-checked in `PrefetchDecode.lean`.
+
+`PrefetchRow.fullStep` and `fullTrace` characterize all original Linux
+successors and observations on both rows, including failed code fetch,
+reserved extend options and nonrunning states. `fetched_comparison` gives
+the exact two-sided native comparison. For one fixed word, 0xf8bf6800,
+`all_addresses` constructs original Linux states with every memory byte
+data-unreadable. With either DIT setting the machine still advances and emits
+any chosen one of the 2^64 distinct zero-length read addresses. The matched
+native word has no SB successor for any prior history. Same-author proof
+and development verification by Codex `native_memory`. Independent audit
+remains open.
+
+The immutable `4d51f91d` whole-mask revision passed original HOL and original
+Linux Lean/leanchecker in 549.575 seconds. All thirteen complete source
+propositions were regenerated. The integration Lean audit reproduced its
+complete types, standard axiom lists and proof-dependency export from that
+clean build. The same-author twelve-row validator reproduced the two original
+first-match tables on every low-field completion. Evidence is recorded in
+`replay-4d51f91d.json` and `../evidence/immediate-partition.json`.

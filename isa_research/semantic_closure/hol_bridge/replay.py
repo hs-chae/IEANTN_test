@@ -18,8 +18,12 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "RegMemoryFormulaTokens", "RegMemoryFormulaTerms", "RegMemoryFormulaTransfer",
                   "RegMemoryComparison", "RegMemoryDispatch", "RegMemoryPath", "RegMemoryDataTrace",
                   "ImmMemoryFormulaTokens", "ImmMemoryFormulaTerms", "ImmMemoryDecode", "ImmMemoryAction",
-                  "ImmMemoryFormulaTransfer", "ImmMemoryComparison"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "Export.ml"]
+                  "ImmMemoryFormulaTransfer", "ImmMemoryComparison", "NarrowMemoryFormulaTokens", "NarrowMemoryFormulaTerms",
+                  "NarrowMemoryDecode", "NarrowMemoryAction", "NarrowMemoryTransfer", "NarrowMemoryComparison",
+                  "MemoryOutsideTokens", "MemoryOutsideTerms", "MemoryOutsideDecode", "MemoryOutsideComparison",
+                  "ImmediateMemoryPartition", "PrefetchTokens", "PrefetchTerms", "PrefetchDecode", "PrefetchComparison",
+                  "PrefetchAddress"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -164,6 +168,15 @@ closure_physical_write_roots closure_memory_family_formula_roots {json.dumps(str
 let imm_memory_proofs = closure_physical_check_roots closure_imm_roots {json.dumps(str(HERE / "ImmMemoryFormulaTokens.lean"))};;
 let () = if List.length imm_memory_proofs <> 4 then failwith "incomplete immediate memory row";;
 closure_physical_write_roots closure_imm_roots {json.dumps(str(out / "imm-memory-formulas.cert"))};;
+let narrow_memory_proofs = closure_physical_check_roots closure_narrow_roots {json.dumps(str(HERE / "NarrowMemoryFormulaTokens.lean"))};;
+let () = if List.length narrow_memory_proofs <> 8 then failwith "incomplete narrow memory roots";;
+closure_physical_write_roots closure_narrow_roots {json.dumps(str(out / "narrow-memory-formulas.cert"))};;
+let outside_memory_proofs = closure_physical_check_roots closure_memory_outside_roots {json.dumps(str(HERE / "MemoryOutsideTokens.lean"))};;
+let () = if List.length outside_memory_proofs <> 1 || hyp CLOSURE_MEMORY_OUTSIDE_NONE <> [] then failwith "incomplete outside memory root";;
+closure_physical_write_roots closure_memory_outside_roots {json.dumps(str(out / "outside-memory-formulas.cert"))};;
+let prefetch_proofs = closure_physical_check_roots closure_prefetch_roots {json.dumps(str(HERE / "PrefetchTokens.lean"))};;
+let () = if List.length prefetch_proofs <> 2 || hyp CLOSURE_PRFUM_NONE <> [] || hyp CLOSURE_PRFM_REG_NONE <> [] then failwith "missing prefetch root";;
+closure_physical_write_roots closure_prefetch_roots {json.dumps(str(out / "prefetch-formulas.cert"))};;
 let () =
   let rejected = try ignore(closure_physical_check_roots closure_memory_family_formula_roots {json.dumps(str(reg_mutation))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -214,7 +227,8 @@ let () =
      CLOSURE_WMADD_TOTAL; CLOSURE_WMSUB_TOTAL; CLOSURE_XMADD_TOTAL; CLOSURE_XMSUB_TOTAL;
      CLOSURE_UMULH_TOTAL; CLOSURE_SMULH_TOTAL; CLOSURE_UMADDL_TOTAL; CLOSURE_UMSUBL_TOTAL;
      CLOSURE_PRIME_UMULH_STEP; CLOSURE_PRIME_MADD_STEP; CLOSURE_PRIME_MSUB_STEP;
-     CLOSURE_MEMORY_PICK_CHECKED; CLOSURE_MEMORY_FETCHED_PATH; CLOSURE_DISCARDED_LOAD];
+     CLOSURE_MEMORY_PICK_CHECKED; CLOSURE_MEMORY_FETCHED_PATH; CLOSURE_DISCARDED_LOAD; CLOSURE_NARROW_READ8; CLOSURE_NARROW_WRITE8;
+     CLOSURE_NARROW_READ16; CLOSURE_NARROW_WRITE16];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
@@ -228,6 +242,9 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("prefetch-formulas.cert", "PrefetchTokens.lean", "PrefetchTerms.lean", ["--token-module", "PrefetchTokens"]),
+        ("outside-memory-formulas.cert", "MemoryOutsideTokens.lean", "MemoryOutsideTerms.lean", ["--outside-memory"]),
+        ("narrow-memory-formulas.cert", "NarrowMemoryFormulaTokens.lean", "NarrowMemoryFormulaTerms.lean", ["--narrow"]),
         ("imm-memory-formulas.cert", "ImmMemoryFormulaTokens.lean", "ImmMemoryFormulaTerms.lean", ["--immediate"]),
         ("reg-memory-formulas.cert", "RegMemoryFormulaTokens.lean", "RegMemoryFormulaTerms.lean", ["--memory-family"]),
         ("multiply-formulas.cert", "MultiplyFormulaTokens.lean", "MultiplyFormulaTerms.lean", ["--family"]),
@@ -274,6 +291,9 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["prefetch_formulas_sha256"] = hashlib.sha256((HERE / "prefetch-formulas.cert").read_bytes()).hexdigest()
+    receipt["outside_memory_formulas_sha256"] = hashlib.sha256((HERE / "outside-memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["narrow_memory_formulas_sha256"] = hashlib.sha256((HERE / "narrow-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["immediate_memory_formulas_sha256"] = hashlib.sha256((HERE / "imm-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["register_memory_formulas_sha256"] = hashlib.sha256((HERE / "reg-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["multiply_formulas_sha256"] = hashlib.sha256((HERE / "multiply-formulas.cert").read_bytes()).hexdigest()
