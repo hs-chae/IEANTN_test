@@ -18,6 +18,9 @@ sysreg_args=()
 if [[ -n ${ARM_SYSREG_ARCHIVE:-} ]]; then sysreg_args=(--sysregs "$ARM_SYSREG_ARCHIVE"); fi
 python3 fp/source.py "$ARM_XML_ARCHIVE" "${sysreg_args[@]}"
 bash asl/verify.sh > "$out/asl.log" 2>&1 || { tail -40 "$out/asl.log"; exit 1; }
+ASL_OUT="$out/early-return" ASL_SNAPSHOT="$out" ASL_ARCHIVE="$ARM_XML_ARCHIVE" \
+  bash asl/early_return/verify.sh > "$out/early-return.log" 2>&1 ||
+  { tail -30 "$out/early-return.log"; exit 1; }
 source "$ASL_MATH_ENV"
 export LEAN_PATH="$out:$ISA_BASE_REPLAY/transfer:$ISA_BASE_REPLAY/consumer:$ISA_BASE_REPLAY/fresh/.lake/build/lib/lean:$ISA_BASE_REPLAY/fp/.lake/build/lib/lean:$ASL_PREDECESSOR:$ASL_PREDECESSOR/baseline/source:$LEAN_PATH"
 modules=()
@@ -61,6 +64,9 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
+for m in StructureOutsideAudit StructureOneAudit StructureManyAudit; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.StructureOutsideAudit OriginalClosure.StructureOneAudit OriginalClosure.StructureManyAudit
+python3 -c 'import sys,structure_outside_rows,structure_one_rows,structure_many_rows; from pathlib import Path; out=Path(sys.argv[1]); structure_outside_rows.replayed(out); structure_one_rows.replayed(out); structure_many_rows.replayed(out)' "$out"
 compile . OriginalClosure.AddressingAudit
 leanchecker -v OriginalClosure.AddressingAudit
 python3 -c 'import sys; from pathlib import Path; import addressing_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
@@ -195,6 +201,19 @@ for m in "${normal_modules[@]}"; do compile . "OriginalClosure.$m"; done
 leanchecker -v "${normal_modules[@]/#/OriginalClosure.}"
 diff -u evidence/normal-add-lean.txt "$out/OriginalClosure.NormalAddAudit.log"
 diff -u evidence/normal-vector-lean.txt "$out/OriginalClosure.NormalVectorAudit.log"
+raw_source_modules=(FiniteGrid FiniteRound RawSpecial RawReturn RawFinite RawCompatible RawMachine RawOrder NaNCount RawAccuracy RawInvalid RawPhysical RawControls RawInexact RawAudit RawExceptional)
+for m in "${raw_source_modules[@]}"; do compile review/round18 "$m"; done
+leanchecker -v "${raw_source_modules[@]}"
+raw_workloads=(RawAddWorkloads StrictFlagHistory RawAddObservation RawAddFFT FirstReadback RawAddAudit)
+for m in "${raw_workloads[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v "${raw_workloads[@]/#/OriginalClosure.}"
+diff -u evidence/raw-add-workload-lean.txt "$out/OriginalClosure.RawAddAudit.log"
+python3 floating_support_source.py "$ARM_XML_ARCHIVE" "$out/AbsentXML.lean"
+compile "$out" AbsentXML
+support_modules=(FloatingTokens FloatingTerms FloatingAbsence MaskCardinality FloatingCoverage FloatingCensus FloatingApplications FloatingAudit)
+for m in "${support_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v AbsentXML "${support_modules[@]/#/OriginalClosure.}"
+python3 -c 'import sys,floating_support_rows; from pathlib import Path; floating_support_rows.replayed(Path(sys.argv[1]))' "$out"
 python3 scalar_inventory.py
 python3 vector_inventory.py
 python3 vector_mutations.py "$out/VectorXML.lean" "$out/vector-controls"

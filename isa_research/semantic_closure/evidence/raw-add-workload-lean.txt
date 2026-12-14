@@ -1,0 +1,200 @@
+CHECKED OriginalClosure.RawAddWorkloads.scalar_outcome: ∀ {w : BitVec 32} {d n m : ℕ} (choice : Bool)
+  (s : FreshFP.Strict.State),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some w →
+    Scalar.Raw.decode (some w) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      s.pc.toNat % 4 = 0 →
+        ∃ bits mask,
+          RawAdd.Allowed mask ∧
+            scalar choice s =
+              some { pc := s.pc + 4, x := s.x, v := s.v.set! d bits, flags := s.flags, fpsr := s.fpsr ||| mask }
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_outcome to OriginalClosure.RawAddWorkloads.scalar_action
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_outcome to RawAdd.raw_total
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_outcome to RawAdd.scalar_result
+CHECKED OriginalClosure.RawAddWorkloads.vector_outcome: ∀ (b : Bool) (seed : BitVec 128) (s : FreshFP.FFTCore.S),
+  NormalVectorMachine.fetch s = some NormalVectorMachine.raw →
+    UInt64.toNat s.pc % 4 = 0 →
+      ∃ lo hi a c,
+        RawAdd.Allowed a ∧
+          RawAdd.Allowed c ∧
+            vector b seed s =
+              some
+                (have __src :=
+                  FreshFP.FFTCore.vw
+                    { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags, fpsr := s.fpsr }
+                    0 lo hi;
+                { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+                  fpsr := s.fpsr ||| a ||| c })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddWorkloads.vector_outcome to RawAdd.raw_total
+VALUE PATH OriginalClosure.RawAddWorkloads.vector_outcome to RawAdd.vector_result
+CHECKED OriginalClosure.RawAddWorkloads.scalar_invalid: ∀ {w : BitVec 32} {d n m : ℕ} (s t : FreshFP.Strict.State)
+  (choice : Bool),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some w →
+    Scalar.Raw.decode (some w) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      s.pc.toNat % 4 = 0 →
+        scalar choice s = some t →
+          ∃ bits flags,
+            RawAdd.lane s.v[n]! s.v[m]! s.fpsr = some (bits, flags) ∧
+              t.fpsr = flags ∧
+                flags.testBit 0 =
+                  (s.fpsr.testBit 0 ||
+                    RawAdd.invalid (SemanticFP.UnpackSource.unpack s.v[n]! false)
+                      (SemanticFP.UnpackSource.unpack s.v[m]! false))
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_invalid to OriginalClosure.RawAddWorkloads.scalar_action
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_invalid to RawAdd.invalid_observer
+CHECKED OriginalClosure.RawAddWorkloads.scalar_payload: ∀ (choice : Bool) (fpsr : ℕ),
+  have s := RawAdd.scalarFixture fpsr;
+  scalar choice s =
+    some { pc := 4194344, x := s.x, v := s.v.set! 0 RawAdd.propagated, flags := s.flags, fpsr := fpsr ||| 1 }
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_payload to OriginalClosure.RawAddWorkloads.scalar_action
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_payload to RawAdd.second_signal
+VALUE PATH OriginalClosure.RawAddWorkloads.scalar_payload to RawAdd.scalar_site
+CHECKED OriginalClosure.RawAddWorkloads.vector_payload: ∀ (choice : Bool) (seed : BitVec 128) (fpsr : ℕ),
+  have s := RawAdd.vectorFixture fpsr;
+  vector choice seed s =
+    some
+      (have __src :=
+        FreshFP.FFTCore.vw
+          { pc := 2165560, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags, fpsr := s.fpsr } 0 2
+          RawAdd.propagated;
+      { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+        fpsr := fpsr ||| 1 })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddWorkloads.vector_payload to RawAdd.vector_site
+VALUE PATH OriginalClosure.RawAddWorkloads.vector_payload to RawAdd.second_signal
+VALUE PATH OriginalClosure.RawAddWorkloads.vector_payload to RawAdd.lower_two_units
+CHECKED OriginalClosure.RawAddWorkloads.strict_return: ∀ (choices : ℕ → FreshFP.Strict.State → Bool) (i : ℕ),
+  ∃ t,
+    Scalar.follow scalar choices i 12245 FreshFP.Strict.nuStart = some t ∧
+      Option.map SemanticFP.Arm.Value.real (SemanticFP.Arm.unpack64 t.v[0]!) = some RoundThirteen.center ∧
+        t.fpsr = 16 ∧
+          |FKS2Numerics.v1.nuAsympE30 - ↑RoundThirteen.center| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddWorkloads.strict_return to OriginalClosure.RawAddWorkloads.scalar_path
+VALUE PATH OriginalClosure.RawAddWorkloads.strict_return to RawAdd.preserves
+VALUE PATH OriginalClosure.RawAddWorkloads.strict_return to OriginalClosure.NormalAddMachine.strict_return
+CHECKED OriginalClosure.StrictFlagHistory.waveform: ∀ (choices : ℕ → FreshFP.Strict.State → Bool) (i k : ℕ),
+  k ≤ 12245 → ∃ t, Scalar.follow scalar choices i k FreshFP.Strict.nuStart = some t ∧ t.fpsr = if k < 10 then 0 else 16
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.StrictFlagHistory.waveform to OriginalClosure.StrictFlagHistory.transport
+VALUE PATH OriginalClosure.StrictFlagHistory.waveform to OriginalClosure.StrictFlagHistory.after_set
+VALUE PATH OriginalClosure.StrictFlagHistory.waveform to OriginalClosure.StrictFlagHistory.status_update
+VALUE PATH OriginalClosure.StrictFlagHistory.waveform to FreshFP.Strict.completeTrace
+VALUE PATH OriginalClosure.StrictFlagHistory.waveform to OriginalClosure.RawAddWorkloads.scalar_keep
+VALUE PATH OriginalClosure.StrictFlagHistory.waveform to RawAdd.preserves
+CHECKED OriginalClosure.StrictFlagHistory.first_roundoff: ∀ (choices : ℕ → FreshFP.Strict.State → Bool) (i : ℕ),
+  ∃ s t,
+    Scalar.follow scalar choices i 9 FreshFP.Strict.nuStart = some s ∧
+      s.pc = 4194340 ∧
+        s.v[2]! = 4607182418800017408 ∧
+          s.v[0]! = 4491429720289649960 ∧
+            s.fpsr = 0 ∧
+              Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some 509618240 ∧
+                scalar (choices (i + 9) s) s = some t ∧
+                  t.v[0]! = 4607182418887107117 ∧
+                    t.fpsr = 16 ∧
+                      (do
+                          let a ← SemanticFP.Arm.unpack64 s.v[2]!
+                          let b ← SemanticFP.Arm.unpack64 s.v[0]!
+                          let z ← SemanticFP.Arm.unpack64 t.v[0]!
+                          pure (z.real - (a.real + b.real))) =
+                        some (1055579 / 2 ^ 75)
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.StrictFlagHistory.first_roundoff to OriginalClosure.StrictFlagHistory.transport
+VALUE PATH OriginalClosure.StrictFlagHistory.first_roundoff to FreshFP.Strict.checkedDecode
+VALUE PATH OriginalClosure.StrictFlagHistory.first_roundoff to RawAdd.preserves
+CHECKED OriginalClosure.RawAddFFT.two_lane: ∀ {s : FreshFP.FFTCore.S} (b : Bool) (seed : BitVec 128),
+  NormalVectorMachine.fetch s = some NormalVectorMachine.raw →
+    RawAddFFT.vector b seed s = RawAdd.vectorStep NormalVectorMachine.raw s
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddFFT.two_lane to OriginalClosure.RawAddWorkloads.vector
+CHECKED OriginalClosure.RawAddFFT.scalar_body_result: ∀ {s : FreshFP.FFTCore.S} {d n m : ℕ} (b : Bool)
+  (seed : BitVec 128),
+  s.pc < ScalarProcess.startPC →
+    s.pc ≥ ScalarProcess.base + 68 →
+      RawAddFFT.fields FreshFP.Scalar.layout s = some (FreshFP.Float64.BinOp.add, d, n, m) →
+        UInt64.toNat s.pc % 4 = 0 →
+          ∃ w mask,
+            RawAdd.Allowed mask ∧
+              RawAddFFT.process b seed s =
+                some
+                  (have __src :=
+                    FreshFP.FFTCore.vw
+                      { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags,
+                        fpsr := s.fpsr }
+                      d w;
+                  { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem,
+                    flags := __src.flags, fpsr := s.fpsr ||| mask })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddFFT.scalar_body_result to OriginalClosure.RawAddFFT.raw_result
+VALUE PATH OriginalClosure.RawAddFFT.scalar_body_result to RawAdd.raw_total
+CHECKED OriginalClosure.RawAddFFT.scalar_polynomial: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule RawAddFFT.process inputs i 10814 ScalarProcess.initial = some t ∧
+      SemanticFP.FFTError.Enclosed (ScalarProcess.coeffAt t t.x[1]!) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddFFT.scalar_polynomial to OriginalClosure.RawAddFFT.process_preserves
+VALUE PATH OriginalClosure.RawAddFFT.scalar_polynomial to OriginalClosure.RawAddFFT.preserves
+VALUE PATH OriginalClosure.RawAddFFT.scalar_polynomial to RawAdd.fft_preserve
+VALUE PATH OriginalClosure.RawAddFFT.scalar_polynomial to SemanticFP.Process.firstWrite
+VALUE PATH OriginalClosure.RawAddFFT.scalar_polynomial to SemanticFP.FFTError.processResult
+CHECKED OriginalClosure.RawAddFFT.vector_polynomial: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule RawAddFFT.vector inputs i 4959 FreshFP.FFTCore.concreteEntry = some t ∧
+      t.pc = 2165788 ∧
+        t.fpsr = 16 ∧
+          SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.RawAddFFT.vector_polynomial to OriginalClosure.RawAddFFT.vector_preserves
+VALUE PATH OriginalClosure.RawAddFFT.vector_polynomial to OriginalClosure.RawAddFFT.preserves
+VALUE PATH OriginalClosure.RawAddFFT.vector_polynomial to RawAdd.fft_preserve
+VALUE PATH OriginalClosure.RawAddFFT.vector_polynomial to SemanticFP.FFT.vectorBody
+VALUE PATH OriginalClosure.RawAddFFT.vector_polynomial to SemanticFP.FFTError.vectorResult
+CHECKED OriginalClosure.FirstReadback.nu_first: ∀ (policy : ℕ → FreshFP.Strict.State → Bool),
+  ∃ t,
+    (FirstReadback.drive scalar policy 0 12245 FreshFP.Strict.nuStart = some t ∧
+        FirstReadback.Execution scalar SemanticFP.Nu.atReturn 12245 FreshFP.Strict.nuStart t) ∧
+      ∀ {k : ℕ} {u : FreshFP.Strict.State},
+        FirstReadback.Execution scalar SemanticFP.Nu.atReturn k FreshFP.Strict.nuStart u → k = 12245 ∧ u = t
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FirstReadback.nu_first to OriginalClosure.FirstReadback.realizes
+VALUE PATH OriginalClosure.FirstReadback.nu_first to OriginalClosure.FirstReadback.reflects
+VALUE PATH OriginalClosure.FirstReadback.nu_first to RawAdd.preserves
+VALUE PATH OriginalClosure.FirstReadback.nu_first to SemanticFP.Nu.firstReturn
+CHECKED OriginalClosure.FirstReadback.nu_enclosure: ∀ {k : ℕ} {u : FreshFP.Strict.State},
+  FirstReadback.Execution scalar SemanticFP.Nu.atReturn k FreshFP.Strict.nuStart u →
+    ∃ d,
+      SemanticFP.Arm.unpack64 u.v[0]! = some d ∧
+        d.real = RoundThirteen.center ∧
+          |↑d.real - FKS2Numerics.v1.nuAsympE30| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FirstReadback.nu_enclosure to OriginalClosure.FirstReadback.reflects
+VALUE PATH OriginalClosure.FirstReadback.nu_enclosure to RawAdd.preserves
+VALUE PATH OriginalClosure.FirstReadback.nu_enclosure to SemanticFP.Nu.return_error
+CHECKED OriginalClosure.FirstReadback.fft_first: ∀ (policy : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128),
+  ∃ t,
+    (FirstReadback.drive FirstReadback.scalarStep policy 0 10814 ScalarProcess.initial = some t ∧
+        FirstReadback.Execution FirstReadback.scalarStep SemanticFP.Process.atWrite 10814 ScalarProcess.initial t) ∧
+      ∀ {k : ℕ} {u : FreshFP.FFTCore.S},
+        FirstReadback.Execution FirstReadback.scalarStep SemanticFP.Process.atWrite k ScalarProcess.initial u →
+          k = 10814 ∧ u = t
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FirstReadback.fft_first to OriginalClosure.FirstReadback.realizes
+VALUE PATH OriginalClosure.FirstReadback.fft_first to OriginalClosure.FirstReadback.reflects
+VALUE PATH OriginalClosure.FirstReadback.fft_first to OriginalClosure.RawAddFFT.process_preserves
+CHECKED OriginalClosure.FirstReadback.fft_readback: ∀ {k : ℕ} {u : FreshFP.FFTCore.S},
+  FirstReadback.Execution FirstReadback.scalarStep SemanticFP.Process.atWrite k ScalarProcess.initial u →
+    k = 10814 ∧
+      SemanticFP.FFTError.Enclosed (ScalarProcess.coeffAt u u.x[1]!) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FirstReadback.fft_readback to OriginalClosure.FirstReadback.reflects
+VALUE PATH OriginalClosure.FirstReadback.fft_readback to OriginalClosure.RawAddFFT.process_preserves
+VALUE PATH OriginalClosure.FirstReadback.fft_readback to SemanticFP.FFTError.processResult

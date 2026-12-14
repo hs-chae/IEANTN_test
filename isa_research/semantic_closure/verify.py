@@ -9,6 +9,10 @@ import re
 import subprocess
 import sys
 
+import floating_support_rows
+import structure_many_rows
+import structure_one_rows
+import structure_outside_rows
 import immediate_float_row
 import addressing_rows
 import register_grid_rows
@@ -52,6 +56,10 @@ def identities(spec, row):
 # Partial theorem receipts are tracked separately so they cannot approve broader claims.
 VALIDATORS = {'G0.identity': identities, dup_row.KEY: dup_row.validate,
               immediate_float_row.KEY: immediate_float_row.validate,
+              **dict.fromkeys(floating_support_rows.KEYS, floating_support_rows.validate),
+              **dict.fromkeys(structure_many_rows.KEYS, structure_many_rows.validate),
+              **dict.fromkeys(structure_one_rows.KEYS, structure_one_rows.validate),
+              **dict.fromkeys(structure_outside_rows.KEYS, structure_outside_rows.validate),
               **dict.fromkeys(addressing_rows.KEYS, addressing_rows.validate),
               **dict.fromkeys(register_grid_rows.KEYS, register_grid_rows.validate), hint_row.KEY: hint_row.validate,
               return_row.KEY: return_row.validate,

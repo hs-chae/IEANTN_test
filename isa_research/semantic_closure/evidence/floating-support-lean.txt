@@ -1,0 +1,93 @@
+CHECKED OriginalClosure.FloatingAbsence.exact_original: ∀ (c : Cube)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (formula c) R ↔
+    ∀ (r : BitVec 32) (s t : HOLBridge.Physical.State), domain c r ∧ HOLBridge.FamilyMemory.bytesAt s.arch r → ¬R s t
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.no_shared_step: ∀ {α : Sort u_1} {β : Sort u_2} (c : Cube)
+  {s : HOLBridge.Physical.State} {w : BitVec 32},
+  HOLBridge.FamilyMemory.bytesAt s.arch w →
+    domain c w →
+      ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+        HOLBridge.Physical.interpret (formula c) R →
+          ∀ (left : α → Prop) (right : β → Prop), ¬∃ a b t, left a ∧ right b ∧ R s t
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.complete: AbsentXML.encodings.length = 25 ∧
+  (AbsentXML.encodings.all fun e => (choose e).isSome) = true
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.words: ∀ {entry : Entry},
+  entry ∈ AbsentXML.encodings →
+    ∀ {e : FPControl.Diagram},
+      diagram entry = some e →
+        ∀ {w : BitVec 32},
+          w &&& BitVec.ofNat 32 e.code.mask = BitVec.ofNat 32 e.code.value → ∃ c ∈ variations entry.1, domain c w
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.full_form: ∀ {entry : Entry},
+  entry ∈ AbsentXML.encodings →
+    ∀ {e : FPControl.Diagram},
+      diagram entry = some e →
+        ∀ {w : BitVec 32} {s : HOLBridge.Physical.State},
+          w &&& BitVec.ofNat 32 e.code.mask = BitVec.ofNat 32 e.code.value →
+            HOLBridge.FamilyMemory.bytesAt s.arch w → ∃ c ∈ variations entry.1, unavailable c s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.exclusive: ∀ {c d : Cube},
+  separated c d = true → ∀ {w : BitVec 32}, domain c w → domain d w → False
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.in_union: ∀ {w : BitVec 32} (cs : List Cube),
+  w ∈ admittedWords cs ↔ ∃ c ∈ cs, domain c w
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.union_card: ∀ {cs : List Cube},
+  List.Pairwise (fun x y => separated x y = true) cs →
+    (admittedWords cs).card = (List.map (fun c => MaskCardinality.count 32 (mask c) (value c)) cs).sum
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.counts: List.map (fun c => MaskCardinality.count 32 (mask c) (value c)) cubes =
+  [131072, 131072, 131072, 131072, 131072, 65536, 131072, 65536, 32768, 8192]
+AXIOMS [propext]
+CHECKED OriginalClosure.FloatingAbsence.raw_word_count: (admittedWords cubes).card = 958464
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.strict_prefix: ∀ (first second : Bool),
+  ∃ s t,
+    NormalAddMachine.step first FreshFP.Strict.nuStart = some s ∧
+      s.pc = 4194308 ∧
+        Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some 510529538 ∧
+          NormalAddMachine.step second s = some t ∧ t.pc = 4194312 ∧ t.v[2]! = 4607182418800017408
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.strict_separation: ∀ (first second : Bool) {native : HOLBridge.Physical.State},
+  HOLBridge.FamilyMemory.bytesAt native.arch 510529538 →
+    (∃ s t,
+        NormalAddMachine.step first FreshFP.Strict.nuStart = some s ∧
+          s.pc = 4194308 ∧ NormalAddMachine.step second s = some t ∧ t.pc = 4194312) ∧
+      unavailable Cube.immediate native
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FloatingAbsence.vector_separation: ∀ (choice : Bool) (seed : BitVec 128)
+  {native : HOLBridge.Physical.State},
+  HOLBridge.FamilyMemory.bytesAt native.arch 1315099776 →
+    (∃ t,
+        NormalVectorMachine.step choice seed RoundFifteen.vector = some t ∧
+          t.pc = 2165560 ∧ t.lo[0]! = 1 ∧ t.fpsr = 0) ∧
+      unavailable Cube.vectorAdd native
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to OriginalClosure.FloatingAbsence.words
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to OriginalClosure.FloatingAbsence.complete
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to OriginalClosure.FloatingAbsence.fetched
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to OriginalClosure.FloatingAbsence.exact_original
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.scalarAdd_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.scalarSub_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.scalarMul_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.scalarDiv_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.vectorAdd_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.halfAdd_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.vectorMul_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.halfMul_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.immediate_structure
+VALUE PATH OriginalClosure.FloatingAbsence.full_form to HOLBridge.Physical.signalingCompare_structure
+VALUE PATH OriginalClosure.FloatingAbsence.raw_word_count to OriginalClosure.FloatingAbsence.union_card
+VALUE PATH OriginalClosure.FloatingAbsence.raw_word_count to OriginalClosure.FloatingAbsence.disjoint_cubes
+VALUE PATH OriginalClosure.FloatingAbsence.raw_word_count to OriginalClosure.FloatingAbsence.exclusive
+VALUE PATH OriginalClosure.FloatingAbsence.raw_word_count to OriginalClosure.MaskCardinality.card
+VALUE PATH OriginalClosure.FloatingAbsence.strict_separation to OriginalClosure.FloatingAbsence.strict_prefix
+VALUE PATH OriginalClosure.FloatingAbsence.strict_separation to OriginalClosure.FloatingAbsence.fetched
+VALUE PATH OriginalClosure.FloatingAbsence.strict_separation to OriginalClosure.NormalAddMachine.preserves
+VALUE PATH OriginalClosure.FloatingAbsence.strict_separation to FreshFP.Strict.checkedDecode
+VALUE PATH OriginalClosure.FloatingAbsence.vector_separation to OriginalClosure.NormalVectorMachine.keep
+VALUE PATH OriginalClosure.FloatingAbsence.vector_separation to OriginalClosure.TinyWorkload.vector_repaired
+VALUE PATH OriginalClosure.FloatingAbsence.vector_separation to OriginalClosure.FloatingAbsence.fetched
