@@ -1,0 +1,109 @@
+CHECKED HOLBridge.Prefetch.complete: ∀ (reg : Bool) (r : BitVec 32),
+  HOLBridge.Prefetch.selected reg r ↔
+    r = HOLBridge.Prefetch.word reg (BitVec.extractLsb' 12 9 r) (BitVec.extractLsb' 5 5 r) (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Prefetch.fields: ∀ (reg : Bool) (i : BitVec 9) (n d : BitVec 5),
+  BitVec.extractLsb' 12 9 (HOLBridge.Prefetch.word reg i n d) = i ∧
+    BitVec.extractLsb' 5 5 (HOLBridge.Prefetch.word reg i n d) = n ∧
+      BitVec.extractLsb' 0 5 (HOLBridge.Prefetch.word reg i n d) = d ∧
+        HOLBridge.Prefetch.valid reg (HOLBridge.Prefetch.word reg i n d) = (!reg || i.getLsbD 2)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Prefetch.counts: 2 ^ 9 * 2 ^ 5 * 2 ^ 5 = 524288 ∧
+  List.countP (fun n => (BitVec.ofNat 9 n).getLsbD 2) (List.range 512) * 2 ^ 5 * 2 ^ 5 = 262144 ∧
+    List.countP (fun n => !(BitVec.ofNat 9 n).getLsbD 2) (List.range 512) * 2 ^ 5 * 2 ^ 5 = 262144
+AXIOMS [propext]
+CHECKED HOLBridge.Prefetch.decode_word: ∀ (reg : Bool) (r : BitVec 32),
+  HOLBridge.Prefetch.selected reg r → Arm64.decode r = HOLBridge.Prefetch.op reg r
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.exact_original: ∀ (reg : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.PrefetchRow.original reg) R ↔
+    ∀ (w : BitVec 32) (s t : HOLBridge.Physical.State),
+      HOLBridge.Prefetch.selected reg w ∧ HOLBridge.FamilyMemory.bytesAt s.arch w → ¬R s t
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.source_checked: ∀ (reg : Bool),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.PrefetchRow.original reg) HOLBridge.Physical.MemOutside.noSource
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.fetched: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : Arm64.CpuState O Meta) (r : BitVec 32) (reg : Bool),
+  HOLBridge.Prefetch.selected reg r →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) r →
+      p.fetchMem s.mem s.pc =
+        if HOLBridge.Physical.PrefetchRow.enabled reg r s then
+          some (Arm64.Instr.prfm (BitVec.extractLsb' 0 5 r) (HOLBridge.Prefetch.mode reg r))
+        else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.fullStep: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s t : Arm64.CpuState O Meta) (r : BitVec 32) (reg : Bool),
+  HOLBridge.Prefetch.selected reg r →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) r →
+      (Arm64.Step p s t ↔
+        s.status = Arm64.ExecStatus.Running ∧
+          t =
+            if HOLBridge.Physical.PrefetchRow.enabled reg r s then s.advancePC
+            else
+              { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+                tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+                status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.fullTrace: ∀ (p : Arm64.Program) (s u : Arm64.State) (r : BitVec 32)
+  (reg : Bool),
+  HOLBridge.Prefetch.selected reg r →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) r →
+      Arm64.stepEffects p s u =
+        Arm64.Effect.pc s.pc ::
+          if HOLBridge.Physical.PrefetchRow.enabled reg r s then
+            [Arm64.Effect.memRead (Arm64.evalAddrMode s (HOLBridge.Prefetch.mode reg r)).1 0]
+          else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (reg : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.PrefetchRow.original reg) R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.Prefetch.selected reg (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (reg : Bool)
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Prefetch.selected reg (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      (((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.MemOutside.noSource s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.MemOutside.noSource s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.all_addresses: ∀ (p : Arm64.Program) (seed : Arm64.State) (dit : Bool)
+  (target : BitVec 64),
+  have s := HOLBridge.Physical.PrefetchRow.addressEntry seed dit target;
+  (∀ (a : BitVec 64), s.mem.canRead a 1 = false) ∧
+    (∀ (t : Arm64.CpuState Arm64.LinuxOsState Arm64.LinuxVmMeta), Arm64.Step p s t ↔ t = Arm64.CpuState.advancePC s) ∧
+      Arm64.stepEffects p s (Arm64.CpuState.advancePC s) = [Arm64.Effect.pc 0, Arm64.Effect.memRead target 0] ∧
+        Arm64.StepsTrace p s (Arm64.CpuState.advancePC s) [Arm64.Effect.pc 0, Arm64.Effect.memRead target 0] ∧
+          ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+            HOLBridge.Physical.interpret (HOLBridge.Physical.PrefetchRow.original true) R →
+              ∀ (h : HOLBridge.Physical.History) (t : HOLBridge.Physical.State),
+                ¬R { arch := HOLBridge.StatePorts.dm s, history := h } t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.PrefetchRow.addresses_distinct: ∀ (a b : BitVec 64),
+  [Arm64.Effect.pc 0, Arm64.Effect.memRead a 0] = [Arm64.Effect.pc 0, Arm64.Effect.memRead b 0] ↔ a = b
+AXIOMS [propext]
+VALUE CLOSURE HOLBridge.Physical.PrefetchRow.fetched_comparison covers 3736 constants across all namespaces
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.PrefetchRow.comparison
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.PrefetchRow.fullStep
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.PrefetchRow.fetched
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.PrefetchRow.source_checked
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.PrefetchRow.guard_iff
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.PrefetchRow.exact_original
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Prefetch.decode_word
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.prfmReg_structure
+VALUE HOLBridge.Physical.PrefetchRow.fetched_comparison reaches HOLBridge.Physical.prfum_structure
+VALUE CLOSURE HOLBridge.Physical.PrefetchRow.all_addresses covers 5050 constants across all namespaces
+VALUE HOLBridge.Physical.PrefetchRow.all_addresses reaches HOLBridge.Physical.PrefetchRow.fullTrace
+VALUE HOLBridge.Physical.PrefetchRow.all_addresses reaches HOLBridge.Physical.PrefetchRow.fullStep
+VALUE HOLBridge.Physical.PrefetchRow.all_addresses reaches HOLBridge.Physical.PrefetchRow.exact_original
+VALUE HOLBridge.Physical.PrefetchRow.all_addresses reaches HOLBridge.Physical.PrefetchRow.address_image
+VALUE HOLBridge.Physical.PrefetchRow.all_addresses reaches HOLBridge.Prefetch.decode_word

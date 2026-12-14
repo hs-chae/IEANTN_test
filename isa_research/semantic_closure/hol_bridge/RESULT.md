@@ -338,3 +338,8 @@ The literal-load trace also contains all 64 data bits, even though XZR
 discards the data. The original SB kernel accepts the former word and has no
 successor for the latter. Same-author proof and development checking by
 Codex `native_memory`; independent audit remains open.
+
+The immutable `e9c3950b` prefetch revision passed original HOL and original
+Linux Lean/leanchecker in 556.248 seconds. The four complete original
+rows have the exact normalized exports in `../evidence/prefetch.json` and
+the native receipt is `replay-e9c3950b.json`.
