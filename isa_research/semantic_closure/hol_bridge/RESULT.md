@@ -115,6 +115,12 @@ The semantic controls apply typed AST transformations to the imported MSUB outco
 
 The immutable `f531e7d7` multiply-family revision completed in 354.079 seconds, including both original kernels, upstream `ProofLib.BV.Norm` and leanchecker.
 
+## G4 symbolic multiply-family formulas
+
+All eight original multiply-family propositions now receive the same checked full-conclusion transport as the workload words. Their frozen cells collectively contain 6,356,992 words. `multiply-formulas.cert` (SHA-256 `aeaa334afcb07c2f9e45e82473366bd7f074eef050beb32ef5ca92b7c53a6a90`) retains source-order quantification over every register bitfield and both states. Original `EQ_MP` replays all eight closed proofs against `MultiplyFormulaTokens.lean`. The typed code includes the exact natural numeral arithmetic that reconstructs the physical instruction bytes, 32/64-bit conversion and arithmetic, the zero-register read/discard branches, and the complete six-coordinate successor.
+
+`Physical.MulFamily.guard_iff` proves that the entire source byte predicate equals the original DeepMind memory-image predicate for every raw operand tuple. `outcome_iff` proves that the extracted graph agrees with the original operational partition including W32 zero extension and universal frames. `exact_original`, `comparison_iff`, `original_comparison_iff` and `observations` compose the imported formula itself with original Linux outcomes and DIT-dependent events on all states. Each high multiply quantifies exactly three source fields. Its unused Lean uniform argument is removed by the two-way schema proof. Other G4 opcode families remain outside this result.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.

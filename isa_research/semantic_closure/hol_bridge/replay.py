@@ -14,7 +14,7 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer"]
 HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "Export.ml"]
 
 
@@ -126,6 +126,9 @@ let () =
 let physical_proofs = closure_physical_check {json.dumps(str(physical_tokens))};;
 let () = if List.length physical_proofs <> 3 then failwith "incomplete physical proof set";;
 closure_physical_write {json.dumps(str(out / "physical.cert"))};;
+let multiply_proofs = closure_physical_check_roots closure_multiply_formula_roots {json.dumps(str(HERE / "MultiplyFormulaTokens.lean"))};;
+let () = if List.length multiply_proofs <> 8 then failwith "incomplete multiply-family proof set";;
+closure_physical_write_roots closure_multiply_formula_roots {json.dumps(str(out / "multiply-formulas.cert"))};;
 let () =
   let rejected = try ignore(closure_physical_check {json.dumps(str(bad_tokens))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -182,13 +185,18 @@ exit 0;;
     log = (out / "hol.log").read_text()
     if "HOLBRIDGE_NATIVE_CHECKED" not in log or "\nException:" in log or "\nError:" in log:
         raise ValueError(f"kernel replay failed; see {out / 'hol.log'}")
-    physical = out / "physical.cert"
-    if physical.read_bytes() != (HERE / "physical.cert").read_bytes():
-        raise ValueError("original full successor formulas differ from the retained certificate")
-    for generated, flags in (("PhysicalTokens.lean", ["--tokens"]), ("PhysicalTerms.lean", [])):
-        actual = subprocess.check_output([sys.executable, HERE / "physical_emit.py", physical, *flags])
-        if actual != (HERE / generated).read_bytes():
-            raise ValueError(f"unreproducible physical formula artifact: {generated}")
+    formula_sets = [
+        ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
+        ("multiply-formulas.cert", "MultiplyFormulaTokens.lean", "MultiplyFormulaTerms.lean", ["--family"]),
+    ]
+    for cert_name, token_file, term_file, args in formula_sets:
+        physical = out / cert_name
+        if physical.read_bytes() != (HERE / cert_name).read_bytes():
+            raise ValueError(f"original full successor formulas differ from {cert_name}")
+        for generated, flags in ((token_file, ["--tokens"]), (term_file, [])):
+            actual = subprocess.check_output([sys.executable, HERE / "physical_emit.py", physical, *args, *flags])
+            if actual != (HERE / generated).read_bytes():
+                raise ValueError(f"unreproducible physical formula artifact: {generated}")
     cert = out / "terms.cert"
     if cert.read_bytes() != (HERE / "terms.cert").read_bytes():
         raise ValueError("original definitions differ from the retained certificate")
@@ -222,6 +230,7 @@ def main():
         receipt["kernels"].append("hol")
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
+    receipt["multiply_formulas_sha256"] = hashlib.sha256((HERE / "multiply-formulas.cert").read_bytes()).hexdigest()
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
     print(json.dumps(receipt, indent=2))
 
