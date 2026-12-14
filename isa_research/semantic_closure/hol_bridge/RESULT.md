@@ -315,3 +315,31 @@ complete types, standard axiom lists and proof-dependency export from that
 clean build. The same-author twelve-row validator reproduced the two original
 first-match tables on every low-field completion. Evidence is recorded in
 `replay-4d51f91d.json` and `../evidence/immediate-partition.json`.
+
+## Scalar and SIMD PC-relative literal memory
+
+The complete raw mask 0x3b000000/0x18000000 has 134,217,728 words. Original
+DM outer 720 (scalar) and 732 (SIMD) each contain 67,108,864 and each lies
+entirely outside SB. The genuine universal HOL `arm` rejection and exact
+typed import are in `LiteralMemory.ml`, `LiteralMemoryTerms.lean` and
+`LiteralMemoryComparison.lean`. Lean checks the physical encoding in both
+directions, all 19 signed displacement bits, every destination and the eight
+equal-size width/action classes. In Linux, six load classes select 32, 64 or
+128 data bits, one class prefetches and the final SIMD class is reserved.
+`fullStep` and `fullTrace` retain every successor, failed instruction fetch,
+data fault, register update, wrapping PC-relative address and original effect.
+`fetched_comparison` gives the exact two-way comparison on all related entries.
+
+`LiteralRow.dit_addressing` proves the original Linux effect distinction
+on actual fetched bytes from the two discarded loads 0xf87f681f and
+0x5800005f. Both read the same arbitrary 64-bit value at address 8 from PC
+0. With DIT enabled the register-offset trace contains the PC and access.
+The literal-load trace also contains all 64 data bits, even though XZR
+discards the data. The original SB kernel accepts the former word and has no
+successor for the latter. Same-author proof and development checking by
+Codex `native_memory`; independent audit remains open.
+
+The immutable `e9c3950b` prefetch revision passed original HOL and original
+Linux Lean/leanchecker in 556.248 seconds. The four complete original
+rows have the exact normalized exports in `../evidence/prefetch.json` and
+the native receipt is `replay-e9c3950b.json`.

@@ -27,3 +27,14 @@ certificates in `out/original-kernels`.
 files. The validator rechecks all original first-match dispatch guards against
 all free low fields and verifies the frozen census rows, original source pins
 and immutable certificate digests.
+
+## Unscaled and register-offset prefetch
+
+The adjacent four original rows use `prefetch_rows.KEYS` and
+`evidence/prefetch.json`. The two `.outside` pairs have status
+`PROVED_UNSUPPORTED`; the DM 621 and 625 outer rows have status
+`PROVED_DISCREPANCY`. Import `prefetch_rows`, dispatch its `validate(spec,row)`,
+compile and leancheck `OriginalClosure.PrefetchAudit`, and call
+`prefetch_rows.replayed(out)` on the full replay output directory. This
+compares the normalized original HOL and exact Lean exports recorded in
+`evidence/native-prefetch.txt` and `evidence/prefetch-lean.txt`.
