@@ -165,3 +165,11 @@ denominator cells. The typed operator interpretation, original-HOL proof and
 Lean theorem are separate parts of the cross-kernel evidence. Codex
 `native_memory` authored and checked this continuation; independent mathematical
 review is pending.
+
+Immutable proof revision `3b420dee` passed both original kernels and
+leanchecker in 467.428 seconds. The original native kernel reconstructed the
+eight complete formulas, regenerated the retained 15,236-byte certificate, and
+rejected changing the first store event into a load. The clean replay also
+checked the previous symbolic multiply and physical PrimeCover memory
+conclusions. The exact source pins and certificate digests are in
+`replay-3b420dee.json`.
