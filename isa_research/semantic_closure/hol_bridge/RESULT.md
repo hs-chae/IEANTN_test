@@ -438,3 +438,20 @@ trace contains only PC. The register family is checked in development by the
 Codex native-memory lane; immutable replay and the 24 frozen row receipts
 are pending. The complete effective DM 679 row additionally needs the two
 remaining reserved addressing cubes and cross-mode composition.
+
+### Entire original Linux DM 679 dispatch row
+
+One byte-fetched relation satisfies all 99 original HOL formulas. The Lean
+kernel proves its full bidirectional comparison on every one of the
+57,671,680 effective DM 679 words. The 37,027,840-word exact outside pair
+has no native ARM successor on any entry; both successor sets correspond
+exactly when the Linux state is non-running. Full Linux halts, exceptions,
+moves and effects follow the six routing cases and their original step roots.
+The complement comprises 4,194,304 writeback, 1,572,864 unscaled, 6,094,848
+register, 8,388,608 unused immediate and 16,777,216 unused register words.
+The census uses a kernel-checked bijection with eleven selector bits and
+three independent five-bit physical fields, retaining earlier LSE and PRFM
+selector priorities. The two new reserved HOL formulas reimported against the
+original native relation. Auditor: Codex native-memory lane. Development
+kernel checks passed through the total comparison and counts. Immutable
+dual-kernel replay and full-outer frozen receipts are pending.
