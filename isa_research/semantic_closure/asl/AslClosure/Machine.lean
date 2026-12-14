@@ -1,6 +1,7 @@
 import AslClosure.Published
 import AslClosure.Procedures
 import AslClosure.Endian
+import AslClosure.MemoryPorts
 import ASLLang.Machine
 
 namespace AslClosure
@@ -39,6 +40,14 @@ private def substOps (n : Name) (v : Expr) : MetaM (Expr × Expr × Bool) := do
   let mut value := v
   let mut eqv ← mkEqRefl v
   let mut changed := false
+  let publicName := privateToUserName n
+  if publicName == `BinaryLCM.ASL.Platform.alignService then
+    let same := mkConst ``Ports.alignment_eq
+    let some (_,_,old) := (← inferType same).eq? | throwError "expected alignment equality"
+    unless (value.find? (· == old)).isSome do throwError "SCTLR[].A source operand missing"
+    let (v',h') ← substitute value eqv old (mkConst ``Ports.alignment) same
+    logInfo m!"source register: {publicName} -> AslClosure.Ports.alignment"
+    return (v',h',true)
   let core := `BinaryLCM.ASL.CoreLanguage.Expr.eval
   let orr := `BinaryLCM.LanguageReference.Orr.effect
   unless core.isPrefixOf (privateToUserName n) || privateToUserName n == orr do
@@ -103,6 +112,8 @@ run_cmd liftTermElabM do
   let links := links.insert ``LanguageReference.condition (some (``Legacy.Condition.sourced,``Legacy.Condition.sourced_equal))
   let endian := `BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.Platform.bigEndian»
   let links := links.insert endian (some (``Legacy.Endian.sourced,``Legacy.Endian.sourced_equal))
+  let links := links.insert ``Reference.Memory.fetch32 (some (``Ports.fetch32,``Ports.fetch32_eq))
+  let links := links.insert ``Reference.Memory.write64 (some (``Ports.write64,``Ports.write64_eq))
   let (_,some _) ← rebuild `BinaryLCM.LanguageReference.tick links | throwError "no replacements"
 
 end Rewrite
@@ -143,5 +154,28 @@ theorem store_aligned (m : Reference.Memory) (a : Reference.Address) (v : BitVec
     (hw : m.accessible .write a 8 = true) : memoryWrite m a v = some (m.write64 a v) := by
   rw [memoryWrite_original]
   exact ASL.Platform.memWrite_eq m a v ha hp hw
+
+private def fetchName := Name.str `AslClosure.Image
+  (`BinaryLCM.LanguageReference.Image.«BinaryLCM.ASL.Platform.fetch»).toString
+
+open Lean.Elab.Tactic in
+noncomputable def memoryFetch : Reference.State → Option (BitVec 32) := by
+  run_tac (← getMainGoal).assign (mkConst fetchName)
+
+open Lean.Elab.Tactic in
+theorem memoryFetch_original : memoryFetch = ASL.Platform.fetch := by
+  apply Eq.trans (b := LanguageReference.Image.«BinaryLCM.ASL.Platform.fetch»)
+  · run_tac (← getMainGoal).assign (mkConst (fetchName ++ `corresponds))
+  · exact LanguageReference.Image.«BinaryLCM.ASL.Platform.fetch».corresponds
+
+theorem fetch_aligned_bytes (s : Reference.State) (ha : ASL.Platform.aligned s.pc 4 = true)
+    (hp : ASL.Platform.fitsPA s.pc 4 = true) (hx : s.mem.accessible .fetch s.pc 4 = true) :
+    memoryFetch s = some (Ports.readBytes s.mem s.pc 4) := by
+  rw [memoryFetch_original,ASL.Platform.fetch_eq s ha hp hx,Ports.read_bytes_eq]
+
+theorem store_aligned_bytes (m : Reference.Memory) (a : Reference.Address) (v : BitVec 64)
+    (ha : ASL.Platform.aligned a 8 = true) (hp : ASL.Platform.fitsPA a 8 = true)
+    (hw : m.accessible .write a 8 = true) : memoryWrite m a v = some (Ports.writeBytes m a v 8) := by
+  rw [store_aligned m a v ha hp hw,Ports.write_bytes_eq m a v 8 (by decide)]
 
 end AslClosure
