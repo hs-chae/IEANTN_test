@@ -6,7 +6,7 @@ out=$(mktemp -d)
 trap 'rm -r "$out"' EXIT
 export LEAN_PATH="$out:$LEAN_PATH"
 mods=(Measured Scheduled MeasuredRoute OriginalSchedule Accounting RowPartition TotalLength
-  Mutation Codec Census ExactReturn Lossless Audit14 PublicFPBoundary)
+  Mutation Codec Census ExactReturn Lossless GuardReadback Audit14 PublicFPBoundary)
 for m in "${mods[@]}"; do
   lean -j8 -s 65536 -o "$out/$m.olean" "$here/$m.lean"
 done
