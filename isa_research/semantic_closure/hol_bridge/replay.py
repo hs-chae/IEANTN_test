@@ -14,8 +14,8 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "Export.ml"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -151,7 +151,14 @@ let () =
      CLOSURE_XLSLV_TOTAL; CLOSURE_XLSRV_TOTAL; CLOSURE_XASRV_TOTAL; CLOSURE_XRORV_TOTAL;
      CLOSURE_CONDITION_ALL; CLOSURE_WRITE_NZCV; CLOSURE_CCMN_ACTION; CLOSURE_CCMP_ACTION;
      CLOSURE_WCCMN_REG; CLOSURE_WCCMN_IMM; CLOSURE_WCCMP_REG; CLOSURE_WCCMP_IMM;
-     CLOSURE_XCCMN_REG; CLOSURE_XCCMN_IMM; CLOSURE_XCCMP_REG; CLOSURE_XCCMP_IMM];
+     CLOSURE_XCCMN_REG; CLOSURE_XCCMN_IMM; CLOSURE_XCCMP_REG; CLOSURE_XCCMP_IMM;
+     CLOSURE_WCSEL_TOTAL; CLOSURE_WCSINC_TOTAL; CLOSURE_WCSINV_TOTAL; CLOSURE_WCSNEG_TOTAL;
+     CLOSURE_XCSEL_TOTAL; CLOSURE_XCSINC_TOTAL; CLOSURE_XCSINV_TOTAL; CLOSURE_XCSNEG_TOTAL;
+     CLOSURE_BCOND_TOTAL; CLOSURE_WCBZ_TOTAL; CLOSURE_WCBNZ_TOTAL; CLOSURE_XCBZ_TOTAL; CLOSURE_XCBNZ_TOTAL;
+     CLOSURE_WTBZ_TOTAL; CLOSURE_WTBNZ_TOTAL; CLOSURE_XTBZ_TOTAL; CLOSURE_XTBNZ_TOTAL;
+     CLOSURE_WMADD_TOTAL; CLOSURE_WMSUB_TOTAL; CLOSURE_XMADD_TOTAL; CLOSURE_XMSUB_TOTAL;
+     CLOSURE_UMULH_TOTAL; CLOSURE_SMULH_TOTAL; CLOSURE_UMADDL_TOTAL; CLOSURE_UMSUBL_TOTAL;
+     CLOSURE_PRIME_UMULH_STEP; CLOSURE_PRIME_MADD_STEP; CLOSURE_PRIME_MSUB_STEP];
   print_endline "HOLBRIDGE_NATIVE_CHECKED";;
 exit 0;;
 """
