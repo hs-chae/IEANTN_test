@@ -1,7 +1,18 @@
-# ASL lane paused at the usage guard
+# ASL translation replay
 
-Stopped at 2026-12-14 00:44 UTC. The verified physical-port replay is at `34c43cc6`, with 95 kernel value paths, 34 axiom closures and zero axioms among 2,166 namespace declarations. Commit `83bf1dc2` separately compiles the concrete original-loader obstruction and the three-page representation for all 41 fetches and 512 stores. Five page theorems were individually axiom-audited.
+The previously interrupted StageBranch compiled and its cumulative dependency/axiom audit passed. The stage mode, permission, descriptor-update and physical page-table projections now feed instruction fetch, stores and first return. The current scope and the original interpreter's uninitialized AF/AP discrepancy are documented in RESULT.md.
 
-The partial successor on branch `semantic-asl` in `/tmp/jason-semantic-asl` reopens the original, already-expanded FirstStageTranslate subtree and checks the control-mode prefix against arbitrary banks. `StageSource.lean` and `StageMode.lean` built in `/tmp/asl-ports-objects`, as did `StagePages.lean`. The guard terminated the in-flight StageBranch build. Its latest source includes additional bank-field preservation lemmas and has no verified object. The extended audit and clean replay have not run. The existing validated tick continues to use its original stage-one translation port.
+Run the cumulative proof from this directory with an empty output directory. The verifier regenerates the licensed inputs from the pinned local artifacts and checks the kernel dependency reports.
 
-Resume from `isa_research/semantic_closure/asl`. The available local runner is `/tmp/asl-ports-run`. First build `/tmp/asl-ports-run -o /tmp/asl-ports-objects/AslClosure/StageBranch.olean AslClosure/StageBranch.lean`, then build Audit with the same command substituting Audit. The source and mode logs are `/tmp/asl-s1-source5.log` and `/tmp/asl-s1-mode5.log`. The three-page proof log is `/tmp/asl-stage-pages3.log`. The reproducible clean command and dependency environment are described in RESULT.md and verify.sh. The cumulative working changes add six generated inputs; the new one is StageInput. The page-table walk, permission/descriptor-update functions, and whole first-stage correspondence remain open.
+```sh
+ASL_PREDECESSOR=/tmp/isa-orch1-predecessor-1213 \
+ASL_LEGACY=/tmp/lcm-lang-asli-1213 \
+ASL_HERD=/tmp/lcm-asl-herd \
+ASL_SYSREG=/tmp/jason-fp-SysReg-2019-12.tar.gz \
+ASL_MATH_ENV=/tmp/isa-audited-full-1213/transfer-env \
+ASL_OUT="$(mktemp -d)" bash verify.sh
+```
+
+For a focused rebuild in this environment, use `/tmp/asl-ports-run -o /tmp/asl-ports-objects/AslClosure/StagePort.olean AslClosure/StagePort.lean` after compiling its dependencies. For the native historical descriptor-update experiment, run `LD_LIBRARY_PATH=/tmp/lcm-lang-opam-1213/lang/lib/z3 python3 evidence/descriptor-update/replay.py /tmp/isa-orch1-predecessor-1213/baseline/source/xml/shared_pseudocode.xml /tmp/lcm-lang-asli-1213`.
+
+The next original-walker obligation is entry-to-leaf execution, including the controlling TCR, TTBR and walk attributes, lookup loop and the returned TLB record. The projected physical walk and the historical local-flag failure retain the scopes stated in RESULT.md.
