@@ -5,8 +5,8 @@ from pathlib import Path
 
 LEAF = {label: label.lower() for label in (
     "STEP AND IMP MOD WORD64 WORD8 WORD5 PLUS VAL IVAL IADD ISUB IMUL NMUL NDIV INTN "
-    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME").split()}
-TYPE = dict(P="P", STATE="St", W64="W", W128="V", W5="I", W8="Byte", W4="F",
+    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS").split()}
+TYPE = dict(P="P", STATE="St", W64="W", W32="D", W128="V", W5="I", W8="Byte", W4="F",
             INT="Z", NAT="N", HIST="H")
 
 
@@ -52,23 +52,26 @@ def render(node, depth=0):
     raise ValueError(tag)
 
 
-def unwrap_binder(term):
-    assert term[:2] == ("app", ("typed", "all", "St"))
-    assert term[2][:2] == ("lam", "St")
-    return term[2][2]
-
-
 def split_full(term):
-    body = unwrap_binder(unwrap_binder(term))
+    quantifiers = []
+    body = term
+    while body[0] == "app" and body[1][:2] == ("typed", "all"):
+        domain = body[1][2]
+        assert body[2][:2] == ("lam",domain)
+        quantifiers.append(domain)
+        body = body[2][2]
+    assert quantifiers[-2:] == ["St","St"]
+    assert all(t == "I" for t in quantifiers[:-2])
     assert body[0] == "app" and body[1][:2] == ("app", ("op","imp"))
     assert body[2][0] == "app" and body[2][1] == (
         "app", ("typed","eq","P"), ("app",("app",("op","step"),("V",1)),("V",0)))
-    return body[1][2], body[2][2]
+    return quantifiers,body[1][2],body[2][2]
 
 
-def emit(cert, literals):
+def emit(cert, literals, family):
+    token_module = "MultiplyFormulaTokens" if family else "PhysicalTokens"
     print("namespace HOLBridge.Physical" if literals else
-          "import PhysicalLanguage\nimport PhysicalTokens\nset_option maxRecDepth 64000\n"
+          f"import PhysicalLanguage\nimport {token_module}\nset_option maxRecDepth 64000\n"
           "set_option maxHeartbeats 10000000\nnamespace HOLBridge.Physical")
     for row in cert.read_text().splitlines():
         name, text = row.split(" ",1)
@@ -79,16 +82,23 @@ def emit(cert, literals):
         term = parse(tokens)
         if next(tokens,None) is not None:
             raise ValueError("trailing input")
-        guard, action = split_full(term)
+        domains, guard, action = split_full(term)
+        fields = len(domains)-2
+        if fields not in (0,3,4):
+            raise ValueError(f"unexpected {fields} data fields")
+        binders = " ".join(["n","m","d","a"][:fields]+["s","t"])
         print(f"def {name} : Expr [] P :=\n  {render(term)}")
         for suffix, part in (("Guard",guard),("Outcome",action)):
-            print(f"def {name}{suffix} : Expr [] (St ⇒ₚ St ⇒ₚ P) :=\n  " +
-                  render(("lam","St",("lam","St",part))))
+            for domain in reversed(domains):
+                part=("lam",domain,part)
+            print(f"def {name}{suffix} : Expr [] (" + " ⇒ₚ ".join(domains+["P"]) + ") :=\n  " + render(part))
         print(f'theorem {name}_literal : {name}.tokens={name}Tokens := rfl')
+        gd=f"interpret {name}Guard R {binders}"
+        oc=f"interpret {name}Outcome R {binders}"
         print(f'theorem {name}_structure (R : State → State → Prop) : interpret {name} R ↔\n'
-              f'    ∀ s t, interpret {name}Guard R s t → (R s t ↔ interpret {name}Outcome R s t) := by\n'
-              f'  change (∀ s t, interpret {name}Guard R s t → (R s t = interpret {name}Outcome R s t)) ↔ _\n'
-              '  exact ⟨fun h s t e => (h s t e).to_iff, fun h s t e => propext (h s t e)⟩')
+              f'    ∀ {binders}, {gd} → (R s t ↔ {oc}) := by\n'
+              f'  change (∀ {binders}, {gd} → (R s t = {oc})) ↔ _\n'
+              f'  exact ⟨fun h {binders} e => (h {binders} e).to_iff, fun h {binders} e => propext (h {binders} e)⟩')
     print("end HOLBridge.Physical")
 
 
@@ -96,5 +106,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("certificate", type=Path)
     parser.add_argument("--tokens", action="store_true")
+    parser.add_argument("--family", action="store_true")
     args = parser.parse_args()
-    emit(args.certificate, args.tokens)
+    emit(args.certificate, args.tokens, args.family)

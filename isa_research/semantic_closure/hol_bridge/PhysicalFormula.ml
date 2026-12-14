@@ -2,7 +2,7 @@
    expression at one exact type. The input and output directions are separate. *)
 let closure_physical_state = `:armstate`;;
 let closure_physical_types =
- ["STATE",`:armstate`; "W64",`:int64`; "W128",`:int128`; "W8",`:8 word`;
+ ["STATE",`:armstate`; "W64",`:int64`; "W32",`:int32`; "W128",`:int128`; "W8",`:8 word`;
   "W5",`:5 word`; "W4",`:4 word`; "INT",`:int`; "NAT",`:num`;
   "HIST", type_of `read events (s:armstate)`];;
 
@@ -16,6 +16,11 @@ let closure_physical_ports =
   "NZCV",`read flags`; "BYTES",`read memory`; "HISTORY",`read events`;
   "RECORD",`armstate_RECORD`; "PUT",`\i:5 word. write (element i):(int64->(5 word->int64)->5 word->int64)`;
   "SUM",`closure_word64_sum`; "INTEGER",`closure_integer_word:int->int64->bool`;
+  "WORD32",`word:num->int32`; "VAL5",`val:5 word->num`; "VAL32",`val:int32->num`; "IVAL32",`ival:int32->int`;
+  "NADD",`(+):num->num->num`; "NPOW",`(EXP)`; "IDIV",`(div):int->int->int`; "IPOW",`(pow):int->num->int`;
+  "WIDEN",`word_zx:int32->int64`; "NARROW",`word_zx:int64->int32`; "INTEGER32",`closure_integer_word:int->int32->bool`;
+  "IFZRWORD",`\i:5 word. COND (i=word 31):int64->int64->int64`;
+  "IFZRREGS",`\i:5 word. COND (i=word 31):(5 word->int64)->(5 word->int64)->5 word->int64`;
   "FRAME",`closure_frame:int64->int64->armstate->armstate->bool`];;
 
 let rec closure_physical_ty t =
@@ -32,6 +37,11 @@ let rec closure_physical_expr env t =
   | Const("=",ty) -> "E"::closure_physical_ty(fst(dest_fun_ty ty))
   | Const(("!"|"?") as n,ty) ->
       (if n="!" then "Q" else "X")::closure_physical_ty(fst(dest_fun_ty(fst(dest_fun_ty ty))))
+  | Comb(Const("COND",_),Comb(Comb(Const("=",_),i),v)) when type_of i=`:5 word` && aconv v `word 31:5 word` ->
+      let out=if type_of t=`:int64->int64->int64` then "IFZRWORD"
+              else if type_of t=`:(5 word->int64)->(5 word->int64)->5 word->int64` then "IFZRREGS"
+              else failwith "unsupported destination type in conditional" in
+      "A"::"C"::out::closure_physical_expr env i
   | Comb(Const("write",_),Comb(Const("element",_),i)) ->
       "A"::"C"::"PUT"::closure_physical_expr env i
   | Comb(f,x) -> "A"::(closure_physical_expr env f @ closure_physical_expr env x)
@@ -61,16 +71,19 @@ let rec closure_physical_read env = function
 
 let closure_physical_roots =
  ["umulh",CLOSURE_PRIME_UMULH_STEP; "madd",CLOSURE_PRIME_MADD_STEP; "msub",CLOSURE_PRIME_MSUB_STEP];;
-let closure_physical_write path =
+let closure_multiply_formula_roots = List.combine
+  ["wmadd";"wmsub";"xmadd";"xmsub";"hu";"hs";"umaddl";"umsubl"] (Array.to_list closure_multiply_totals);;
+let closure_physical_write_roots roots path =
   let oc=open_out_bin path in
   List.iter(fun (label,th) -> if hyp th<>[] then failwith "open input theorem";
     Printf.fprintf oc "%s %s\n" label (String.concat " " (closure_physical_expr [] (concl th))))
-    closure_physical_roots;
+    roots;
   close_out oc;;
+let closure_physical_write = closure_physical_write_roots closure_physical_roots;;
 
 (* Check each Lean literal against the original proof by kernel conversion and
    EQ_MP. A reused port at a different source type fails at mk_comb. *)
-let closure_physical_check path =
+let closure_physical_check_roots roots path =
   let ic=open_in path in
   let expect s=if input_line ic<>s then failwith "unexpected physical-token syntax" in
   expect "namespace HOLBridge.Physical";
@@ -89,7 +102,9 @@ let closure_physical_check path =
     if tail<>[] then failwith "trailing physical syntax";
     let eq=CONV_RULE (RAND_CONV (DEPTH_CONV BETA_CONV)) (REFL abstracted) in
     let root=EQ_MP (SYM eq) native in
-    if hyp root<>[] then failwith "open source formula"; root) closure_physical_roots in
+    if hyp root<>[] then failwith "open source formula"; root) roots in
   expect "end HOLBridge.Physical";
   (try ignore(input_line ic); failwith "extra physical root" with End_of_file -> ());
   close_in ic;imported;;
+
+let closure_physical_check = closure_physical_check_roots closure_physical_roots;;

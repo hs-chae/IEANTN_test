@@ -8,6 +8,7 @@ abbrev History := List EventPorts.Payload
 abbrev State := NativeFields History
 abbrev St := Ty.atom "STATE"
 abbrev W := Ty.atom "W64"
+abbrev D := Ty.atom "W32"
 abbrev I := Ty.atom "W5"
 abbrev Byte := Ty.atom "W8"
 abbrev F := Ty.atom "W4"
@@ -21,6 +22,7 @@ infixr:25 " ⇒ₚ " => Ty.arr
 def carriers : String → Type
   | "STATE" => State
   | "W64" => BitVec 64
+  | "W32" => BitVec 32
   | "W128" => BitVec 128
   | "W8" => BitVec 8
   | "W5" => BitVec 5
@@ -61,6 +63,19 @@ inductive Op : Ty → Type where
   | put : Op (I ⇒ₚ W ⇒ₚ (I ⇒ₚ W) ⇒ₚ I ⇒ₚ W)
   | sum : Op (W ⇒ₚ W ⇒ₚ W ⇒ₚ P)
   | integer : Op (Z ⇒ₚ W ⇒ₚ P)
+  | word32 : Op (N ⇒ₚ D)
+  | val5 : Op (I ⇒ₚ N)
+  | val32 : Op (D ⇒ₚ N)
+  | ival32 : Op (D ⇒ₚ Z)
+  | nadd : Op (N ⇒ₚ N ⇒ₚ N)
+  | npow : Op (N ⇒ₚ N ⇒ₚ N)
+  | idiv : Op (Z ⇒ₚ Z ⇒ₚ Z)
+  | ipow : Op (Z ⇒ₚ N ⇒ₚ Z)
+  | widen : Op (D ⇒ₚ W)
+  | narrow : Op (W ⇒ₚ D)
+  | integer32 : Op (Z ⇒ₚ D ⇒ₚ P)
+  | ifzrword : Op (I ⇒ₚ W ⇒ₚ W ⇒ₚ W)
+  | ifzrregs : Op (I ⇒ₚ (I ⇒ₚ W) ⇒ₚ (I ⇒ₚ W) ⇒ₚ (I ⇒ₚ W))
   | frame : Op (W ⇒ₚ W ⇒ₚ St ⇒ₚ St ⇒ₚ P)
 
 def sourceTypes : Ty → List String
@@ -80,6 +95,10 @@ def Op.tokens : Op t → List String
   | .intn => ["C","INTN"] | .pc => ["C","PC"] | .gprs => ["C","GPRS"] | .vecs => ["C","VECS"]
   | .nzcv => ["C","NZCV"] | .bytes => ["C","BYTES"] | .history => ["C","HISTORY"]
   | .record => ["C","RECORD"] | .put => ["C","PUT"] | .sum => ["C","SUM"]
+  | .word32 => ["C","WORD32"] | .val5 => ["C","VAL5"] | .val32 => ["C","VAL32"] | .ival32 => ["C","IVAL32"]
+  | .nadd => ["C","NADD"] | .npow => ["C","NPOW"] | .idiv => ["C","IDIV"] | .ipow => ["C","IPOW"]
+  | .widen => ["C","WIDEN"] | .narrow => ["C","NARROW"] | .integer32 => ["C","INTEGER32"]
+  | .ifzrword => ["C","IFZRWORD"] | .ifzrregs => ["C","IFZRREGS"]
   | .integer => ["C","INTEGER"] | .frame => ["C","FRAME"]
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
@@ -95,6 +114,11 @@ def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .nzcv => fun s => s.arch.flags | .bytes => fun s => s.arch.bytes | .history => NativeFields.history
   | .record => fun p r v f m e => ⟨⟨p,r,v,f,m⟩,e⟩
   | .put => fun (i : BitVec 5) (x : BitVec 64) (r : BitVec 5 → BitVec 64) (j : BitVec 5) => if j=i then x else r j
+  | .word32 => BitVec.ofNat 32 | .val5 => BitVec.toNat | .val32 => BitVec.toNat | .ival32 => BitVec.toInt
+  | .nadd => Nat.add | .npow => Nat.pow | .idiv => Int.ediv | .ipow => fun (z : Int) (n : Nat) => z^n
+  | .widen => BitVec.zeroExtend 64 | .narrow => BitVec.truncate 32 | .integer32 => Multiply.integerGraph
+  | .ifzrword => fun (i : BitVec 5) (x y : BitVec 64) => if i=31#5 then x else y
+  | .ifzrregs => fun (i : BitVec 5) (x y : BitVec 5 → BitVec 64) => if i=31#5 then x else y
   | .sum => addGraph | .integer => Multiply.integerGraph | .frame => frameGraph State
 
 inductive Expr : List Ty → Ty → Type where
