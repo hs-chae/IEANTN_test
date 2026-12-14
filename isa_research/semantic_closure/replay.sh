@@ -29,6 +29,8 @@ compile() {
     { tail -40 "$out/$module.log"; exit 1; }
   modules+=("$module")
 }
+compile asl AslClosure.StagePages
+leanchecker -v AslClosure.StagePages
 for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions RawStep Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
 for m in Logical BitMask Periodic FFTMask; do compile . "OriginalClosure.$m"; done
 compile . LCMClosure.StructuralAudit
@@ -62,6 +64,9 @@ leanchecker -v LCMClosure.RoundingControls LCMClosure.LegacyRounding LCMClosure.
 for m in TrialCertificate TrialRun TrialReach UniqueTrace EventTrials GapCertificate TrialChecker Distinct ExtraStep RoundSixAudit; do compile review/round6 "$m"; done
 for m in TrialArithmetic TrialSegment TrialWitness TrialCover TrialAudit; do compile . "LCMClosure.$m"; done
 leanchecker -v TrialCertificate TrialRun TrialReach UniqueTrace EventTrials GapCertificate TrialChecker Distinct ExtraStep RoundSixAudit LCMClosure.TrialArithmetic LCMClosure.TrialSegment LCMClosure.TrialWitness LCMClosure.TrialCover LCMClosure.TrialAudit
+round_seven=(Grammar Authenticated PhysicalObservation Decoder Transcript Receipt Visible WrongImage)
+for m in "${round_seven[@]}"; do compile review/round7 "$m"; done
+leanchecker -v "${round_seven[@]}"
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
