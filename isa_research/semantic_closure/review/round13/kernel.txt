@@ -1,0 +1,238 @@
+CHECKED OriginalClosure.FPControl.diagram_checked: ∀ (f : OriginalClosure.FPControl.Form),
+  OriginalClosure.FPControl.diagram (OriginalClosure.FPControl.tables f).1 (OriginalClosure.FPControl.tables f).2 =
+    some { code := OriginalClosure.FPControl.code f, fields := OriginalClosure.FPControl.fields f }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.operation_checked: ∀ (f : OriginalClosure.FPControl.Form),
+  OriginalClosure.FPControl.parsed f =
+    some
+      (if f = OriginalClosure.FPControl.Form.select then
+        { size := 64, signalBit := none, zeroBit := none, trueReg := "n", falseReg := "m" }
+      else { size := 64, signalBit := some 1, zeroBit := some 0, trueReg := "n", falseReg := "m" })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.reg_image: ∀ (w : BitVec 32),
+  OriginalClosure.FPControl.accepts OriginalClosure.FPControl.Form.compareRegs w = true ↔
+    ∃ n m, w = OriginalClosure.FPControl.regWord n m
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.zero_image: ∀ (w : BitVec 32),
+  OriginalClosure.FPControl.accepts OriginalClosure.FPControl.Form.compareZero w = true ↔
+    ∃ n, w = OriginalClosure.FPControl.zeroWord n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.select_image: ∀ (w : BitVec 32),
+  OriginalClosure.FPControl.accepts OriginalClosure.FPControl.Form.select w = true ↔
+    ∃ d n m c, w = OriginalClosure.FPControl.selWord d n m c
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.reg_decode: ∀ (n m : BitVec 5),
+  OriginalClosure.FPControl.decode OriginalClosure.FPControl.Form.compareRegs (OriginalClosure.FPControl.regWord n m) =
+    some (OriginalClosure.FPControl.Decoded.cmp n.toNat (some m.toNat) true)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.zero_decode: ∀ (n : BitVec 5),
+  OriginalClosure.FPControl.decode OriginalClosure.FPControl.Form.compareZero (OriginalClosure.FPControl.zeroWord n) =
+    some (OriginalClosure.FPControl.Decoded.cmp n.toNat none true)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.select_decode: ∀ (d n m : BitVec 5) (c : BitVec 4),
+  OriginalClosure.FPControl.decode OriginalClosure.FPControl.Form.select (OriginalClosure.FPControl.selWord d n m c) =
+    some (OriginalClosure.FPControl.Decoded.select d.toNat n.toNat m.toNat c)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.all_conditions: ∀ (cc : BitVec 4) (flags : ℕ),
+  OriginalClosure.FPControl.condition cc flags = SemanticFP.Arm.condHolds cc.toNat flags
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.signaling: ∀ (x y : UInt64) (fpcr : UInt32) (s : ℕ),
+  have fz := (SemanticFP.RegisterSource.controls fpcr).flush;
+  have a := SemanticFP.UnpackSource.unpack x fz;
+  have b := SemanticFP.UnpackSource.unpack y fz;
+  have denorm := a.inputDenorm || b.inputDenorm;
+  have nan := SemanticFP.CompareSource.isNaN a.cls || SemanticFP.CompareSource.isNaN b.cls;
+  have prior := if denorm = true then s ||| 128 else s;
+  OriginalClosure.FPControl.compareEffect x y true fpcr s =
+    if (denorm && fpcr.toNat.testBit 15) = true then
+      OriginalClosure.FPControl.Comparison.trap SemanticFP.StatusSource.Exception.denorm s
+    else
+      if nan = true then
+        if fpcr.toNat.testBit 8 = true then
+          OriginalClosure.FPControl.Comparison.trap SemanticFP.StatusSource.Exception.invalid prior
+        else OriginalClosure.FPControl.Comparison.done 3 (prior ||| 1)
+      else
+        OriginalClosure.FPControl.Comparison.done (if a.value = b.value then 6 else if a.value < b.value then 8 else 2)
+          prior
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.fixed_restrict: ∀ (x y : UInt64) (s : ℕ),
+  (do
+      let _ ← SemanticFP.UnpackSource.operand x
+      let _ ← SemanticFP.UnpackSource.operand y
+      match OriginalClosure.FPControl.compareEffect x y true 0 s with
+        | OriginalClosure.FPControl.Comparison.done f t => some (f, t)
+        | OriginalClosure.FPControl.Comparison.trap exception priorFPSR => none) =
+    Option.map (fun f => (f, s)) (SemanticFP.CompareSource.fixed x y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.access_first: ∀ {words : ℕ} (spec : OriginalClosure.Scalar.Setup)
+  (form : OriginalClosure.FPControl.Form) (w : BitVec 32) (z : ℕ → Fin words → UInt64) (pos : 0 < words)
+  (flags fpsr : ℕ) (ins : OriginalClosure.FPControl.Decoded) (t : Fin 4),
+  OriginalClosure.FPControl.decode form w = some ins →
+    OriginalClosure.Scalar.expectedTarget spec.controls = some t →
+      OriginalClosure.FPControl.run spec form w z pos flags fpsr = some (OriginalClosure.FPControl.Effect.access t)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.reg_run: ∀ {words : ℕ} (spec : OriginalClosure.Scalar.Setup) (n m : BitVec 5)
+  (z : ℕ → Fin words → UInt64) (pos : 0 < words) (flags fpsr : ℕ),
+  OriginalClosure.Scalar.expectedTarget spec.controls = none →
+    OriginalClosure.FPControl.run spec OriginalClosure.FPControl.Form.compareRegs
+        (OriginalClosure.FPControl.regWord n m) z pos flags fpsr =
+      some
+        (OriginalClosure.FPControl.Effect.compared
+          (OriginalClosure.FPControl.compareEffect (z n.toNat ⟨0, pos⟩) (z m.toNat ⟨0, pos⟩) true spec.fpcr fpsr))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.zero_run: ∀ {words : ℕ} (spec : OriginalClosure.Scalar.Setup) (n : BitVec 5)
+  (z : ℕ → Fin words → UInt64) (pos : 0 < words) (flags fpsr : ℕ),
+  OriginalClosure.Scalar.expectedTarget spec.controls = none →
+    OriginalClosure.FPControl.run spec OriginalClosure.FPControl.Form.compareZero (OriginalClosure.FPControl.zeroWord n)
+        z pos flags fpsr =
+      some
+        (OriginalClosure.FPControl.Effect.compared
+          (OriginalClosure.FPControl.compareEffect (z n.toNat ⟨0, pos⟩) 0 true spec.fpcr fpsr))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.chosen_low: ∀ {words : ℕ} (spec : OriginalClosure.Scalar.Setup) (d n m : BitVec 5)
+  (cc : BitVec 4) (z : ℕ → Fin words → UInt64) (pos : 0 < words) (flags fpsr : ℕ),
+  OriginalClosure.Scalar.expectedTarget spec.controls = none →
+    2 ≤ spec.vl →
+      ∃ dst,
+        OriginalClosure.FPControl.run spec OriginalClosure.FPControl.Form.select
+              (OriginalClosure.FPControl.selWord d n m cc) z pos flags fpsr =
+            some (OriginalClosure.FPControl.Effect.selected d.toNat dst flags fpsr) ∧
+          (dst ⟨0, pos⟩ =
+              if SemanticFP.Arm.condHolds cc.toNat flags = true then z n.toNat ⟨0, pos⟩ else z m.toNat ⟨0, pos⟩) ∧
+            ∀ (j : Fin words),
+              dst j =
+                if (spec.zeroUpper || decide (↑j < if spec.sve = true then spec.vl else 2)) = true then
+                  if ↑j = 0 then dst ⟨0, pos⟩ else 0
+                else z d.toNat j
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.denorm_first: OriginalClosure.FPControl.compareEffect 1
+    OriginalClosure.FPControl.quietNaN✝ true 16810240 0 =
+  OriginalClosure.FPControl.Comparison.trap SemanticFP.StatusSource.Exception.denorm 0
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.invalid_after_idc: OriginalClosure.FPControl.compareEffect 1
+    OriginalClosure.FPControl.quietNaN✝ true 16777472 0 =
+  OriginalClosure.FPControl.Comparison.trap SemanticFP.StatusSource.Exception.invalid 128
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.both_sticky: OriginalClosure.FPControl.compareEffect 1
+    OriginalClosure.FPControl.quietNaN✝ true 16777216 0 =
+  OriginalClosure.FPControl.Comparison.done 3 129
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.strict_image: OriginalClosure.Scalar.bound
+    (OriginalClosure.FPControl.row FreshFP.strictNu) (FreshFP.Strict.table FreshFP.strictNu) =
+  true
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.FPControl.own_refines: ∀ (s t : FreshFP.Strict.State),
+  FreshFP.Strict.tick FreshFP.strictNu OriginalClosure.FPControl.strictCode s = some t →
+    SemanticFP.Nu.nuValid s ∧ ∀ (choice : Bool), OriginalClosure.FPControl.nuStep choice s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.valid_step: ∀ (choice : Bool) (s : FreshFP.Strict.State),
+  SemanticFP.Nu.nuValid s → OriginalClosure.FPControl.nuStep choice s = SemanticFP.Nu.nuStep s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.recover: ∀ {s t : FreshFP.Strict.State} {k : ℕ},
+  OriginalClosure.Scalar.EveryFirst OriginalClosure.FPControl.nuStep SemanticFP.Nu.nuValid SemanticFP.Nu.atReturn k s
+      t →
+    SemanticFP.First SemanticFP.Nu.nuStep SemanticFP.Nu.nuValid SemanticFP.Nu.atReturn k s t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.readback: ∀ {t : FreshFP.Strict.State},
+  OriginalClosure.Scalar.EveryFirst OriginalClosure.FPControl.nuStep SemanticFP.Nu.nuValid SemanticFP.Nu.atReturn 12245
+      FreshFP.Strict.nuStart t →
+    t.pc = 4390928 ∧
+      t.v[0]! = 4514089386797470603 ∧
+        t.fpsr = 16 ∧
+          (∃ d, SemanticFP.Arm.unpack64 t.v[0]! = some d ∧ |↑d.real - FKS2Numerics.v1.nuAsympE30| ≤ 1 / 10 ^ 15) ∧
+            63376 / 10 ^ 11 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 ≤ 6339 / 10 ^ 10
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.FPControl.strict_bound: ∃ t,
+  OriginalClosure.Scalar.EveryFirst OriginalClosure.FPControl.nuStep SemanticFP.Nu.nuValid SemanticFP.Nu.atReturn 12245
+      FreshFP.Strict.nuStart t ∧
+    t.fpsr = 16 ∧
+      (∃ d, SemanticFP.Arm.unpack64 t.v[0]! = some d ∧ |↑d.real - FKS2Numerics.v1.nuAsympE30| ≤ 1 / 10 ^ 15) ∧
+        63376 / 10 ^ 11 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 ≤ 6339 / 10 ^ 10
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.readback
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.recover
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.transfer
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.valid_step
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.strict_image
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.reg_image
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.select_image
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.reg_decode
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.select_decode
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.signaling
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.operation_checked
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.diagram_checked
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.condition
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.compareEffect
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.applyEvent
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.event
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.FPControl.all_conditions
+VALUE PATH OriginalClosure.FPControl.strict_bound to SemanticFP.Nu.returned_thresholds
+VALUE PATH OriginalClosure.FPControl.strict_bound to SemanticFP.Nu.return_error
+VALUE PATH OriginalClosure.FPControl.strict_bound to SemanticFP.Nu.readback
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.Scalar.trap_classification
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.Scalar.vector_source
+VALUE PATH OriginalClosure.FPControl.strict_bound to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.FPControl.strict_bound to AslClosure.Legacy.Condition.sourced_equal
+VALUE PATH OriginalClosure.FPControl.strict_bound to SemanticFP.CompareSource.source_parses
+VALUE PATH OriginalClosure.FPControl.strict_bound to SemanticFP.RegisterSource.a64_eq
+VALUE PATH OriginalClosure.FPControl.strict_bound to SemanticFP.UnpackSource.program_eq
+VALUE PATH OriginalClosure.FPControl.own_refines to SemanticFP.Nu.step_correct
+VALUE PATH OriginalClosure.FPControl.own_refines to SemanticFP.compare_eq_reference
+VALUE PATH OriginalClosure.FPControl.own_refines to OriginalClosure.FPControl.valid_step
+'RoundThirteen.raw_iff_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundThirteen.decoder_iff_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundThirteen.other_decoders_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundThirteen.other_raw_sites' depends on axioms: [propext, Quot.sound]
+'RoundThirteen.admission_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.transfer
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.recover
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.valid_step
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.readback
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.cmpStep
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.selStep
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.FPControl.run
+VALUE PATH RoundThirteen.scheduled_return to SemanticFP.Nu.readback
+VALUE PATH RoundThirteen.scheduled_return to SemanticFP.Nu.return_error
+VALUE PATH RoundThirteen.scheduled_return to SemanticFP.Nu.returned_thresholds
+VALUE PATH RoundThirteen.scheduled_return to SemanticFP.Nu.firstReturn
+VALUE PATH RoundThirteen.scheduled_return to OriginalClosure.Scalar.every_schedule_returns
+VALUE PATH RoundThirteen.scheduled_return to CompilerValidation.FPSource.Certified.forward_error
+AXIOMS RoundThirteen.scheduled_return [propext, Classical.choice, Quot.sound]
+'RoundThirteen.scheduled_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+VALUE PATH RoundThirteen.decoder_iff_table to RoundThirteen.decode_iff_accepts
+VALUE PATH RoundThirteen.decoder_iff_table to RoundThirteen.raw_iff_table
+VALUE PATH RoundThirteen.decoder_iff_table to OriginalClosure.FPControl.reg_decode
+VALUE PATH RoundThirteen.decoder_iff_table to OriginalClosure.FPControl.zero_decode
+VALUE PATH RoundThirteen.decoder_iff_table to OriginalClosure.FPControl.select_decode
+VALUE PATH RoundThirteen.decoder_iff_table to OriginalClosure.FPControl.diagram_checked
+VALUE PATH RoundThirteen.decoder_iff_table to FreshFP.Strict.checkedDecode
+AXIOMS RoundThirteen.decoder_iff_table [propext, Classical.choice, Quot.sound]
+VALUE PATH RoundThirteen.other_decoders_absent to RoundThirteen.other_raw_sites
+VALUE PATH RoundThirteen.other_decoders_absent to RoundThirteen.physical_word
+VALUE PATH RoundThirteen.other_decoders_absent to OriginalClosure.Scalar.wordAt
+VALUE PATH RoundThirteen.other_decoders_absent to RoundThirteen.decode_iff_accepts
+AXIOMS RoundThirteen.other_decoders_absent [propext, Classical.choice, Quot.sound]
+VALUE PATH RoundThirteen.admission_boundary to OriginalClosure.FPControl.nuStep
+VALUE PATH RoundThirteen.admission_boundary to OriginalClosure.FPControl.signaling
+VALUE PATH RoundThirteen.admission_boundary to OriginalClosure.FPControl.reg_run
+VALUE PATH RoundThirteen.admission_boundary to SemanticFP.Nu.nuStep
+AXIOMS RoundThirteen.admission_boundary [propext, Classical.choice, Quot.sound]
+replaying ControlAudit
+replaying SharpThreshold
+replaying ReturnedControl
+replaying Admission
+replaying RawInventory
+replaying CompleteDecode
+replaying RawControl
+replaying OriginalClosure.FPControlAudit
+replaying OriginalClosure.FPControlExamples
+replaying OriginalClosure.FPControlApplication
+replaying OriginalClosure.FPControlFetch
+replaying OriginalClosure.FPControlExecute
+replaying OriginalClosure.FPControlOperands
+replaying OriginalClosure.FPSelectCondition
+replaying OriginalClosure.FPCompareEffect
+replaying OriginalClosure.FPControlWords
+replaying OriginalClosure.FPControlDecode
+replaying ControlXML
