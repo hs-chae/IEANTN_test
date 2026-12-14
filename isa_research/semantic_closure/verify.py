@@ -9,6 +9,9 @@ import re
 import subprocess
 import sys
 
+import immediate_float_row
+import addressing_rows
+import register_grid_rows
 import dup_row
 import fp_arithmetic_rows
 import unscaled_rows
@@ -47,7 +50,10 @@ def identities(spec, row):
 
 # A whole-row promotion requires a verifier for that particular frozen target.
 # Partial theorem receipts are tracked separately so they cannot approve broader claims.
-VALIDATORS = {'G0.identity': identities, dup_row.KEY: dup_row.validate, hint_row.KEY: hint_row.validate,
+VALIDATORS = {'G0.identity': identities, dup_row.KEY: dup_row.validate,
+              immediate_float_row.KEY: immediate_float_row.validate,
+              **dict.fromkeys(addressing_rows.KEYS, addressing_rows.validate),
+              **dict.fromkeys(register_grid_rows.KEYS, register_grid_rows.validate), hint_row.KEY: hint_row.validate,
               return_row.KEY: return_row.validate,
               division_row.KEY: division_row.validate, rounding_row.KEY: rounding_row.validate,
               **dict.fromkeys(division_physical.SITES, division_physical.validate),

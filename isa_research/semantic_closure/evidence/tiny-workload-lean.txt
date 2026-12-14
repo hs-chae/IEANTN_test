@@ -1,0 +1,130 @@
+CHECKED OriginalClosure.TinyWorkload.scalar_fetch: Scalar.wordAt FreshFP.strictNu
+    ((RoundFifteen.scalar.pc - FreshFP.strictNu.textBase).toNat / 4) =
+  some 509618240
+AXIOMS [propext]
+CHECKED OriginalClosure.TinyWorkload.vector_fetch: Scalar.wordAt FreshFP.FFTCore.vectorLayout.im
+      (UInt64.toNat (RoundFifteen.vector.pc - FreshFP.FFTCore.vectorLayout.im.textBase) / 4) =
+    some 1315099776 ∧
+  Scalar.Raw.decode (some 1315099776) = none
+AXIOMS [propext]
+CHECKED OriginalClosure.TinyWorkload.keep_nu: ∀ {s t : FreshFP.Strict.State} (choice : Bool),
+  Scalar.Raw.nu choice s = some t → nu choice s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.keep_vector: ∀ {s t : FreshFP.FFTCore.S} (choice : Bool) (seed : BitVec 128),
+  Dup.step choice seed s = some t → vector choice seed s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.keep_process: ∀ {s t : FreshFP.FFTCore.S} (choice : Bool) (seed : BitVec 128),
+  Scalar.Raw.process seed choice s = some t → process choice seed s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.scalar_repaired: ∀ (choice : Bool),
+  nu choice RoundFifteen.scalar =
+    some
+      (have __src := RoundFifteen.scalar;
+      { pc := 4194344, x := __src.x, v := RoundFifteen.scalar.v.set! 0 1, flags := __src.flags, fpsr := __src.fpsr })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.vector_repaired: ∀ (choice : Bool) (seed : BitVec 128),
+  vector choice seed RoundFifteen.vector =
+    some
+      (have __src :=
+        FreshFP.FFTCore.vw
+          (have __src := RoundFifteen.vector;
+          { pc := 2165560, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+            fpsr := __src.fpsr })
+          0 1 4611686018427387904;
+      { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+        fpsr := 0 })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.strict_return: ∀ (choices : ℕ → FreshFP.Strict.State → Bool) (i : ℕ),
+  ∃ t,
+    Scalar.follow nu choices i 12245 FreshFP.Strict.nuStart = some t ∧
+      Option.map SemanticFP.Arm.Value.real (SemanticFP.Arm.unpack64 t.v[0]!) = some RoundThirteen.center ∧
+        t.fpsr = 16 ∧
+          |FKS2Numerics.v1.nuAsympE30 - ↑RoundThirteen.center| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.scalar_result: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule process inputs i 10814 ScalarProcess.initial = some t ∧
+      SemanticFP.FFTError.Enclosed (ScalarProcess.coeffAt t t.x[1]!) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.vector_result: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule vector inputs i 4959 FreshFP.FFTCore.concreteEntry = some t ∧
+      t.pc = 2165788 ∧
+        t.fpsr = 16 ∧
+          SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED ExactTiny.returned_value: ∀ (x y : UInt64),
+  ExactTiny.Domain x y →
+    have w := ExactTiny.bits (decide (ExactTiny.sum x y < 0)) (ExactTiny.fraction x y);
+    (SemanticFP.UnpackSource.unpack w false).cls = SemanticFP.UnpackSource.Kind.nonzero ∧
+      (SemanticFP.UnpackSource.unpack w false).value = ExactTiny.sum x y ∧
+        (SemanticFP.UnpackSource.unpack w false).inputDenorm = false
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED ExactTiny.every_subnormal: ∀ (s : Bool) (q fpsr : ℕ),
+  0 < q → q < 2 ^ 52 → ∃ x y, ExactTiny.Domain x y ∧ ExactTiny.add 0 x y fpsr = some (ExactTiny.bits s q, fpsr)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED ExactTiny.vector_low_tiny: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.FFTCore.S) {v : UInt64} {ix : Bool},
+  Vector.resolve Vector.Form.add raw = some (d, n, m, 2) →
+    UInt64.toNat s.pc % 4 = 0 →
+      ExactTiny.Domain s.lo[n]! s.lo[m]! →
+        SemanticFP.Arm.sourceBinary SemanticFP.Arm.Operator.add s.hi[n]! s.hi[m]! = some (v, ix) →
+          ExactTiny.vectorStep raw s =
+            some
+              (have __src :=
+                FreshFP.FFTCore.vw
+                  { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags, fpsr := s.fpsr } d
+                  (ExactTiny.tinyWord s.lo[n]! s.lo[m]!) v;
+              { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+                fpsr := if ix = true then s.fpsr ||| 16 else s.fpsr })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED ExactTiny.vector_high_tiny: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.FFTCore.S) {v : UInt64} {ix : Bool},
+  Vector.resolve Vector.Form.add raw = some (d, n, m, 2) →
+    UInt64.toNat s.pc % 4 = 0 →
+      SemanticFP.Arm.sourceBinary SemanticFP.Arm.Operator.add s.lo[n]! s.lo[m]! = some (v, ix) →
+        ExactTiny.Domain s.hi[n]! s.hi[m]! →
+          ExactTiny.vectorStep raw s =
+            some
+              (have __src :=
+                FreshFP.FFTCore.vw
+                  { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags, fpsr := s.fpsr } d
+                  v (ExactTiny.tinyWord s.hi[n]! s.hi[m]!);
+              { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+                fpsr := if ix = true then s.fpsr ||| 16 else s.fpsr })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED ExactTiny.vector_both_tiny: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.FFTCore.S),
+  Vector.resolve Vector.Form.add raw = some (d, n, m, 2) →
+    UInt64.toNat s.pc % 4 = 0 →
+      ExactTiny.Domain s.lo[n]! s.lo[m]! →
+        ExactTiny.Domain s.hi[n]! s.hi[m]! →
+          ExactTiny.vectorStep raw s =
+            some
+              (have __src :=
+                FreshFP.FFTCore.vw
+                  { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags, fpsr := s.fpsr } d
+                  (ExactTiny.tinyWord s.lo[n]! s.lo[m]!) (ExactTiny.tinyWord s.hi[n]! s.hi[m]!);
+              { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+                fpsr := s.fpsr })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to OriginalClosure.TinyWorkload.nu
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to OriginalClosure.TinyWorkload.scalar_fetch
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to RoundFifteen.scalar_no_step
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to ExactTiny.scalar_real_word
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to ExactTiny.new_lane
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to ExactTiny.accepted
+VALUE PATH OriginalClosure.TinyWorkload.scalar_repaired to ExactTiny.round_exact
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to OriginalClosure.TinyWorkload.vector
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to OriginalClosure.TinyWorkload.fftAdd
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to OriginalClosure.TinyWorkload.vector_fetch
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to RoundFifteen.vector_no_step
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to ExactTiny.vector_real_word
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to ExactTiny.vector_new
+VALUE PATH OriginalClosure.TinyWorkload.vector_repaired to ExactTiny.round_exact
+VALUE PATH OriginalClosure.TinyWorkload.strict_return to OriginalClosure.TinyWorkload.keep_nu
+VALUE PATH OriginalClosure.TinyWorkload.strict_return to OriginalClosure.Scalar.Raw.strict_return
+VALUE PATH OriginalClosure.TinyWorkload.scalar_result to OriginalClosure.TinyWorkload.keep_process
+VALUE PATH OriginalClosure.TinyWorkload.scalar_result to OriginalClosure.Scalar.Raw.scheduled_write
+VALUE PATH OriginalClosure.TinyWorkload.vector_result to OriginalClosure.TinyWorkload.keep_vector
+VALUE PATH OriginalClosure.TinyWorkload.vector_result to OriginalClosure.Dup.polynomial

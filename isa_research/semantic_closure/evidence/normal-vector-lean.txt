@@ -1,0 +1,58 @@
+CHECKED OriginalClosure.NormalVectorMachine.instruction: ∀ {s : FreshFP.FFTCore.S},
+  fetch s = some raw →
+    SemanticFP.FFT.current FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable s =
+      some (FreshFP.FFTCore.Instr.bin FreshFP.Float64.BinOp.add 0 4 2 true)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalVectorMachine.tiny_source: ∀ {s : FreshFP.FFTCore.S},
+  fetch s = some raw →
+    ∀ (b : Bool) (seed : BitVec 128), TinyWorkload.vector b seed s = ExactTiny.fftWith ExactTiny.lane true 0 4 2 s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalVectorMachine.total: ∀ {s : FreshFP.FFTCore.S} (b : Bool) (seed : BitVec 128),
+  fetch s = some raw →
+    UInt64.toNat s.pc % 4 = 0 →
+      ExactTiny.Normal s.lo[4]! →
+        ExactTiny.Normal s.lo[2]! →
+          ExactTiny.Normal s.hi[4]! →
+            ExactTiny.Normal s.hi[2]! →
+              ∃ lo hi status,
+                step b seed s =
+                  some
+                    (have __src :=
+                      FreshFP.FFTCore.vw
+                        { pc := s.pc + 4, x := s.x, lo := s.lo, hi := s.hi, mem := s.mem, flags := s.flags,
+                          fpsr := s.fpsr }
+                        0 lo hi;
+                    { pc := __src.pc, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem,
+                      flags := __src.flags, fpsr := status })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalVectorMachine.status: ∀ {s t : FreshFP.FFTCore.S} (b : Bool) (seed : BitVec 128),
+  fetch s = some raw →
+    UInt64.toNat s.pc % 4 = 0 →
+      ExactTiny.Normal s.lo[4]! →
+        ExactTiny.Normal s.lo[2]! →
+          ExactTiny.Normal s.hi[4]! →
+            ExactTiny.Normal s.hi[2]! →
+              step b seed s = some t →
+                t.fpsr.testBit 2 =
+                  (s.fpsr.testBit 2 || decide (ExactTiny.overflowMidpoint ≤ |ExactTiny.sum s.lo[4]! s.lo[2]!|) ||
+                    decide (ExactTiny.overflowMidpoint ≤ |ExactTiny.sum s.hi[4]! s.hi[2]!|))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalVectorMachine.polynomial: ∀ (inputs : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  ∃ t,
+    Vector.schedule step inputs i 4959 FreshFP.FFTCore.concreteEntry = some t ∧
+      t.pc = 2165788 ∧
+        t.fpsr = 16 ∧
+          SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff t) ∧
+            ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.NormalVectorMachine.polynomial to OriginalClosure.NormalVectorMachine.keep
+VALUE PATH OriginalClosure.NormalVectorMachine.polynomial to OriginalClosure.NormalVectorMachine.tiny_source
+VALUE PATH OriginalClosure.NormalVectorMachine.polynomial to OriginalClosure.NormalVectorMachine.table
+VALUE PATH OriginalClosure.NormalVectorMachine.polynomial to AddOverflow.fft_preserve
+VALUE PATH OriginalClosure.NormalVectorMachine.polynomial to OriginalClosure.TinyWorkload.vector_result
+VALUE PATH OriginalClosure.NormalVectorMachine.status to AddOverflow.vector_status
+VALUE PATH OriginalClosure.NormalVectorMachine.status to AddOverflow.status_observer
+VALUE PATH OriginalClosure.NormalVectorMachine.status to AddOverflow.classified
+VALUE PATH OriginalClosure.NormalVectorMachine.status to AddOverflow.round_large
+VALUE PATH OriginalClosure.NormalVectorMachine.status to ExactTiny.returned_nearest
+VALUE PATH OriginalClosure.NormalVectorMachine.status to OriginalClosure.Vector.resolve

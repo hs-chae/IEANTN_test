@@ -61,6 +61,12 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
+compile . OriginalClosure.AddressingAudit
+leanchecker -v OriginalClosure.AddressingAudit
+python3 -c 'import sys; from pathlib import Path; import addressing_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
+compile . OriginalClosure.RegisterGridAudit
+leanchecker -v OriginalClosure.RegisterGridAudit
+python3 -c 'import sys; from pathlib import Path; import register_grid_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
 compile . OriginalClosure.UnscaledAudit
 leanchecker -v OriginalClosure.UnscaledAudit
 python3 -c 'import sys; from pathlib import Path; import unscaled_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
@@ -119,6 +125,9 @@ round_fourteen=(Measured Scheduled MeasuredRoute OriginalSchedule Accounting Row
 for m in "${round_fourteen[@]}"; do compile review/round14 "$m"; done
 leanchecker -v "${round_fourteen[@]}"
 diff -u review/round14/ancestry.txt "$out/Audit14.log"
+for m in GuardMemory GuardMemoryAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v LCMClosure.GuardMemory LCMClosure.GuardMemoryAudit
+diff -u evidence/guard-memory-lean.txt "$out/LCMClosure.GuardMemoryAudit.log"
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
@@ -165,7 +174,27 @@ leanchecker -v MoveXML "${dup_modules[@]/#/OriginalClosure.}"
 diff -u evidence/dup-workload-lean.txt "$out/OriginalClosure.DupAudit.log"
 python3 dup_mutation.py "$out/MoveXML.lean" "$out/dup-controls"
 compile review/round15 Subnormal
-leanchecker -v Subnormal
+for m in AllocatedDup OutputWidth; do compile review/round15 "$m"; done
+leanchecker -v Subnormal AllocatedDup OutputWidth
+tiny_modules=(Lattice TinyRound TinyAdd TinyWords TinyStep TinyExamples TinyMixed TinyFlags TinyTotal TinyBoundary TinyAudit)
+for m in "${tiny_modules[@]}"; do compile review/round16 "$m"; done
+leanchecker -v "${tiny_modules[@]}"
+for m in TinyWorkload TinyPhysical TinyWorkloadAudit; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.TinyWorkload OriginalClosure.TinyPhysical OriginalClosure.TinyWorkloadAudit
+diff -u evidence/tiny-workload-lean.txt "$out/OriginalClosure.TinyWorkloadAudit.log"
+immediate_modules=(ImmediateFloat ImmediateMove ImmediateApplication ImmediateValues ImmediateAudit)
+for m in "${immediate_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v "${immediate_modules[@]/#/OriginalClosure.}"
+diff -u evidence/immediate-float-lean.txt "$out/OriginalClosure.ImmediateAudit.log"
+python3 immediate_mutation.py "$out/immediate-controls"
+overflow_modules=(OverflowRules OverflowRound OverflowAdd OverflowStep OverflowMixed OverflowExamples OverflowMutation OverflowObserve OverflowPhysical OverflowTie OverflowAudit)
+for m in "${overflow_modules[@]}"; do compile review/round17 "$m"; done
+leanchecker -v "${overflow_modules[@]}"
+normal_modules=(TinyAddMachine NormalAddMachine NormalAddAudit NormalVectorMachine NormalVectorAudit)
+for m in "${normal_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v "${normal_modules[@]/#/OriginalClosure.}"
+diff -u evidence/normal-add-lean.txt "$out/OriginalClosure.NormalAddAudit.log"
+diff -u evidence/normal-vector-lean.txt "$out/OriginalClosure.NormalVectorAudit.log"
 python3 scalar_inventory.py
 python3 vector_inventory.py
 python3 vector_mutations.py "$out/VectorXML.lean" "$out/vector-controls"

@@ -52,13 +52,13 @@ def primecover_words(spec):
     return ranges
 
 
-def proof_sources(roots):
+def proof_sources(roots, extra=()):
     modules = list(roots)
     paths = set()
     while modules:
         name = modules.pop()
         rel = Path(*name.split('.')).with_suffix('.lean')
-        source = next((p/rel for p in (HERE, REVIEW, HERE/'asl') if (p/rel).is_file()), None)
+        source = next((p/rel for p in (HERE, REVIEW, HERE/'asl', *extra) if (p/rel).is_file()), None)
         if source is not None and source not in paths:
             paths.add(source)
             modules.extend(re.findall(r'^import ([\w.]+)', source.read_text(), re.M))

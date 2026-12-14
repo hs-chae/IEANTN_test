@@ -1,0 +1,93 @@
+CHECKED OriginalClosure.TinyWorkload.strict_site: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.Strict.State),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some raw →
+    Scalar.Raw.decode (some raw) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      SemanticFP.Nu.current FreshFP.strictNu FPControl.strictCode s =
+        some (FreshFP.Strict.Op.bin FreshFP.Float64.BinOp.add d n m)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.scalar_reference: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.Strict.State),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some raw →
+    Scalar.Raw.decode (some raw) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      ∀ (choice : Bool), TinyWorkload.nu choice s = ExactTiny.scalarWith ExactTiny.lane d n m s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.TinyWorkload.nearest_add: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.Strict.State),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some raw →
+    Scalar.Raw.decode (some raw) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      ∀ (choice : Bool),
+        s.pc.toNat % 4 = 0 →
+          ExactTiny.Normal s.v[n]! →
+            ExactTiny.Normal s.v[m]! →
+              |ExactTiny.sum s.v[n]! s.v[m]!| < ExactTiny.overflowMidpoint →
+                ∃ w ix,
+                  TinyWorkload.nu choice s =
+                      some
+                        { pc := s.pc + 4, x := s.x, v := s.v.set! d w, flags := s.flags,
+                          fpsr := if ix = true then s.fpsr ||| 16 else s.fpsr } ∧
+                    TinyWorkload.nearest (ExactTiny.sum s.v[n]! s.v[m]!) w
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalAddMachine.selected: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.Strict.State)
+  (choice : Bool),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some raw →
+    Scalar.Raw.decode (some raw) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      step choice s = ExactTiny.scalarWith AddOverflow.lane d n m s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalAddMachine.preserves: ∀ {s t : FreshFP.Strict.State} (choice : Bool),
+  ImmediateFloat.step choice s = some t → step choice s = some t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalAddMachine.classified: ∀ {raw : BitVec 32} {d n m : ℕ} (s : FreshFP.Strict.State)
+  (choice : Bool),
+  Scalar.wordAt FreshFP.strictNu ((s.pc - FreshFP.strictNu.textBase).toNat / 4) = some raw →
+    Scalar.Raw.decode (some raw) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+      s.pc.toNat % 4 = 0 →
+        ExactTiny.Normal s.v[n]! →
+          ExactTiny.Normal s.v[m]! →
+            have value := ExactTiny.sum s.v[n]! s.v[m]!;
+            (|value| < ExactTiny.overflowMidpoint ∧
+                ∃ w ix,
+                  step choice s = some (write s d w (if ix = true then s.fpsr ||| 16 else s.fpsr)) ∧
+                    TinyWorkload.nearest value w) ∨
+              ExactTiny.overflowMidpoint ≤ |value| ∧
+                step choice s = some (write s d (AddOverflow.infinity (decide (value < 0))) (s.fpsr ||| 4 ||| 16))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.NormalAddMachine.strict_return: ∀ (schedule : ℕ → FreshFP.Strict.State → Bool) (i : ℕ),
+  ∃ t,
+    Scalar.follow step schedule i 12245 FreshFP.Strict.nuStart = some t ∧
+      Option.map SemanticFP.Arm.Value.real (SemanticFP.Arm.unpack64 t.v[0]!) = some RoundThirteen.center ∧
+        t.fpsr = 16 ∧
+          |FKS2Numerics.v1.nuAsympE30 - ↑RoundThirteen.center| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED AddOverflow.scalar_status: ∀ {raw : BitVec 32} {d n m : ℕ} {s t : FreshFP.Strict.State},
+  Scalar.Raw.decode (some raw) = some (FreshFP.Float64.BinOp.add, d, n, m) →
+    s.pc.toNat % 4 = 0 →
+      ExactTiny.Normal s.v[n]! →
+        ExactTiny.Normal s.v[m]! →
+          AddOverflow.scalarStep raw s = some t →
+            t.fpsr.testBit 2 =
+              (s.fpsr.testBit 2 || decide (ExactTiny.overflowMidpoint ≤ |ExactTiny.sum s.v[n]! s.v[m]!|))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED AddOverflow.vector_status: ∀ {raw : BitVec 32} {d n m : ℕ} {s t : FreshFP.FFTCore.S},
+  Vector.resolve Vector.Form.add raw = some (d, n, m, 2) →
+    UInt64.toNat s.pc % 4 = 0 →
+      ExactTiny.Normal s.lo[n]! →
+        ExactTiny.Normal s.lo[m]! →
+          ExactTiny.Normal s.hi[n]! →
+            ExactTiny.Normal s.hi[m]! →
+              AddOverflow.vectorStep raw s = some t →
+                t.fpsr.testBit 2 =
+                  (s.fpsr.testBit 2 || decide (ExactTiny.overflowMidpoint ≤ |ExactTiny.sum s.lo[n]! s.lo[m]!|) ||
+                    decide (ExactTiny.overflowMidpoint ≤ |ExactTiny.sum s.hi[n]! s.hi[m]!|))
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.NormalAddMachine.classified to AddOverflow.classified
+VALUE PATH OriginalClosure.NormalAddMachine.classified to OriginalClosure.NormalAddMachine.selected
+VALUE PATH OriginalClosure.NormalAddMachine.classified to ExactTiny.returned_nearest
+VALUE PATH OriginalClosure.NormalAddMachine.classified to ExactTiny.returned_value
+VALUE PATH OriginalClosure.NormalAddMachine.classified to AddOverflow.round_large
+VALUE PATH OriginalClosure.NormalAddMachine.classified to AddOverflow.large_word
+VALUE PATH OriginalClosure.NormalAddMachine.classified to AddOverflow.infinity
+VALUE PATH OriginalClosure.NormalAddMachine.classified to OriginalClosure.Scalar.Raw.decode
+VALUE PATH OriginalClosure.NormalAddMachine.classified to ExactTiny.scalarWith
+VALUE PATH OriginalClosure.NormalAddMachine.strict_return to OriginalClosure.NormalAddMachine.scheduled
+VALUE PATH OriginalClosure.NormalAddMachine.strict_return to OriginalClosure.NormalAddMachine.preserves
+VALUE PATH OriginalClosure.NormalAddMachine.strict_return to OriginalClosure.TinyWorkload.scalar_reference
+VALUE PATH OriginalClosure.NormalAddMachine.strict_return to OriginalClosure.ImmediateFloat.result
+VALUE PATH OriginalClosure.NormalAddMachine.strict_return to OriginalClosure.Scalar.Raw.strict_return

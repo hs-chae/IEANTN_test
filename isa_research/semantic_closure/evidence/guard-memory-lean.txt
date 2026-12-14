@@ -1,0 +1,52 @@
+CHECKED LCMClosure.GuardMemory.readback: ∀ (p : Arm64.Program) (a t : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ {f : Arm64.State} {tr : List Arm64.Effect},
+      BinaryLCM.Reference.Post AslClosure.tick a t →
+        RoundSix.First p (RoundEight.SourceReturn.linux a) f tr →
+          RoundFourteen.OriginalCensus (RoundEight.SourceReturn.linux a) f tr →
+            RoundFourteen.guardWords (RoundFourteen.observe 0 (RoundSeven.tags tr)) = BinaryLCM.Reference.readback t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.GuardMemory.first: ∀ (p : Arm64.Program) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∃ t f tr,
+      BinaryLCM.Reference.Post AslClosure.tick a t ∧
+        RoundSix.First p (RoundEight.SourceReturn.linux a) f tr ∧
+          RoundFourteen.OriginalCensus (RoundEight.SourceReturn.linux a) f tr ∧
+            t.mem = RoundEight.SourceReturn.archMem f ∧
+              RoundFourteen.guardWords (RoundFourteen.observe 0 (RoundSeven.tags tr)) = BinaryLCM.Reference.readback t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.GuardMemory.cover: ∀ (p : Arm64.Program) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∃ t f tr,
+      BinaryLCM.Reference.Post AslClosure.tick a t ∧
+        RoundSix.First p (RoundEight.SourceReturn.linux a) f tr ∧
+          t.mem = RoundEight.SourceReturn.archMem f ∧
+            ∀ (x : ℝ),
+              3273 ≤ x →
+                x < 89693 →
+                  ∃ q ∈ BinaryLCM.Reference.readback t,
+                    q ∈ RoundFourteen.guardWords (RoundFourteen.observe 0 (RoundSeven.tags tr)) ∧
+                      Nat.Prime q ∧ x < ↑q ∧ ↑q < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.GuardMemory.historical: ∀ (p : Arm64.Program) (a : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.GuardMemory.altered: ∀ (p : Arm64.Program) (a t : BinaryLCM.Reference.State),
+  BinaryLCM.Reference.ValidEntry a →
+    ∀ {f : Arm64.State} {tr : List Arm64.Effect},
+      BinaryLCM.Reference.Post AslClosure.tick a t →
+        RoundSix.First p (RoundEight.SourceReturn.linux a) f tr →
+          RoundFourteen.OriginalCensus (RoundEight.SourceReturn.linux a) f tr →
+            changeFirst (RoundFourteen.guardWords (RoundFourteen.observe 0 (RoundSeven.tags tr))) ≠
+              BinaryLCM.Reference.readback t
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH LCMClosure.GuardMemory.historical to LCMClosure.GuardMemory.first
+VALUE PATH LCMClosure.GuardMemory.historical to LCMClosure.GuardMemory.readback
+VALUE PATH LCMClosure.GuardMemory.historical to RoundEight.SourceReturn.complete_memory
+VALUE PATH LCMClosure.GuardMemory.historical to RoundFourteen.transmitted_readback
+VALUE PATH LCMClosure.GuardMemory.historical to RoundFourteen.guard_cover
+VALUE PATH LCMClosure.GuardMemory.historical to RoundFourteen.original_walk
+VALUE PATH LCMClosure.GuardMemory.historical to AslClosure.Ports.Pages.first_returns
+VALUE PATH LCMClosure.GuardMemory.historical to AslClosure.tick
+VALUE PATH LCMClosure.GuardMemory.historical to BinaryLCM.quantitative_of_finite

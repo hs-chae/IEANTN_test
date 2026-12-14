@@ -1,0 +1,97 @@
+CHECKED OriginalClosure.ImmediateFloat.source: rules =
+    some
+      { exp16 := 5, exp32 := 8, exp64 := 11, signIndex := 7, topIndex := 6, repIndex := 6, fixedExpBits := 3,
+        expHigh := 5, expLow := 4, fracHigh := 3, fracLow := 0, fixedFracBits := 4 } ∧
+  sizes = some (32, 64, 16) ∧ body = some ()
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.formats: ∀ (fp16 : Bool),
+  width fp16 0 = some 32 ∧
+    width fp16 1 = some 64 ∧ width fp16 2 = none ∧ width fp16 3 = if fp16 = true then some 16 else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.source_mask: layout =
+  some
+    { code := { mask := 4292878304, value := 509612032 },
+      fields := [("Rd", 0, 5), ("imm5", 5, 5), ("imm8", 13, 8), ("ftype", 22, 2), ("S", 29, 1), ("M", 31, 1)] }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.class_mask: Option.map (fun d => d.code) classDiagram =
+  some { mask := 4280295392, value := 505417728 }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.members: ∀ (w : BitVec 32),
+  w &&& 4292878304#32 = 509612032#32 ↔ w = pack (BitVec.extractLsb' 13 8 w) (BitVec.extractLsb' 0 5 w)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.decode: ∀ (w : BitVec 32),
+  fields w =
+    if w &&& 4292878304#32 = 509612032#32 then some (BitVec.extractLsb' 13 8 w, (BitVec.extractLsb' 0 5 w).toFin)
+    else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.packed_fields: ∀ (imm : BitVec 8) (d : BitVec 5),
+  fields (pack imm d) = some (imm, d.toFin)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.all_double: ∀ (w : BitVec 8),
+  Option.map Nat.toUInt64 (expanded w 64) = some (FreshFP.Strict.expandImm w.toNat)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.unique: ∀ (a b : BitVec 8), expanded a 64 = expanded b 64 → a = b
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.exact_value: ∀ (i : BitVec 8),
+  Option.map SemanticFP.Arm.Value.real ((expanded i 64).bind fun w => SemanticFP.Arm.unpack64 w.toUInt64) =
+    some (value i.toFin)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.sites: (selected FreshFP.strictNu =
+    have y :=
+      have y :=
+        have y := [147, 148, 149, 151, 159, 160];
+        129 :: 137 :: 138 :: 143 :: 145 :: 146 :: y;
+      have y := 121 :: 123 :: 124 :: 125 :: 126 :: 127 :: y;
+      98 :: 99 :: 102 :: 107 :: 115 :: 116 :: y;
+    have y :=
+      have y := 78 :: 79 :: 80 :: 86 :: 94 :: 95 :: y;
+      46 :: 47 :: 52 :: 56 :: 58 :: 75 :: y;
+    have y := 16 :: 17 :: 22 :: 43 :: 44 :: 45 :: y;
+    1 :: 7 :: 8 :: 10 :: 11 :: 12 :: y) ∧
+  selected FreshFP.fftProgram = [] ∧
+    selected FreshFP.fftw = [] ∧ selected FreshFP.scalarProgram = [] ∧ selected FreshFP.nu = []
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.physical_double: ∀ {i : ℕ} {w : BitVec 32},
+  Scalar.wordAt FreshFP.strictNu i = some w → w &&& 4280295392#32 = 505417728#32 → ∃ imm d, w = pack imm d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.instruction: ∀ {words : ℕ} (spec : Scalar.Setup) (imm : BitVec 8) (d : BitVec 5)
+  (regs : Fin 32 → Fin words → UInt64) (status : ℕ),
+  execute spec (pack imm d) regs status =
+    match Scalar.expectedTarget spec.controls with
+    | some level => some (Outcome.trap level)
+    | none =>
+      some
+        (Outcome.write d.toFin
+          (Scalar.writeZ (regs d.toFin) (FreshFP.Strict.expandImm imm.toNat) spec.sve spec.zeroUpper spec.vl) status)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.same_tick: ∀ (choice : Bool) (imm : BitVec 8) (d : BitVec 5)
+  (s : FreshFP.Strict.State),
+  tick choice (some (pack imm d)) s =
+    if s.pc.toNat % 4 = 0 then
+      some
+        { pc := s.pc + 4, x := s.x, v := s.v.set! d.toNat (FreshFP.Strict.expandImm imm.toNat), flags := s.flags,
+          fpsr := s.fpsr }
+    else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.replaces: ∀ (choice : Bool) (s : FreshFP.Strict.State),
+  replaced choice s = Scalar.Raw.nu choice s
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.ImmediateFloat.result: ∀ (schedule : ℕ → FreshFP.Strict.State → Bool) (i : ℕ),
+  ∃ t,
+    Scalar.follow step schedule i 12245 FreshFP.Strict.nuStart = some t ∧
+      Option.map SemanticFP.Arm.Value.real (SemanticFP.Arm.unpack64 t.v[0]!) = some RoundThirteen.center ∧
+        t.fpsr = 16 ∧
+          |FKS2Numerics.v1.nuAsympE30 - ↑RoundThirteen.center| ≤ 1 / 10 ^ 15 ∧
+            633809321 / 10 ^ 15 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 < 633809324 / 10 ^ 15
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.replaces
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.table
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.image
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.same_tick
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.instruction
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.packed_fields
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.all_double
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.ImmediateFloat.source
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.Scalar.writeZ_classification
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.TinyWorkload.strict_return
+VALUE PATH OriginalClosure.ImmediateFloat.result to OriginalClosure.Scalar.Raw.strict_return
