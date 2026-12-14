@@ -33,9 +33,7 @@ theorem both_sources (i : Fin 41) (member : DivisionSite i) (s : Cpu)
   rfl
 
 theorem repaired_edge (p : CpuProgram Unit Unit) : Edge divisionTick := by
-  intro i s pc raw grant store
-  rw [at_pc i _ pc]
-  exact UnsignedDivision.edge p i s pc raw grant store
+  exact UnsignedDivision.edge p
 
 /-- Read all 454 results from the final state of the repaired reference for
     every admitted caller. The terminal frame covers every outside byte. -/

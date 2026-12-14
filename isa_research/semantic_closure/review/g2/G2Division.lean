@@ -71,13 +71,13 @@ theorem fetch_repair (a : Reference.State) :
     cases a.mem.accessible .fetch a.pc 4 <;> rfl
 
 theorem repair_iff (a : Reference.State) :
-    divisionTick a = if Platform.fitsPA a.pc 4 then UnsignedDivision.tick a else none := by
-  rw [divisionTick,fetch_repair,UnsignedDivision.tick]
+    divisionTick a = if Platform.fitsPA a.pc 4 then UnsignedDivision.legacyTick a else none := by
+  rw [divisionTick,fetch_repair,UnsignedDivision.legacyTick]
   cases Platform.fitsPA a.pc 4 <;> rfl
 
 /-- The finite binary PC table discharges the repaired bound at every reached site. -/
 theorem at_pc (i : Fin 41) (a : Reference.State) (pc : a.pc = BinaryLCM.site i) :
-    divisionTick a = UnsignedDivision.tick a := by
+    divisionTick a = UnsignedDivision.legacyTick a := by
   rw [repair_iff,pc,(Platform.sitePlatform i).2,ite_eq_left rfl]
 
 private def highPC : Reference.Address := 0x1000000000000#64
@@ -92,7 +92,7 @@ def high (a : Reference.State) : Reference.State :=
 
 theorem high_control (a : Reference.State) :
     let h := high a
-    UnsignedDivision.tick h = some ((h.writeX 13 (if h.readX 12 == 0 then 0 else h.readX 11 / h.readX 12)).advance) ∧
+    UnsignedDivision.legacyTick h = some ((h.writeX 13 (if h.readX 12 == 0 then 0 else h.readX 11 / h.readX 12)).advance) ∧
     divisionTick h = none ∧ AslClosure.tick h = none := by
   let h := high a
   have old : h.fetch = some (word 11 12 13) := by
@@ -100,9 +100,9 @@ theorem high_control (a : Reference.State) :
     decide +kernel
   have pa : Platform.fitsPA h.pc 4 = false := by change Platform.fitsPA highPC 4 = false; decide +kernel
   have adm : FetchAllowed h = false := by simp [FetchAllowed,pa]
-  change UnsignedDivision.tick h = _ ∧ divisionTick h = none ∧ AslClosure.tick h = none
+  change UnsignedDivision.legacyTick h = _ ∧ divisionTick h = none ∧ AslClosure.tick h = none
   refine ⟨?_,by rw [repair_iff,pa]; rfl,by rw [source_tick,adm]; rfl⟩
-  rw [UnsignedDivision.tick,old]
+  rw [UnsignedDivision.legacyTick,old]
   change source 11 12 13 h = _
   rw [source_value]
 

@@ -26,14 +26,14 @@ run_cmd liftTermElabM do
     `HOLBridge.Division.raw_fields,`LCMClosure.CheckedDivision.step,`LCMClosure.UnsignedDivision.fresh_decode,
     `LCMClosure.UnsignedDivision.produced,`LCMClosure.LegacyRounding.guarded,`BinaryLCM.ASL.Multiply.divide_source,
     `BinaryLCM.ASL.Multiply.divide_run,`BinaryLCM.ASL.Platform.readRegister64_eq]
-    [`LCMClosure.UnsignedDivision.tick,`G2Review.high_control]
-  check `G2Review.high_control [`G2Review.repair_iff,`LCMClosure.UnsignedDivision.tick,
+    [`LCMClosure.UnsignedDivision.legacyTick,`G2Review.high_control]
+  check `G2Review.high_control [`G2Review.repair_iff,`LCMClosure.UnsignedDivision.legacyTick,
     `G2Review.source_tick,`LCMClosure.UnsignedDivision.source_value]
   check `G2Review.zero_divisor [`G2Review.source_dispatch,`LCMClosure.UnsignedDivision.source_value]
   check `G2Review.both_sources [`G2Review.source_dispatch,`G2Review.xml_execution,`HOLBridge.Division.execution,
     `LCMClosure.UnsignedDivision.produced,`G2Review.source_tick]
   check `G2Review.actual_trial [`G2Review.exact_division,`G2Review.view_fetch_permission,`BinaryLCM.ASL.Platform.sitePlatform]
-  check `G2Review.historical [`G2Review.returned_buffer,`G2Review.repaired_edge,`G2Review.at_pc,`G2Review.fetch_repair,
+  check `G2Review.historical [`G2Review.returned_buffer,`G2Review.repaired_edge,`LCMClosure.UnsignedDivision.edge,`AslClosure.memoryFetch_original,
     `LCMClosure.follow_edges,`LCMClosure.certify_buffer,`LCMClosure.quantitative_from_result]
     [`LCMClosure.UnsignedDivision.quantitative,`LCMClosure.UnsignedDivision.buffer,`LCMClosure.quantitative]
   check `G2Review.realized_count [`G2Review.discrepancy_count,`G2Review.realized_discrepancy,`G2Review.discrepancy_iff,
