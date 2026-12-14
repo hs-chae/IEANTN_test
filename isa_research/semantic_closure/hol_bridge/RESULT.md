@@ -531,3 +531,19 @@ control passed. The imported external comparison passed its independent
 Lean kernel registration and dependency audit. The frozen validator
 checked all four complete SB cubes, their four DM 949 pairs and
 540,672 raw words. Auditor was the native-memory Codex lane.
+
+### All interleaved original LD2/ST2 and LD3/ST3 rows
+
+The last five shared AdvSIMD structure selectors contain 557,056 words.
+Forty-two positive source propositions cover the two- and three-register
+lane permutations and six original NONE propositions cover the 69,632
+D-register size=3 words. The kernel census gives 487,424 positive words.
+The HOL proof derives every lane circuit from original symbolic bit
+identities, including three-way row/column indexing. Lean checks the same
+circuits against both original interleave functions and proves disjoint
+wrapped byte patches commute. The comparison includes actual fetched
+steps, DIT traces, alignment/status/permission faults, bare/immediate and
+general register postindex, and all physical operands including R31.
+The matched entry theorem requires the actual source decode to succeed.
+Development auditor was the native-memory Codex lane using the HOL and
+Lean kernels. Immutable replay and ten frozen pair/outer rows are pending.
