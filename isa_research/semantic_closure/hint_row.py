@@ -92,6 +92,7 @@ def replayed(out):
                 'conditional-imm-lean.txt': out/'OriginalClosure.ConditionalAudit.log',
                 'native-conditional-imm.txt': out/'original-kernels/native-conditional-imm.txt',
                 'native-conditional-reg.txt': out/'original-kernels/native-conditional-reg.txt',
+                'trial-consumer-lean.txt': out/'LCMClosure.TrialAudit.log',
                 'division-consumer-lean.txt': out/'LCMClosure.DivisionAudit.log',
                 'shift-row-lean.txt': out/'OriginalClosure.ShiftAudit.log',
                 'rounding-row-lean.txt': out/'OriginalClosure.RoundingAudit.log',

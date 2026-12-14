@@ -1,3 +1,4 @@
+import LCMClosure.RoundingControls
 import LCMClosure.DivisionCover
 import ISAConsumer.Audit
 open Lean Meta Elab Command
@@ -6,7 +7,7 @@ run_cmd liftTermElabM do
   let div := `LCMClosure.UnsignedDivision
   let legacy := `LCMClosure.LegacyRounding
   let path := `LCMClosure.DivisionTrace
-  for root in [legacy ++ `down_negative_fraction,legacy ++ `down_exact_domain,legacy ++ `up_all,
+  for root in [legacy ++ `corrected_example,legacy ++ `wrong_helper,legacy ++ `down_negative_fraction,legacy ++ `down_exact_domain,legacy ++ `up_all,
       legacy ++ `guarded,legacy ++ `quotient_eq,div ++ `real_step,div ++ `fresh_decode,div ++ `inverse,div ++ `independent,
       div ++ `shared_source,div ++ `edge,div ++ `buffer,div ++ `quantitative,
       path ++ `each,path ++ `at_return,path ++ `cover,path ++ `historical_from_trace] do

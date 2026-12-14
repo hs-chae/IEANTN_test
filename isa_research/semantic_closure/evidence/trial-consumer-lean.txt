@@ -1,0 +1,123 @@
+CHECKED LCMClosure.TrialArithmetic.source_quotient: ∀ (s : Arm64.State),
+  (LCMClosure.TrialArithmetic.quotientState s).readReg64 (Arm64.Reg.gpr 13) =
+    if Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 12) = 0 then 0
+    else Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 11) / Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 12)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.remainder: ∀ (s : Arm64.State),
+  ((HOLBridge.StatePorts.dm
+            (LCMClosure.TrialArithmetic.subtractState (LCMClosure.TrialArithmetic.quotientState s))).regs
+        13).toNat =
+    (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 11)).toNat % (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 12)).toNat
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.branch_taken: ∀ (s : Arm64.State),
+  HOLBridge.TestBranch.taken LCMClosure.TrialArithmetic.branch
+        (HOLBridge.StatePorts.dm
+          (LCMClosure.TrialArithmetic.subtractState (LCMClosure.TrialArithmetic.quotientState s))) =
+      true ↔
+    (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 12)).toNat ∣ (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 11)).toNat
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.branch_target: ∀ (s : Arm64.State),
+  s.pc = 4194388#64 →
+    HOLBridge.TestBranch.target LCMClosure.TrialArithmetic.branch
+        (HOLBridge.StatePorts.dm
+          (LCMClosure.TrialArithmetic.subtractState (LCMClosure.TrialArithmetic.quotientState s))) =
+      if
+          (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 12)).toNat ∣
+            (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 11)).toNat then
+        4194420
+      else 4194400
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.slice: ∀ {H : Type} (p : Arm64.Program) (s : Arm64.State)
+  (h : HOLBridge.DirectBranch.History H) {n d : ℕ}, RoundSix.AtTrial s n d → LCMClosure.TrialArithmetic.Slice p s h
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.physical_remainder: ∀ (s : Arm64.State) (h : HOLBridge.Physical.History)
+  (u : HOLBridge.Physical.State),
+  HOLBridge.Physical.sourceStep HOLBridge.Multiply.PrimeCover.Site.sub
+      { arch := HOLBridge.StatePorts.dm (LCMClosure.TrialArithmetic.quotientState s), history := h } u →
+    (u.arch.regs 13).toNat =
+        (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 11)).toNat % (Arm64.CpuState.readReg64 s (Arm64.Reg.gpr 12)).toNat ∧
+      u.arch = HOLBridge.StatePorts.dm (LCMClosure.TrialArithmetic.afterMS s) ∧ u.history = h
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.nonzero_at_fallthrough: ∀ (s : Arm64.State),
+  s.pc = 4194388#64 →
+    (LCMClosure.TrialArithmetic.afterCB s).pc = 4194400#64 →
+      (HOLBridge.StatePorts.dm (LCMClosure.TrialArithmetic.afterMS s)).regs 13 ≠ 0
+AXIOMS [propext, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.retired_nonfactor: ∀ {H : Type} {s f : Arm64.State} {p : Arm64.Program}
+  {tr : List Arm64.Effect} {h : HOLBridge.DirectBranch.History H} {n d : ℕ},
+  LCMClosure.TrialArithmetic.Retired p s f tr h n d → n < 2 ^ 64 → d < 2 ^ 64 → ¬d ∣ n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.same_trace: ∀ {H : Type} (p : Arm64.Program) (s : Arm64.State)
+  (h : HOLBridge.DirectBranch.History H),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        ∃ f tr,
+          RoundSix.First p s f tr ∧
+            FreshTransfer.OriginalOutput s f ∧
+              (∀ (t : Arm64.State) (es : List Arm64.Effect), RoundSix.First p s t es → t = f ∧ es = tr) ∧
+                ∀ (i : Fin FreshA64.Application.expected.length) (j : ℕ),
+                  2 ≤ j →
+                    j * j ≤ FreshA64.Application.expected[↑i] →
+                      LCMClosure.TrialArithmetic.Retired p s f tr h FreshA64.Application.expected[↑i] j
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.BranchCertificate.prime: ∀ {H : Type} {p : Arm64.Program} {s f : Arm64.State}
+  {tr : List Arm64.Effect} {h : HOLBridge.DirectBranch.History H} {n : ℕ},
+  LCMClosure.TrialArithmetic.BranchCertificate p s f tr h n → Nat.Prime n
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.cover: ∀ {H : Type} (p : Arm64.Program) (s : Arm64.State)
+  (h : HOLBridge.DirectBranch.History H),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        ∃ f tr,
+          RoundSix.First p s f tr ∧
+            (∀ (t : Arm64.State) (es : List Arm64.Effect), RoundSix.First p s t es → t = f ∧ es = tr) ∧
+              ∀ {x : ℝ},
+                3273 ≤ x →
+                  x < 89693 →
+                    ∃ i,
+                      have n := (f.mem.read64 (FreshA64.Application.slot ↑i).toBitVec).toNat;
+                      LCMClosure.TrialArithmetic.BranchCertificate p s f tr h n ∧
+                        Nat.Prime n ∧ x < ↑n ∧ ↑n < x + x / 125
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED LCMClosure.TrialArithmetic.historical: ∀ (p : Arm64.Program) (s : Arm64.State),
+  FreshA64.Application.Entry (FreshTransfer.project s) →
+    s.status = Arm64.ExecStatus.Running →
+      FreshTransfer.Grants s.mem →
+        Dusart2018.v1.proposition_5_4 → ∀ (n : ℕ), 10712529 ≤ n → ISAConsumer.HistoricalBound n
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE LCMClosure.TrialArithmetic.historical covers 28171 constants across all namespaces
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.cover
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.BranchCertificate.prime
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.retired_nonfactor
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.physical_remainder
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.nonzero_at_fallthrough
+VALUE LCMClosure.TrialArithmetic.historical reaches HOLBridge.Physical.deterministic
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.branch_target
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.remainder
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.source_quotient
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.same_trace
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.TrialArithmetic.slice
+VALUE LCMClosure.TrialArithmetic.historical reaches RoundSix.trial_events
+VALUE LCMClosure.TrialArithmetic.historical reaches RoundSix.canonical
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.LegacyRounding.guarded
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.LegacyRounding.down_source
+VALUE LCMClosure.TrialArithmetic.historical reaches LCMClosure.LegacyRounding.up_source
+VALUE LCMClosure.TrialArithmetic.historical reaches HOLBridge.Multiply.PrimeCover.source_step
+VALUE LCMClosure.TrialArithmetic.historical reaches HOLBridge.Multiply.PrimeCover.trial_remainder
+VALUE LCMClosure.TrialArithmetic.historical reaches HOLBridge.TestBranch.fullStep
+VALUE LCMClosure.TrialArithmetic.historical reaches HOLBridge.TestBranch.graph_iff
+VALUE LCMClosure.TrialArithmetic.historical reaches HOLBridge.Division.fullStep
+VALUE LCMClosure.TrialArithmetic.historical reaches RoundSix.selectGap
+VALUE LCMClosure.TrialArithmetic.historical reaches BinaryLCM.quantitative_of_finite
+VALUE LCMClosure.TrialArithmetic.historical excludes RoundSix.from_trials
+VALUE LCMClosure.TrialArithmetic.historical excludes RoundSix.TrialEvidence.prime
+VALUE LCMClosure.TrialArithmetic.historical excludes RoundSix.historical
+VALUE LCMClosure.TrialArithmetic.historical excludes ISAConsumer.returned_cover
+VALUE LCMClosure.TrialArithmetic.historical excludes ISAConsumer.expected_checked
+VALUE LCMClosure.TrialArithmetic.historical excludes BinaryLCM.primeTest_sound
+VALUE LCMClosure.TrialArithmetic.historical excludes BinaryLCM.covered_of_returned
+VALUE LCMClosure.TrialArithmetic.historical excludes LCMClosure.DivisionTrace.historical_from_trace
+VALUE LCMClosure.TrialArithmetic.historical excludes LCMClosure.DivisionTrace.cover
+VALUE LCMClosure.TrialArithmetic.historical excludes LCMSourcePV.prime_cover_checked

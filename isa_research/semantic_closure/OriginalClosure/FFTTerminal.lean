@@ -54,7 +54,7 @@ theorem checked_guard_and_result (seed : Arm64.CpuState Unit Unit) :
   have pc := terminal_flags.1
   have fetch : sourceTable[(finalFFT.pc-vectorLayout.im.textBase).toNat/4]?.join =
     some (.jump (some 13) false 12) := by rw [pc]; decide +kernel
-  have valid : FFT.valid vectorLayout sourceTable finalFFT := by simp [FFT.valid,FFT.current,fetch]
+  have valid : FFT.valid vectorLayout sourceTable finalFFT := by simp [FFT.valid,FFT.formatValid,FFT.roundingValid,FFT.current,fetch]
   have finished := appendOne upto valid (taken seed)
   obtain ⟨error,poly⟩ := readback seed upto
   exact ⟨reaches_guard seed,finished,error,poly⟩

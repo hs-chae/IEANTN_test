@@ -57,8 +57,11 @@ compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . LCMClosure.StoreLog
 compile . LCMClosure.LogAudit
-for m in RoundingInput LegacyRounding UnsignedDivision DivisionDecoder DivisionMachine DivisionConsumer PrimeTrial DivisionTrace DivisionCover DivisionAudit; do compile . "LCMClosure.$m"; done
-leanchecker -v LCMClosure.LegacyRounding LCMClosure.UnsignedDivision LCMClosure.DivisionDecoder LCMClosure.DivisionMachine LCMClosure.DivisionConsumer LCMClosure.PrimeTrial LCMClosure.DivisionTrace LCMClosure.DivisionCover LCMClosure.DivisionAudit
+for m in RoundingInput LegacyRounding RoundingControls UnsignedDivision DivisionDecoder DivisionMachine DivisionConsumer PrimeTrial DivisionTrace DivisionCover DivisionAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v LCMClosure.RoundingControls LCMClosure.LegacyRounding LCMClosure.UnsignedDivision LCMClosure.DivisionDecoder LCMClosure.DivisionMachine LCMClosure.DivisionConsumer LCMClosure.PrimeTrial LCMClosure.DivisionTrace LCMClosure.DivisionCover LCMClosure.DivisionAudit
+for m in TrialCertificate TrialRun TrialReach UniqueTrace EventTrials GapCertificate TrialChecker Distinct ExtraStep RoundSixAudit; do compile review/round6 "$m"; done
+for m in TrialArithmetic TrialSegment TrialWitness TrialCover TrialAudit; do compile . "LCMClosure.$m"; done
+leanchecker -v TrialCertificate TrialRun TrialReach UniqueTrace EventTrials GapCertificate TrialChecker Distinct ExtraStep RoundSixAudit LCMClosure.TrialArithmetic LCMClosure.TrialSegment LCMClosure.TrialWitness LCMClosure.TrialCover LCMClosure.TrialAudit
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
