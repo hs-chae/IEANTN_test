@@ -1,0 +1,109 @@
+CHECKED HOLBridge.LiteralMemory.fields: ∀ (v : Bool) (k : BitVec 2) (i : BitVec 19) (d : BitVec 5),
+  (HOLBridge.LiteralMemory.word v k i d).getLsbD 26 = v ∧
+    BitVec.extractLsb' 30 2 (HOLBridge.LiteralMemory.word v k i d) = k ∧
+      BitVec.extractLsb' 5 19 (HOLBridge.LiteralMemory.word v k i d) = i ∧
+        BitVec.extractLsb' 0 5 (HOLBridge.LiteralMemory.word v k i d) = d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.LiteralMemory.fixed: ∀ (v : Bool) (k : BitVec 2) (i : BitVec 19) (d : BitVec 5),
+  HOLBridge.LiteralMemory.domain (HOLBridge.LiteralMemory.word v k i d)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.LiteralMemory.complete: ∀ (r : BitVec 32),
+  HOLBridge.LiteralMemory.domain r ↔
+    r =
+      HOLBridge.LiteralMemory.word (r.getLsbD 26) (BitVec.extractLsb' 30 2 r) (BitVec.extractLsb' 5 19 r)
+        (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.LiteralMemory.count: 2 * 4 * 2 ^ 19 * 2 ^ 5 = 134217728 ∧
+  4 * 2 ^ 19 * 2 ^ 5 = 67108864 ∧ 2 ^ 19 * 2 ^ 5 = 16777216
+AXIOMS []
+CHECKED HOLBridge.LiteralMemory.decode_word: ∀ (v : Bool) (k : BitVec 2) (i : BitVec 19) (d : BitVec 5),
+  Arm64.decode (HOLBridge.LiteralMemory.word v k i d) =
+    HOLBridge.LiteralMemory.op (HOLBridge.LiteralMemory.kind v k) i d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.exact_original: ∀
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret HOLBridge.Physical.literalMem R ↔
+    ∀ (r : BitVec 32) (s t : HOLBridge.Physical.State),
+      HOLBridge.LiteralMemory.domain r ∧ HOLBridge.FamilyMemory.bytesAt s.arch r → ¬R s t
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.source_checked: HOLBridge.Physical.interpret HOLBridge.Physical.literalMem
+  HOLBridge.Physical.MemOutside.noSource
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.fullStep: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s t : Arm64.CpuState O Meta) (v : Bool) (k : BitVec 2) (i : BitVec 19) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.LiteralMemory.word v k i d) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+            HOLBridge.Physical.LiteralRow.result (HOLBridge.LiteralMemory.kind v k) i d s
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.fullTrace: ∀ (p : Arm64.Program) (s u : Arm64.State) (v : Bool) (k : BitVec 2)
+  (i : BitVec 19) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.LiteralMemory.word v k i d) →
+    Arm64.stepEffects p s u =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+          HOLBridge.Physical.LiteralRow.traceTail (HOLBridge.LiteralMemory.kind v k) i s
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret HOLBridge.Physical.literalMem R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.LiteralMemory.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.LiteralMemory.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      (((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.MemOutside.noSource s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.MemOutside.noSource s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.discards: ∀ (p : Arm64.Program) (seed : Arm64.State) (dit : Bool)
+  (value : BitVec 64),
+  have s := HOLBridge.Physical.LiteralRow.entry seed dit value;
+  (∀ (u : Arm64.CpuState Arm64.LinuxOsState Arm64.LinuxVmMeta), Arm64.Step p s u ↔ u = Arm64.CpuState.advancePC s) ∧
+    Arm64.stepEffects p s (Arm64.CpuState.advancePC s) =
+        [Arm64.Effect.pc 0, Arm64.Effect.memRead 8 8, Arm64.Effect.nonDit [value]] ∧
+      Arm64.StepsTrace p s (Arm64.CpuState.advancePC s)
+          [Arm64.Effect.pc 0, Arm64.Effect.memRead 8 8, Arm64.Effect.nonDit [value]] ∧
+        ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+          HOLBridge.Physical.interpret HOLBridge.Physical.literalMem R →
+            ∀ (h : HOLBridge.Physical.History) (t : HOLBridge.Physical.State),
+              ¬R { arch := HOLBridge.StatePorts.dm s, history := h } t
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.LiteralRow.dit_addressing: ∀ (p : Arm64.Program) (seed : Arm64.State) (value : BitVec 64),
+  have reg := HOLBridge.Physical.RegMemory.DataTrace.entry seed true value;
+  have lit := HOLBridge.Physical.LiteralRow.entry seed true value;
+  Arm64.stepEffects p reg (HOLBridge.Physical.RegMemory.DataTrace.loadDiscard.next reg) =
+      [Arm64.Effect.pc 0, Arm64.Effect.memRead 8 8] ∧
+    Arm64.stepEffects p lit (Arm64.CpuState.advancePC lit) =
+      [Arm64.Effect.pc 0, Arm64.Effect.memRead 8 8, Arm64.Effect.nonDit [value]]
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.LiteralRow.fetched_comparison covers 3834 constants across all namespaces
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.Physical.LiteralRow.comparison
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.Physical.LiteralRow.fullStep
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.Physical.LiteralRow.source_checked
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.Physical.LiteralRow.exact_original
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.Physical.LiteralRow.guard_iff
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.LiteralMemory.complete
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.LiteralMemory.decode_word
+VALUE HOLBridge.Physical.LiteralRow.fetched_comparison reaches HOLBridge.Physical.literalMem_structure
+VALUE CLOSURE HOLBridge.Physical.LiteralRow.dit_addressing covers 5694 constants across all namespaces
+VALUE HOLBridge.Physical.LiteralRow.dit_addressing reaches HOLBridge.Physical.LiteralRow.discards
+VALUE HOLBridge.Physical.LiteralRow.dit_addressing reaches HOLBridge.Physical.LiteralRow.fullTrace
+VALUE HOLBridge.Physical.LiteralRow.dit_addressing reaches HOLBridge.Physical.LiteralRow.fullStep
+VALUE HOLBridge.Physical.LiteralRow.dit_addressing reaches HOLBridge.Physical.RegMemory.DataTrace.discarded_load
+VALUE HOLBridge.Physical.LiteralRow.dit_addressing reaches HOLBridge.Physical.RegMemory.DataTrace.word_value

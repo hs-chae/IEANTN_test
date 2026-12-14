@@ -38,3 +38,14 @@ compile and leancheck `OriginalClosure.PrefetchAudit`, and call
 `prefetch_rows.replayed(out)` on the full replay output directory. This
 compares the normalized original HOL and exact Lean exports recorded in
 `evidence/native-prefetch.txt` and `evidence/prefetch-lean.txt`.
+
+## PC-relative scalar and SIMD literal memory
+
+The four complete raw literal-memory rows use `literal_memory_rows.KEYS`
+and `evidence/literal-memory.json`. Set the two `.outside` pairs to
+`PROVED_UNSUPPORTED` and the complete DM 720 and 732 outer rows to
+`PROVED_DISCREPANCY`. Import `literal_memory_rows`, register its
+`validate(spec,row)`, compile and leancheck `OriginalClosure.LiteralMemoryAudit`,
+and call `literal_memory_rows.replayed(out)`. This compares the normalized
+original HOL proposition and Lean types, axiom lists and value dependencies
+in `evidence/native-literal-memory.txt` and `evidence/literal-memory-lean.txt`.
