@@ -1,4 +1,5 @@
 import EarlyReturn.Inventory
+import EarlyReturn.Typing
 
 namespace EarlyReturn.Inventory
 
@@ -20,5 +21,22 @@ theorem census_site (raw : Bool) (i : Fin 4520) (operand : Nat → ε)
 
 theorem dynamic_site (x : Seen) : (entry x.index).shape = x.observed := by
   rw [← x.checked]; simp [entry,Nat.lt_of_lt_of_eq x.index.isLt size_eq.symm]
+
+/-- The actual raw declaration tree determines whether an expression checker is
+ called. A successful value check retains the expression service's output. -/
+def target (d : Decl) (type : τ) : Typing.Target τ := if d.hasReturn then .value type else .procedure
+
+def rhs (s : Shape) (expr : ε) : Option ε := if s == .bare then none else some expr
+
+theorem site_typing (i : Fin 4520) (type : τ) (expr : ε) (checkExpr : Typing.WithUnit τ → ε → Option α) :
+    let e := entry i
+    Typing.historical.bind (fun r => Typing.check r checkExpr (target e.decl type) (rhs e.shape expr)) =
+      Typing.published.bind (fun r => Typing.check r checkExpr (target e.decl type) (rhs e.shape expr)) ∧
+    e.decl.hasReturn = (rhs e.shape expr).isSome := by
+  dsimp only
+  constructor
+  · apply (Typing.partition ..).2
+    unfold target rhs; repeat' split <;> simp [Typing.compatible]
+  · rw [(entry i).signature]; cases (entry i).shape <;> rfl
 
 end EarlyReturn.Inventory

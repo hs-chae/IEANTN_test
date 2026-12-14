@@ -77,22 +77,38 @@ def generate(xml, prelude, parser, out):
         elif origin == 'supplied PE or test driver':
             mappings.append(site)
         else: raise ValueError(origin)
+    with (out/'declarations.tsv').open() as d:
+        declarations = list(csv.DictReader(d,delimiter='\t'))
+    if len(declarations) != len(rows): raise ValueError('declaration count')
     with (out/'objects/EarlyReturn/Inventory.lean').open('w') as fp:
         def put(s): print(s,file=fp)
         put('import EarlyReturn.Behavior\nnamespace EarlyReturn.Inventory')
         put('set_option maxRecDepth 60000\nset_option maxHeartbeats 40000000')
         put('inductive Shape | bare | single | tuple (arity : Nat) deriving DecidableEq, Inhabited')
-        put('structure Entry where\n  shape : Shape\n  rawAccepted : Bool\n  deriving DecidableEq, Inhabited')
+        put('inductive Decl | proc | fun_ | varset | arrset | varget | arrget deriving DecidableEq, Inhabited')
+        put('def Decl.hasReturn : Decl → Bool | .proc | .varset | .arrset => false | _ => true')
+        put('structure Entry where\n  shape : Shape\n  rawAccepted : Bool\n  decl : Decl\n  signature : decl.hasReturn = (shape != .bare)')
+        put('instance : Inhabited Entry := ⟨⟨.bare,true,.proc,rfl⟩⟩')
         put('def tsvSHA : String := '+json.dumps(digest(out/'sites.tsv')))
-        for k,v in SHAPES.items():
-            form = {'void':'.bare','one':'.single'}.get(k,'.tuple '+k.split(':')[-1]);put(f'private def {v} : Entry := ⟨{form},true⟩');put(f'private def {v}r : Entry := ⟨{form},false⟩')
+        put('def declarationsSHA : String := '+json.dumps(digest(out/'declarations.tsv')))
+        spelling = {'void':'.bare','one':'.single','tuple:2':'.tuple 2','tuple:3':'.tuple 3','tuple:4':'.tuple 4'}
+        tags = {'function':'fun_','procedure':'proc','variable setter':'varset','array setter':'arrset','variable getter':'varget','array getter':'arrget'}
+        words = []
+        defined = set()
+        for r,d in zip(rows,declarations,strict=True):
+            if r['slices_ast'] != d['statement_ast'] or int(d['site_index']) != len(words): raise ValueError(d)
+            decl=tags[d['original_declaration_ast']]; raw=r['raw_ast']==r['slices_ast']
+            code=SHAPES[r['slices_ast']]+('' if raw else 'r')+'_'+decl
+            if code not in defined:
+                put(f'private def {code} : Entry := ⟨{spelling[r["slices_ast"]]},{str(raw).lower()},.{decl},rfl⟩')
+                defined.add(code)
+            words.append(code)
         put('def entries : Array Entry := #[')
-        words = [SHAPES[r['slices_ast']]+('' if r['raw_ast']==r['slices_ast'] else 'r') for r in rows]
         for i in range(0,len(words),64): put('  '+','.join(words[i:i+64])+(',' if i+64<len(words) else ''))
         put(']\ntheorem size_eq : entries.size = 4520 := rfl')
         put('structure Seen where\n  index : Fin 4520\n  count : Nat\n  observed : Shape\n  checked : (entries[index.val]! ).shape = observed')
         for j,s in enumerate(s for s in mappings if 'census_index' in s):
-            v=SHAPES[s['form']];put(f'private def seen{j} : Seen := ⟨{s["census_index"]},{s["evaluations"]},{v}.shape,rfl⟩')
+            v=spelling[s['form']];put(f'private def seen{j} : Seen := ⟨{s["census_index"]},{s["evaluations"]},{v},rfl⟩')
         put('def reached : List Seen := ['+','.join('seen'+str(i) for i in range(len(used)))+']')
         put('theorem reached_totals : reached.length = 59 ∧ (reached.map Seen.count).sum = 272249 := by decide +kernel')
         put('end EarlyReturn.Inventory')
