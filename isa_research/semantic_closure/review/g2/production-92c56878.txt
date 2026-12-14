@@ -1,0 +1,125 @@
+'G2Review.source_fetch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.source_tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.exact_division' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.high_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.xml_execution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.nonstore_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.both_sources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.historical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.actual_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.every_denied_byte' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.final_aligned_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.only_alignment_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.realized_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.discrepancy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'G2Review.discrepancy_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to LCMClosure.UnsignedDivision.buffer
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to LCMClosure.UnsignedDivision.edge
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to AslClosure.memoryFetch_original
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to BinaryLCM.ASL.Platform.fetch_eq
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to BinaryLCM.ASL.Platform.sitePlatform
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to LCMClosure.UnsignedDivision.real_step
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to LCMClosure.follow_edges
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to LCMClosure.certify_buffer
+VALUE PATH LCMClosure.UnsignedDivision.quantitative to LCMClosure.quantitative_from_result
+AXIOMS LCMClosure.UnsignedDivision.quantitative [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.source_fetch to AslClosure.memoryFetch_original
+VALUE PATH G2Review.source_fetch to BinaryLCM.ASL.Platform.translated_eq
+VALUE PATH G2Review.source_fetch to BinaryLCM.ASL.Platform.alignmentFromSource_eq
+VALUE PATH G2Review.source_fetch to BinaryLCM.ASL.Platform.memSingleRead_parsed
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Tables.inspect
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Tables.walk
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.readBytes
+AXIOMS G2Review.source_fetch [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.source_tick to AslClosure.tick_eq
+VALUE PATH G2Review.source_tick to BinaryLCM.Reference.tick_unfold
+VALUE PATH G2Review.source_tick to G2Review.source_fetch
+AXIOMS G2Review.source_tick [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.xml_execution to BinaryLCM.ASL.xml_decode_parameters
+VALUE PATH G2Review.xml_execution to BinaryLCM.ASL.XMLChecks.all_sites
+VALUE PATH G2Review.xml_execution to BinaryLCM.Reference.executeWord_at
+VALUE PATH G2Review.xml_execution to BinaryLCM.Reference.dispatch_mul
+VALUE PATH G2Review.xml_execution to BinaryLCM.ASL.CoreLanguage.sites_agree
+VALUE PATH G2Review.xml_execution to BinaryLCM.ASL.Platform.exec_40_project
+AXIOMS G2Review.xml_execution [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.nonstore_edges to G2Review.xml_execution
+VALUE PATH G2Review.nonstore_edges to G2Review.source_tick
+VALUE PATH G2Review.nonstore_edges to G2Review.projected_fetch
+VALUE PATH G2Review.nonstore_edges to FreshTransfer.decodes
+VALUE PATH G2Review.nonstore_edges to FreshTransfer.agree_at
+VALUE PATH G2Review.nonstore_edges to LCMClosure.ArchitecturalEq.executed
+VALUE PATH G2Review.nonstore_edges to LCMClosure.executable_range
+AXIOMS G2Review.nonstore_edges [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.exact_division to G2Review.source_dispatch
+VALUE PATH G2Review.exact_division to LCMClosure.UnsignedDivision.mask
+VALUE PATH G2Review.exact_division to HOLBridge.Division.raw_fields
+VALUE PATH G2Review.exact_division to LCMClosure.CheckedDivision.step
+VALUE PATH G2Review.exact_division to LCMClosure.UnsignedDivision.fresh_decode
+VALUE PATH G2Review.exact_division to LCMClosure.UnsignedDivision.produced
+VALUE PATH G2Review.exact_division to LCMClosure.LegacyRounding.guarded
+VALUE PATH G2Review.exact_division to BinaryLCM.ASL.Multiply.divide_source
+VALUE PATH G2Review.exact_division to BinaryLCM.ASL.Multiply.divide_run
+VALUE PATH G2Review.exact_division to BinaryLCM.ASL.Platform.readRegister64_eq
+AXIOMS G2Review.exact_division [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.high_control to G2Review.repair_iff
+VALUE PATH G2Review.high_control to LCMClosure.UnsignedDivision.legacyTick
+VALUE PATH G2Review.high_control to G2Review.source_tick
+VALUE PATH G2Review.high_control to LCMClosure.UnsignedDivision.source_value
+AXIOMS G2Review.high_control [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.zero_divisor to G2Review.source_dispatch
+VALUE PATH G2Review.zero_divisor to LCMClosure.UnsignedDivision.source_value
+AXIOMS G2Review.zero_divisor [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.both_sources to G2Review.source_dispatch
+VALUE PATH G2Review.both_sources to G2Review.xml_execution
+VALUE PATH G2Review.both_sources to HOLBridge.Division.execution
+VALUE PATH G2Review.both_sources to LCMClosure.UnsignedDivision.produced
+VALUE PATH G2Review.both_sources to G2Review.source_tick
+AXIOMS G2Review.both_sources [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.actual_trial to G2Review.exact_division
+VALUE PATH G2Review.actual_trial to G2Review.view_fetch_permission
+VALUE PATH G2Review.actual_trial to BinaryLCM.ASL.Platform.sitePlatform
+AXIOMS G2Review.actual_trial [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.historical to G2Review.returned_buffer
+VALUE PATH G2Review.historical to G2Review.repaired_edge
+VALUE PATH G2Review.historical to LCMClosure.UnsignedDivision.edge
+VALUE PATH G2Review.historical to AslClosure.memoryFetch_original
+VALUE PATH G2Review.historical to LCMClosure.follow_edges
+VALUE PATH G2Review.historical to LCMClosure.certify_buffer
+VALUE PATH G2Review.historical to LCMClosure.quantitative_from_result
+AXIOMS G2Review.historical [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.realized_count to G2Review.discrepancy_count
+VALUE PATH G2Review.realized_count to G2Review.realized_discrepancy
+VALUE PATH G2Review.realized_count to G2Review.discrepancy_iff
+VALUE PATH G2Review.realized_count to G2Review.install_word
+VALUE PATH G2Review.realized_count to G2Review.indexed_disagreement
+VALUE PATH G2Review.realized_count to G2Review.repair_iff
+VALUE PATH G2Review.realized_count to LCMClosure.UnsignedDivision.source_value
+AXIOMS G2Review.realized_count [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.every_denied_byte to G2Review.source_tick
+VALUE PATH G2Review.every_denied_byte to G2Review.source_dispatch
+AXIOMS G2Review.every_denied_byte [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.final_aligned_word to G2Review.zero_divisor
+VALUE PATH G2Review.final_aligned_word to G2Review.division_value
+AXIOMS G2Review.final_aligned_word [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.only_alignment_fails to G2Review.source_tick
+VALUE PATH G2Review.only_alignment_fails to G2Review.source_dispatch
+AXIOMS G2Review.only_alignment_fails [propext, Classical.choice, Quot.sound]
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Stage.Mapped.descriptor
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Stage.Mapped.descriptor_eq
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Stage.Mapped.covered
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Stage.Caller.run
+VALUE PATH G2Review.source_fetch to AslClosure.Ports.Stage.descriptor
+replaying G2MappedAudit
+replaying G2Audit
+replaying G2Production
+replaying G2Count
+replaying G2Controls
+replaying G2Application
+replaying G2Sites
+replaying G2Division
+replaying G2Fetch
+REJECTED promote_projection
+REJECTED hide_dependency
+REJECTED admit_store
+REJECTED drop_repeated_word
+41 ELF site words, 40 checked non-store sites (37 distinct), 3 UDIV sites (2 distinct), 0 whole-row promotions
