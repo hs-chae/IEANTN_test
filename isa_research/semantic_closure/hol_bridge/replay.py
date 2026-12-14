@@ -103,6 +103,13 @@ def build_hol(sb, hol, out):
     if scalar_mask not in fp_source:
         raise ValueError("missing native scalar floating opcode mask")
     fp_mask_mutation.write_text(fp_source.replace(scalar_mask, '"N","4280351745"', 1))
+    vector_tokens = HERE.parent / "OriginalClosure/VectorGapTokens.lean"
+    vector_bad = out / "changed-three-same-fp-mask.lean"
+    vector_mask = '"N","2669724672"'
+    vector_source = vector_tokens.read_text()
+    if vector_source.count(vector_mask) != 1:
+        raise ValueError("unexpected original three-same vector mask")
+    vector_bad.write_text(vector_source.replace(vector_mask, '"N","2669724673"', 1))
     division_tokens = HERE.parent / "LCMClosure/DivisionTokens.lean"
     division_bad = out / "changed-udiv-outcome.lean"
     original_division = division_tokens.read_text()
@@ -188,6 +195,14 @@ let () =
                 with Failure _ -> true in
   if not refused then failwith "changed floating opcode mask accepted";
   closure_physical_write_roots closure_fp_absent_roots {json.dumps(str(out / "floating-absence.cert"))};;
+loadt {json.dumps(str(HERE.parent / "OriginalClosure/VectorGapFamily.ml"))};;
+let () =
+  let checked = closure_physical_check_roots closure_vector_gap_roots {json.dumps(str(vector_tokens))} in
+  if List.length checked <> 1 then failwith "missing native three-same vector root";
+  let refused = try ignore(closure_physical_check_roots closure_vector_gap_roots {json.dumps(str(vector_bad))}); false
+                with Failure _ -> true in
+  if not refused then failwith "changed three-same vector mask accepted";
+  closure_physical_write_roots closure_vector_gap_roots {json.dumps(str(out / "vector-gap.cert"))};;
 loadt {json.dumps(str(HERE.parent / "LCMClosure/PhysicalDivision.ml"))};;
 let division_typed = closure_physical_check_roots closure_udiv_physical_roots {json.dumps(str(division_tokens))};;
 let () = if List.length division_typed <> 1 then failwith "missing typed UDIV";;

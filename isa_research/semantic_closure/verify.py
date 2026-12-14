@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 import floating_support_rows
+import structure_partition_rows
+import interleaved_rows
 import structure_many_rows
 import structure_one_rows
 import structure_outside_rows
@@ -57,6 +59,8 @@ def identities(spec, row):
 VALIDATORS = {'G0.identity': identities, dup_row.KEY: dup_row.validate,
               immediate_float_row.KEY: immediate_float_row.validate,
               **dict.fromkeys(floating_support_rows.KEYS, floating_support_rows.validate),
+              **dict.fromkeys(structure_partition_rows.KEYS, structure_partition_rows.validate),
+              **dict.fromkeys(interleaved_rows.KEYS, interleaved_rows.validate),
               **dict.fromkeys(structure_many_rows.KEYS, structure_many_rows.validate),
               **dict.fromkeys(structure_one_rows.KEYS, structure_one_rows.validate),
               **dict.fromkeys(structure_outside_rows.KEYS, structure_outside_rows.validate),

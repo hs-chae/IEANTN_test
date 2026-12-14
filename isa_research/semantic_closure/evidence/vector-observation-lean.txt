@@ -1,0 +1,296 @@
+CHECKED OriginalClosure.VectorGap.classified_count: ∀ (n : Bool),
+  Fintype.card (OriginalClosure.VectorGap.WordsWith n) = if n = true then 3670016 else 524288
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorGap.classified_count to OriginalClosure.VectorGap.factor
+VALUE PATH OriginalClosure.VectorGap.classified_count to OriginalClosure.VectorGap.fields
+VALUE PATH OriginalClosure.VectorGap.classified_count to OriginalClosure.VectorGap.reconstruct
+VALUE PATH OriginalClosure.VectorGap.classified_count to Arm64.simdThreeSameFpMnemonic
+CHECKED OriginalClosure.VectorGap.raw_count: OriginalClosure.MaskCardinality.cardinality 2669724672#32 237028352#32 =
+  4194304
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorGap.raw_count to OriginalClosure.MaskCardinality.card
+CHECKED OriginalClosure.VectorGap.original_choices: ∀ (p : Arm64.Program) (s t : Arm64.State),
+  s.mem.read32 s.pc = 1315099776 →
+    OriginalClosure.VectorGap.admitted s →
+      s.dit = false →
+        Arm64.stepEffects p (OriginalClosure.VectorGap.atDest s 0) t ≠
+          Arm64.stepEffects p (OriginalClosure.VectorGap.atDest s 1) t
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorGap.original_choices to OriginalClosure.VectorGap.original_trace
+VALUE PATH OriginalClosure.VectorGap.original_choices to OriginalClosure.VectorGap.trace
+VALUE PATH OriginalClosure.VectorGap.original_choices to Arm64.stepEffects
+VALUE PATH OriginalClosure.VectorGap.original_choices to Arm64.nonDitDataVals
+CHECKED OriginalClosure.VectorGap.workload: ∀ (choice : Bool) (seed : BitVec 128) (p : Arm64.Program)
+  (s t : Arm64.State),
+  s.mem.read32 s.pc = 1315099776 →
+    ∀ {left : HOLBridge.Physical.State},
+      HOLBridge.FamilyMemory.bytesAt left.arch 1315099776 →
+        ∀ (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+          HOLBridge.Physical.interpret HOLBridge.Physical.threeSameFP R →
+            (∃ u,
+                OriginalClosure.NormalVectorMachine.step choice seed RoundFifteen.vector = some u ∧
+                  u.pc = 2165560 ∧ u.lo[0]! = 1 ∧ u.fpsr = 0) ∧
+              (∀ (u : HOLBridge.Physical.State), ¬R left u) ∧
+                (Arm64.Step p s t ↔
+                    s.status = Arm64.ExecStatus.Running ∧ t = OriginalClosure.VectorGap.result s 1315099776) ∧
+                  Arm64.stepEffects p s t =
+                    Arm64.Effect.pc s.pc ::
+                      if OriginalClosure.VectorGap.admitted s ∧ s.dit = false then
+                        [Arm64.Effect.nonDit (OriginalClosure.VectorGap.observed s 1315099776)]
+                      else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorGap.workload to OriginalClosure.VectorGap.native
+VALUE PATH OriginalClosure.VectorGap.workload to OriginalClosure.VectorGap.effect
+VALUE PATH OriginalClosure.VectorGap.workload to OriginalClosure.VectorGap.refusal
+VALUE PATH OriginalClosure.VectorGap.workload to OriginalClosure.VectorGap.decode_original
+VALUE PATH OriginalClosure.VectorGap.workload to OriginalClosure.VectorGap.trace
+VALUE PATH OriginalClosure.VectorGap.workload to HOLBridge.Physical.threeSameFP_structure
+VALUE PATH OriginalClosure.VectorGap.workload to OriginalClosure.FloatingAbsence.vector_separation
+CHECKED OriginalClosure.VectorFirst.source_first: SemanticFP.First
+  (SemanticFP.FFT.step FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable)
+  (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) OriginalClosure.VectorFirst.boundary
+  4959 FreshFP.FFTCore.concreteEntry FreshFP.FFTCore.finalFFT
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorFirst.source_first to OriginalClosure.VectorFirst.segment
+VALUE PATH OriginalClosure.VectorFirst.source_first to OriginalClosure.VectorFirst.join
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_0
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_1
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_2
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_3
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_4
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_5
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_6
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_7
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_8
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_9
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_10
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h0_11
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_12
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_13
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_14
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_15
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_16
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_17
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_18
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_19
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_20
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_21
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_22
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h1_23
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_24
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_25
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_26
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_27
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_28
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_29
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_30
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_31
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_32
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_33
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_34
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h2_35
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_36
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_37
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_38
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_39
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_40
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_41
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_42
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_43
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_44
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_45
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_46
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h3_47
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_48
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_49
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_50
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_51
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_52
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_53
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_54
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_55
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_56
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_57
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_58
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h4_59
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_60
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_61
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_62
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_63
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_64
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_65
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_66
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_67
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_68
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_69
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_70
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h5_71
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_72
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_73
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_74
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_75
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_76
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_77
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_78
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_79
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_80
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_81
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_82
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h6_83
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_84
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_85
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_86
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_87
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_88
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_89
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_90
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_91
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_92
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_93
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_94
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h7_95
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_96
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_97
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_98
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_99
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_100
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_101
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_102
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_103
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_104
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_105
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_106
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h8_107
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_108
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_109
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_110
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_111
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_112
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_113
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_114
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_115
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_116
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_117
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_118
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h9_119
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_120
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_121
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_122
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_123
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_124
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_125
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_126
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_127
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_128
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_129
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_130
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h10_131
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_132
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_133
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_134
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_135
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_136
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_137
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_138
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_139
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_140
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_141
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_142
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h11_143
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_144
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_145
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_146
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_147
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_148
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_149
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_150
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_151
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_152
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_153
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_154
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h12_155
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_156
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_157
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_158
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_159
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_160
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_161
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_162
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_163
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_164
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_165
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_166
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h13_167
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_168
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_169
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_170
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_171
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_172
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_173
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_174
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_175
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_176
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_177
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_178
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h14_179
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_180
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_181
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_182
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_183
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_184
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_185
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_186
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_187
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_188
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_189
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_190
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h15_191
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_192
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_193
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_194
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_195
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_196
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_197
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_198
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_199
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_200
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_201
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_202
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h16_203
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h17_204
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h17_205
+VALUE PATH OriginalClosure.VectorFirst.source_first to FreshFP.FFTCore.h17_206
+CHECKED OriginalClosure.VectorFirst.scheduled: ∀ (policy : ℕ → FreshFP.FFTCore.S → Bool × BitVec 128) (i : ℕ),
+  OriginalClosure.FirstReadback.drive OriginalClosure.VectorFirst.step policy i 4959 FreshFP.FFTCore.concreteEntry =
+      some FreshFP.FFTCore.finalFFT ∧
+    OriginalClosure.FirstReadback.Execution OriginalClosure.VectorFirst.step OriginalClosure.VectorFirst.boundary 4959
+      FreshFP.FFTCore.concreteEntry FreshFP.FFTCore.finalFFT
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorFirst.scheduled to OriginalClosure.VectorFirst.source_first
+VALUE PATH OriginalClosure.VectorFirst.scheduled to OriginalClosure.FirstReadback.realizes
+VALUE PATH OriginalClosure.VectorFirst.scheduled to OriginalClosure.RawAddFFT.vector_preserves
+CHECKED OriginalClosure.VectorFirst.readback: ∀ {k : ℕ} {u : FreshFP.FFTCore.S},
+  OriginalClosure.FirstReadback.Execution OriginalClosure.VectorFirst.step OriginalClosure.VectorFirst.boundary k
+      FreshFP.FFTCore.concreteEntry u →
+    k = 4959 ∧
+      u = FreshFP.FFTCore.finalFFT ∧
+        u.pc = 2165788 ∧
+          u.fpsr = 16 ∧
+            List.mapM (FreshFP.FFTCore.coeff u) (List.range 17) = some FreshFP.fftwExpected.toList ∧
+              SemanticFP.FFTError.Enclosed (FreshFP.FFTCore.coeff u) ∧
+                ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorFirst.readback to OriginalClosure.VectorFirst.source_first
+VALUE PATH OriginalClosure.VectorFirst.readback to OriginalClosure.FirstReadback.reflects
+VALUE PATH OriginalClosure.VectorFirst.readback to FreshFP.FFTCore.strictFFTValues
+VALUE PATH OriginalClosure.VectorFirst.readback to SemanticFP.FFTError.vectorResult
+VALUE PATH OriginalClosure.VectorFirst.readback to OriginalClosure.RawAddFFT.vector_preserves
+CHECKED OriginalClosure.VectorFirst.continues: ∀ (choice : Bool × BitVec 128),
+  OriginalClosure.VectorFirst.step choice FreshFP.FFTCore.finalFFT =
+    some
+      (have __src := FreshFP.FFTCore.finalFFT;
+      { pc := 2165800, x := __src.x, lo := __src.lo, hi := __src.hi, mem := __src.mem, flags := __src.flags,
+        fpsr := __src.fpsr })
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.VectorFirst.continues to SemanticFP.FFT.step_correct
+VALUE PATH OriginalClosure.VectorFirst.continues to OriginalClosure.RawAddFFT.vector_preserves

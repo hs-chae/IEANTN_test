@@ -34,7 +34,7 @@ compile() {
 }
 leanchecker -v AslClosure.StagePages AslClosure.PageReturn AslClosure.StagePort
 for m in Store DecodeStore IndependentStore RawStore StateRelation Permissions RawStep Reference Endpoint Audit; do compile . "LCMClosure.$m"; done
-for m in Logical BitMask Periodic FFTMask; do compile . "OriginalClosure.$m"; done
+for m in Logical BitMask Periodic FFTMask ValueAudit; do compile . "OriginalClosure.$m"; done
 compile . LCMClosure.StructuralAudit
 python3 controls.py "$out/controls"
 leanchecker -v "${modules[@]}" AslClosure.Source AslClosure.DDIInputs AslClosure.Operators AslClosure.Published AslClosure.Interpreter AslClosure.CallDispatch AslClosure.HelperLibrary AslClosure.Procedures AslClosure.HelperControls AslClosure.Machine AslClosure.Audit
@@ -64,9 +64,9 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
-for m in StructureOutsideAudit StructureOneAudit StructureManyAudit; do compile . "OriginalClosure.$m"; done
-leanchecker -v OriginalClosure.StructureOutsideAudit OriginalClosure.StructureOneAudit OriginalClosure.StructureManyAudit
-python3 -c 'import sys,structure_outside_rows,structure_one_rows,structure_many_rows; from pathlib import Path; out=Path(sys.argv[1]); structure_outside_rows.replayed(out); structure_one_rows.replayed(out); structure_many_rows.replayed(out)' "$out"
+for m in StructureOutsideAudit StructureOneAudit StructureManyAudit InterleavedAudit StructurePartitionAudit; do compile . "OriginalClosure.$m"; done
+leanchecker -v OriginalClosure.StructureOutsideAudit OriginalClosure.StructureOneAudit OriginalClosure.StructureManyAudit OriginalClosure.InterleavedAudit OriginalClosure.StructurePartitionAudit
+python3 -c 'import sys,structure_outside_rows,structure_one_rows,structure_many_rows,interleaved_rows,structure_partition_rows; from pathlib import Path; out=Path(sys.argv[1]); structure_outside_rows.replayed(out); structure_one_rows.replayed(out); structure_many_rows.replayed(out); interleaved_rows.replayed(out); structure_partition_rows.replayed(out)' "$out"
 compile . OriginalClosure.AddressingAudit
 leanchecker -v OriginalClosure.AddressingAudit
 python3 -c 'import sys; from pathlib import Path; import addressing_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
@@ -134,15 +134,16 @@ diff -u review/round14/ancestry.txt "$out/Audit14.log"
 for m in GuardMemory GuardMemoryAudit; do compile . "LCMClosure.$m"; done
 leanchecker -v LCMClosure.GuardMemory LCMClosure.GuardMemoryAudit
 diff -u evidence/guard-memory-lean.txt "$out/LCMClosure.GuardMemoryAudit.log"
-g2_modules=(G2Fetch G2Division G2Sites G2Application G2Controls G2Count G2Audit G2MappedAudit)
+g2_modules=(G2Fetch G2Division G2Sites G2Application G2Controls G2Count G2Production G2Audit G2StoreMemory G2StoreSite G2Complete G2StoreControl G2StoreAudit G2MappedAudit)
 for m in "${g2_modules[@]}"; do compile review/g2 "$m"; done
 leanchecker -v "${g2_modules[@]}"
 python3 review/g2/ledger.py
+python3 review/g2/source.py "$ARM_XML_ARCHIVE"
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
 python3 fp_implementation_control.py "$out/fp-source-control" --semantic
-for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTNativeSuffix ValueAudit FFTAudit RoundingAudit; do compile . "OriginalClosure.$m"; done
+for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTNativeSuffix FFTAudit RoundingAudit; do compile . "OriginalClosure.$m"; done
 leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTFetched OriginalClosure.FFTNativeSuffix OriginalClosure.FFTAudit OriginalClosure.RoundingAudit
 python3 scalar_source.py "$ARM_XML_ARCHIVE" "$out/ScalarXML.lean"
 compile "$out" ScalarXML
@@ -218,6 +219,19 @@ support_modules=(FloatingTokens FloatingTerms FloatingAbsence MaskCardinality Fl
 for m in "${support_modules[@]}"; do compile . "OriginalClosure.$m"; done
 leanchecker -v AbsentXML "${support_modules[@]/#/OriginalClosure.}"
 python3 -c 'import sys,floating_support_rows; from pathlib import Path; floating_support_rows.replayed(Path(sys.argv[1]))' "$out"
+vector_observation=(VectorGapFamily VectorGapTokens VectorGapTerms VectorGapTrace VectorGapCount VectorGapObservation
+  VectorFirst VectorFirstCertificate VectorFirstReadback VectorObservationAudit)
+for m in "${vector_observation[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v "${vector_observation[@]/#/OriginalClosure.}"
+python3 hol_bridge/physical_emit.py "$out/original-kernels/vector-gap.cert" --tokens > "$out/vector-gap-literals.lean"
+python3 hol_bridge/physical_emit.py "$out/original-kernels/vector-gap.cert" --token-module OriginalClosure.VectorGapTokens > "$out/vector-gap-terms.lean"
+diff -u OriginalClosure/VectorGapTokens.lean "$out/vector-gap-literals.lean"
+diff -u OriginalClosure/VectorGapTerms.lean "$out/vector-gap-terms.lean"
+diff -u OriginalClosure/vector-gap.cert "$out/original-kernels/vector-gap.cert"
+diff -u evidence/vector-observation-lean.txt "$out/OriginalClosure.VectorObservationAudit.log"
+ASL_OUT="$out/early-return" ASL_SNAPSHOT="$out" \
+  bash asl/early_return/verify_applications.sh > "$out/early-return-applications.log" 2>&1 ||
+  { tail -30 "$out/early-return-applications.log"; exit 1; }
 python3 scalar_inventory.py
 python3 vector_inventory.py
 python3 vector_mutations.py "$out/VectorXML.lean" "$out/vector-controls"
