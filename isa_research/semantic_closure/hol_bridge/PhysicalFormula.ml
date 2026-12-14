@@ -22,6 +22,8 @@ let closure_physical_ports =
   "WIDEN",`word_zx:int32->int64`; "NARROW",`word_zx:int64->int32`; "INTEGER32",`closure_integer_word:int->int32->bool`;
   "IFZRWORD",`\i:5 word. COND (i=word 31):int64->int64->int64`;
   "IFZRREGS",`\i:5 word. COND (i=word 31):(5 word->int64)->(5 word->int64)->5 word->int64`;
+  "GUARDED",`\p q. if p then q else T`; "ZX2",`word_zx:2 word->int64`; "VAL2",`val:2 word->num`;
+  "BUS4",`closure_bus:(2 word->int64)->(2 word->byte)->(int64->byte)->(int64->byte)->bool`;
   "RX4",`read X4`; "RX0",`read X0`; "RX11",`read X11`;
   "DIVIDES",`(divides):num->num->bool`; "SHL",`word_shl:int64->num->int64`;
   "ZX3",`word_zx:3 word->int64`; "VAL3",`val:3 word->num`; "LIMB",`limb`;
@@ -46,6 +48,8 @@ let rec closure_physical_expr env t =
   | Const("=",ty) -> "E"::closure_physical_ty(fst(dest_fun_ty ty))
   | Const(("!"|"?") as n,ty) ->
       (if n="!" then "Q" else "X")::closure_physical_ty(fst(dest_fun_ty(fst(dest_fun_ty ty))))
+  | Comb(Comb(Comb(Const("COND",_),p),q),Const("T",_)) ->
+      "A"::"A"::"C"::"GUARDED"::(closure_physical_expr env p @ closure_physical_expr env q)
   | Comb(Const("COND",_),Comb(Comb(Const("=",_),i),v)) when type_of i=`:5 word` && aconv v `word 31:5 word` ->
       let out=if type_of t=`:int64->int64->int64` then "IFZRWORD"
               else if type_of t=`:(5 word->int64)->(5 word->int64)->5 word->int64` then "IFZRREGS"
@@ -86,6 +90,13 @@ let CLOSURE_PHYSICAL_FIXED_REGISTERS = prove
    (!s. read X11 s = read registers s (word 11))`,
   REWRITE_TAC[X0;X4;X11;XREG;ARITH;READ_COMPONENT_COMPOSE;READ_ELEMENT]);;
 let closure_memory_formula_roots = ["siteStr",CLOSURE_SITE_STR_TOTAL;"siteLdr",CLOSURE_SITE_LDR_TOTAL];;
+let CLOSURE_PHYSICAL_GUARDED = prove (`!p q. (if p then q else T) <=> (p ==> q)`,
+  REPEAT GEN_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[]);;
+let closure_memory_family_formula_roots =
+ ["xstr0",CLOSURE_FAMILY_STR0_TOTAL;"xstr3",CLOSURE_FAMILY_STR3_TOTAL;
+  "xldr0",CLOSURE_FAMILY_LDR0_TOTAL;"xldr3",CLOSURE_FAMILY_LDR3_TOTAL;
+  "wstr0",CLOSURE_FAMILY_WSTR0_TOTAL;"wstr2",CLOSURE_FAMILY_WSTR2_TOTAL;
+  "wldr0",CLOSURE_FAMILY_WLDR0_TOTAL;"wldr2",CLOSURE_FAMILY_WLDR2_TOTAL];;
 let closure_multiply_formula_roots = List.combine
   ["wmadd";"wmsub";"xmadd";"xmsub";"hu";"hs";"umaddl";"umsubl"] (Array.to_list closure_multiply_totals);;
 let closure_physical_write_roots roots path =

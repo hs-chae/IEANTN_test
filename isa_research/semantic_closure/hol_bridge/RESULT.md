@@ -137,3 +137,9 @@ python3 isa_research/semantic_closure/hol_bridge/replay.py --out /tmp/hol-bridge
 ```
 
 Flags `--dm`, `--hol`, and `--sb` override the original checkouts. The script checks their exact commit IDs and tracked sources. Baseline proofs and this worker's follow-up cover selected subobligations. They do not close G4, G5 or the G6 denominator. A repeat of the read-only revision on a mutable development tree failed when its certificate grew from four entries to six during the replay. The immutable replay above fixes the provenance of the six-entry result.
+
+## Paused at the usage guard, 2026-12-13
+
+The last fully checked development commit is `8953b4d0` (two physical memory source theorems); the latest complete immutable dual-kernel receipt is `replay-427972e6.json` (three physical multiply sites, 367.874 seconds). Clean runs for `14684f2a` and `8953b4d0` were interrupted at the explicit stop. Both receipts are empty and must not be counted. Their partial logs are `/tmp/jason-semantic-hol-clean-14684f2a/` and `/tmp/jason-semantic-hol-clean-8953b4d0/`.
+
+Unfinished successor on `semantic-hol` in `/tmp/jason-semantic-hol`: `reg-memory-formulas.cert` (SHA-256 `57b45e88d01d32d8b4b6f0c5fe0d8169c892502a006cbc0a0a2ab48d049c0b30`) holds the actual eight complete W32/X64 register-offset source statements. Source HOL `CLOSURE_REG_MEMORY_FORMULAS_IMPORTED` checked all eight Lean literals with `EQ_MP`; `RegMemoryFormulaTokens.lean` and `RegMemoryFormulaTerms.lean` elaborate. `RegMemoryFormulaTransfer.lean` does **not** compile. Resume at lines 59 (numeral of the concatenated raw word), 90 (W32 existential binder syntax), 108 (event history map equality), and 128 (port types); see `/tmp/jason-regmemory-dev.log`. Attach its replay hook only after proving the Linux comparison, full event/fault partition and final cross-kernel check. These eight family formulas add zero verified cells. Same-agent work; no independent mathematical audit. No push.

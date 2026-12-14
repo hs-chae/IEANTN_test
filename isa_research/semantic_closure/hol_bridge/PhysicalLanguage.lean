@@ -13,6 +13,7 @@ abbrev I := Ty.atom "W5"
 abbrev Byte := Ty.atom "W8"
 abbrev F := Ty.atom "W4"
 abbrev V := Ty.atom "W128"
+abbrev Lane4 := Ty.atom "W2"
 abbrev Lane := Ty.atom "W3"
 abbrev Ev := Ty.atom "EVENT"
 abbrev Pair := Ty.atom "ADDRSIZE"
@@ -31,6 +32,7 @@ def carriers : String → Type
   | "W8" => BitVec 8
   | "W5" => BitVec 5
   | "W4" => BitVec 4
+  | "W2" => BitVec 2
   | "W3" => BitVec 3
   | "EVENT" => EventPorts.Payload
   | "ADDRSIZE" => EventPorts.AddressSize
@@ -88,6 +90,9 @@ inductive Op : Ty → Type where
   | zx3 : Op (Lane ⇒ₚ W) | val3 : Op (Lane ⇒ₚ N) | limb : Op (N ⇒ₚ N ⇒ₚ N ⇒ₚ N)
   | pair : Op (W ⇒ₚ N ⇒ₚ Pair) | store : Op (Pair ⇒ₚ Ev) | load : Op (Pair ⇒ₚ Ev)
   | cons : Op (Ev ⇒ₚ H ⇒ₚ H)
+  | zx2 : Op (Lane4 ⇒ₚ W) | val2 : Op (Lane4 ⇒ₚ N)
+  | guarded : Op (P ⇒ₚ P ⇒ₚ P)
+  | bus4 : Op ((Lane4 ⇒ₚ W) ⇒ₚ (Lane4 ⇒ₚ Byte) ⇒ₚ M ⇒ₚ M ⇒ₚ P)
   | bus8 : Op ((Lane ⇒ₚ W) ⇒ₚ (Lane ⇒ₚ Byte) ⇒ₚ M ⇒ₚ M ⇒ₚ P)
   | move : Op ((W ⇒ₚ P) ⇒ₚ (W ⇒ₚ P) ⇒ₚ (W ⇒ₚ W ⇒ₚ M ⇒ₚ P) ⇒ₚ
       (W ⇒ₚ W ⇒ₚ W ⇒ₚ M ⇒ₚ St) ⇒ₚ St ⇒ₚ W ⇒ₚ W ⇒ₚ W ⇒ₚ M ⇒ₚ P)
@@ -126,6 +131,7 @@ def Op.tokens : Op t → List String
   | .store => ["C","STORE"]
   | .load => ["C","LOAD"]
   | .cons => ["C","CONS"]
+  | .zx2 => ["C","ZX2"] | .val2 => ["C","VAL2"] | .guarded => ["C","GUARDED"] | .bus4 => ["C","BUS4"]
   | .bus8 => ["C","BUS8"]
   | .move => ["C","MOVE"]
   | .integer => ["C","INTEGER"] | .frame => ["C","FRAME"]
@@ -158,6 +164,8 @@ def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .zx3 => BitVec.zeroExtend 64 | .val3 => BitVec.toNat | .limb => fun (n x i : Nat) => (x / 2^(n*i)) % 2^n
   | .pair => Prod.mk | .store => fun p => .inl (.inr p) | .load => fun p => .inl (.inl p)
   | .cons => List.cons | .bus8 => bus.eval (Env.nil (φ := busTypes))
+  | .zx2 => BitVec.zeroExtend 64 | .val2 => BitVec.toNat | .guarded => fun p q => p → q
+  | .bus4 => bus.eval (Env.nil (φ := Word32Bus.busTypes))
   | .move => HOLBridge.move.eval (Env.nil (φ := sourceMoveTypes))
   | .sum => addGraph | .integer => Multiply.integerGraph | .frame => frameGraph State
 
