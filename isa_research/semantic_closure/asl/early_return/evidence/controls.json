@@ -1,0 +1,57 @@
+{
+  "commands": [
+    "Visits = 0;",
+    "Scalar(TRUE)",
+    "Visits",
+    "Visits = 0;",
+    "Scalar(FALSE)",
+    "Visits",
+    "Visits = 0;",
+    "TupleReturn()",
+    "Visits",
+    "ReturnVoid();",
+    "Visits",
+    "Visits = 0;",
+    "LoopReturn()",
+    "Visits",
+    "Visits = 0;",
+    "TryReturn()",
+    "Visits",
+    "Visits = 0;",
+    "NestedFailure()",
+    "Visits",
+    "NoReturn()",
+    "Visits"
+  ],
+  "observations": [
+    "1",
+    "1",
+    "2",
+    "2",
+    "(1, 2, 3)",
+    "123",
+    "123",
+    "4",
+    "4",
+    "6",
+    "6",
+    "assertion failure",
+    "1",
+    "no return statement",
+    "2"
+  ],
+  "rejected": [
+    {
+      "source": "Bad()\n    return 1;",
+      "outcome": "InternalError(\"Stmt_FunReturn\")"
+    },
+    {
+      "source": "integer Bad()\n    return;",
+      "outcome": "InternalError(\"return type should be None\")"
+    },
+    {
+      "source": "integer Bad()\n    return TRUE;",
+      "outcome": "Type error: type integer does not match boolean"
+    }
+  ]
+}
