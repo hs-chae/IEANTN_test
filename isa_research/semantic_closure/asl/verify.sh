@@ -25,6 +25,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 prepare_ports.py "$ASL_PREDECESSOR/baseline/so
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/StageInput.olean AslClosure/StageInput.lean)
 PYTHONDONTWRITEBYTECODE=1 python3 prepare_stage.py "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_OUT/AslClosure/StageBodies.lean"
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/StageBodies.olean AslClosure/StageBodies.lean)
-for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource EndianCore PortLayout PortSources ControlReg PhysicalSource PhysicalBytes MemoryPorts Endian PortControls StageSource StageMode StageBranch StageSyntax DescriptorUpdate StagePort ConditionControls HelperControls Machine StagePages PageReturn Audit; do
+for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource EndianCore PortLayout PortSources ControlReg PhysicalSource PhysicalBytes MemoryPorts Endian PortControls StageSource StageMode StageBranch StageSyntax DescriptorUpdate StageTailSource StageTail StagePrivilege StagePermissionSource StagePermission StageAccess StagePort ConditionControls HelperControls Machine StagePages PageReturn Audit; do
   lean -s 65536 -o "$ASL_OUT/AslClosure/$mod.olean" "AslClosure/$mod.lean"
 done
