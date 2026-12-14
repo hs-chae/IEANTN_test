@@ -112,6 +112,11 @@ def run(walker, commands, path):
 
 observed = []
 stage_observations = []
+workload_receipts = []
+workload = [(0x400000 + 4*i, "AccType_IFETCH", False, 4, 0x6001000, 7, 0) for i in range(41)]
+for i in range(512):
+    va = 0x420008 + 8*i
+    workload.append((va, "AccType_NORMAL", True, 8, 0x6001100 if va < 0x421000 else 0x6001108, 3, 1))
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / "walker.asl"
     failure = run(raw, [], path)
@@ -168,6 +173,10 @@ with tempfile.TemporaryDirectory() as tmp:
             if initialize and not native_guard:
                 calls.extend([(0x400000, "AccType_NORMAL", True, 8, 0x6001000, 7, 0),
                               (0x420008, "AccType_IFETCH", False, 4, 0x6001100, 3, 1)])
+            control_count = len(calls)
+            calls.extend(workload)
+            transcript = hashlib.sha256()
+            counts = {}
             commands = []
             for va, access, wr, size, *_ in calls:
                 commands.extend([f"StageAt('{va:064b}', {access}, {str(wr).upper()}, {size})", "TableReads", "LastDescriptor"])
@@ -188,13 +197,26 @@ with tempfile.TemporaryDirectory() as tmp:
                 else:
                     addr = record(outcome)
                     status = addr["fault"]["statuscode"]
-                    expected = "Fault_AccessFlag" if native_guard else "Fault_None" if i < len(cases) else "Fault_Permission"
+                    denied = (access == "AccType_IFETCH" and va // 4096 != 0x400) or (wr and va // 4096 == 0x400)
+                    expected = "Fault_AccessFlag" if native_guard else "Fault_Permission" if denied else "Fault_None"
                     if status != expected or (status == "Fault_None" and addr["paddress"] != {"NS":1, "address":va}):
                         raise ValueError(addr)
-                stage_observations.append({"guard": "original" if native_guard else "explicitly negated",
+                    if native_guard and (addr["fault"]["level"], addr["fault"]["acctype"], addr["fault"]["write"]) != (3, access, wr):
+                        raise ValueError(addr)
+                observation = {"guard": "original" if native_guard else "explicitly negated",
                     "initializer": "two explicit FALSE fields" if initialize else "original", "input": hex(va),
                     "access": access, "write": wr, "size": size, "table_reads": reads, "last_descriptor": hex(last),
-                    "outcome": status})
+                    "outcome": status}
+                if i < control_count:
+                    stage_observations.append(observation)
+                else:
+                    counts[status] = counts.get(status, 0) + 1
+                    observation["source_result"] = addr if initialize else "error at original AF guard"
+                    transcript.update((json.dumps(observation, sort_keys=True) + "\n").encode())
+            workload_receipts.append({"guard": "original" if native_guard else "explicitly negated",
+                  "initializer": "two explicit FALSE fields" if initialize else "original",
+                  "fetch_sites": 41, "eight_byte_output_slots": 512, "outcomes": counts,
+                  "ordered_transcript_sha256": transcript.hexdigest()})
 print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary_sha256": sha((interpreter / "asli").read_bytes()),
                   "walker_sha256": sha(raw.encode()), "native_body_sha256": sha(typed.encode()),
                   "width_locals": ["bits(52) baseaddress", "bits(52) outputaddress"], "slice_delimiters": count,
@@ -202,4 +224,4 @@ print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary
                   "unannotated_type_failure": "ZeroExtend for baseaddress", "original_types": types, "original_fault_functions": faults,
                   "complete_cache_and_access_declarations": cache_and_ptw, "helper_slice_conversions": helper_slices,
                   "supplied_environment": "PE register banks, feature controls and monitored physical memory. Read-time assertions check complete walk/cache hints and default MPAM fields.",
-                  "results": observed, "original_stage_functions": stage_functions, "stage_results": stage_observations}, indent=2))
+                  "results": observed, "original_stage_functions": stage_functions, "stage_results": stage_observations, "workload_stage_results": workload_receipts}, indent=2))
