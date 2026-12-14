@@ -17,7 +17,6 @@ def weighted_cover():
             sieve[i * i :: i] = bytes(len(sieve[i * i :: i]))
     primes = [i for i, prime in enumerate(sieve) if prime]
     cost = {LO: (0, 0)}
-    predecessor = {}
     eligible = deque([LO])
     for prime in primes:
         if prime <= LO:
@@ -30,17 +29,11 @@ def weighted_cover():
         previous = eligible[0]
         weight = bisect_right(primes, isqrt(prime))
         cost[prime] = (cost[previous][0] + weight, cost[previous][1] + 1)
-        predecessor[prime] = previous
         # A later predecessor expires later. It dominates at equal or smaller cost.
         while eligible and cost[prime] <= cost[eligible[-1]]:
             eligible.pop()
         eligible.append(prime)
     final = min((p for p in cost if p >= HI), key=cost.__getitem__)
-    chain = []
-    at = final
-    while at in predecessor:
-        chain.append(at)
-        at = predecessor[at]
     # The backward greedy cover also attains this cost and admits a disjoint-window
     # lower bound. 90410 puts the final dual real point strictly below HI.
     backwards = []
