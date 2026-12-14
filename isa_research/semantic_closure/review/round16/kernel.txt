@@ -1,0 +1,115 @@
+Checker: Lean 4.34.0-rc2 commit 6a10ac8c22beadecabdbb0919c2b50214762f91d (x86_64 Linux).
+Independent reviewer: OpenAI Codex /root/trace_review, local isolated worktree.
+Published source comparison: 320a40b4291a4aacc1c71224eb4ed37edb3464d5
+Local code revision: 69af83b509059728a43818a2bca5c0edbb795bdc
+Explicit object replay: 11/11
+Each check below exited 0. Elapsed seconds and peak resident KB are from GNU time.
+
+replaying TinyAudit
+replaying TinyExamples
+replaying TinyStep
+replaying TinyWords
+replaying TinyAdd
+replaying TinyRound
+replaying Lattice
+84.11 seconds 26288552 KB
+
+replaying TinyMixed
+14.93 seconds 6816068 KB
+
+replaying TinyFlags
+12.15 seconds 3342324 KB
+
+replaying TinyBoundary
+replaying TinyTotal
+29.30 seconds 10537784 KB
+
+Source Git blob / checked .olean SHA-256 / module
+031393b5a29007272b7628090cf1b4ffc584e83c 1a175341ed82e010a8b27620d468f7299823fd69cf7ea8baff0b8651663f95ca Lattice
+c9f00471cdfb0f15e5b0f0c8198f8ab13c3dbecd 48126ca433a499e41b7d14636cc0d55dfd1988842419227acdfc6de68e09b288 TinyRound
+74c11a3d37a5fe6f7effaa0b194332d736759a2c 3c8069b0c9624abc8a8e52562c8638d1019aa865f9a22cc234ce030dc69420f2 TinyAdd
+d373caf357eae036aecb9afa625e5e413086c9ed 97a10f94fa2c6cd1fe0c975281fe9012d35219e212643aae225e4b31fde21530 TinyWords
+74234ea6c2ee8b0c039bee73892556db2de4b0c6 864bf1ab63634d79892f4e7ff2cbbf973efeca09931c3e78e12735d151948663 TinyStep
+16bff79b0ea5958bef3754ec73629db533e260d8 d5fc3cf12c77b6c63a0415a9c5a2814fe63c8664722fd7e60f6c1eda2cbd04e9 TinyExamples
+8b47b025c44191066e36ca885a9eda77313efd28 b38c29249225e51b8ce58246920764d1f3758487dab243e00c8d0a532da60391 TinyMixed
+737190b48029c641828252e80893009c58b00951 fb5e34572bd7c1c27b6090e98ebe59fdb434101e36d053a677ee94961ded310e TinyFlags
+a20dfa90cf205563d4a5b2adb6ee7e08813c2c41 a96c89b3cd8d90247e02e35b2180a74a47b33b10111819970b5d31544dfc3292 TinyAudit
+
+5d305251d1fde3755e97b69807d66728dfaee994 5ca11dcfed4908dcb6864872bd84b33c4d1f670da8c283d35ef993ba92989229 TinyTotal
+
+0af7ba4c7ff24bc6a046bb4b1bb2842c1842518b b9bf69e3aa77083cc7753746811032d9911e2ab945256c59dedc2eb7ae40e8dc TinyBoundary
+
+Explicit value ancestry and axiom scan:
+VALUE PATH ExactTiny.accepted to ExactTiny.on_lattice
+VALUE PATH ExactTiny.accepted to ExactTiny.normal_value
+VALUE PATH ExactTiny.accepted to ExactTiny.round_exact
+VALUE PATH ExactTiny.accepted to SemanticFP.UnpackSource.fixed_status
+VALUE PATH ExactTiny.accepted to SemanticFP.UnpackSource.cases64
+VALUE PATH ExactTiny.accepted to SemanticFP.NaNSource.absent_on_finite
+VALUE PATH ExactTiny.accepted to SemanticFP.OperandBody.stmt_eq
+VALUE PATH ExactTiny.accepted to SemanticFP.OperandBody.finite_add
+VALUE PATH ExactTiny.accepted to SemanticFP.NormalizeSource.normalization_spec
+VALUE PATH ExactTiny.accepted to SemanticFP.NormalizeSource.program
+VALUE PATH ExactTiny.accepted to SemanticFP.RoundSource.finish
+VALUE PATH ExactTiny.accepted to SemanticFP.ModeSource.default_even
+VALUE PATH ExactTiny.accepted to SemanticFP.RegisterSource.controls_eq
+VALUE PATH ExactTiny.accepted to SemanticFP.RegisterSource.a64
+VALUE PATH ExactTiny.accepted to SemanticFP.Clause.eval
+AXIOMS ExactTiny.accepted [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.every_subnormal to ExactTiny.accepted
+VALUE PATH ExactTiny.every_subnormal to ExactTiny.on_lattice
+AXIOMS ExactTiny.every_subnormal [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.returned_value to SemanticFP.UnpackSource.cases64
+VALUE PATH ExactTiny.returned_value to ExactTiny.bits_fields
+AXIOMS ExactTiny.returned_value [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.old_fails to ExactTiny.disjoint
+VALUE PATH ExactTiny.old_fails to SemanticFP.admitted_iff_return
+VALUE PATH ExactTiny.old_fails to SemanticFP.Arm.binary_source_agrees
+AXIOMS ExactTiny.old_fails [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.scalar_real_word to ExactTiny.scalar_new
+VALUE PATH ExactTiny.scalar_real_word to ExactTiny.new_lane
+VALUE PATH ExactTiny.scalar_real_word to OriginalClosure.Scalar.Raw.decode
+VALUE PATH ExactTiny.scalar_real_word to SemanticFP.RoundSource.finish
+VALUE PATH ExactTiny.scalar_real_word to SemanticFP.UnpackSource.unpack
+AXIOMS ExactTiny.scalar_real_word [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.vector_real_word to ExactTiny.vector_new
+VALUE PATH ExactTiny.vector_real_word to ExactTiny.new_lane
+VALUE PATH ExactTiny.vector_real_word to OriginalClosure.Vector.resolves
+VALUE PATH ExactTiny.vector_real_word to SemanticFP.RoundSource.finish
+VALUE PATH ExactTiny.vector_real_word to SemanticFP.Arm.sourceBinary
+AXIOMS ExactTiny.vector_real_word [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.scalar_preserves to ExactTiny.preserve_success
+VALUE PATH ExactTiny.scalar_preserves to ExactTiny.old_fails
+AXIOMS ExactTiny.scalar_preserves [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.fft_preserves to ExactTiny.preserve_success
+VALUE PATH ExactTiny.fft_preserves to ExactTiny.old_fails
+AXIOMS ExactTiny.fft_preserves [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.opposite_nearest to ExactTiny.accepted
+VALUE PATH ExactTiny.opposite_nearest to ExactTiny.returned_value
+VALUE PATH ExactTiny.opposite_nearest to ExactTiny.magnitude_opposite
+VALUE PATH ExactTiny.opposite_nearest to SemanticFP.word_accurate
+VALUE PATH ExactTiny.opposite_nearest to SemanticFP.rounded_word_value
+VALUE PATH ExactTiny.opposite_nearest to SemanticFP.magnitude_characterization
+VALUE PATH ExactTiny.opposite_nearest to SemanticFP.Arm.binary_source_agrees
+AXIOMS ExactTiny.opposite_nearest [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.returns_iff to ExactTiny.returned_nearest
+VALUE PATH ExactTiny.returns_iff to ExactTiny.old_iff_range
+VALUE PATH ExactTiny.returns_iff to ExactTiny.magnitude_bounds
+AXIOMS ExactTiny.returns_iff [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.excluded_boundary to ExactTiny.returns_iff
+VALUE PATH ExactTiny.excluded_boundary to ExactTiny.sum_units
+AXIOMS ExactTiny.excluded_boundary [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.scalar_returns_iff to ExactTiny.returns_iff
+VALUE PATH ExactTiny.scalar_returns_iff to OriginalClosure.Scalar.Raw.decode
+AXIOMS ExactTiny.scalar_returns_iff [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.vector_returns_iff to ExactTiny.returns_iff
+VALUE PATH ExactTiny.vector_returns_iff to OriginalClosure.Vector.resolve
+VALUE PATH ExactTiny.vector_returns_iff to ExactTiny.vector_new
+AXIOMS ExactTiny.vector_returns_iff [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.exact_ufe to SemanticFP.RoundSource.source_parses
+VALUE PATH ExactTiny.exact_ufe to SemanticFP.StatusSource.process_eq
+VALUE PATH ExactTiny.exact_ufe to SemanticFP.RegisterSource.a64_eq
+AXIOMS ExactTiny.exact_ufe [propext, Classical.choice, Quot.sound]
+VALUE PATH ExactTiny.inexact_status to SemanticFP.RoundSource.source_parses
+VALUE PATH ExactTiny.inexact_status to SemanticFP.RegisterSource.a64_eq
+AXIOMS ExactTiny.inexact_status [propext, Classical.choice, Quot.sound]

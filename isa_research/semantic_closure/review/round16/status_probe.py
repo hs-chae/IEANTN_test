@@ -55,10 +55,21 @@ for q in (1, normal-1):
                 lo, hi = (one, tiny) if tiny_high else (tiny, one)
                 expected.append((tiny, initial, lo, hi, initial | 16))
 size = len(inputs)*40
-code.extend(["mov x0,#1", "ldr x1,=results", f"mov x2,#{size}", "mov x8,#64", "svc #0",
-             "mov x0,#0", "mov x8,#93", "svc #0", ".data", ".balign 16", f"results: .space {size}"])
+midpoint_cases = [
+    (0x7fefffffffffffff, 0x7c80000000000000, 0x7fefffffffffffff, 0x10),
+    (0x7fefffffffffffff, 0x7c90000000000000, 0x7ff0000000000000, 0x14),
+    (0xffefffffffffffff, 0xfc90000000000000, 0xfff0000000000000, 0x14),
+]
+for i in range(len(midpoint_cases)):
+    code.extend([f"ldr x24,=bound{i}", "msr fpsr,xzr", "ldp d2,d0,[x24]", f".inst {scalar:#x}",
+                 "str d0,[x25]", "mrs x22,fpsr", "str x22,[x25,#8]", "add x25,x25,#16"])
+total_size = size + 16*len(midpoint_cases)
+code.extend(["mov x0,#1", "ldr x1,=results", f"mov x2,#{total_size}", "mov x8,#64", "svc #0",
+             "mov x0,#0", "mov x8,#93", "svc #0", ".data", ".balign 16", f"results: .space {total_size}"])
 for index, words in enumerate(inputs):
     code.append(f"case{index}: .quad " + ",".join(hex(x) for x in words))
+for index, (x, y, _, _) in enumerate(midpoint_cases):
+    code.append(f"bound{index}: .quad {x:#x},{y:#x}")
 with tempfile.TemporaryDirectory() as temporary:
     path = Path(temporary)
     asm, obj, elf = (path / name for name in ("probe.s", "probe.o", "probe"))
@@ -66,7 +77,8 @@ with tempfile.TemporaryDirectory() as temporary:
     subprocess.run([args.assembler, "-o", obj, asm], check=True)
     subprocess.run([args.linker, "-o", elf, obj], check=True)
     output = subprocess.check_output([args.qemu, elf])
-assert list(struct.iter_unpack("<5Q", output)) == expected
+assert list(struct.iter_unpack("<5Q", output[:size])) == expected
+assert list(struct.iter_unpack("<2Q", output[size:])) == [(w, status) for _, _, w, status in midpoint_cases]
 print(json.dumps({
     "qemu": subprocess.check_output([args.qemu, "--version"], text=True).splitlines()[0],
     "nu_sha256": hashlib.sha256(args.nu.read_bytes()).hexdigest(),
@@ -75,5 +87,10 @@ print(json.dumps({
     "vector_cases": len(inputs), "fractions": [1, normal-1], "negative": [False, True],
     "initial_status": ["0x0", "0x89", "0x9f"], "vector_tiny_lane": ["lower", "upper"],
     "other_lane": ["1.0", "2^-53"], "returned_bytes": size,
-    "returned_sha256": hashlib.sha256(output).hexdigest()
+    "returned_sha256": hashlib.sha256(output[:size]).hexdigest(),
+    "overflow_boundary": [
+        {"x": f"{x:016x}", "y": f"{y:016x}", "returned": f"{w:016x}", "fpsr": hex(status)}
+        for x, y, w, status in midpoint_cases
+    ],
+    "overflow_boundary_bytes_sha256": hashlib.sha256(output[size:]).hexdigest()
 }, indent=2))
