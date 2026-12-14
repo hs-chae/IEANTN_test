@@ -1,5 +1,7 @@
 import AslClosure.Machine
 import AslClosure.PortControls
+import AslClosure.StageBranch
+import AslClosure.StagePages
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
@@ -66,7 +68,16 @@ run_cmd do
     ``BinaryLCM.ASL.Platform.memWrite_eq]
   checkPaths ``memoryFetch [``Ports.fetch32,``Ports.readBytes,``Ports.parsePort,``Ports.Input.node]
   checkPaths ``memoryWrite [``Ports.write64,``Ports.writeBytes,``Ports.readField,``Ports.access]
-  for root in [``fetch_aligned_bytes,``store_aligned_bytes,``Ports.kernel_field,``Ports.user_field,``Ports.initial_bound,``Ports.endian_fields,``Ports.fits_physical,``TranslationScope.no_uniform_page,
+  checkPaths ``Ports.Stage.historicalPhase [``Ports.Stage.parseBranch,``Ports.Stage.parse,``Ports.Stage.modeLines,
+    ``Ports.Stage.walkLines,``Ports.Stage.beforeCall,``Ports.Stage.procNode,``Ports.registry,
+    ``Ports.Stage.applyBranch,``Ports.Stage.eval,``Ports.Stage.currentM,``Ports.viaCurrent,
+    ``Ports.StageInput.modeField,``Ports.Stage.hasStage2,``Ports.Stage.hasNV2,``Ports.StageInput.unknownBits]
+  checkPaths ``Ports.Stage.historical_phase [``Ports.Stage.evaluated_mode,``Ports.Stage.on_current,
+    ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
+    ``Ports.Stage.branch_parsed]
+  for root in [``Ports.Pages.old_page_obstruction,``Ports.Pages.reached_fetch,``Ports.Pages.reached_store,``Ports.Pages.stage_fetch,``Ports.Pages.stage_store,
+    ``Ports.Stage.historical_phase,``Ports.Stage.nested_only,``Ports.Stage.stage2_mode,``Ports.Stage.enabled_fetch,``Ports.Stage.enabled_data,``Ports.Stage.disabled,
+    ``fetch_aligned_bytes,``store_aligned_bytes,``Ports.kernel_field,``Ports.user_field,``Ports.initial_bound,``Ports.endian_fields,``Ports.fits_physical,``TranslationScope.no_uniform_page,
     ``Ports.read_after_write,``Ports.changed_order,``Ports.changed_write_width,
     ``Ports.port_little,``Ports.read_bytes_eq,``Ports.write_bytes_eq,``store_aligned,``Legacy.Endian.el0_only,``Legacy.Endian.higher_only,``Legacy.Endian.a32_only,
     ``Legacy.Condition.ordered_writes,``Legacy.Condition.conjunction_skips_right,
