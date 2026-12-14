@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 : "${ASL_PREDECESSOR:?Set this to the output of binary_lcm/asl_language/verify.py}"
 : "${ASL_LEGACY:?Set this to a git checkout containing the historical ASLi pin}"
 : "${ASL_HERD:?Set this to a herdtools7 checkout containing aslref-v1.0-eac1}"
+: "${ASL_SYSREG:?Set this to the pinned SysReg_xml_v86A-2019-12.tar.gz}"
 : "${ASL_MATH_ENV:?Set this to the math environment produced by the predecessor/ISA replay}"
 source "$ASL_MATH_ENV"
 ASL_OUT=${ASL_OUT:-$(mktemp -d)}
@@ -19,6 +20,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 prepare_helpers.py "$ASL_LEGACY" "$ASL_PREDECE
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/HelperInputs.olean AslClosure/HelperInputs.lean)
 PYTHONDONTWRITEBYTECODE=1 python3 prepare_condition.py "$ASL_LEGACY" "$ASL_OUT/AslClosure/ConditionInputs.lean"
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/ConditionInputs.olean AslClosure/ConditionInputs.lean)
-for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource Endian ConditionControls HelperControls Machine Audit; do
+PYTHONDONTWRITEBYTECODE=1 python3 prepare_ports.py "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_SYSREG" "$ASL_LEGACY" "$ASL_OUT/AslClosure/PortInputs.lean"
+(cd "$ASL_OUT" && lean -s 65536 -o AslClosure/PortInputs.olean AslClosure/PortInputs.lean)
+for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource EndianCore PortLayout PortSources ControlReg PhysicalSource PhysicalBytes MemoryPorts Endian PortControls ConditionControls HelperControls Machine Audit; do
   lean -s 65536 -o "$ASL_OUT/AslClosure/$mod.olean" "AslClosure/$mod.lean"
 done

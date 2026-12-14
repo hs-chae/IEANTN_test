@@ -1,8 +1,29 @@
 import AslClosure.Machine
+import AslClosure.PortControls
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
 open Lean Elab Command
+namespace AslClosure.TranslationScope
+open BinaryLCM.Reference BinaryLCM.ASL.Platform
+
+/-- The established memory API can distinguish two aligned writable intervals
+inside one 4-KiB page solely with its bytewise protection map. -/
+def splitMemory : Memory := ⟨fun _ => 0,fun a =>
+  some ⟨true,decide (a.toNat < 8),false⟩⟩
+
+theorem first_allowed : (stage1 splitMemory 0 8 .write).fault = false := by decide +kernel
+theorem second_denied : (stage1 splitMemory 8 8 .write).fault = true := by decide +kernel
+
+theorem no_uniform_page : ¬ ∃ permission : Nat → Bool,
+    ∀ a : Address, (stage1 splitMemory a 8 .write).fault = permission (a.toNat / 4096) := by
+  rintro ⟨per,h⟩
+  have first : false = per 0 := first_allowed.symm.trans (h 0)
+  have second : true = per 0 := second_denied.symm.trans (h 8)
+  exact Bool.noConfusion (first.trans second.symm)
+
+end AslClosure.TranslationScope
+
 namespace AslClosure.Audit
 
 private def owned (n : Name) :=
@@ -31,15 +52,23 @@ private def checkPaths (fromName : Name) (toNames : List Name) : CommandElabM Un
 run_cmd do
   checkPaths ``tick [``add64,``or64,``and64,``xor64,``not64,``Source.primitive,``Source.dispatch,
     ``Legacy.call,``Legacy.run,``Legacy.invoke,``Legacy.usesBody,``Legacy.primitiveNames,``Legacy.Condition.sourced,``Legacy.Endian.execute,``Legacy.Endian.sourced,``Legacy.Endian.lower,``Legacy.Endian.elSource,
-    ``Legacy.Endian.source,``Legacy.Condition.pred,``Legacy.Condition.officialText,
+    ``Legacy.Endian.source,
+    ``Ports.readField,``Ports.viaCurrent,``Ports.access,``Ports.initial,``Ports.Input.initCall,``Ports.ctlText,``Ports.regimeText,
+    ``Ports.alignment,``Ports.layout,``Ports.Input.fields,``Ports.physicalSection,``Ports.registry,``Ports.reopen,
+    ``Ports.Input.node,``Ports.parsePort,``Ports.readBytes,``Ports.writeBytes,``Legacy.Condition.pred,``Legacy.Condition.officialText,
     ``Legacy.ConditionInput.scopeDecl,``Legacy.ConditionInput.implicit,``Legacy.ConditionInput.getField,`AslClosure.Legacy.select._f,``Legacy.parse,``Legacy.readEnum,
     ``Legacy.Input.callBody,``Legacy.Input.caseStmt,``BinaryLCM.ASL.XML.sharedBody,``DDI.Input.andBits,``DDI.Input.orBits,``DDI.Input.notBits,``DDI.Input.addBits,``Source.functionCall,``BinaryLCM.LanguageReference.ACL.loadedRules,``BinaryLCM.ASL.XML.decode]
   checkPaths ``tick_eq [``Legacy.library_bound,``Legacy.condition_rules_checked,``Legacy.Endian.profile_result,``Legacy.Endian.selection,``Legacy.Endian.levels_loaded,
-    ``Legacy.Endian.sourced_equal,``Legacy.Condition.sourced_equal,``Legacy.Condition.execution_agrees,``Legacy.Condition.ordered_writes,``Legacy.Condition.program_eq,``Legacy.read_checked,``Legacy.table_call,``Legacy.body_dispatch,``Legacy.ordered_returns,``Legacy.shift_all,``Legacy.extend_all,
+    ``Ports.user_field,``Ports.alignment_eq,``Ports.access_all,``Ports.controlling_EL0,``Ports.port_little,
+    ``Ports.read_bytes_eq,``Ports.write_bytes_eq,``Legacy.Endian.sourced_equal,``Legacy.Condition.sourced_equal,``Legacy.Condition.execution_agrees,``Legacy.Condition.ordered_writes,``Legacy.Condition.program_eq,``Legacy.read_checked,``Legacy.table_call,``Legacy.body_dispatch,``Legacy.ordered_returns,``Legacy.shift_all,``Legacy.extend_all,
     ``binary_implements,``unary_implements,``typed_binary,``DDI.rule_binding,``DDI.legacy_satisfies,``DDI.unique,``legacy_read,``acl_read]
   checkPaths ``store_aligned [``Legacy.Endian.selection,``Legacy.Endian.sourced_equal,
     ``BinaryLCM.ASL.Platform.memWrite_eq]
-  for root in [``store_aligned,``Legacy.Endian.el0_only,``Legacy.Endian.higher_only,``Legacy.Endian.a32_only,
+  checkPaths ``memoryFetch [``Ports.fetch32,``Ports.readBytes,``Ports.parsePort,``Ports.Input.node]
+  checkPaths ``memoryWrite [``Ports.write64,``Ports.writeBytes,``Ports.readField,``Ports.access]
+  for root in [``fetch_aligned_bytes,``store_aligned_bytes,``Ports.kernel_field,``Ports.user_field,``Ports.initial_bound,``Ports.endian_fields,``Ports.fits_physical,``TranslationScope.no_uniform_page,
+    ``Ports.read_after_write,``Ports.changed_order,``Ports.changed_write_width,
+    ``Ports.port_little,``Ports.read_bytes_eq,``Ports.write_bytes_eq,``store_aligned,``Legacy.Endian.el0_only,``Legacy.Endian.higher_only,``Legacy.Endian.a32_only,
     ``Legacy.Condition.ordered_writes,``Legacy.Condition.conjunction_skips_right,
     ``Legacy.Condition.execution_agrees,``Legacy.bool_hoists,``Legacy.ordered_returns,``Legacy.sourceCalls_equal,``Legacy.library_bound,
     ``Legacy.assign_outer,``expression_equal,``orr_interface_equal,``DDI.mixed_add,``tick_eq,``typed_binary,``unequal_width,``binary_implements,``unary_implements] do
