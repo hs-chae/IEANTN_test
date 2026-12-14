@@ -348,3 +348,28 @@ The immutable `8ef8cfb7` literal-memory revision passed original HOL and
 original Linux Lean/leanchecker in 572.549 seconds. The audited value
 paths and normalized complete original proposition are recorded in
 `../evidence/literal-memory.json` and `replay-8ef8cfb7.json`.
+
+## Pre/post-indexed W32 and X64 writeback
+
+The two complete original SB selectors 332 and 334 under DM 679 each cover
+2,097,152 words. The real decoded signed nine-bit displacement, pre/post
+mode, load/store direction, widths, independent Rn and Rt, memory bytes,
+base writeback and native history are preserved. `WritebackPorts.ml` proves
+the component orthogonality condition in original HOL for both widths.
+`WritebackMemory.ml` derives eight complete native `arm` formulas and
+`WritebackComparison.lean` proves one raw byte-fetched relation satisfies
+all eight. Native `d=n ⇒ d=31` is the exact alias guard.
+
+Each mode contains 63,488 encodings with the same non-31 base and destination.
+At an aligned PC the original SB semantics admits every successor for such
+a word. The original Linux decoder rejects both store and load forms; a running
+machine halts with only the PC event, and a stopped machine has no successor.
+For the equal field value 31, Rn is SP while Rt is XZR/WZR. The normal
+writeback remains enabled provided SP alignment and access permissions hold.
+The original-model comparison covers both directions, full traces, all faults
+and stopped states. It checks when a representative exists for each admitted
+byte map, including the executable/writable disjointness condition for stores.
+Codex `native_memory` authored and development-checked this proof. Independent
+audit remains open.
+
+Immutable W/X writeback replay of `c29b6342` passed in 644.690s. The clean original HOL byte-for-byte export and exact Lean audit/leanchecker export match `evidence/native-writeback.txt` and `evidence/writeback-lean.txt`. The four complete SB 332/334 pair and outer rows validate over 4,194,304 words. Auditor: Codex native-memory lane, original HOL Light and Lean 4 kernels. The whole DM 679 outer and the other addressing modes remain separate.

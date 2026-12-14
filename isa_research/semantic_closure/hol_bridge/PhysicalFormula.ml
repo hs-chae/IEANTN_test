@@ -4,11 +4,11 @@ let closure_physical_state = `:armstate`;;
 let closure_physical_types =
  ["STATE",`:armstate`; "W64",`:int64`; "W32",`:int32`; "W128",`:int128`; "W8",`:8 word`;
   "W5",`:5 word`; "W4",`:4 word`; "INT",`:int`; "NAT",`:num`;
-  "W3",`:3 word`; "W2",`:2 word`; "W12",`:12 word`; "W16",`:int16`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
+  "W3",`:3 word`; "W2",`:2 word`; "W9",`:9 word`; "W12",`:12 word`; "W16",`:int16`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
   "HIST", type_of `read events (s:armstate)`];;
 
 let closure_physical_ports =
- ["FALSE",`F`; "AND32",`word_and:int32->int32->int32`; "ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
+ ["VAL9",`val:9 word->num`; "SX9",`word_sx:9 word->int64`; "FALSE",`F`; "AND32",`word_and:int32->int32->int32`; "ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
   "SX8W",`word_sx:byte->int64`; "SX8D",`word_sx:byte->int32`;
   "SX16W",`word_sx:int16->int64`; "SX16D",`word_sx:int16->int32`;
   "LOW8D",`word_zx:int32->byte`; "LOW16D",`word_zx:int32->int16`;

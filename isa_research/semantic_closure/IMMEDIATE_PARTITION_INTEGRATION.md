@@ -49,3 +49,13 @@ and `evidence/literal-memory.json`. Set the two `.outside` pairs to
 and call `literal_memory_rows.replayed(out)`. This compares the normalized
 original HOL proposition and Lean types, axiom lists and value dependencies
 in `evidence/native-literal-memory.txt` and `evidence/literal-memory-lean.txt`.
+
+## W/X pre/post-indexed writeback
+
+Register the four keys in `writeback_rows.KEYS` as `PROVED_DISCREPANCY`
+with `evidence/writeback.json`. Import `writeback_rows`, dispatch
+`validate(spec,row)`, compile and leancheck `OriginalClosure.WritebackAudit`,
+and call `writeback_rows.replayed(out)`. The value-path audit binds both
+original sources, the eight full native formulas, the alias complement,
+matched entries, and traces. The frozen top-level selector check proves
+the complete SB 332 and 334 cubes each lie in original DM 679.
