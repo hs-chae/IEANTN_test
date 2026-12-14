@@ -20,7 +20,7 @@ theorem write_base (s : CpuState O Meta) (n : BitVec 5) (v : BitVec 64) :
   by_cases hn : n=31#5 <;> by_cases hj : j=31#5 <;> by_cases eqn : j=n <;>
     simp_all [dm,CpuState.writeReg64,Reg.fromSPBits,RegFile.read,RegFile.write]
 
-private theorem commute (s : CpuState O Meta) (n d : BitVec 5) (x y : BitVec 64) (ok : separate n d) :
+theorem commute (s : CpuState O Meta) (n d : BitVec 5) (x y : BitVec 64) (ok : separate n d) :
     (s.writeReg64 (Reg.fromSPBits n) x).writeReg64 (Reg.fromZRBits d) y =
     (s.writeReg64 (Reg.fromZRBits d) y).writeReg64 (Reg.fromSPBits n) x := by
   by_cases dest : d=31#5
@@ -34,7 +34,7 @@ private theorem commute (s : CpuState O Meta) (n d : BitVec 5) (x y : BitVec 64)
     by_cases toN : j=n <;> by_cases toD : j=d <;> simp_all [RegFile.write]
   simp [CpuState.writeReg64,Reg.fromZRBits,Reg.fromSPBits,dest,base,regs]
 
-private theorem forwardPC (s : CpuState O Meta) (n : BitVec 5) (v : BitVec 64) :
+theorem forwardPC (s : CpuState O Meta) (n : BitVec 5) (v : BitVec 64) :
     (s.writeReg64 (Reg.fromSPBits n) v).advancePC=s.advancePC.writeReg64 (Reg.fromSPBits n) v := rfl
 
 theorem execution [VmMeta Meta] (s : CpuState O Meta) (pre w b : Bool) (n : BitVec 5) (i : BitVec 9)
