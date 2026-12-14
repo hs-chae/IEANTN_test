@@ -108,3 +108,12 @@ Register `structure_outside_rows.KEYS` as `PROVED_UNSUPPORTED` with
 and `validate(spec,row)` in `structure_outside_rows`. The validator
 checks 1,056 cubes of 8,192 instructions against both ordered frozen
 decoders and all 20 DM 949 pairs. The outside evidence covers 6,201,344 words.
+
+## AdvSIMD contiguous one-vector LD1/ST1
+
+Register the eight keys in `structure_one_rows.KEYS` as `PROVED_DISCREPANCY`
+with `evidence/structure-one.json`. Compile and leancheck
+`OriginalClosure.StructureOneAudit`, preserve its stdout in
+`OriginalClosure.StructureOneAudit.log`, and invoke `replayed(out)` and
+`validate(spec,row)` from `structure_one_rows`. This covers the complete
+selected cubes for 548, 553, 558 and 563 and their four DM 949 pairs.
