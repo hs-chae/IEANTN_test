@@ -48,6 +48,13 @@ with output.open("w") as out:
                 if not match:
                     raise ValueError(key)
                 selected.append(match[0])
+            attribute_keys = ("sh = desc<9:8>;", "memattr = desc<5:2>;",
+                              "result.addrdesc.memattrs = AArch64.S1AttrDecode(sh, memattr<2:0>, acctype);")
+            attrs = []
+            for key in attribute_keys:
+                row, = [l for l in lines if l.split("//")[0].strip() == key]
+                attrs.append(row)
+            out.write(f"def attrRows : List String := {json.dumps(attrs)}\n")
             out.write(f"def tableRows : List String := {json.dumps(selected)}\n")
         else:
             out.write(f"def {name} : List String := {json.dumps(text.splitlines())}\n")

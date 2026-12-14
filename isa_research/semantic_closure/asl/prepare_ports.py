@@ -74,6 +74,7 @@ with args.output.open("w") as out, tarfile.open(args.sysreg) as archive:
     out.write("def fields : List (String × String × String × List String) := [\n")
     rows = []
     mode_fields = []
+    cache_fields = []
     for idx, expected in enumerate(members, 1):
         member = f"SysReg_xml_v86A-2019-12/AArch64-sctlr_el{idx}.xml"
         data = archive.extractfile(member).read()
@@ -91,7 +92,7 @@ with args.output.open("w") as out, tarfile.open(args.sysreg) as archive:
             selected = []
             for field in group.findall("field"):
                 key = field.findtext("field_name")
-                if key not in ("A","EE","E0E") and not (idx == 1 and key == "M"):
+                if key not in ("A","EE","E0E") and not (idx == 1 and key in ("M","WXN","I","C")):
                     continue
                 tags = ("field_name","field_msb","field_lsb")
                 patterns = [f"<{t}>{field.findtext(t)}</{t}>" for t in tags]
@@ -102,6 +103,8 @@ with args.output.open("w") as out, tarfile.open(args.sysreg) as archive:
                     raise ValueError((member,key))
                 if key == "M":
                     mode_fields.append((name,size,cond,match.group(0)))
+                elif key in ("WXN","I","C"):
+                    cache_fields.append(match.group(0))
                 else:
                     selected.append(match.group(0))
             rows.append(f"({json.dumps(name)},{json.dumps(size)},{json.dumps(cond)},{json.dumps(selected)})")
@@ -138,6 +141,9 @@ if args.stage_output is not None:
             raise ValueError("SCTLR_EL1 M field missing or ambiguous")
         name, size, condition, raw_mode = mode_fields[0]
         stage.write(f"def modeField : String × String × String × String := ({json.dumps(name)},{json.dumps(size)},{json.dumps(condition)},{json.dumps(raw_mode)})\n")
+        if len(cache_fields) != 3:
+            raise ValueError("SCTLR_EL1 cache fields missing or ambiguous")
+        stage.write(f"def cacheFields : List (String × String × String × List String) := [({json.dumps(name)},{json.dumps(size)},{json.dumps(condition)},{json.dumps(cache_fields)})]\n")
         eval_data = subprocess.check_output(["git","-C",str(args.asli),"show",f"{REV}:eval.ml"])
         if digest(eval_data) != FILES["eval.ml"]:
             raise ValueError("eval.ml")

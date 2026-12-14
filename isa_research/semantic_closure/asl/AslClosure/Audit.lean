@@ -4,6 +4,7 @@ import AslClosure.StageBranch
 import AslClosure.DescriptorUpdate
 import AslClosure.WalkFlags
 import AslClosure.WorkloadTables
+import AslClosure.WalkHistorical
 import AslClosure.StageTail
 import AslClosure.StageAccess
 import AslClosure.PageReturn
@@ -73,8 +74,22 @@ run_cmd do
     ``BinaryLCM.ASL.Platform.memWrite_eq]
   checkPaths ``tick [``Ports.Stage.descriptor,``Ports.Stage.historicalPhase,``Ports.Stage.parseBranch,
     ``Ports.Stage.currentM,``Ports.Stage.enable,``Ports.Stage.procNode]
+  checkPaths ``tick [``Ports.Tables.Entry.startFor,``Ports.Tables.Entry.route,``Ports.Tables.Entry.firstPath,
+    ``Ports.Tables.Entry.lowEntry,``Ports.Tables.Entry.commonEntry,``Ports.Tables.Entry.geometry,``Ports.Tables.Entry.tableBase,
+    ``Ports.Tables.Entry.walkAttrs,``Ports.Tables.Entry.short,``Ports.Tables.Entry.control,``Ports.Tables.Entry.readTcr,
+    ``Ports.Tables.Entry.Regime.host,``Ports.Tables.Entry.Regime.secure,``Ports.WalkInputs.firstStage]
+  checkPaths ``tick_eq [``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.route_selected,``Ports.Tables.Entry.settings_eq,
+    ``Ports.Tables.Entry.low_selected,``Ports.Tables.Entry.common_selected,``Ports.Tables.Entry.first_table,``Ports.Tables.Entry.granule,
+    ``Ports.Tables.Entry.table_attrs,``Ports.Tables.Entry.table_hints,``Ports.Tables.Entry.Regime.guest,``Ports.Tables.Entry.Regime.secure_value]
   checkPaths ``tick [``Ports.Tables.inspect,``Ports.Tables.walk,``Ports.Tables.fetch,``Ports.Tables.physical,
     ``Ports.Tables.check,``Ports.Tables.covers,``Ports.Tables.parseLayout]
+  checkPaths ``tick [``Ports.Tables.attrFields,``Ports.FlagInputs.attrRows,``Ports.Cache.decodeFor,
+    ``Ports.Cache.hintsFor,``Ports.Cache.defaultsFor,``Ports.Cache.disabledFor,``Ports.Cache.mair,
+    ``Ports.Cache.indexedMAIR,``Ports.Cache.constants,``Ports.Cache.wxn,``Ports.StageInput.cacheFields,
+    ``Ports.StageBodies.s1AttrDecode]
+  checkPaths ``tick_eq [``Ports.Tables.page_attributes,``Ports.Cache.realized,``Ports.Cache.mapped_result,
+    ``Ports.Cache.full_hints,``Ports.Cache.normal_defaults,``Ports.Cache.mair_el0,``Ports.Cache.field_i,
+    ``Ports.Cache.field_c,``Ports.Cache.wxn_clear]
   checkPaths ``tick_eq [``Ports.Tables.selected,``Ports.Tables.reached,``Ports.Tables.identity,``Ports.Tables.permissions]
   checkPaths ``tick [``Ports.Stage.Tail.execute,``Ports.Stage.Permission.region,``Ports.Stage.Permission.execute,
     ``Ports.Stage.Privilege.access,``Ports.Stage.Update.runFields,``Ports.Stage.flatUpdate]
@@ -101,7 +116,9 @@ run_cmd do
     ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
-  for root in [``Ports.Pages.all_accesses,``Ports.Tables.selected,``Ports.Tables.identity,``Ports.Tables.permissions,``Ports.Tables.physical_reads,``Ports.Tables.leaf_flags,
+  for root in [``Ports.Tables.historical_on_page,``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.low_selected,
+    ``Ports.Tables.Entry.common_selected,``Ports.Tables.Entry.first_table,``Ports.Tables.Entry.table_attrs,``Ports.Cache.old_shareable,``Ports.Cache.realized,``Ports.Cache.configured_fields,
+    ``Ports.Cache.wxn_clear,``Ports.Tables.page_attributes,``Ports.Pages.all_accesses,``Ports.Tables.selected,``Ports.Tables.identity,``Ports.Tables.permissions,``Ports.Tables.physical_reads,``Ports.Tables.leaf_flags,
     ``Ports.Stage.WalkFlags.historical_check_fails,``Ports.Stage.WalkFlags.local_unset,
     ``Ports.Stage.WalkFlags.preserved,``Ports.Stage.finish_unset,``Ports.Stage.Update.missing_af,``Ports.Stage.Update.missing_ap,``Ports.Stage.Tail.result,``Ports.Stage.Permission.result,``Ports.Stage.Permission.region_eq,
     ``Ports.Stage.Permission.write_implies_read,``Ports.Stage.Privilege.unprivileged,``Ports.Stage.Update.no_update,``Ports.Stage.Update.no_update_evaluates,``Ports.Pages.first_returns,``Ports.Pages.entry_valid,``Ports.Pages.old_page_obstruction,``Ports.Pages.reached_fetch,``Ports.Pages.reached_store,``Ports.Pages.stage_fetch,``Ports.Pages.stage_store,
