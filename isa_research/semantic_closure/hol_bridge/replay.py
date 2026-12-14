@@ -38,7 +38,7 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "StructureOutsideTerms", "StructureOutsideComparison", "StructureOutsideCounts", "StructureOneTokens", "StructureOneTerms", "StructureGraph",
                   "StructureOneTransfer", "StructureOneAction", "StructureOneComparison", "StructureManyTokens", "StructureManyTerms", "StructureManyLayout",
                   "StructureManyTransfer", "StructureManyAction", "StructureManyComparison", "InterleavedTokens", "InterleavedTerms", "InterleavedLayout",
-                  "InterleavedStore", "InterleavedAction", "InterleavedProjection", "InterleavedFetched", "InterleavedTransfer", "InterleavedComparison"]
+                  "InterleavedStore", "InterleavedAction", "InterleavedProjection", "InterleavedFetched", "InterleavedTransfer", "InterleavedComparison", "StructurePartition"]
 HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "StructureShuffle.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "StructureOne.ml", "StructureMany.ml", "InterleavedMemory.ml", "Export.ml"]
 
 

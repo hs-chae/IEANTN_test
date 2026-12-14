@@ -555,3 +555,18 @@ All twenty native propositions, the retyped fourth-register mutation
 control, and the imported external comparison audit passed. The frozen
 validator checked all twenty pair and source rows, totalling 1,351,680
 words. Auditor was the native-memory Codex lane.
+
+### Entire original AdvSIMD multiple-structure selector
+
+The full DM 949 comparison now covers all 8,650,752 words in its two
+physical masks, 262,144 bare and 8,388,608 post-index. The kernel proves
+the exhaustive partition into 6,201,344 source-outside, 540,672 one-register,
+1,351,680 multi-register contiguous, 487,424 legal interleaved and 69,632
+reserved interleaved words. The full fetched relation satisfies all 88
+typed native action propositions, including unavailable encodings. Every
+related starting state has an exact forward-and-backward agreement criterion.
+Where a source successor exists, the native history theorem recovers its
+corresponding event, and the original DM trace theorem covers every fetched
+word including outside and reserved paths. Development auditor was the
+native-memory Codex lane. Immutable kernel receipts and both frozen DM
+outer-mask entries are pending.
