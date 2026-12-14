@@ -14,7 +14,9 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer",
+                  "RegMemoryFormulaTokens", "RegMemoryFormulaTerms", "RegMemoryFormulaTransfer",
+                  "RegMemoryComparison", "RegMemoryDispatch"]
 HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "Export.ml"]
 
 
@@ -78,6 +80,12 @@ def build_hol(sb, hol, out):
     if literal.count('"ISUB"') != 1:
         raise ValueError("expected one physical MSUB operation")
     bad_tokens.write_text(literal.replace('"ISUB"', '"IADD"'))
+    reg_tokens = HERE / "RegMemoryFormulaTokens.lean"
+    reg_mutation = out / "mutated-memory-event.lean"
+    reg_literals = reg_tokens.read_text()
+    if reg_literals.count('"STORE"') != 4:
+        raise ValueError("expected four symbolic store roots")
+    reg_mutation.write_text(reg_literals.replace('"STORE"', '"LOAD"', 1))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -135,6 +143,13 @@ closure_physical_write_roots closure_multiply_formula_roots {json.dumps(str(out 
 let memory_proofs = closure_physical_check_roots closure_memory_formula_roots {json.dumps(str(HERE / "MemoryFormulaTokens.lean"))};;
 let () = if List.length memory_proofs <> 2 || hyp CLOSURE_PHYSICAL_FIXED_REGISTERS <> [] then failwith "incomplete memory-site proof set";;
 closure_physical_write_roots closure_memory_formula_roots {json.dumps(str(out / "memory-formulas.cert"))};;
+let reg_memory_proofs = closure_physical_check_roots closure_memory_family_formula_roots {json.dumps(str(reg_tokens))};;
+let () = if List.length reg_memory_proofs <> 8 || hyp CLOSURE_PHYSICAL_GUARDED <> [] then failwith "incomplete register-offset proof set";;
+closure_physical_write_roots closure_memory_family_formula_roots {json.dumps(str(out / "reg-memory-formulas.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check_roots closure_memory_family_formula_roots {json.dumps(str(reg_mutation))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted a load event for a register-offset store";;
 let () =
   let rejected = try ignore(closure_physical_check {json.dumps(str(bad_tokens))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -194,6 +209,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("reg-memory-formulas.cert", "RegMemoryFormulaTokens.lean", "RegMemoryFormulaTerms.lean", ["--memory-family"]),
         ("multiply-formulas.cert", "MultiplyFormulaTokens.lean", "MultiplyFormulaTerms.lean", ["--family"]),
     ]
     for cert_name, token_file, term_file, args in formula_sets:
@@ -238,6 +254,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["register_memory_formulas_sha256"] = hashlib.sha256((HERE / "reg-memory-formulas.cert").read_bytes()).hexdigest()
     receipt["multiply_formulas_sha256"] = hashlib.sha256((HERE / "multiply-formulas.cert").read_bytes()).hexdigest()
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
     print(json.dumps(receipt, indent=2))
