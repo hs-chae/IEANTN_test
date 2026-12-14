@@ -420,3 +420,5 @@ complement. The well-typed substitution of Rt for Rn in the store address
 failed original HOL reconstruction. Clean dual replay and ledger receipts
 are pending. The remaining DM 679 register addressing and its complete
 outside pair are separate.
+
+Immutable replay of `f88d830b` passed both original kernels in 750.163s. The 13 reimported HOL formulas, exact Lean types, legal axiom sets and dependency paths matched the normalized records. The frozen validator passed on all ten complete unscaled pair and outer rows.

@@ -1,0 +1,183 @@
+CHECKED HOLBridge.Physical.UnscaledRow.counts: (HOLBridge.Physical.UnscaledRow.words fun x => true) = 8388608 ∧
+  (HOLBridge.Physical.UnscaledRow.words fun k => !HOLBridge.Physical.UnscaledRow.isOutside k) = 6291456 ∧
+    HOLBridge.Physical.UnscaledRow.words HOLBridge.Physical.UnscaledRow.isOutside = 2097152 ∧
+      (HOLBridge.Physical.UnscaledRow.words fun k => decide (k = HOLBridge.Unscaled.Kind.outside false false)) =
+          524288 ∧
+        (HOLBridge.Physical.UnscaledRow.words fun k => decide (k = HOLBridge.Unscaled.Kind.outside true false)) =
+            524288 ∧
+          HOLBridge.Physical.UnscaledRow.words HOLBridge.Unscaled.reserved = 1048576 ∧
+            (HOLBridge.Physical.UnscaledRow.words fun k => decide (k ≠ HOLBridge.Unscaled.Kind.outside true false)) =
+              7864320
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.independent: ∀ (k : HOLBridge.Unscaled.Kind) (n d n' d' : BitVec 5)
+  (i i' : BitVec 9),
+  HOLBridge.Unscaled.kind (HOLBridge.Unscaled.word k n i d) =
+    HOLBridge.Unscaled.kind (HOLBridge.Unscaled.word k n' i' d')
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.outside_word: ∀ (k : HOLBridge.Unscaled.Kind) (n : BitVec 5) (i : BitVec 9)
+  (d : BitVec 5),
+  HOLBridge.Physical.UnscaledRow.outside (HOLBridge.Unscaled.word k n i d) ↔
+    HOLBridge.Physical.UnscaledRow.unsupported k
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.all_roots: HOLBridge.Physical.UnscaledRow.originals
+  HOLBridge.Physical.UnscaledRow.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.UnscaledRow.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.Unscaled.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          have r := HOLBridge.Physical.RegMemory.fetchWord s.arch;
+          ((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            HOLBridge.Physical.UnscaledRow.agree (HOLBridge.Unscaled.kind r) (BitVec.extractLsb' 5 5 r)
+              (BitVec.extractLsb' 12 9 r) y
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Unscaled.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      have r := HOLBridge.Physical.RegMemory.fetchWord s.arch;
+      ((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.UnscaledRow.rowStep s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.UnscaledRow.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        HOLBridge.Physical.UnscaledRow.agree (HOLBridge.Unscaled.kind r) (BitVec.extractLsb' 5 5 r)
+          (BitVec.extractLsb' 12 9 r) y
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.original_outside: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.UnscaledRow.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta) (w b : Bool)
+      (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Unscaled.word (HOLBridge.Unscaled.Kind.outside w b) n i d) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            HOLBridge.Physical.UnscaledRow.agree (HOLBridge.Unscaled.Kind.outside w b) n i y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.same_register: ∀ (a : HOLBridge.Physical.UnscaledRow.Shared) (n : BitVec 5)
+  (i : BitVec 9),
+  Arm64.decode (HOLBridge.Unscaled.word (HOLBridge.Physical.UnscaledRow.code a) n i n) =
+    some (HOLBridge.Unscaled.inst (HOLBridge.Physical.UnscaledRow.code a) n i n)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.prefetch_event: ∀ (p : Arm64.Program) (s u : Arm64.State) (n : BitVec 5)
+  (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s)
+      (HOLBridge.Unscaled.word (HOLBridge.Unscaled.Kind.outside true false) n i d) →
+    s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true →
+      (Arm64.Step p s u ↔ s.status = Arm64.ExecStatus.Running ∧ u = Arm64.CpuState.advancePC s) ∧
+        Arm64.stepEffects p s u =
+          [Arm64.Effect.pc s.pc, Arm64.Effect.memRead (HOLBridge.Unscaled.address (HOLBridge.StatePorts.dm s) n i) 0]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.matched_entries: ∀ {O : Type} (arch : HOLBridge.StatePorts.Arch)
+  (seed : Arm64.CpuState O) (hist : HOLBridge.Physical.History) (a : HOLBridge.Physical.UnscaledRow.Shared)
+  (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt arch (HOLBridge.Unscaled.word (HOLBridge.Physical.UnscaledRow.code a) n i d) →
+    arch.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        ((∃ y,
+            HOLBridge.StatePorts.Related { arch := arch, history := hist } y ∧
+              y.status Unit = Arm64.ExecStatus.Running ∧
+                (y.pc Unit).toNat % 4 = 0 ∧
+                  (y.mem Unit).read32 (y.pc Unit) =
+                      HOLBridge.Unscaled.word (HOLBridge.Physical.UnscaledRow.code a) n i d ∧
+                    (y.mem Unit).canExec (y.pc Unit) 4 = true ∧
+                      Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                        HOLBridge.Unscaled.allowed (HOLBridge.Physical.UnscaledRow.code a) y
+                            (HOLBridge.Unscaled.address arch n i) =
+                          true) ↔
+          HOLBridge.FamilyMemory.ready arch n ∧
+            (HOLBridge.Physical.UnscaledRow.isLoad a = false →
+              HOLBridge.SiteMemory.separateFor (HOLBridge.Physical.UnscaledRow.length a) arch.pc
+                (HOLBridge.Unscaled.address arch n i)))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.UnscaledRow.observations: ∀ (p : Arm64.Program) (s u : Arm64.State)
+  (hist : HOLBridge.Physical.History) (t : HOLBridge.Physical.State) (a : HOLBridge.Physical.UnscaledRow.Shared)
+  (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s)
+      (HOLBridge.Unscaled.word (HOLBridge.Physical.UnscaledRow.code a) n i d) →
+    HOLBridge.Physical.UnscaledRow.rowStep { arch := HOLBridge.StatePorts.dm s, history := hist } t →
+      have ea := HOLBridge.Unscaled.address (HOLBridge.StatePorts.dm s) n i;
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+          t.history = HOLBridge.Physical.UnscaledRow.event (HOLBridge.Physical.UnscaledRow.code a) ea :: hist) ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true then HOLBridge.Unscaled.trace (HOLBridge.Physical.UnscaledRow.code a) n i s u
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Unscaled.fields: ∀ (k : HOLBridge.Unscaled.Kind) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.Unscaled.kind (HOLBridge.Unscaled.word k n i d) = k ∧
+    BitVec.extractLsb' 5 5 (HOLBridge.Unscaled.word k n i d) = n ∧
+      BitVec.extractLsb' 12 9 (HOLBridge.Unscaled.word k n i d) = i ∧
+        BitVec.extractLsb' 0 5 (HOLBridge.Unscaled.word k n i d) = d ∧
+          BitVec.extractLsb' 30 2 (HOLBridge.Unscaled.word k n i d) =
+              BitVec.extractLsb' 9 2 (HOLBridge.Unscaled.high k) ∧
+            BitVec.extractLsb' 22 2 (HOLBridge.Unscaled.word k n i d) =
+                BitVec.extractLsb' 1 2 (HOLBridge.Unscaled.high k) ∧
+              (HOLBridge.Unscaled.word k n i d).getLsbD 21 = false ∧
+                BitVec.extractLsb' 10 2 (HOLBridge.Unscaled.word k n i d) = 0#2
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Unscaled.complete: ∀ (r : BitVec 32),
+  HOLBridge.Unscaled.domain r ↔
+    r =
+      HOLBridge.Unscaled.word (HOLBridge.Unscaled.kind r) (BitVec.extractLsb' 5 5 r) (BitVec.extractLsb' 12 9 r)
+        (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Unscaled.prefetch: ∀ (k : HOLBridge.Unscaled.Kind) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  (HOLBridge.Unscaled.word k n i d &&& 4292873216#32 == 4169138176#32) =
+    decide (k = HOLBridge.Unscaled.Kind.outside true false)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Unscaled.decode_word: ∀ (k : HOLBridge.Unscaled.Kind) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  Arm64.decode (HOLBridge.Unscaled.word k n i d) = HOLBridge.Unscaled.action k n i d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Unscaled.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (k : HOLBridge.Unscaled.Kind) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.Unscaled.word k n i d →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if HOLBridge.Unscaled.enabled k s then HOLBridge.Unscaled.accepted k n i d s
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Unscaled.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (k : HOLBridge.Unscaled.Kind)
+  (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.Unscaled.word k n i d →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc :: if HOLBridge.Unscaled.enabled k s then HOLBridge.Unscaled.trace k n i s t else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.UnscaledRow.fetched_comparison covers 4504 constants across all namespaces
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.all_roots
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.exact_original
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.outside_iff
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.native_total
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.outcome_iff
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.original_outside
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.UnscaledRow.original_shared
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Unscaled.complete
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Unscaled.decode_word
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Unscaled.fullStep
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uBstore_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uBload_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uBsignedX_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uBsignedW_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uHstore_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uHload_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uHsignedX_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uHsignedW_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uWstore_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uWload_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uXstore_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.uXload_structure
+VALUE HOLBridge.Physical.UnscaledRow.fetched_comparison reaches HOLBridge.Physical.outsideUnscaled_structure
+VALUE CLOSURE HOLBridge.Physical.UnscaledRow.observations covers 5040 constants across all namespaces
+VALUE HOLBridge.Physical.UnscaledRow.observations reaches HOLBridge.Physical.UnscaledRow.native_total
+VALUE HOLBridge.Physical.UnscaledRow.observations reaches HOLBridge.Unscaled.fullTrace
+VALUE CLOSURE HOLBridge.Physical.UnscaledRow.prefetch_event covers 5047 constants across all namespaces
+VALUE HOLBridge.Physical.UnscaledRow.prefetch_event reaches HOLBridge.Unscaled.prefetch
+VALUE HOLBridge.Physical.UnscaledRow.prefetch_event reaches HOLBridge.Unscaled.fullStep
+VALUE HOLBridge.Physical.UnscaledRow.prefetch_event reaches HOLBridge.Unscaled.fullTrace
