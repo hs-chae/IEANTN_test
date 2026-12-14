@@ -14,7 +14,7 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation"]
 HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Export.ml"]
 
 
