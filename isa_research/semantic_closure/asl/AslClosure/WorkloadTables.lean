@@ -42,7 +42,8 @@ leaf's AP/XN and memory-attribute fields for the whole interval. -/
 structure Routed (m : Memory) (k : Page) (a : Address) (n : Nat) (mode : Memory.Access) : Prop where
   observed : ∃ t v, walk m a mode = some t ∧ inspect m a mode = some v ∧
     v.cached = some (k,t.rights) ∧ v.address = a ∧ covers m k a n = true ∧
-    v.leafWord = t.leafWord ∧
+    v.leafWord = t.leafWord ∧ v.source = some (t.attrs,t.requests) ∧
+    v.attributes mode = some (Cache.expected false) ∧ v.requests = corrected ∧
     ((attrFields v.leafWord).bind fun f => Cache.decodeFor Cache.pe Cache.mairBanks mode f.1 f.2) =
       some (Cache.expected false) ∧
     check v m a n mode = (Stage.Permission.execute t.rights false mode == some .clear)
@@ -61,12 +62,15 @@ private theorem routed (m : Memory) (k : Page) (a : Address) (n : Nat) (hn : 0<n
   simp only [ht,Option.map_some,Option.some.injEq] at id
   have attrs := page_attributes (withPages m) k a pn mode
   rw [ht,Option.bind_some] at attrs
-  refine ⟨t,⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩,ht,?_,rfl,id,cov,rfl,?_,?_⟩
+  have result := reached (withPages m) k a pn mode
+  rw [ht,Option.some.injEq] at result
+  refine ⟨t,viewed k t,ht,?_,rfl,id,cov,rfl,rfl,congrArg some (congrArg Translation.attrs result),
+    congrArg Translation.requests result,?_,?_⟩
   · simp [inspect,hc,same,ht]
   · change ((attrFields t.leafWord).bind _) = _
     rw [attrs,Option.bind_some]
     exact Cache.realized _ _
-  · simp [check,cov,Nat.ne_of_gt hn,Cache.wxn_clear]
+  · simp [check,viewed,cov,Nat.ne_of_gt hn,Cache.wxn_clear]
 
 /-- The routing property holds after every finite sequence of earlier stores.
 It covers all 41 aligned instruction sites and all 512 possible output slots. -/

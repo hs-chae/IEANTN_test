@@ -49,15 +49,31 @@ structure View where
   guarded : Bool
   cached : Option (Page × Stage.Permission.Bits)
   leafWord : BitVec 64 := 0
+  source : Option (Cache.Attrs × Stage.WalkFlags.Fields) := none
+
+noncomputable def View.attributes (v : View) (mode : Memory.Access) : Option Cache.Attrs :=
+  match v.source with
+  | some (attrs,_) => some attrs
+  | none => do
+    let (index,sh) ← attrFields v.leafWord
+    Cache.decodeFor Cache.pe Cache.mairBanks mode index sh
+
+def View.requests (v : View) : Stage.WalkFlags.Fields :=
+  match v.source with
+  | some (_,flags) => flags
+  | none => corrected
+
+def viewed (k : Page) (t : Translation) : View :=
+  ⟨t.address,t.guardPage,some (k,t.rights),t.leafWord,some (t.attrs,t.requests)⟩
 
 noncomputable def inspect (m : Memory) (a : Address) (lookup : Memory.Access := .read) : Option View :=
   match pageAt a with
   | some k =>
     if m.protection a == some k.protection then do
       let t ← walk m a lookup
-      return ⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩
-    else some ⟨a,false,none,0⟩
-  | none => some ⟨a,false,none,0⟩
+      return viewed k t
+    else some ⟨a,false,none,0,none⟩
+  | none => some ⟨a,false,none,0,none⟩
 
 noncomputable def check (v : View) (m : Memory) (a : Address) (n : Nat) (mode : Memory.Access) : Bool :=
   match v.cached with
@@ -71,10 +87,16 @@ structure Summary (m : Memory) (a : Address) (v : View) : Prop where
   address : v.address = a
   gp : v.guarded = false
   attrs : attrFields v.leafWord = some (0,0)
+  decoded : ∀ mode, v.attributes mode = some (Cache.expected false)
+  initialized : v.requests = corrected
   grants : ∀ n mode, check v m a n mode = m.accessible mode a n
 
-private theorem fallback (m : Memory) (a : Address) : Summary m a ⟨a,false,none,0⟩ :=
-  ⟨rfl,rfl,word_zero,fun n mode => Stage.Permission.region_eq m mode a n⟩
+private theorem fallback (m : Memory) (a : Address) : Summary m a ⟨a,false,none,0,none⟩ :=
+  by
+  refine ⟨rfl,rfl,word_zero,?_,rfl,fun n mode => Stage.Permission.region_eq m mode a n⟩
+  intro mode
+  simp only [View.attributes,word_zero,Option.bind_eq_bind,Option.bind_some]
+  exact Cache.realized _ _
 
 theorem selected (m : Memory) (a : Address) (lookup : Memory.Access := .read) : ∃ v, inspect m a lookup = some v ∧ Summary m a v := by
   cases hc : pageAt a with
@@ -88,7 +110,11 @@ theorem selected (m : Memory) (a : Address) (lookup : Memory.Access := .read) : 
       simp only [ht,Option.map_some,Option.some.injEq,Prod.mk.injEq] at id fl
       have fields := page_attributes m k a pn lookup
       rw [ht,Option.bind_some] at fields
-      refine ⟨⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩,by simp [inspect,hc,hp,ht],id,fl.2,fields,?_⟩
+      have result := reached m k a pn lookup
+      rw [ht,Option.some.injEq] at result
+      have returnedAttrs : t.attrs = Cache.expected false := congrArg Translation.attrs result
+      have initialized : t.requests = corrected := congrArg Translation.requests result
+      refine ⟨viewed k t,by simp [inspect,hc,hp,ht],id,fl.2,fields,fun _ => congrArg some returnedAttrs,initialized,?_⟩
       intro n mode
       by_cases covered : n != 0 && covers m k a n
       · have pair : (n != 0) = true ∧ covers m k a n = true := by simpa only [Bool.and_eq_true] using covered
@@ -96,10 +122,10 @@ theorem selected (m : Memory) (a : Address) (lookup : Memory.Access := .read) : 
         have source := permissions m k a pn mode false lookup
         rw [ht] at source
         simp only [Option.bind_some] at source
-        simp only [check,covered,ite_true,Cache.wxn_clear,source,original]
+        simp only [check,viewed,covered,ite_true,Cache.wxn_clear,source,original]
         have nz : n ≠ 0 := by simpa using pair.1
         cases k <;> cases mode <;> simp [Page.protection,Memory.permits,nz]
-      · simp [check,covered,Stage.Permission.region_eq]
+      · simp [check,viewed,covered,Stage.Permission.region_eq]
     · exact ⟨_,by simp [inspect,hc,hp],fallback m a⟩
 
 end AslClosure.Ports.Tables

@@ -5,6 +5,7 @@ import AslClosure.DescriptorUpdate
 import AslClosure.WalkFlags
 import AslClosure.WorkloadTables
 import AslClosure.WalkHistorical
+import AslClosure.WalkEarly
 import AslClosure.StageTail
 import AslClosure.StageAccess
 import AslClosure.PageReturn
@@ -74,6 +75,12 @@ run_cmd do
     ``BinaryLCM.ASL.Platform.memWrite_eq]
   checkPaths ``tick [``Ports.Stage.descriptor,``Ports.Stage.historicalPhase,``Ports.Stage.parseBranch,
     ``Ports.Stage.currentM,``Ports.Stage.enable,``Ports.Stage.procNode]
+  checkPaths ``tick [``Ports.Tables.Post.finish,``Ports.Tables.Post.postResult,``Ports.Tables.Post.calls,
+    ``Ports.Tables.Post.noFault,``Ports.Tables.Post.cnp,``Ports.Tables.Post.unknownDomain,``Ports.WalkInputs.post,
+    ``Ports.Tables.View.attributes,``Ports.Tables.View.requests]
+  checkPaths ``tick_eq [``Ports.Tables.Post.record_result,``Ports.Tables.Post.no_fault_status,``Ports.Tables.Post.no_cnp]
+  checkPaths ``Ports.Tables.Post.historical_access_flag [``Ports.Tables.policies,``Ports.Tables.Post.upper_fault,
+    ``Ports.Tables.Post.af_result,``Ports.Tables.Post.make_fault]
   checkPaths ``tick [``Ports.Tables.Loop.step,``Ports.Tables.Loop.oneOrTwo,``Ports.Tables.Loop.repeatWhen,
     ``Ports.RepeatInputs.repeatArm,``Ports.RepeatInputs.decideLoop,``Ports.WalkInputs.loopBody,
     ``Ports.Tables.Loop.hardware,``Ports.Tables.Read.descriptor,``Ports.Tables.Read.currentInfo,``Ports.Tables.Read.extension,
@@ -123,7 +130,9 @@ run_cmd do
     ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
-  for root in [``Ports.Tables.policies,``Ports.Tables.Loop.unique_trace,``Ports.Tables.Loop.historical_when,
+  checkPaths ``Ports.Tables.Post.historical_record_fault [``Ports.Tables.Post.returned_upper,``Ports.Tables.policies,``Ports.Stage.WalkFlags.local_unset]
+  for root in [``Ports.Tables.Post.historical_record_fault,``Ports.Tables.Post.historical_access_flag,``Ports.Tables.Post.record_result,``Ports.Tables.Post.no_fault_status,
+    ``Ports.Tables.Post.af_result,``Ports.Tables.Post.no_cnp,``Ports.Tables.policies,``Ports.Tables.Loop.unique_trace,``Ports.Tables.Loop.historical_when,
     ``Ports.Tables.Loop.published_when,``Ports.Tables.Loop.first_step,``Ports.Tables.Loop.second_step,
     ``Ports.Tables.Read.table_access,``Ports.Tables.historical_on_page,``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.low_selected,
     ``Ports.Tables.Entry.common_selected,``Ports.Tables.Entry.first_table,``Ports.Tables.Entry.table_attrs,``Ports.Cache.old_shareable,``Ports.Cache.realized,``Ports.Cache.configured_fields,

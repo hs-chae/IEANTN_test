@@ -23,12 +23,6 @@ private def unusedUpdate : Offside.Service (Update.Frame Unit) Bool where
   «matches» _ _ _ := none
   atom _ _ := none
 
-abbrev UpdateFields := Option Bool × Option Bool
-
-/-- The flat stage-one port selects initialized clear AF/AP requests. The
-historical local-record initializer can also leave both fields absent. -/
-def flatUpdate : UpdateFields := (some false,some false)
-
 private def updateStatus : Tail.Update UpdateFields := fun bits fault _ _ _ _ _ _ =>
   (Update.runFields fault fault bits.1 bits.2 () unusedUpdate).map Prod.snd
 
@@ -64,29 +58,21 @@ private theorem checked_unset (m : Memory) (r : Request) (v : Tables.View) (gp :
 
 private noncomputable def finish (m : Memory) (r : Request) (p : Phase Tables.View) (bits : UpdateFields) :
     Option Descriptor := do
-  let (index,sh) ← Tables.attrFields p.descriptor.leafWord
-  let attrs ← Cache.decodeFor Cache.pe Cache.mairBanks r.mode index sh
+  let attrs ← p.descriptor.attributes r.mode
   if attrs.normal then checkedTail m r p bits attrs.shareable else none
 
 private theorem finish_flat (m : Memory) (r : Request) (v : Tables.View) (h : Tables.Summary m r.address v)
     (gp : Option Bool) :
     finish m r ⟨v,true,gp⟩ flatUpdate = some (stage1 m r.address r.size r.mode) := by
-  have result : Cache.decodeFor Cache.pe Cache.mairBanks r.mode 0 0 = some (Cache.expected false) :=
-    Cache.realized _ _
-  simp only [finish,h.attrs,Option.bind_eq_bind,Option.bind_some,result,Cache.expected,ite_true]
+  simp only [finish,h.decoded,Option.bind_eq_bind,Option.bind_some,Cache.expected,ite_true]
   exact checked_flat m r v h gp
 
 theorem finish_unset (m : Memory) (r : Request) (v : Tables.View) (gp : Option Bool) :
     finish m r ⟨v,true,gp⟩ (none,none) = none := by
   unfold finish
-  cases h : Tables.attrFields v.leafWord with
+  cases h : v.attributes r.mode with
   | none => rfl
-  | some values =>
-    obtain ⟨i,sh⟩ := values
-    simp only [Option.bind_eq_bind,Option.bind_some]
-    cases hd : Cache.decodeFor Cache.pe Cache.mairBanks r.mode i sh with
-    | none => rfl
-    | some attrs => simp only [Option.bind_some,checked_unset,ite_self]
+  | some attrs => simp only [Option.bind_eq_bind,Option.bind_some,checked_unset,ite_self]
 
 private theorem resolved_phase (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access)
     (v : Tables.View) (hv : Tables.inspect m a kind = some v) :
@@ -104,11 +90,13 @@ private theorem resolved_phase (m : Memory) (a : Address) (n : Nat) (kind : Memo
 
 noncomputable def descriptor (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access) : Descriptor :=
   let r : Request := ⟨a,kind,kind == .write,n⟩
-  ((historicalPhase r Cache.pe none (resolveWalk m)).bind (fun p => finish m r p flatUpdate)).getD ⟨a,true,false⟩
+  ((historicalPhase r Cache.pe none (resolveWalk m)).bind (fun p => finish m r p (p.descriptor.requests.af,p.descriptor.requests.ap))).getD ⟨a,true,false⟩
 
 theorem descriptor_eq : descriptor = stage1 := by
   funext m a n kind
   obtain ⟨v,hv,summary⟩ := Tables.selected m a kind
-  simp only [descriptor,resolved_phase m a n kind v hv,Option.bind_some,finish_flat m ⟨a,kind,kind == .write,n⟩ v summary,Option.getD_some]
+  simp only [descriptor,resolved_phase m a n kind v hv,Option.bind_some,summary.initialized]
+  change (finish m ⟨a,kind,kind == .write,n⟩ _ flatUpdate).getD _ = _
+  simp only [finish_flat m ⟨a,kind,kind == .write,n⟩ v summary,Option.getD_some]
 
 end AslClosure.Ports.Stage
