@@ -21,7 +21,7 @@ def expected (a : Address) (m : Memory.Access) (w : BitVec 64) (initial : Stage.
   let raw := (w.extractLsb' 6 2) ++ (1#1)
   ⟨(output w a 12).setWidth 64,⟨permissionBits (raw.getLsbD 2 || (0#2).getLsbD 1)
     (raw.getLsbD 1 && !(0#2).getLsbD 0) true,w.getLsbD 54 || false,w.getLsbD 53 || false⟩,
-    Cache.expected false,true,w.getLsbD 50,w.getLsbD 11,w.getLsbD 52,none,3,2^12,0,
+    Cache.expected false,true,w.getLsbD 50,w.getLsbD 11,w.getLsbD 52,false,3,2^12,0,
     Loop.addressFor a (upper a m),initial,.clear⟩
 
 private theorem slotZero (mode : Memory.Access) :
@@ -46,6 +46,15 @@ theorem record_result (a : Address) (mode : Memory.Access) (write : Bool) (w : B
     ⟨outOfRange 48,fun n => af n mode write false false,Read.nvEffect,Entry.Regime.secure,cnp,unknownDomain,
      Cache.decodeFor Cache.pe Cache.mairBanks mode,noFault ⟨.clear,0,.read,false,false,false⟩⟩ initial = _
   rw [output_48,Read.no_effect,Entry.Regime.secure_value,no_cnp,domain_zero,slotZero mode,no_fault_status]
+  rw [postResult,local_cnp_zero]
   rcases known with rfl | rfl | rfl <;> rfl
+
+theorem retained_cnp (a : Address) (mode : Memory.Access) (write : Bool) (w : BitVec 64)
+    (known : w = codeLeaf ∨ w = lowLeaf ∨ w = highLeaf) (initial : Stage.WalkFlags.Fields) :
+    (finish Entry.startState (leaf a mode w) a mode write initial).bind
+      (fun result => match result with | .inl _ => none | .inr r => some (r.cnp,r.flags)) =
+      some (false,initial) := by
+  rw [record_result a mode write w known initial]
+  rfl
 
 end AslClosure.Ports.Tables.Post

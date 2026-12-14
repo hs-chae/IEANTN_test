@@ -1,4 +1,5 @@
 import AslClosure.WalkCommon
+import AslClosure.WalkGate
 import ASL.PlatformBranch
 
 namespace AslClosure.Ports.Tables.Entry
@@ -58,7 +59,7 @@ noncomputable def startFor (mode : Memory.Access) (a : Address) (ext : Features 
   let low ← lowEntry c ext a root top
   let cm ← commonEntry c ext
   let g ← geometry low.large low.mid low.inputSize
-  guard (low.found && !low.disabled)
+  guard (Gate.baseAllowed low.found low.disabled)
   let b ← tableBase cm.ps low.ttbr Platform.Configuration.userPE.paBits low.inputSize g cm.secure
   return ⟨low,cm,g,b⟩
 
@@ -69,7 +70,7 @@ theorem start_selected (mode : Memory.Access) (a : Address) (ext : Features) (bo
     startFor mode a ext = some startState := by
   have top : a.getLsbD 63 = false := Nat.testBit_lt_two_pow (lt_trans bound (by decide))
   simp only [startFor,route_selected,Stage.Privilege.current_level,Platform.addrTop_eq,Regime.guest,top,
-    settings_eq,Option.bind_eq_bind,Option.bind_some,low_selected ext a root bound,common_selected,granule]
+    settings_eq,Gate.pass_gate,Option.bind_eq_bind,Option.bind_some,low_selected ext a root bound,common_selected,granule]
   have base : tableBase usual.ps root Platform.Configuration.userPE.paBits 25 ⟨12,1,9,2⟩ usual.secure =
       some ⟨48,7,root,true,0,false,false,24⟩ := first_table false
   rw [base]

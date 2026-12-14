@@ -15,7 +15,7 @@ structure Record where
   gp : Bool
   nonGlobal : Bool
   contiguous : Bool
-  cnp : Option Bool
+  cnp : Bool
   level : Nat
   blockSize : Nat
   domain : BitVec 4
@@ -58,12 +58,25 @@ def unknownDomain : Option (BitVec 4) := do
 
 theorem domain_zero : unknownDomain = some 0 := by rfl
 
+/-- The 2019 interpreter recursively initializes a record field of type bit
+through its bits(1) typedef. Unassigned boolean update requests have a
+different local initializer. -/
+def localCnP : Option Bool := do
+  guard ((FlagInputs.record.flatMap Lexer.lines).any (fun line => line.2 == ["bit","CnP",","]))
+  guard (FlagInputs.localRecord.contains "mkrecord (List.map (fun (ty, f) -> (f, mk_uninitialized loc env ty)) fs)" &&
+    FlagInputs.localRecord.contains "| Some ty' -> mk_uninitialized loc env ty'" &&
+    FlagInputs.bitAlias == ["type bit = bits(1);"])
+  let .bits 1 value ← Ports.initial 1 | none
+  return value != 0
+
+theorem local_cnp_zero : localCnP = some false := by decide +kernel
+
 def permissionBits (b2 b1 b0 : Bool) : BitVec 3 :=
   BitVec.ofNat 3 ((if b2 then 4 else 0) + (if b1 then 2 else 0) + (if b0 then 1 else 0))
 
 private def record (f : Fields) : Option Record := do
   return ⟨← f.pa,⟨permissionBits (← f.ap2) (← f.ap1) (← f.ap0),← f.finalXn,← f.finalPxn⟩,← f.attrs,
-    ← f.ns,← f.guarded,← f.nonglobal,← f.finalContig,f.cnp,← f.level,← f.size,← f.domain,
+    ← f.ns,← f.guarded,← f.nonglobal,← f.finalContig,← f.cnp,← f.level,← f.size,← f.domain,
     ← f.updateAddress,f.flags,← f.status⟩
 
 structure Calls where
@@ -127,7 +140,8 @@ private def finalAtom (s : Entry.Start) (t : Loop.State) (va : Address) (c : Cal
 def postResult (p : Code) (s : Entry.Start) (t : Loop.State) (va : Address) (c : Calls) (initial : Stage.WalkFlags.Fields) :
     Option (Sum Fault Record) := do
   let svc : Service Fields (Sum Fault Record) := ⟨finalCond s t va c,fun _ _ _ => none,finalAtom s t va c⟩
-  let .returned _ result ← p.run svc {flags := initial} | none
+  let cnp ← localCnP
+  let .returned _ result ← p.run svc {flags := initial,cnp := some cnp} | none
   return result
 
 noncomputable def calls (s : Entry.Start) (mode : Memory.Access) (write : Bool) : Calls :=

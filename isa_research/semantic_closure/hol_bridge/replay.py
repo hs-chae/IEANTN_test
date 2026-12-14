@@ -29,8 +29,13 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "NarrowWritebackTransfer", "NarrowWritebackComparison", "WritebackOutsideTokens", "WritebackOutsideTerms",
                   "WritebackOutsideDecode", "WritebackOutsideComparison", "WritebackPartition",
                   "UnscaledTokens", "UnscaledTerms", "UnscaledOutsideTokens", "UnscaledOutsideTerms",
-                  "UnscaledDecode", "UnscaledAction", "UnscaledTransfer", "UnscaledComparison", "UnscaledEntries"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "Export.ml"]
+                  "UnscaledDecode", "UnscaledAction", "UnscaledTransfer", "UnscaledComparison", "UnscaledEntries",
+                  "NarrowRegisterTokens", "NarrowRegisterTerms", "RegisterOutsideTokens", "RegisterOutsideTerms",
+                  "RegisterGridDecode", "RegisterGridAction", "NarrowRegisterTransfer", "RegisterGridPartition",
+                  "RegisterGridComparison", "RegisterGridEntries", "MemoryReservedTokens", "MemoryReservedTerms",
+                  "MemoryReservedDecode", "MemoryReservedComparison", "AddressingPartition", "AddressingComparison",
+                  "AddressingOutside", "AddressingCounts"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -125,6 +130,12 @@ def build_hol(sb, hol, out):
     if unscaled_lit.count(address_token) != 16:
         raise ValueError("wrong number of original unscaled narrow effective addresses")
     address_mutation.write_text(unscaled_lit.replace(address_token, address_token.replace('"4"','"2"'), 1))
+    narrow_reg = HERE / "NarrowRegisterTokens.lean"
+    index_mutation = out / "changed-sign-extended-index.lean"
+    grid_lit = narrow_reg.read_text()
+    if grid_lit.count('"SX32W"') != 32:
+        raise ValueError("wrong number of original SXTW index occurrences")
+    index_mutation.write_text(grid_lit.replace('"SX32W"', '"WIDEN"', 1))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -216,6 +227,18 @@ closure_physical_write_roots closure_nwb_roots {json.dumps(str(out / "narrow-wri
 let outside_wb_proofs = closure_physical_check_roots closure_wb_outside_roots {json.dumps(str(HERE / "WritebackOutsideTokens.lean"))};;
 let () = if List.length outside_wb_proofs <> 1 || hyp CLOSURE_WB_OUTSIDE_NONE <> [] then failwith "missing raw signed W/X complement";;
 closure_physical_write_roots closure_wb_outside_roots {json.dumps(str(out / "writeback-outside-formulas.cert"))};;
+let addressing_reserved = closure_physical_check_roots closure_memory_reserved_roots {json.dumps(str(HERE / "MemoryReservedTokens.lean"))};;
+let () = if List.length addressing_reserved <> 2 then failwith "incomplete native addressing complement";;
+closure_physical_write_roots closure_memory_reserved_roots {json.dumps(str(out / "memory-reserved-formulas.cert"))};;
+let grid_narrow = closure_physical_check_roots closure_nr_roots {json.dumps(str(narrow_reg))};;
+let grid_outside = closure_physical_check_roots closure_register_negatives {json.dumps(str(HERE / "RegisterOutsideTokens.lean"))};;
+let () = if List.length grid_narrow <> 46 || List.length grid_outside <> 5 then failwith "incomplete register offset grid";;
+closure_physical_write_roots closure_nr_roots {json.dumps(str(out / "narrow-register-formulas.cert"))};;
+closure_physical_write_roots closure_register_negatives {json.dumps(str(out / "register-outside-formulas.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check_roots closure_nr_roots {json.dumps(str(index_mutation))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted unsigned extension in place of SXTW";;
 let unscaled_proofs = closure_physical_check_roots closure_unscaled_roots {json.dumps(str(unscaled))};;
 let () = if List.length unscaled_proofs <> 12 then failwith "incomplete original unscaled roots";;
 closure_physical_write_roots closure_unscaled_roots {json.dumps(str(out / "unscaled-formulas.cert"))};;
@@ -299,6 +322,9 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("memory-reserved-formulas.cert", "MemoryReservedTokens.lean", "MemoryReservedTerms.lean", ["--token-module", "MemoryReservedTokens"]),
+        ("narrow-register-formulas.cert", "NarrowRegisterTokens.lean", "NarrowRegisterTerms.lean", ["--token-module", "NarrowRegisterTokens"]),
+        ("register-outside-formulas.cert", "RegisterOutsideTokens.lean", "RegisterOutsideTerms.lean", ["--token-module", "RegisterOutsideTokens"]),
         ("unscaled-formulas.cert", "UnscaledTokens.lean", "UnscaledTerms.lean", ["--token-module", "UnscaledTokens"]),
         ("unscaled-outside-formulas.cert", "UnscaledOutsideTokens.lean", "UnscaledOutsideTerms.lean", ["--token-module", "UnscaledOutsideTokens"]),
         ("narrow-writeback-formulas.cert", "NarrowWritebackTokens.lean", "NarrowWritebackTerms.lean", ["--token-module", "NarrowWritebackTokens"]),
@@ -354,6 +380,9 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["memory_reserved_formulas_sha256"] = hashlib.sha256((HERE / "memory-reserved-formulas.cert").read_bytes()).hexdigest()
+    receipt["narrow_register_formulas_sha256"] = hashlib.sha256((HERE / "narrow-register-formulas.cert").read_bytes()).hexdigest()
+    receipt["register_outside_formulas_sha256"] = hashlib.sha256((HERE / "register-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["unscaled_formulas_sha256"] = hashlib.sha256((HERE / "unscaled-formulas.cert").read_bytes()).hexdigest()
     receipt["unscaled_outside_formulas_sha256"] = hashlib.sha256((HERE / "unscaled-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["narrow_writeback_formulas_sha256"] = hashlib.sha256((HERE / "narrow-writeback-formulas.cert").read_bytes()).hexdigest()

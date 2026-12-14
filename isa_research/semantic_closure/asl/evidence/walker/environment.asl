@@ -4,13 +4,13 @@ TestTCR TCR_EL2;
 TestTCR TCR_EL3;
 TestTCR VTCR_EL2;
 TestTCR VSTCR_EL2;
-type TestSCTLR is (bit EE)
-TestSCTLR SCTLR_EL1;
-TestSCTLR SCTLR_EL2;
-TestSCTLR SCTLR_EL3;
-type TestHCR is (bit NV, bit NV1)
+type SCTLRType = __register 64 {0 M, 2 C, 12 I, 19 WXN, 25 EE, 28 nTLSMD};
+SCTLRType SCTLR_EL1;
+SCTLRType SCTLR_EL2;
+SCTLRType SCTLR_EL3;
+type TestHCR is (bit NV, bit NV1, bit NV2, bit TGE, bit DC)
 TestHCR HCR_EL2;
-type TestPState is (bits(2) EL)
+type TestPState is (bits(2) EL, bits(5) M, bit PAN, bit UAO)
 TestPState PSTATE;
 bits(64) TTBR0_EL1;
 bits(64) TTBR0_EL2;
@@ -23,8 +23,8 @@ constant bits(2) EL0 = '00';
 constant bits(2) EL1 = '01';
 constant bits(2) EL2 = '10';
 constant bits(2) EL3 = '11';
-enumeration Unpredictable {Unpredictable_LARGEIPA, Unpredictable_RESTnSZ};
-enumeration Constraint {Constraint_FORCE, Constraint_FAULT, Constraint_FORCENOSLCHECK};
+enumeration Unpredictable {Unpredictable_LARGEIPA, Unpredictable_RESTnSZ, Unpredictable_RESMAIR, Unpredictable_AFUPDATE};
+enumeration Constraint {Constraint_FORCE, Constraint_FAULT, Constraint_FORCENOSLCHECK, Constraint_TRUE};
 boolean AArch64.HaveHPDExt()
     return FALSE;
 
@@ -91,8 +91,6 @@ boolean HaveEL(bits(2) el)
 boolean ELIsInHost(bits(2) el)
     return FALSE;
 
-bits(2) AArch64.AccessUsesEL(AccType acctype)
-    return EL0;
 
 integer AddrTop(bits(64) addr, boolean fetch, bits(2) el)
     return 63;
@@ -118,35 +116,41 @@ AddressDescriptor AArch64.SecondStageWalk(AddressDescriptor d, bits(64) a, AccTy
 MemoryAttributes S2AttrDecode(bits(2) sh, bits(4) attrs, AccType k)
     UNDEFINED;
 
-MemoryAttributes TestAttrs()
-    MemoryAttributes attrs;
-    attrs.memtype = MemType_Normal;
-    attrs.shareable = FALSE;
-    attrs.outershareable = FALSE;
-    return attrs;
-
-MemoryAttributes WalkAttrDecode(bits(2) sh, bits(2) outer, bits(2) inner, boolean secondstage)
-    assert sh == '00' && outer == '01' && inner == '01' && !secondstage;
-    return TestAttrs();
-
-MemoryAttributes AArch64.S1AttrDecode(bits(2) sh, bits(3) idx, AccType k)
-    assert sh == '00' && idx == '000';
-    return TestAttrs();
-
-AccessDescriptor CreateAccessDescriptorPTW(AccType k, boolean s2, boolean s1, integer n)
-    AccessDescriptor d;
-    d.acctype = k;
-    d.page_table_walk = TRUE;
-    d.secondstage = s2;
-    d.s2fs1walk = s1;
-    d.level = n;
-    return d;
-
+type MAIRType = bits(64);
+bits(64) MAIR_EL1;
+bits(64) MAIR_EL2;
+bits(64) MAIR_EL3;
+SCTLRType HSCTLR;
+SCTLRType SCTLR;
+type TestMPAM3 is (bit FORCE_NS, bit SDEFLT)
+TestMPAM3 MPAM3_EL3;
+boolean HaveMTEExt()
+    return FALSE;
+boolean HaveMPAMExt()
+    return FALSE;
+boolean HaveEMPAMExt()
+    return FALSE;
+boolean MPAMisEnabled()
+    UNDEFINED;
+boolean UsingAArch32()
+    return FALSE;
+(boolean,bits(2)) ELFromM32(bits(5) m)
+    UNDEFINED;
+MPAMinfo genMPAM(integer n, boolean d, boolean s)
+    UNDEFINED;
+boolean S2CacheDisabled(AccType k)
+    UNDEFINED;
+(Constraint,bits(8)) ConstrainUnpredictableBits(Unpredictable v)
+    UNDEFINED;
 integer TableReads;
 integer LastDescriptor;
 bits(64) _Mem[AddressDescriptor desc, integer size, AccessDescriptor ac]
     assert size == 8 && ac.page_table_walk && !ac.secondstage && !ac.s2fs1walk;
     assert desc.paddress.NS == '1' && desc.memattrs.memtype == MemType_Normal;
+    assert desc.memattrs.inner.attrs == '11' && desc.memattrs.inner.hints == '11' && !desc.memattrs.inner.transient;
+    assert desc.memattrs.outer.attrs == '11' && desc.memattrs.outer.hints == '11' && !desc.memattrs.outer.transient;
+    assert !desc.memattrs.shareable && !desc.memattrs.outershareable && !desc.memattrs.tagged;
+    assert ac.mpam.mpam_ns == '1' && IsZero(ac.mpam.partid) && IsZero(ac.mpam.pmg);
     p = UInt(desc.paddress.address);
     TableReads = TableReads + 1;
     LastDescriptor = p;
@@ -156,3 +160,25 @@ bits(64) _Mem[AddressDescriptor desc, integer size, AccessDescriptor ac]
         when 0x6001100 assert ac.level == 3; return '0000000001000000000000000000000000000000010000100000010001000011';
         when 0x6001108 assert ac.level == 3; return '0000000001000000000000000000000000000000010000100001010001000011';
         otherwise UNDEFINED;
+
+type TestSCR is (bit SIF)
+TestSCR SCR_EL3;
+boolean InGuardedPage;
+boolean HaveUAOExt()
+    return FALSE;
+boolean HavePANExt()
+    return FALSE;
+boolean HaveTrapLoadStoreMultipleDeviceExt()
+    return FALSE;
+boolean AArch32.ExecutingLSMInstr()
+    UNDEFINED;
+boolean AArch64.ExecutingATS1xPInstr()
+    UNDEFINED;
+AccessDescriptor CreateAccessDescriptor(AccType k)
+    UNDEFINED;
+_Mem[AddressDescriptor desc, integer size, AccessDescriptor ac] = bits(64) v
+    UNDEFINED;
+TLBRecord AArch64.TranslateAddressS1Off(bits(64) va, AccType k, boolean w)
+    UNDEFINED;
+AddressDescriptor AArch64.InstructionDevice(AddressDescriptor d, bits(64) va, bits(52) ip, integer n, AccType k, boolean w, boolean s2, boolean s1)
+    UNDEFINED;

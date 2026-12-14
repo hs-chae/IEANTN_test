@@ -75,6 +75,12 @@ run_cmd do
     ``BinaryLCM.ASL.Platform.memWrite_eq]
   checkPaths ``tick [``Ports.Stage.descriptor,``Ports.Stage.historicalPhase,``Ports.Stage.parseBranch,
     ``Ports.Stage.currentM,``Ports.Stage.enable,``Ports.Stage.procNode]
+  checkPaths ``tick [``Ports.Tables.Envelope.execute,``Ports.Tables.Envelope.enter,``Ports.Tables.Envelope.tested,``Ports.Tables.Envelope.skeleton,
+    ``Ports.Tables.Gate.baseAllowed,``Ports.WalkInputs.whole,``Ports.Cache.regime32]
+  checkPaths ``tick_eq [``Ports.Tables.Envelope.executed,``Ports.Tables.Envelope.entered,``Ports.Tables.Gate.pass_gate,``Ports.Tables.Envelope.bound,
+    ``Ports.Cache.regime64]
+  checkPaths ``tick [``Ports.Tables.Post.localCnP,``Ports.FlagInputs.bitAlias]
+  checkPaths ``tick_eq [``Ports.Tables.Post.local_cnp_zero]
   checkPaths ``tick [``Ports.Tables.Post.finish,``Ports.Tables.Post.postResult,``Ports.Tables.Post.calls,
     ``Ports.Tables.Post.noFault,``Ports.Tables.Post.cnp,``Ports.Tables.Post.unknownDomain,``Ports.WalkInputs.post,
     ``Ports.Tables.View.attributes,``Ports.Tables.View.requests]
@@ -131,7 +137,8 @@ run_cmd do
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
   checkPaths ``Ports.Tables.Post.historical_record_fault [``Ports.Tables.Post.returned_upper,``Ports.Tables.policies,``Ports.Stage.WalkFlags.local_unset]
-  for root in [``Ports.Tables.Post.historical_record_fault,``Ports.Tables.Post.historical_access_flag,``Ports.Tables.Post.record_result,``Ports.Tables.Post.no_fault_status,
+  for root in [``Ports.Tables.Post.local_cnp_zero,``Ports.Tables.Post.retained_cnp,``Ports.Tables.Envelope.bound,``Ports.Tables.Envelope.entered,``Ports.Tables.Gate.pass_gate,
+    ``Ports.Tables.Post.historical_record_fault,``Ports.Tables.Post.historical_access_flag,``Ports.Tables.Post.record_result,``Ports.Tables.Post.no_fault_status,
     ``Ports.Tables.Post.af_result,``Ports.Tables.Post.no_cnp,``Ports.Tables.policies,``Ports.Tables.Loop.unique_trace,``Ports.Tables.Loop.historical_when,
     ``Ports.Tables.Loop.published_when,``Ports.Tables.Loop.first_step,``Ports.Tables.Loop.second_step,
     ``Ports.Tables.Read.table_access,``Ports.Tables.historical_on_page,``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.low_selected,

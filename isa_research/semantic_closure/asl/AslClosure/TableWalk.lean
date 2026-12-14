@@ -1,5 +1,5 @@
 import AslClosure.WalkRepeat
-import AslClosure.WalkRecord
+import AslClosure.WalkEnvelope
 import AslClosure.TableImage
 import AslClosure.TableSource
 
@@ -51,17 +51,18 @@ physical fetches use the original physical-byte port. Block descriptors, misses
 and unmodeled regimes have no successful outcome on this path. -/
 noncomputable def walk (m : Memory) (va : Address) (mode : Memory.Access := .read) : Option Translation := do
   let p ← parseLayout FlagInputs.tableRows
-  let start ← Entry.startFor mode va
+  let outcome ← Envelope.execute .eac1 m va mode (mode == .write) (some corrected)
+  let start := outcome.start
   guard (p.size == 8 && p.grain == start.layout.grain && start.low.attrs.normal && !start.control.reverse &&
     start.base.outputSize == p.addressTop+1 && start.base.ap == 0 && !start.base.xn && !start.base.pxn)
-  let memory := Loop.hardware m mode start
-  let (upper,some leaf) ← Loop.oneOrTwo .eac1 (Loop.step start memory va) (Loop.initial start) | none
+  let upper := outcome.upper
+  let leaf ← outcome.next
   guard (upper.ap == 0 && !upper.xn && !upper.pxn && leaf.level == p.highestLevel && leaf.bottom == some p.grain)
   let t1 ← upper.effective
   let d1 ← upper.word
   let t2 ← leaf.effective
   let d2 ← leaf.word
-  let .inr result ← Post.finish start leaf va mode (mode == .write) corrected | none
+  let .inr result := outcome.result | none
   returned result t1 t2 d1 d2
 
 private theorem table_index (k : Page) (a : Address) (page : a.toNat / 4096 = k.number) :
@@ -115,12 +116,13 @@ theorem reached (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k
   have t1 : Loop.addressFor a (Loop.initial Entry.startState) = root+16 := table_index k a page
   have t2 : Loop.addressFor a upper = k.location := leaf_index k a page
   have two := (policies m k a page mode).1
-  simp only [walk,parsed,Entry.start_selected mode a Entry.noExtensions bound,Option.bind_eq_bind,Option.bind_some,
-    two]
   have known : k.entry = codeLeaf ∨ k.entry = lowLeaf ∨ k.entry = highLeaf := by cases k <;> simp [Page.entry]
   have returnedLeaf : Post.finish Entry.startState (leafState k a mode) a mode (mode == .write) corrected =
       some (.inr (Post.expected a mode k.entry corrected)) := Post.record_result a mode _ _ known _
-  rw [returnedLeaf]
+  have whole := Envelope.executed .eac1 m a mode (mode == .write) corrected Entry.startState
+    (upperState a mode) (some (leafState k a mode)) (.inr (Post.expected a mode k.entry corrected))
+    (Entry.start_selected mode a Entry.noExtensions bound) two returnedLeaf
+  simp only [walk,parsed,whole,Option.bind_eq_bind,Option.bind_some]
   change returned (Post.expected a mode k.entry corrected) (Loop.addressFor a (Loop.initial Entry.startState))
     (Loop.addressFor a upper) (last ||| 3) k.entry = _
   refine (from_leaf k a mode _ _).trans ?_

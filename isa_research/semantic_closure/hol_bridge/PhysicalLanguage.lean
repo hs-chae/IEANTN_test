@@ -122,6 +122,7 @@ inductive Op : Ty → Type where
 
   | falseP : Op P
   | and32 : Op (D ⇒ₚ D ⇒ₚ D)
+  | sx32w : Op (D ⇒ₚ W)
   | val9 : Op (Disp9 ⇒ₚ N)
   | sx9 : Op (Disp9 ⇒ₚ W)
 
@@ -136,6 +137,7 @@ def Op.tokens : Op t → List String
   | .ex t => "X"::sourceTypes t
   | .nat n => ["N",toString n]
   | .falseP => ["C","FALSE"] | .and32 => ["C","AND32"]
+  | .sx32w => ["C","SX32W"]
   | .val9 => ["C","VAL9"] | .sx9 => ["C","SX9"]
   | .zx12 => ["C","ZX12"]
   | .zx8d => ["C","ZX8D"]
@@ -186,6 +188,7 @@ def sourceMoveTypes : String → Type
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .falseP => False | .and32 => fun (x y : BitVec 32) => x &&& y
+  | .sx32w => BitVec.signExtend 64
   | .val9 => BitVec.toNat | .sx9 => BitVec.signExtend 64
   | .zx12 => BitVec.zeroExtend 64
   | .zx8d => BitVec.zeroExtend 32
