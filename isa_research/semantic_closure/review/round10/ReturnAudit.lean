@@ -1,4 +1,5 @@
 import ReturnControl
+import EveryByte
 import WeightedHistorical
 import ISAConsumer.Audit
 open Lean Meta Elab Command
@@ -25,3 +26,10 @@ run_cmd liftTermElabM do
     (actual ++ optimized ++ [`RoundEight.MinimumCover.original_and_optimum]) [`RoundEight.SourceReturn.shortcut]
   check `RoundEight.SourceReturn.return_contract_collision [`LCMClosure.reference_edge,
     `RoundEight.SourceReturn.shortcut, `AslClosure.Ports.Pages.first_returns] optimized
+  check `RoundEight.SourceReturn.complete_memory
+    [`LCMClosure.reference_buffer, `FreshTransfer.original_frame, `FreshTransfer.original_machine_returns,
+      `AslClosure.tick_eq, `RoundEight.SourceReturn.admitted]
+    (optimized ++ [`RoundEight.SourceReturn.shortcut, `RoundSeven.sparse_prime])
+  check `RoundEight.SourceReturn.page_commutes
+    [`RoundEight.SourceReturn.complete_memory, `AslClosure.Ports.Pages.first_returns, `AslClosure.Ports.Pages.stores_through]
+    (optimized ++ [`RoundEight.SourceReturn.shortcut, `RoundSeven.sparse_prime])
