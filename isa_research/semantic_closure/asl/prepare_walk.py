@@ -51,7 +51,8 @@ with output.open("w") as out:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "binary_lcm/asl/source"))
     from dom import ranges
     spans = dict(zip(root.iter(), ranges(raw), strict=True))
-    for key, proc in (("shortHints", "ShortConvertAttrsHints"), ("walkDecode", "WalkAttrDecode")):
+    for key, proc in (("shortHints", "ShortConvertAttrsHints"), ("walkDecode", "WalkAttrDecode"),
+                      ("secure", "IsSecure"), ("host", "ELIsInHost"), ("secureEL2", "IsSecureEL2Enabled")):
         element, = [s for s in root.iter("ps") if s.get("name", "").endswith("/" + proc)]
         a, b = spans[element]
         fragment = raw[a:b]
@@ -59,5 +60,10 @@ with output.open("w") as out:
         out.write(f"def {key}Span : Nat × Nat := ({a},{b})\n")
         out.write(f"def {key}Raw : String := {json.dumps(fragment.decode())}\n")
         out.write(f"def {key} : List String := {json.dumps(lines)}\n")
+    first, = [n for n, row in enumerate(rows) if row.strip() == "// First stage translation"]
+    stop, = [n for n, row in enumerate(rows) if row.strip() == "// Second stage translation"]
+    if rows[first-1].strip() != "if !secondstage then" or rows[stop-1].strip() != "else":
+        raise ValueError("first stage branch boundaries")
+    out.write(f"def firstStage : List String := {json.dumps(rows[first-1:stop-1])}\n")
     out.write(f"def fields : List String := {json.dumps(fields)}\n")
     out.write("end AslClosure.Ports.WalkInputs\n")
