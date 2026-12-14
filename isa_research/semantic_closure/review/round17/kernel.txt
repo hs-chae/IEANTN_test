@@ -1,0 +1,126 @@
+Checker: Lean 4.34.0-rc2 commit 6a10ac8c22beadecabdbb0919c2b50214762f91d on x86_64 Linux.
+Author and independent review worker: OpenAI Codex /root/trace_review; independent from the parent integrator.
+Local checked code: d5ed2cb3dfd647b802201792c8e73d191de50ad9
+Public machine source for the comparison: 320a40b4291a4aacc1c71224eb4ed37edb3464d5
+11/11 named objects independently replayed. Each checker process exited 0. Timings are elapsed seconds and peak resident KB.
+The initial three-object run included the earlier audit from 8b08e965; the final audit was checked again after its ties-even requirement was added.
+
+replaying OverflowExamples
+replaying OverflowMixed
+replaying OverflowStep
+replaying OverflowAdd
+replaying OverflowRound
+replaying OverflowRules
+77.12 seconds 35013420 KB
+
+replaying OverflowObserve
+15.33 seconds 6788696 KB
+
+replaying OverflowAudit
+replaying OverflowPhysical
+replaying OverflowMutation
+43.98 seconds 14634260 KB
+
+replaying OverflowTie
+16.22 seconds 6789292 KB
+
+replaying OverflowAudit
+15.81 seconds 6786144 KB
+
+Git blob / standalone .olean SHA-256 / module
+94fc848b7ff7c2461dec34482fab5f5305eed664 b758717b216966c80f71a3afb633cb33bf2bdcfbec0c501cd8b33fe590f89b3b OverflowRules
+022ee285975e3de777de956eedcc62e7305f247d 0b973478c4f3d514d767f285ff5196a1be6220c0b34073c4303d3a15e3f5c9f6 OverflowRound
+5f687ef0bb7068c48cd79b8bbf791e70c09e7389 8ef06f9eede0bd415fd3e261ef68a7d03b25805f90fbbfee1e73f45ed00fd437 OverflowAdd
+e104c9651909fc2b2d9056be71d7f17cfb48089e 0825dfb9fa5422be85c6d59940f6d6cf14b64ea257834b887d450af2e89cea8f OverflowStep
+c4f4a8bf4df561bbef6547201782cb1e64f6568f bb1c0a83c3e245608b0c509e9dd0810b49ad90e25cf0b34f3ebc672908ec11ae OverflowMixed
+1486c43b4f299761d9ff1b134f92de31eeb9bbf3 87fd6cbfec2d155d3b6201e5ef011a37966e76398bed50ded8523e9a37b5fe01 OverflowExamples
+4b19fc5ebd82479e2529c1ecf73dcd4482efa478 c9336ef17d361e94efe9b2bace85f6594c3cd4b20cb06dcd2a6b2c2e83c18949 OverflowMutation
+5215b2c856baf1e4dc278f15810fd31eb8f9e8b3 ca97f26f971b05aa37c48f85cea44bd14d1d6c16b56532ae2da825a691057330 OverflowObserve
+d5985dfeb227ffc4319e98b3c29bb5f70345490c d3ab1fd02f5f7d1f03e6e73c82bac96673a9cbdc4401675bc1022265f0e5dc1b OverflowPhysical
+2fe7883ac12a5585ef251ae856444e4d435b18f7 f8c033ab43fe64c216171eea9a0d6946f2c3be7bf2f07cde65c5f84da2a7d3a0 OverflowAudit
+0c103ec2c41fa4f8e72358cde771d8a6871dd502 88c66fc8bc8cf5bbf963d5db60050a8e12bb567d84181e61eb499ee754eda7b9 OverflowTie
+
+Public upstream source Git blobs
+3a9f4fcec053a18894d07a792e5778aa04e2b558 SemanticFP.RangeBounds
+5304b982c06f9f6de253a209b1f11d28f8a840f1 SemanticFP.RoundSource
+7f884edfa3d80242e36d3eea41b5619231d10f22 SemanticFP.NormalizeSource
+217432042e3dc43bdd3440303ba3f10b7c1dbba2 SemanticFP.SpecialSource
+3fa4cd5164b4db795c561df1de9390e61f135b00 SemanticFP.StatusSource
+50371bcac2b3951d95745b29e7d30fbec7ce2ef8 SemanticFP.RegisterSource
+4b15170a5748d58e559271ef5feced5c779be849 SemanticFP.OperandFinite
+4d9e979d0bd7b14d51fa0dbb1df8382b37a2b215 SemanticFP.OperandBody
+77ff3b97c92c15676eb00a31da79871215e78944 SemanticFP.UnpackCorrespondence
+19201c574122a8e945b73ec206be2bfaf7a3cf92 SemanticFP.ModeSource
+
+Value-dependency audit and allowed axioms
+VALUE PATH AddOverflow.accepted to SemanticFP.UnpackSource.fixed_status
+VALUE PATH AddOverflow.accepted to SemanticFP.NaNSource.absent_on_finite
+VALUE PATH AddOverflow.accepted to SemanticFP.OperandBody.finite_add
+VALUE PATH AddOverflow.accepted to SemanticFP.OperandBody.stmt_eq
+VALUE PATH AddOverflow.accepted to AddOverflow.round_large
+VALUE PATH AddOverflow.accepted to SemanticFP.NormalizeSource.normalization_spec
+VALUE PATH AddOverflow.accepted to SemanticFP.RoundSource.finish
+VALUE PATH AddOverflow.accepted to SemanticFP.ModeSource.default_even
+VALUE PATH AddOverflow.accepted to SemanticFP.magnitude_characterization
+VALUE PATH AddOverflow.accepted to AddOverflow.parsePolicy
+VALUE PATH AddOverflow.accepted to AddOverflow.parsed
+VALUE PATH AddOverflow.accepted to SemanticFP.SpecialSource.encode_eq
+VALUE PATH AddOverflow.accepted to SemanticFP.RegisterSource.a64_eq
+VALUE PATH AddOverflow.accepted to SemanticFP.StatusSource.process_eq
+AXIOMS AddOverflow.accepted [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.classified to AddOverflow.large_word
+VALUE PATH AddOverflow.classified to AddOverflow.accepted
+VALUE PATH AddOverflow.classified to AddOverflow.disjoint
+VALUE PATH AddOverflow.classified to ExactTiny.returned_nearest
+VALUE PATH AddOverflow.classified to SemanticFP.word_accurate
+VALUE PATH AddOverflow.classified to ExactTiny.returns_iff
+AXIOMS AddOverflow.classified [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.scalar_normal to OriginalClosure.Scalar.Raw.decode
+VALUE PATH AddOverflow.scalar_normal to AddOverflow.classified
+VALUE PATH AddOverflow.scalar_normal to AddOverflow.scalar_result
+AXIOMS AddOverflow.scalar_normal [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.vector_normal to OriginalClosure.Vector.resolve
+VALUE PATH AddOverflow.vector_normal to AddOverflow.classified
+VALUE PATH AddOverflow.vector_normal to AddOverflow.vector_result
+AXIOMS AddOverflow.vector_normal [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.vector_low_large to AddOverflow.classified
+VALUE PATH AddOverflow.vector_low_large to AddOverflow.large_word
+VALUE PATH AddOverflow.vector_low_large to AddOverflow.vector_result
+AXIOMS AddOverflow.vector_low_large [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.vector_high_large to AddOverflow.classified
+VALUE PATH AddOverflow.vector_high_large to AddOverflow.large_word
+VALUE PATH AddOverflow.vector_high_large to AddOverflow.vector_result
+AXIOMS AddOverflow.vector_high_large [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.zero_error_overflows to AddOverflow.round_large
+VALUE PATH AddOverflow.zero_error_overflows to AddOverflow.effect_eq
+VALUE PATH AddOverflow.zero_error_overflows to AddOverflow.parsePolicy
+AXIOMS AddOverflow.zero_error_overflows [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.tie_arithmetic to SemanticFP.Clause.tieEven_eval
+VALUE PATH AddOverflow.tie_arithmetic to SemanticFP.Arm.exponent
+VALUE PATH AddOverflow.tie_arithmetic to SemanticFP.Arm.roundMantissa
+AXIOMS AddOverflow.tie_arithmetic [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.distinguish to AddOverflow.decoded_mutants
+VALUE PATH AddOverflow.distinguish to AddOverflow.parsePolicy
+VALUE PATH AddOverflow.distinguish to AddOverflow.effect
+VALUE PATH AddOverflow.distinguish to SemanticFP.SpecialSource.encode
+AXIOMS AddOverflow.distinguish [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.scalar_physical to OriginalClosure.Scalar.wordAt
+VALUE PATH AddOverflow.scalar_physical to AddOverflow.plus_tie
+VALUE PATH AddOverflow.scalar_physical to AddOverflow.scalar_result
+AXIOMS AddOverflow.scalar_physical [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.vector_physical to OriginalClosure.Scalar.wordAt
+VALUE PATH AddOverflow.vector_physical to OriginalClosure.Vector.resolves
+VALUE PATH AddOverflow.vector_physical to AddOverflow.plus_tie
+VALUE PATH AddOverflow.vector_physical to AddOverflow.minus_tie
+AXIOMS AddOverflow.vector_physical [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.scalar_status to AddOverflow.status_observer
+VALUE PATH AddOverflow.scalar_status to AddOverflow.scalar_result
+AXIOMS AddOverflow.scalar_status [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.vector_status to AddOverflow.status_observer
+VALUE PATH AddOverflow.vector_status to AddOverflow.vector_result
+AXIOMS AddOverflow.vector_status [propext, Classical.choice, Quot.sound]
+VALUE PATH AddOverflow.tie_even to AddOverflow.large_word
+VALUE PATH AddOverflow.tie_even to ExactTiny.on_lattice
+VALUE PATH AddOverflow.tie_even to SemanticFP.tie_even_word
+VALUE PATH AddOverflow.tie_even to AddOverflow.preserves
+AXIOMS AddOverflow.tie_even [propext, Classical.choice, Quot.sound]
