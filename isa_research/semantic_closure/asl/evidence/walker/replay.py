@@ -71,15 +71,28 @@ types = ["AccType", "Fault", "FullAddress", "FaultRecord", "MemType", "DeviceTyp
 faults = ["AArch64.CreateFaultRecord", "AArch64.AccessFlagFault", "AArch64.TranslationFault",
           "AArch64.AddressSizeFault", "AArch64.NoFault"]
 header = "\n".join(body(name) for name in types + faults) + "\n" + (here / "environment.asl").read_text()
+version_helpers = ["AArch64.HaveHPDExt", "Have52BitPAExt", "Have52BitVAExt", "HaveBlockBBM",
+                   "HaveCommonNotPrivateTransExt", "HaveE0PDExt", "HaveExtendedExecuteNeverExt",
+                   "HaveNVExt", "HaveNV2Ext", "HaveSmallPageTblExt", "HaveMTEExt", "HaveMPAMExt",
+                   "HaveEMPAMExt", "HaveUAOExt", "HavePANExt", "HaveTrapLoadStoreMultipleDeviceExt"]
+header += "\n" + body("ArchVersion") + "\nboolean HasArchVersion(ArchVersion v)\n    return v == ARMv8p0;\n"
+profile_helpers = ["HaveSecureEL2Ext", "HaveVirtHostExt", "HavePACExt", "HighestEL", "HighestELUsingAArch32",
+                   "HaveAArch32EL", "SCR_GEN", "IsSecureBelowEL3", "UsingAArch32", "IsSecure",
+                   "ELStateUsingAArch32K", "ELStateUsingAArch32", "ELUsingAArch32", "IsSecureEL2Enabled", "EL2Enabled",
+                   "ELIsInHost", "IsInHost", "HasS2Translation", "S1TranslationRegime", "AddrTop", "PAMax", "IsFault"]
+helper_slices = {}
+for name in version_helpers + profile_helpers:
+    text, changes = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_:+ -]+)>", r"[\1]", body(name))
+    helper_slices[name] = changes
+    header += "\n" + text + "\n"
 cache_and_ptw = ["AArch64.AccessUsesEL", "MAIR", "SCTLR", "Cacheability", "Allocation", "DefaultPARTID", "DefaultPMG", "DefaultMPAMinfo",
                  "GenMPAMcurEL", "CreateAccessDescriptorPTW", "MemAttrDefaults", "S1CacheDisabled",
                  "ShortConvertAttrsHints", "LongConvertAttrsHints", "WalkAttrDecode", "AArch64.S1AttrDecode"]
-helper_slices = {}
 for name in cache_and_ptw:
     text, changes = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_:+ -]+)>", r"[\1]", body(name))
     helper_slices[name] = changes
     header += "\n" + text + "\n"
-stage_functions = ["IsInHost", "AArch64.AccessIsPrivileged", "AArch64.PermissionFault", "AArch64.AlignmentFault",
+stage_functions = ["AArch64.AccessIsPrivileged", "AArch64.PermissionFault", "AArch64.AlignmentFault",
                    "AArch64.CheckPermission", "AArch64.CheckAndUpdateDescriptor", "AArch64.FirstStageTranslate"]
 stage_body = ""
 for name in stage_functions:
@@ -107,7 +120,27 @@ for va, access, wr, size, *_ in cases:
 def run(walker, commands, path):
     path.write_text(header + "\n" + walker + stage_body + entry)
     return subprocess.run([interpreter / "asli", path], cwd=interpreter,
-                          input="\n".join(commands + [":quit", ""]), text=True, capture_output=True)
+                          input="\n".join([':set impdef "Maximum Physical Address Size" = 48', ':set impdef "Secure-only implementation" = FALSE'] + commands + [":quit", ""]), text=True, capture_output=True)
+
+
+def profile_boundary(directory):
+    path = directory / "implementation.asl"
+    inputs = ["ArchVersion", "HasArchVersion", "HaveEL", "HaveAnyAArch32", "PAMax"]
+    path.write_text("constant bits(2) EL0 = '00';\nconstant bits(2) EL1 = '01';\n" +
+                    "\n".join(body(name) for name in inputs) + "\n")
+    commands = ["HasArchVersion(ARMv8p0)", "HasArchVersion(ARMv8p1)", "HaveEL('00')", "HaveEL('01')",
+                "HaveEL('10')", "HaveEL('11')", "HaveAnyAArch32()", "PAMax()",
+                ':set impdef "Maximum Physical Address Size" = 48', "PAMax()"]
+    trial = subprocess.run([interpreter / "asli", path], cwd=interpreter,
+                           input="\n".join(commands + [":quit", ""]), text=True, capture_output=True)
+    lines = trial.stdout.split("Type :? for help\n")[-1].splitlines()
+    tag = "Evaluation error: "
+    values = [line.split(tag, 1)[-1] if tag in line else line for line in lines]
+    unnamed = "unnamed IMPLEMENTATION_DEFINED behavior"
+    if trial.returncode or trial.stderr or values != ["TRUE", unnamed, "TRUE", "TRUE", unnamed, unnamed, unnamed,
+                                                      'Unknown value for IMPLEMENTATION_DEFINED "Maximum Physical Address Size"', "48"]:
+        raise ValueError((trial.stdout, trial.stderr))
+    return {"original_declarations": inputs, "commands": commands, "results": values}
 
 
 observed = []
@@ -118,6 +151,7 @@ for i in range(512):
     va = 0x420008 + 8*i
     workload.append((va, "AccType_NORMAL", True, 8, 0x6001100 if va < 0x421000 else 0x6001108, 3, 1))
 with tempfile.TemporaryDirectory() as tmp:
+    boundary = profile_boundary(Path(tmp))
     path = Path(tmp) / "walker.asl"
     failure = run(raw, [], path)
     raw_line = next(i for i, line in enumerate(path.read_text().splitlines(), 1) if "IsZero(inputaddr<top:inputsize>)" in line)
@@ -223,5 +257,6 @@ print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary
                   "group_field_delimiters": 1, "raw_parser_failure": "first IsZero(inputaddr<top:inputsize>)",
                   "unannotated_type_failure": "ZeroExtend for baseaddress", "original_types": types, "original_fault_functions": faults,
                   "complete_cache_and_access_declarations": cache_and_ptw, "helper_slice_conversions": helper_slices,
-                  "supplied_environment": "PE register banks, feature controls and monitored physical memory. Read-time assertions check complete walk/cache hints and default MPAM fields.",
-                  "results": observed, "original_stage_functions": stage_functions, "stage_results": stage_observations, "workload_stage_results": workload_receipts}, indent=2))
+                  "supplied_environment": "Register banks, Armv8.0 version, EL0/EL1 present, AArch64 only, physical memory and residual interfaces. The named controls are maximum PA size 48 and secure-only FALSE.",
+                  "profile_implementation_boundary": boundary,
+                  "results": observed, "original_stage_functions": stage_functions, "stage_results": stage_observations, "workload_stage_results": workload_receipts, "original_feature_helpers": version_helpers + profile_helpers}, indent=2))

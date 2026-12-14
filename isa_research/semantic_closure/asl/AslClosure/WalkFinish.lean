@@ -61,13 +61,18 @@ theorem domain_zero : unknownDomain = some 0 := by rfl
 /-- The 2019 interpreter recursively initializes a record field of type bit
 through its bits(1) typedef. Unassigned boolean update requests have a
 different local initializer. -/
-def localCnP : Option Bool := do
-  guard ((FlagInputs.record.flatMap Lexer.lines).any (fun line => line.2 == ["bit","CnP",","]))
+def localBit (name : String) : Option Bool := do
+  guard ((FlagInputs.record.flatMap Lexer.lines).any (fun line => line.2 == ["bit",name,","]))
   guard (FlagInputs.localRecord.contains "mkrecord (List.map (fun (ty, f) -> (f, mk_uninitialized loc env ty)) fs)" &&
     FlagInputs.localRecord.contains "| Some ty' -> mk_uninitialized loc env ty'" &&
     FlagInputs.bitAlias == ["type bit = bits(1);"])
   let .bits 1 value ← Ports.initial 1 | none
   return value != 0
+
+def localCnP := localBit "CnP"
+def localGp := localBit "GP"
+
+theorem local_gp_zero : localGp = some false := by decide +kernel
 
 theorem local_cnp_zero : localCnP = some false := by decide +kernel
 
@@ -137,12 +142,24 @@ private def finalAtom (s : Entry.Start) (t : Loop.State) (va : Address) (c : Cal
     let .next front ← (frontSvc s t va c.range c.fault).atom ts f.front | none
     return .next {f with front}
 
-def postResult (p : Code) (s : Entry.Start) (t : Loop.State) (va : Address) (c : Calls) (initial : Stage.WalkFlags.Fields) :
-    Option (Sum Fault Record) := do
+structure Tagged where
+  value : Sum Fault Record
+  requests : Stage.WalkFlags.Fields
+  guarded : Option Bool
+  cnp : Option Bool
+
+/-- Retain the TLB record fields used after both normal and early returns. The
+early branch returns before assigning GP or either descriptor-update flag. -/
+def taggedResult (p : Code) (s : Entry.Start) (t : Loop.State) (va : Address) (c : Calls) (initial : Stage.WalkFlags.Fields) :
+    Option Tagged := do
   let svc : Service Fields (Sum Fault Record) := ⟨finalCond s t va c,fun _ _ _ => none,finalAtom s t va c⟩
   let cnp ← localCnP
-  let .returned _ result ← p.run svc {flags := initial,cnp := some cnp} | none
-  return result
+  let gp ← localGp
+  let .returned f result ← p.run svc {flags := initial,cnp := some cnp,guarded := some gp} | none
+  return ⟨result,f.flags,f.guarded,f.cnp⟩
+
+def postResult (p : Code) (s : Entry.Start) (t : Loop.State) (va : Address) (c : Calls) (initial : Stage.WalkFlags.Fields) :=
+  (taggedResult p s t va c initial).map Tagged.value
 
 noncomputable def calls (s : Entry.Start) (mode : Memory.Access) (write : Bool) : Calls :=
   ⟨outOfRange s.base.outputSize,fun n => af n mode write false false,Read.nvEffect,Entry.Regime.secure,cnp,
@@ -151,5 +168,15 @@ noncomputable def calls (s : Entry.Start) (mode : Memory.Access) (write : Bool) 
 noncomputable def finish (s : Entry.Start) (t : Loop.State) (va : Address) (mode : Memory.Access) (write : Bool)
     (initial : Stage.WalkFlags.Fields) : Option (Sum Fault Record) := do
   postResult (← path) s t va (calls s mode write) initial
+
+noncomputable def withLocals (s : Entry.Start) (t : Loop.State) (va : Address) (mode : Memory.Access) (wr : Bool)
+    (flags : Stage.WalkFlags.Fields) : Option Tagged := do
+  taggedResult (← path) s t va (calls s mode wr) flags
+
+theorem finish_project (s : Entry.Start) (t : Loop.State) (va : Address) (mode : Memory.Access) (wr : Bool)
+    (flags : Stage.WalkFlags.Fields) :
+    finish s t va mode wr flags = (withLocals s t va mode wr flags).map Tagged.value := by
+  rw [finish,withLocals,parsed]
+  rfl
 
 end AslClosure.Ports.Tables.Post

@@ -8,7 +8,13 @@ let closure_physical_types =
   "HIST", type_of `read events (s:armstate)`];;
 
 let closure_physical_ports =
- ["SX32W",`word_sx:int32->int64`; "VAL9",`val:9 word->num`; "SX9",`word_sx:9 word->int64`; "FALSE",`F`; "AND32",`word_and:int32->int32->int32`; "ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
+ ["PUTV",`\i:5 word. write (element i):(int128->(5 word->int128)->5 word->int128)`;
+  "LOW64V",`word_zx:int128->int64`; "ZX64V",`word_zx:int64->int128`;
+  "READ64MAP",`\a:int64. read(bytes64 a):(int64->byte)->int64`;
+  "READ128MAP",`\a:int64. read(bytes128 a):(int64->byte)->int128`;
+  "WRITE64MAP",`\a:int64. write(bytes64 a):int64->(int64->byte)->int64->byte`;
+  "WRITE128MAP",`\a:int64. write(bytes128 a):int128->(int64->byte)->int64->byte`;
+  "SX32W",`word_sx:int32->int64`; "VAL9",`val:9 word->num`; "SX9",`word_sx:9 word->int64`; "FALSE",`F`; "AND32",`word_and:int32->int32->int32`; "ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
   "SX8W",`word_sx:byte->int64`; "SX8D",`word_sx:byte->int32`;
   "SX16W",`word_sx:int16->int64`; "SX16D",`word_sx:int16->int32`;
   "LOW8D",`word_zx:int32->byte`; "LOW16D",`word_zx:int32->int16`;
@@ -62,11 +68,12 @@ let rec closure_physical_expr env t =
               else if type_of t=`:(5 word->int64)->(5 word->int64)->5 word->int64` then "IFZRREGS"
               else failwith "unsupported destination type in conditional" in
       "A"::"C"::out::closure_physical_expr env i
-  | Comb(Const(("read"|"write") as op,_),Comb(Const(("bytes8"|"bytes16") as span,_),a)) ->
-      let label=String.uppercase_ascii op ^ (if span="bytes8" then "8MAP" else "16MAP") in
+  | Comb(Const(("read"|"write") as op,_),Comb(Const(("bytes8"|"bytes16"|"bytes64"|"bytes128") as span,_),a)) ->
+      let label=String.uppercase_ascii op ^ String.sub span 5 (String.length span - 5) ^ "MAP" in
       "A"::"C"::label::closure_physical_expr env a
   | Comb(Const("write",_),Comb(Const("element",_),i)) ->
-      "A"::"C"::"PUT"::closure_physical_expr env i
+      let port=if type_of t=`:int128->(5 word->int128)->5 word->int128` then "PUTV" else "PUT" in
+      "A"::"C"::port::closure_physical_expr env i
   | Comb(f,x) -> "A"::(closure_physical_expr env f @ closure_physical_expr env x)
   | Abs(v,b) -> "L"::(closure_physical_ty(type_of v) @ closure_physical_expr(v::env)b)
   | _ -> failwith("unknown physical primitive "^string_of_term t);;

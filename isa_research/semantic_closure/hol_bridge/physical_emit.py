@@ -6,7 +6,8 @@ from pathlib import Path
 LEAF = {label: label.lower() for label in (
     "STEP AND IMP MOD WORD64 WORD8 WORD5 PLUS VAL IVAL IADD ISUB IMUL NMUL NDIV INTN "
     "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS RX4 RX0 RX11 DIVIDES SHL ZX3 VAL3 LIMB PAIR STORE LOAD CONS BUS8 MOVE BUS4 ZX2 VAL2 GUARDED VAL12 ZX12 ZX8D ZX16D SX8W SX8D SX16W SX16D LOW8D LOW16D READ8MAP READ16MAP WRITE8MAP WRITE16MAP").split()}
-LEAF.update(SX32W="sx32w", VAL9="val9", SX9="sx9", FALSE="falseP", AND32="and32")
+LEAF.update(PUTV="putv", LOW64V="low64v", ZX64V="zx64v", READ64MAP="read64map", READ128MAP="read128map",
+            WRITE64MAP="write64map", WRITE128MAP="write128map", SX32W="sx32w", VAL9="val9", SX9="sx9", FALSE="falseP", AND32="and32")
 TYPE = dict(P="P", STATE="St", W64="W", W32="D", W128="V", W5="I", W8="Byte", W4="F",
             W16="Half", W12="Imm", W9="Disp9", INT="Z", NAT="N", HIST="H", W3="Lane", W2="Lane4", EVENT="Ev", ADDRSIZE="Pair")
 
@@ -62,7 +63,7 @@ def split_full(term):
         quantifiers.append(domain)
         body = body[2][2]
     assert quantifiers[-2:] == ["St","St"]
-    assert all(t == "I" for t in quantifiers[:-2]) or quantifiers[:-2] in (["I", "Imm", "I"], ["I", "Disp9", "I"], ["D"])
+    assert all(t == "I" for t in quantifiers[:-2]) or quantifiers[:-2] in (["I", "Imm", "I"], ["I", "Disp9", "I"], ["I", "I", "Lane4", "I"], ["D"])
     assert body[0] == "app" and body[1][:2] == ("app", ("op","imp"))
     assert body[2][0] == "app" and body[2][1] == (
         "app", ("typed","eq","P"), ("app",("app",("op","step"),("V",1)),("V",0)))

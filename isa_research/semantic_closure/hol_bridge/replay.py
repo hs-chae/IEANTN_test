@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
-BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
+BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus", "WideByteMap",
                   "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer",
                   "RegMemoryFormulaTokens", "RegMemoryFormulaTerms", "RegMemoryFormulaTransfer",
                   "RegMemoryComparison", "RegMemoryDispatch", "RegMemoryPath", "RegMemoryDataTrace",
@@ -35,8 +35,9 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "RegisterGridComparison", "RegisterGridEntries", "MemoryReservedTokens", "MemoryReservedTerms",
                   "MemoryReservedDecode", "MemoryReservedComparison", "AddressingPartition", "AddressingComparison",
                   "AddressingOutside", "AddressingCounts", "StructureDecode", "StructureAction", "StructureOutsideTokens",
-                  "StructureOutsideTerms", "StructureOutsideComparison", "StructureOutsideCounts"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "Export.ml"]
+                  "StructureOutsideTerms", "StructureOutsideComparison", "StructureOutsideCounts", "StructureOneTokens", "StructureOneTerms", "StructureGraph",
+                  "StructureOneTransfer", "StructureOneAction", "StructureOneComparison"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "StructureOne.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -137,6 +138,13 @@ def build_hol(sb, hol, out):
     if grid_lit.count('"SX32W"') != 32:
         raise ValueError("wrong number of original SXTW index occurrences")
     index_mutation.write_text(grid_lit.replace('"SX32W"', '"WIDEN"', 1))
+    vector_tokens = HERE / "StructureOneTokens.lean"
+    vec_literal = vector_tokens.read_text()
+    lane_operand = '"LOW64V","A","A","C","VECS","V","1","V","2"'
+    if vec_literal.count(lane_operand) != 2:
+        raise ValueError("expected both vector D store operand selectors")
+    changed_vector = out / "changed-vector-store-operand.lean"
+    changed_vector.write_text(vec_literal.replace(lane_operand, lane_operand[:-2]+'5"', 1))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -228,6 +236,14 @@ closure_physical_write_roots closure_nwb_roots {json.dumps(str(out / "narrow-wri
 let outside_wb_proofs = closure_physical_check_roots closure_wb_outside_roots {json.dumps(str(HERE / "WritebackOutsideTokens.lean"))};;
 let () = if List.length outside_wb_proofs <> 1 || hyp CLOSURE_WB_OUTSIDE_NONE <> [] then failwith "missing raw signed W/X complement";;
 closure_physical_write_roots closure_wb_outside_roots {json.dumps(str(out / "writeback-outside-formulas.cert"))};;
+let structure_one = closure_physical_check_roots closure_struct_one_roots {json.dumps(str(vector_tokens))};;
+let () = if List.length structure_one <> 8 || List.length closure_structure_mem_ports <> 2 then failwith "incomplete SIMD single-register transfers";;
+let () = List.iter (fun (_, (rd,wr)) -> if hyp rd <> [] || hyp wr <> [] then failwith "open SIMD memory width port") closure_structure_mem_ports;;
+closure_physical_write_roots closure_struct_one_roots {json.dumps(str(out / "structure-one-formulas.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check_roots closure_struct_one_roots {json.dumps(str(changed_vector))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted Rn instead of Rt as the vector store source";;
 let structure_reserved = closure_physical_check_roots closure_structure_outside_roots {json.dumps(str(HERE / "StructureOutsideTokens.lean"))};;
 let () = if List.length structure_reserved <> 12 then failwith "incomplete SIMD multiple structure complement";;
 closure_physical_write_roots closure_structure_outside_roots {json.dumps(str(out / "structure-outside-formulas.cert"))};;
@@ -326,6 +342,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("structure-one-formulas.cert", "StructureOneTokens.lean", "StructureOneTerms.lean", ["--token-module", "StructureOneTokens"]),
         ("structure-outside-formulas.cert", "StructureOutsideTokens.lean", "StructureOutsideTerms.lean", ["--token-module", "StructureOutsideTokens"]),
         ("memory-reserved-formulas.cert", "MemoryReservedTokens.lean", "MemoryReservedTerms.lean", ["--token-module", "MemoryReservedTokens"]),
         ("narrow-register-formulas.cert", "NarrowRegisterTokens.lean", "NarrowRegisterTerms.lean", ["--token-module", "NarrowRegisterTokens"]),
@@ -385,6 +402,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["structure_one_formulas_sha256"] = hashlib.sha256((HERE / "structure-one-formulas.cert").read_bytes()).hexdigest()
     receipt["structure_outside_formulas_sha256"] = hashlib.sha256((HERE / "structure-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["memory_reserved_formulas_sha256"] = hashlib.sha256((HERE / "memory-reserved-formulas.cert").read_bytes()).hexdigest()
     receipt["narrow_register_formulas_sha256"] = hashlib.sha256((HERE / "narrow-register-formulas.cert").read_bytes()).hexdigest()

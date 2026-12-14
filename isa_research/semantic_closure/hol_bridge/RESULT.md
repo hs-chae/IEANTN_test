@@ -482,3 +482,28 @@ dependency audit matched the stored evidence. The frozen dispatch validator
 exhausted 2,048 physical key assignments, checked register independence and
 all 29 first-match pairs. Both the full effective outer and its complete
 outside pair passed.
+
+### AdvSIMD single-register structure transfers
+
+The eight complete original native LD1/ST1 formulas now cover every
+one-register D or Q transfer on the four selectors SB 548, 553, 558 and
+563. The 540,672 words include 524,288 post-index words and 16,384 with
+no offset. Every size field, data and base register, post-index register,
+immediate sentinel, wraparound byte and vector high half is quantified.
+The new byte ports have original checked HOL read/patch characterizations
+and checked Lean read64/write64/read128/write128 correspondences. This gives
+the full architectural and history relation, Linux status/fetch/permission
+and DIT complements, and necessary and sufficient matched entry permissions
+even at wrapped memory addresses. Development auditor: native-memory Codex
+lane, both original kernels checked all eight roots. The clean replay and
+eight new frozen pair/outer rows are pending.
+
+### Immutable multiple-structure outside receipt
+
+Source `f0d73bec` replayed the two original kernels in 895.627 seconds.
+All 12 native stuck roots and the unrestricted actual fetch, step and
+trace partition passed. The external Lean audit compiled twice against
+the immutable proof objects with identical stdout and passed `leanchecker`.
+The frozen selector audit checked all 1,056 cubes, all 19 nonempty
+source overlaps and the 6,201,344-word outside pair. Auditor was the
+native-memory Codex lane. Residual shared operations remain separately tracked.
