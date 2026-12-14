@@ -1,3 +1,4 @@
+import AslClosure.CacheAttribute
 import AslClosure.PageView
 import AslClosure.PageReturn
 
@@ -37,10 +38,13 @@ private theorem code_cells : ∀ i : Fin 41, ∀ j : Fin 4, pageAt (site i + Bit
 private theorem buffer_cells : ∀ i : Fin 512, ∀ j : Fin 8, pageAt (slot i + BitVec.ofNat 64 j) = some (outputPage i) := by decide +kernel
 
 /-- The mapped live consumer uses the two physical table descriptors and the
-leaf's AP/XN bits for the whole interval. The fallback is unreachable. -/
+leaf's AP/XN and memory-attribute fields for the whole interval. -/
 structure Routed (m : Memory) (k : Page) (a : Address) (n : Nat) (mode : Memory.Access) : Prop where
   observed : ∃ t v, walk m a = some t ∧ inspect m a = some v ∧
     v.cached = some (k,t.rights) ∧ v.address = a ∧ covers m k a n = true ∧
+    v.leafWord = t.leafWord ∧
+    ((attrFields v.leafWord).bind fun f => Cache.decodeFor Cache.pe Cache.mairBanks mode f.1 f.2) =
+      some (Cache.expected false) ∧
     check v m a n mode = (Stage.Permission.execute t.rights false mode == some .clear)
 
 private theorem routed (m : Memory) (k : Page) (a : Address) (n : Nat) (hn : 0<n) (mode : Memory.Access)
@@ -55,9 +59,14 @@ private theorem routed (m : Memory) (k : Page) (a : Address) (n : Nat) (hn : 0<n
   obtain ⟨t,ht⟩ : ∃ t, walk (withPages m) a = some t := ⟨_,reached _ _ _ pn⟩
   have id := identity (withPages m) k a pn
   simp only [ht,Option.map_some,Option.some.injEq] at id
-  refine ⟨t,⟨t.address,t.guardPage,some (k,t.rights)⟩,ht,?_,rfl,id,cov,?_⟩
+  have attrs := page_attributes (withPages m) k a pn
+  rw [ht,Option.bind_some] at attrs
+  refine ⟨t,⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩,ht,?_,rfl,id,cov,rfl,?_,?_⟩
   · simp [inspect,hc,same,ht]
-  · simp [check,cov,Nat.ne_of_gt hn]
+  · change ((attrFields t.leafWord).bind _) = _
+    rw [attrs,Option.bind_some]
+    exact Cache.realized _ _
+  · simp [check,cov,Nat.ne_of_gt hn,Cache.wxn_clear]
 
 /-- The routing property holds after every finite sequence of earlier stores.
 It covers all 41 aligned instruction sites and all 512 possible output slots. -/

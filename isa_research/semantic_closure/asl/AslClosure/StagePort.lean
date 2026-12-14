@@ -2,6 +2,7 @@ import AslClosure.StageBranch
 import AslClosure.StageTail
 import AslClosure.PageView
 import AslClosure.DescriptorUpdate
+import AslClosure.CacheAttribute
 import ASL.PlatformTranslation
 
 namespace AslClosure.Ports.Stage
@@ -39,31 +40,60 @@ theorem unset_status (f : Bool) (s : Bool) (a : Address) (m : Memory.Access) (w 
     updateStatus (none,none) f s a m w t h = none :=
   congrArg (Option.map Prod.snd) (Update.missing_af f f none () unusedUpdate)
 
-private def finish (m : Memory) (r : Request) (p : Phase Tables.View) (bits : UpdateFields) : Option Descriptor :=
+attribute [local irreducible] Cache.decodeFor Tables.attrFields Tables.check Tail.execute
+
+private noncomputable def checkedTail (m : Memory) (r : Request) (p : Phase Tables.View) (bits : UpdateFields)
+    (shareable : Bool) : Option Descriptor :=
   let v := p.descriptor
-  let d : Tail.Record Unit UpdateFields := ⟨⟨v.address,!(fitsPA r.address r.size),false⟩,(),3,true,bits⟩
+  let d : Tail.Record Unit UpdateFields := ⟨⟨v.address,!(fitsPA r.address r.size),shareable⟩,(),3,true,bits⟩
   Tail.execute r d p.permissionCheck
     (fun _ a _ _ kind _ => some (!(Tables.check v m a r.size kind))) updateStatus
+
+private theorem checked_flat (m : Memory) (r : Request) (v : Tables.View) (h : Tables.Summary m r.address v)
+    (gp : Option Bool) :
+    checkedTail m r ⟨v,true,gp⟩ flatUpdate false = some (stage1 m r.address r.size r.mode) := by
+  rw [checkedTail,Tail.result]
+  simp only [h.grants,h.address,flat_status]
+  cases hf : fitsPA r.address r.size <;> cases ha : m.accessible r.mode r.address r.size <;> simp [stage1,hf,ha]
+
+private theorem checked_unset (m : Memory) (r : Request) (v : Tables.View) (gp : Option Bool) (shareable : Bool) :
+    checkedTail m r ⟨v,true,gp⟩ (none,none) shareable = none := by
+  rw [checkedTail,Tail.result]
+  simp only [unset_status]
+  cases h : fitsPA r.address r.size <;> rfl
+
+private noncomputable def finish (m : Memory) (r : Request) (p : Phase Tables.View) (bits : UpdateFields) :
+    Option Descriptor := do
+  let (index,sh) ← Tables.attrFields p.descriptor.leafWord
+  let attrs ← Cache.decodeFor Cache.pe Cache.mairBanks r.mode index sh
+  if attrs.normal then checkedTail m r p bits attrs.shareable else none
 
 private theorem finish_flat (m : Memory) (r : Request) (v : Tables.View) (h : Tables.Summary m r.address v)
     (gp : Option Bool) :
     finish m r ⟨v,true,gp⟩ flatUpdate = some (stage1 m r.address r.size r.mode) := by
-  rw [finish,Tail.result]
-  simp only [h.grants,h.address,flat_status]
-  cases hf : fitsPA r.address r.size <;> cases ha : m.accessible r.mode r.address r.size <;> simp [stage1,hf,ha]
+  have result : Cache.decodeFor Cache.pe Cache.mairBanks r.mode 0 0 = some (Cache.expected false) :=
+    Cache.realized _ _
+  simp only [finish,h.attrs,Option.bind_eq_bind,Option.bind_some,result,Cache.expected,ite_true]
+  exact checked_flat m r v h gp
 
 theorem finish_unset (m : Memory) (r : Request) (v : Tables.View) (gp : Option Bool) :
     finish m r ⟨v,true,gp⟩ (none,none) = none := by
-  rw [finish,Tail.result]
-  simp only [unset_status]
-  cases h : fitsPA r.address r.size <;> rfl
+  unfold finish
+  cases h : Tables.attrFields v.leafWord with
+  | none => rfl
+  | some values =>
+    obtain ⟨i,sh⟩ := values
+    simp only [Option.bind_eq_bind,Option.bind_some]
+    cases hd : Cache.decodeFor Cache.pe Cache.mairBanks r.mode i sh with
+    | none => rfl
+    | some attrs => simp only [Option.bind_some,checked_unset,ite_self]
 
 private theorem resolved_phase (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access)
     (v : Tables.View) (hv : Tables.inspect m a = some v) :
-    historicalPhase (⟨a,kind,kind == .write,n⟩ : Request) (enable userBanks) none (resolveWalk m) =
+    historicalPhase (⟨a,kind,kind == .write,n⟩ : Request) Cache.pe none (resolveWalk m) =
       some ⟨v,true,if kind == .fetch then some v.guarded else none⟩ := by
   rw [historical_phase]
-  have h : (enable userBanks).el1.getLsbD 0 = true := by simp [enable]
+  have h : Cache.pe.el1.getLsbD 0 = true := by simp [Cache.pe,Cache.configured,enable]
   rw [h,applyBranch]
   have call : resolveWalk m (walkArgs branchPlan 0 ⟨a,kind,kind == .write,n⟩) = some ⟨v,some v.guarded⟩ := by
     change (do let x ← Tables.inspect m a; pure (⟨x,some x.guarded⟩ : WalkResult Tables.View)) = _
@@ -74,7 +104,7 @@ private theorem resolved_phase (m : Memory) (a : Address) (n : Nat) (kind : Memo
 
 noncomputable def descriptor (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access) : Descriptor :=
   let r : Request := ⟨a,kind,kind == .write,n⟩
-  ((historicalPhase r (enable userBanks) none (resolveWalk m)).bind (fun p => finish m r p flatUpdate)).getD ⟨a,true,false⟩
+  ((historicalPhase r Cache.pe none (resolveWalk m)).bind (fun p => finish m r p flatUpdate)).getD ⟨a,true,false⟩
 
 theorem descriptor_eq : descriptor = stage1 := by
   funext m a n kind

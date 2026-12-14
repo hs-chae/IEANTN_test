@@ -1,4 +1,5 @@
-import AslClosure.TableWalk
+import AslClosure.LeafAttrs
+import AslClosure.CacheRegisters
 
 namespace AslClosure.Ports.Tables
 open BinaryLCM.Reference
@@ -47,31 +48,33 @@ structure View where
   address : Address
   guarded : Bool
   cached : Option (Page × Stage.Permission.Bits)
+  leafWord : BitVec 64 := 0
 
 def inspect (m : Memory) (a : Address) : Option View :=
   match pageAt a with
   | some k =>
     if m.protection a == some k.protection then do
       let t ← walk m a
-      return ⟨t.address,t.guardPage,some (k,t.rights)⟩
-    else some ⟨a,false,none⟩
-  | none => some ⟨a,false,none⟩
+      return ⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩
+    else some ⟨a,false,none,0⟩
+  | none => some ⟨a,false,none,0⟩
 
-def check (v : View) (m : Memory) (a : Address) (n : Nat) (mode : Memory.Access) : Bool :=
+noncomputable def check (v : View) (m : Memory) (a : Address) (n : Nat) (mode : Memory.Access) : Bool :=
   match v.cached with
   | none => Stage.Permission.region m mode a n
   | some (k,b) =>
     if n != 0 && covers m k a n then
-      Stage.Permission.execute b false mode == some .clear
+      Stage.Permission.execute b Cache.wxn mode == some .clear
     else Stage.Permission.region m mode a n
 
 structure Summary (m : Memory) (a : Address) (v : View) : Prop where
   address : v.address = a
   gp : v.guarded = false
+  attrs : attrFields v.leafWord = some (0,0)
   grants : ∀ n mode, check v m a n mode = m.accessible mode a n
 
-private theorem fallback (m : Memory) (a : Address) : Summary m a ⟨a,false,none⟩ :=
-  ⟨rfl,rfl,fun n mode => Stage.Permission.region_eq m mode a n⟩
+private theorem fallback (m : Memory) (a : Address) : Summary m a ⟨a,false,none,0⟩ :=
+  ⟨rfl,rfl,word_zero,fun n mode => Stage.Permission.region_eq m mode a n⟩
 
 theorem selected (m : Memory) (a : Address) : ∃ v, inspect m a = some v ∧ Summary m a v := by
   cases hc : pageAt a with
@@ -83,7 +86,9 @@ theorem selected (m : Memory) (a : Address) : ∃ v, inspect m a = some v ∧ Su
       have id := identity m k a pn
       have fl := leaf_flags m k a pn
       simp only [ht,Option.map_some,Option.some.injEq,Prod.mk.injEq] at id fl
-      refine ⟨⟨t.address,t.guardPage,some (k,t.rights)⟩,by simp [inspect,hc,hp,ht],id,fl.2,?_⟩
+      have fields := page_attributes m k a pn
+      rw [ht,Option.bind_some] at fields
+      refine ⟨⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩,by simp [inspect,hc,hp,ht],id,fl.2,fields,?_⟩
       intro n mode
       by_cases covered : n != 0 && covers m k a n
       · have pair : (n != 0) = true ∧ covers m k a n = true := by simpa only [Bool.and_eq_true] using covered
@@ -91,7 +96,7 @@ theorem selected (m : Memory) (a : Address) : ∃ v, inspect m a = some v ∧ Su
         have source := permissions m k a pn mode false
         rw [ht] at source
         simp only [Option.bind_some] at source
-        simp only [check,covered,ite_true,source,original]
+        simp only [check,covered,ite_true,Cache.wxn_clear,source,original]
         have nz : n ≠ 0 := by simpa using pair.1
         cases k <;> cases mode <;> simp [Page.protection,Memory.permits,nz]
       · simp [check,covered,Stage.Permission.region_eq]
