@@ -8,6 +8,7 @@ abbrev History := List EventPorts.Payload
 abbrev State := NativeFields History
 abbrev St := Ty.atom "STATE"
 abbrev W := Ty.atom "W64"
+abbrev Half := Ty.atom "W16"
 abbrev Imm := Ty.atom "W12"
 abbrev D := Ty.atom "W32"
 abbrev I := Ty.atom "W5"
@@ -30,6 +31,7 @@ def carriers : String → Type
   | "W64" => BitVec 64
   | "W32" => BitVec 32
   | "W128" => BitVec 128
+  | "W16" => BitVec 16
   | "W12" => BitVec 12
   | "W8" => BitVec 8
   | "W5" => BitVec 5
@@ -102,6 +104,20 @@ inductive Op : Ty → Type where
 
   | val12 : Op (Imm ⇒ₚ N)
 
+  | zx12 : Op (Imm ⇒ₚ W)
+  | zx8d : Op (Byte ⇒ₚ D)
+  | zx16d : Op (Half ⇒ₚ D)
+  | sx8w : Op (Byte ⇒ₚ W)
+  | sx8d : Op (Byte ⇒ₚ D)
+  | sx16w : Op (Half ⇒ₚ W)
+  | sx16d : Op (Half ⇒ₚ D)
+  | low8d : Op (D ⇒ₚ Byte)
+  | low16d : Op (D ⇒ₚ Half)
+  | read8map : Op (W ⇒ₚ M ⇒ₚ Byte)
+  | read16map : Op (W ⇒ₚ M ⇒ₚ Half)
+  | write8map : Op (W ⇒ₚ Byte ⇒ₚ M ⇒ₚ M)
+  | write16map : Op (W ⇒ₚ Half ⇒ₚ M ⇒ₚ M)
+
 def sourceTypes : Ty → List String
   | .prop => ["P"]
   | .atom n => [n]
@@ -112,6 +128,19 @@ def Op.tokens : Op t → List String
   | .all t => "Q"::sourceTypes t
   | .ex t => "X"::sourceTypes t
   | .nat n => ["N",toString n]
+  | .zx12 => ["C","ZX12"]
+  | .zx8d => ["C","ZX8D"]
+  | .zx16d => ["C","ZX16D"]
+  | .sx8w => ["C","SX8W"]
+  | .sx8d => ["C","SX8D"]
+  | .sx16w => ["C","SX16W"]
+  | .sx16d => ["C","SX16D"]
+  | .low8d => ["C","LOW8D"]
+  | .low16d => ["C","LOW16D"]
+  | .read8map => ["C","READ8MAP"]
+  | .read16map => ["C","READ16MAP"]
+  | .write8map => ["C","WRITE8MAP"]
+  | .write16map => ["C","WRITE16MAP"]
   | .val12 => ["C","VAL12"]
   | .step => ["C","STEP"] | .and => ["C","AND"] | .imp => ["C","IMP"] | .mod => ["C","MOD"]
   | .word64 => ["C","WORD64"] | .word8 => ["C","WORD8"] | .word5 => ["C","WORD5"]
@@ -147,6 +176,19 @@ def sourceMoveTypes : String → Type
   | _ => State
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
+  | .zx12 => BitVec.zeroExtend 64
+  | .zx8d => BitVec.zeroExtend 32
+  | .zx16d => BitVec.zeroExtend 32
+  | .sx8w => BitVec.signExtend 64
+  | .sx8d => BitVec.signExtend 32
+  | .sx16w => BitVec.signExtend 64
+  | .sx16d => BitVec.signExtend 32
+  | .low8d => BitVec.truncate 8
+  | .low16d => BitVec.truncate 16
+  | .read8map => fun a m => m a
+  | .read16map => fun (a : BitVec 64) (m : BitVec 64 → BitVec 8) => m (a+1) ++ m a
+  | .write8map => fun (a : BitVec 64) (v : BitVec 8) (m : BitVec 64 → BitVec 8) (q : BitVec 64) => if q=a then v else m q
+  | .write16map => fun (a : BitVec 64) (v : BitVec 16) (m : BitVec 64 → BitVec 8) (q : BitVec 64) => if (q-a).toNat<2 then v.extractLsb' (8*(q-a).toNat) 8 else m q
   | .val12 => BitVec.toNat
   | .step => stepRel
   | .and => And | .imp => fun p q => p → q

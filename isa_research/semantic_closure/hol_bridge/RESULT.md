@@ -231,3 +231,24 @@ The immutable `f3d98349` immediate-family revision passed both original kernels
 and leanchecker in 510.282 seconds. Its four regenerated source propositions
 have SHA-256 `b137174b11e63dd1c505d09f01c924e3bc23617f82c81e60325e63a53637f39f`.
 The exact revisions, module list and digests are in `replay-f3d98349.json`.
+
+## Byte and halfword unsigned-immediate addressing
+
+Another 33,554,432 words form four 8,388,608-word cells intersecting DM outer
+668 with SB 347, 367, 392 and 413. These are the unsigned byte and halfword
+loads/stores, and the signed byte and halfword loads to W32 or X64. The source
+roots in `NarrowMemory.ml` preserve every register bit, address, immediate,
+destination alias, wrapping halfword update, SP and event input. Native
+`CLOSURE_NARROW_READ8/WRITE8/READ16/WRITE16` independently connect the typed
+byte-map primitives to native components, including the two wrapping locations
+of a halfword. Their comparison uses the original model sources and retains the
+physical distinction between sign extension to 64 bits and sign extension to
+32 bits followed by zero extension.
+
+`NarrowMemory.complete` and `decode_word` identify the joint raw mask
+0xbf000000/0x39000000 and the original decoder result. `Physical.Narrow`
+proves the exact forward/backward successor condition for all states, joint
+executable representatives and full native/Linux memory effects.
+`all_source_roots` satisfies all eight source statements with one fetched
+relation; `raw_comparison_iff` uses it directly. The proof author and
+development checker is Codex `native_memory`. Independent review is pending.

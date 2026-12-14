@@ -4,11 +4,18 @@ let closure_physical_state = `:armstate`;;
 let closure_physical_types =
  ["STATE",`:armstate`; "W64",`:int64`; "W32",`:int32`; "W128",`:int128`; "W8",`:8 word`;
   "W5",`:5 word`; "W4",`:4 word`; "INT",`:int`; "NAT",`:num`;
-  "W3",`:3 word`; "W2",`:2 word`; "W12",`:12 word`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
+  "W3",`:3 word`; "W2",`:2 word`; "W12",`:12 word`; "W16",`:int16`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
   "HIST", type_of `read events (s:armstate)`];;
 
 let closure_physical_ports =
- ["VAL12",`val:12 word->num`; "STEP",`arm`; "AND",`(/\)`; "IMP",`(==>)`; "MOD",`(MOD)`;
+ ["ZX12",`word_zx:12 word->int64`; "ZX8D",`word_zx:byte->int32`; "ZX16D",`word_zx:int16->int32`;
+  "SX8W",`word_sx:byte->int64`; "SX8D",`word_sx:byte->int32`;
+  "SX16W",`word_sx:int16->int64`; "SX16D",`word_sx:int16->int32`;
+  "LOW8D",`word_zx:int32->byte`; "LOW16D",`word_zx:int32->int16`;
+  "READ8MAP",`\a:int64. read(bytes8 a):(int64->byte)->byte`;
+  "READ16MAP",`\a:int64. read(bytes16 a):(int64->byte)->int16`;
+  "WRITE8MAP",`\a:int64. write(bytes8 a):byte->(int64->byte)->int64->byte`;
+  "WRITE16MAP",`\a:int64. write(bytes16 a):int16->(int64->byte)->int64->byte`; "VAL12",`val:12 word->num`; "STEP",`arm`; "AND",`(/\)`; "IMP",`(==>)`; "MOD",`(MOD)`;
   "WORD64",`word:num->int64`; "WORD8",`word:num->8 word`; "WORD5",`word:num->5 word`;
   "PLUS",`word_add:int64->int64->int64`; "VAL",`val:int64->num`; "IVAL",`ival:int64->int`;
   "IADD",`(+):int->int->int`; "ISUB",`(-):int->int->int`; "IMUL",`(*):int->int->int`;
@@ -55,6 +62,9 @@ let rec closure_physical_expr env t =
               else if type_of t=`:(5 word->int64)->(5 word->int64)->5 word->int64` then "IFZRREGS"
               else failwith "unsupported destination type in conditional" in
       "A"::"C"::out::closure_physical_expr env i
+  | Comb(Const(("read"|"write") as op,_),Comb(Const(("bytes8"|"bytes16") as span,_),a)) ->
+      let label=String.uppercase_ascii op ^ (if span="bytes8" then "8MAP" else "16MAP") in
+      "A"::"C"::label::closure_physical_expr env a
   | Comb(Const("write",_),Comb(Const("element",_),i)) ->
       "A"::"C"::"PUT"::closure_physical_expr env i
   | Comb(f,x) -> "A"::(closure_physical_expr env f @ closure_physical_expr env x)

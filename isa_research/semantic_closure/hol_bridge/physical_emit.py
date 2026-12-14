@@ -5,9 +5,9 @@ from pathlib import Path
 
 LEAF = {label: label.lower() for label in (
     "STEP AND IMP MOD WORD64 WORD8 WORD5 PLUS VAL IVAL IADD ISUB IMUL NMUL NDIV INTN "
-    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS RX4 RX0 RX11 DIVIDES SHL ZX3 VAL3 LIMB PAIR STORE LOAD CONS BUS8 MOVE BUS4 ZX2 VAL2 GUARDED VAL12").split()}
+    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS RX4 RX0 RX11 DIVIDES SHL ZX3 VAL3 LIMB PAIR STORE LOAD CONS BUS8 MOVE BUS4 ZX2 VAL2 GUARDED VAL12 ZX12 ZX8D ZX16D SX8W SX8D SX16W SX16D LOW8D LOW16D READ8MAP READ16MAP WRITE8MAP WRITE16MAP").split()}
 TYPE = dict(P="P", STATE="St", W64="W", W32="D", W128="V", W5="I", W8="Byte", W4="F",
-            W12="Imm", INT="Z", NAT="N", HIST="H", W3="Lane", W2="Lane4", EVENT="Ev", ADDRSIZE="Pair")
+            W16="Half", W12="Imm", INT="Z", NAT="N", HIST="H", W3="Lane", W2="Lane4", EVENT="Ev", ADDRSIZE="Pair")
 
 
 def dtype(tokens):
@@ -109,9 +109,12 @@ if __name__ == "__main__":
     parser.add_argument("--memory", action="store_true")
     parser.add_argument("--memory-family", action="store_true")
     parser.add_argument("--immediate", action="store_true")
+    parser.add_argument("--narrow", action="store_true")
     args = parser.parse_args()
     module = "PhysicalTokens"
-    if args.immediate:
+    if args.narrow:
+        module = "NarrowMemoryFormulaTokens"
+    elif args.immediate:
         module = "ImmMemoryFormulaTokens"
     elif args.memory_family:
         module = "RegMemoryFormulaTokens"
