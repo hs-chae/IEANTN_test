@@ -4,6 +4,7 @@ let closure_physical_state = `:armstate`;;
 let closure_physical_types =
  ["STATE",`:armstate`; "W64",`:int64`; "W32",`:int32`; "W128",`:int128`; "W8",`:8 word`;
   "W5",`:5 word`; "W4",`:4 word`; "INT",`:int`; "NAT",`:num`;
+  "W3",`:3 word`; "W2",`:2 word`; "EVENT",type_of `EventStore(word 0:int64,8)`; "ADDRSIZE",`:int64#num`;
   "HIST", type_of `read events (s:armstate)`];;
 
 let closure_physical_ports =
@@ -21,6 +22,14 @@ let closure_physical_ports =
   "WIDEN",`word_zx:int32->int64`; "NARROW",`word_zx:int64->int32`; "INTEGER32",`closure_integer_word:int->int32->bool`;
   "IFZRWORD",`\i:5 word. COND (i=word 31):int64->int64->int64`;
   "IFZRREGS",`\i:5 word. COND (i=word 31):(5 word->int64)->(5 word->int64)->5 word->int64`;
+  "RX4",`read X4`; "RX0",`read X0`; "RX11",`read X11`;
+  "DIVIDES",`(divides):num->num->bool`; "SHL",`word_shl:int64->num->int64`;
+  "ZX3",`word_zx:3 word->int64`; "VAL3",`val:3 word->num`; "LIMB",`limb`;
+  "PAIR",`(,):int64->num->int64#num`; "STORE",`EventStore:int64#num->64 address_uarch_event`;
+  "LOAD",`EventLoad:int64#num->64 address_uarch_event`;
+  "CONS",`CONS:64 address_uarch_event->(64 address_uarch_event)list->(64 address_uarch_event)list`;
+  "BUS8",`closure_bus:(3 word->int64)->(3 word->byte)->(int64->byte)->(int64->byte)->bool`;
+  "MOVE",`closure_move_at:(int64->bool)->(int64->bool)->(int64->int64->(int64->byte)->bool)->(int64->int64->int64->(int64->byte)->armstate)->armstate->int64->int64->int64->(int64->byte)->bool`;
   "FRAME",`closure_frame:int64->int64->armstate->armstate->bool`];;
 
 let rec closure_physical_ty t =
@@ -71,6 +80,12 @@ let rec closure_physical_read env = function
 
 let closure_physical_roots =
  ["umulh",CLOSURE_PRIME_UMULH_STEP; "madd",CLOSURE_PRIME_MADD_STEP; "msub",CLOSURE_PRIME_MSUB_STEP];;
+let CLOSURE_PHYSICAL_FIXED_REGISTERS = prove
+ (`(!s. read X0 s = read registers s (word 0)) /\
+   (!s. read X4 s = read registers s (word 4)) /\
+   (!s. read X11 s = read registers s (word 11))`,
+  REWRITE_TAC[X0;X4;X11;XREG;ARITH;READ_COMPONENT_COMPOSE;READ_ELEMENT]);;
+let closure_memory_formula_roots = ["siteStr",CLOSURE_SITE_STR_TOTAL;"siteLdr",CLOSURE_SITE_LDR_TOTAL];;
 let closure_multiply_formula_roots = List.combine
   ["wmadd";"wmsub";"xmadd";"xmsub";"hu";"hs";"umaddl";"umsubl"] (Array.to_list closure_multiply_totals);;
 let closure_physical_write_roots roots path =

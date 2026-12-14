@@ -5,9 +5,9 @@ from pathlib import Path
 
 LEAF = {label: label.lower() for label in (
     "STEP AND IMP MOD WORD64 WORD8 WORD5 PLUS VAL IVAL IADD ISUB IMUL NMUL NDIV INTN "
-    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS").split()}
+    "PC GPRS VECS NZCV BYTES HISTORY RECORD PUT SUM INTEGER FRAME WORD32 VAL5 VAL32 IVAL32 NADD NPOW IDIV IPOW WIDEN NARROW INTEGER32 IFZRWORD IFZRREGS RX4 RX0 RX11 DIVIDES SHL ZX3 VAL3 LIMB PAIR STORE LOAD CONS BUS8 MOVE").split()}
 TYPE = dict(P="P", STATE="St", W64="W", W32="D", W128="V", W5="I", W8="Byte", W4="F",
-            INT="Z", NAT="N", HIST="H")
+            INT="Z", NAT="N", HIST="H", W3="Lane", EVENT="Ev", ADDRSIZE="Pair")
 
 
 def dtype(tokens):
@@ -68,8 +68,7 @@ def split_full(term):
     return quantifiers,body[1][2],body[2][2]
 
 
-def emit(cert, literals, family):
-    token_module = "MultiplyFormulaTokens" if family else "PhysicalTokens"
+def emit(cert, literals, token_module):
     print("namespace HOLBridge.Physical" if literals else
           f"import PhysicalLanguage\nimport {token_module}\nset_option maxRecDepth 64000\n"
           "set_option maxHeartbeats 10000000\nnamespace HOLBridge.Physical")
@@ -107,5 +106,6 @@ if __name__ == "__main__":
     parser.add_argument("certificate", type=Path)
     parser.add_argument("--tokens", action="store_true")
     parser.add_argument("--family", action="store_true")
+    parser.add_argument("--memory", action="store_true")
     args = parser.parse_args()
-    emit(args.certificate, args.tokens, args.family)
+    emit(args.certificate, args.tokens, "MemoryFormulaTokens" if args.memory else "MultiplyFormulaTokens" if args.family else "PhysicalTokens")

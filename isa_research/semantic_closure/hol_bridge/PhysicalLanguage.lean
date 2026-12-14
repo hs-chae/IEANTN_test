@@ -13,11 +13,15 @@ abbrev I := Ty.atom "W5"
 abbrev Byte := Ty.atom "W8"
 abbrev F := Ty.atom "W4"
 abbrev V := Ty.atom "W128"
+abbrev Lane := Ty.atom "W3"
+abbrev Ev := Ty.atom "EVENT"
+abbrev Pair := Ty.atom "ADDRSIZE"
 abbrev H := Ty.atom "HIST"
 abbrev N := Ty.atom "NAT"
 abbrev Z := Ty.atom "INT"
 abbrev P := Ty.prop
 infixr:25 " ⇒ₚ " => Ty.arr
+abbrev M := W ⇒ₚ Byte
 
 def carriers : String → Type
   | "STATE" => State
@@ -27,6 +31,9 @@ def carriers : String → Type
   | "W8" => BitVec 8
   | "W5" => BitVec 5
   | "W4" => BitVec 4
+  | "W3" => BitVec 3
+  | "EVENT" => EventPorts.Payload
+  | "ADDRSIZE" => EventPorts.AddressSize
   | "INT" => Int
   | "NAT" => Nat
   | "HIST" => History
@@ -76,6 +83,14 @@ inductive Op : Ty → Type where
   | integer32 : Op (Z ⇒ₚ D ⇒ₚ P)
   | ifzrword : Op (I ⇒ₚ W ⇒ₚ W ⇒ₚ W)
   | ifzrregs : Op (I ⇒ₚ (I ⇒ₚ W) ⇒ₚ (I ⇒ₚ W) ⇒ₚ (I ⇒ₚ W))
+  | rx4 : Op (St ⇒ₚ W) | rx0 : Op (St ⇒ₚ W) | rx11 : Op (St ⇒ₚ W)
+  | divides : Op (N ⇒ₚ N ⇒ₚ P) | shl : Op (W ⇒ₚ N ⇒ₚ W)
+  | zx3 : Op (Lane ⇒ₚ W) | val3 : Op (Lane ⇒ₚ N) | limb : Op (N ⇒ₚ N ⇒ₚ N ⇒ₚ N)
+  | pair : Op (W ⇒ₚ N ⇒ₚ Pair) | store : Op (Pair ⇒ₚ Ev) | load : Op (Pair ⇒ₚ Ev)
+  | cons : Op (Ev ⇒ₚ H ⇒ₚ H)
+  | bus8 : Op ((Lane ⇒ₚ W) ⇒ₚ (Lane ⇒ₚ Byte) ⇒ₚ M ⇒ₚ M ⇒ₚ P)
+  | move : Op ((W ⇒ₚ P) ⇒ₚ (W ⇒ₚ P) ⇒ₚ (W ⇒ₚ W ⇒ₚ M ⇒ₚ P) ⇒ₚ
+      (W ⇒ₚ W ⇒ₚ W ⇒ₚ M ⇒ₚ St) ⇒ₚ St ⇒ₚ W ⇒ₚ W ⇒ₚ W ⇒ₚ M ⇒ₚ P)
   | frame : Op (W ⇒ₚ W ⇒ₚ St ⇒ₚ St ⇒ₚ P)
 
 def sourceTypes : Ty → List String
@@ -99,7 +114,26 @@ def Op.tokens : Op t → List String
   | .nadd => ["C","NADD"] | .npow => ["C","NPOW"] | .idiv => ["C","IDIV"] | .ipow => ["C","IPOW"]
   | .widen => ["C","WIDEN"] | .narrow => ["C","NARROW"] | .integer32 => ["C","INTEGER32"]
   | .ifzrword => ["C","IFZRWORD"] | .ifzrregs => ["C","IFZRREGS"]
+  | .rx4 => ["C","RX4"]
+  | .rx0 => ["C","RX0"]
+  | .rx11 => ["C","RX11"]
+  | .divides => ["C","DIVIDES"]
+  | .shl => ["C","SHL"]
+  | .zx3 => ["C","ZX3"]
+  | .val3 => ["C","VAL3"]
+  | .limb => ["C","LIMB"]
+  | .pair => ["C","PAIR"]
+  | .store => ["C","STORE"]
+  | .load => ["C","LOAD"]
+  | .cons => ["C","CONS"]
+  | .bus8 => ["C","BUS8"]
+  | .move => ["C","MOVE"]
   | .integer => ["C","INTEGER"] | .frame => ["C","FRAME"]
+
+def sourceMoveTypes : String → Type
+  | "A" => BitVec 64
+  | "B" => BitVec 64 → BitVec 8
+  | _ => State
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .step => stepRel
@@ -119,6 +153,12 @@ def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .widen => BitVec.zeroExtend 64 | .narrow => BitVec.truncate 32 | .integer32 => Multiply.integerGraph
   | .ifzrword => fun (i : BitVec 5) (x y : BitVec 64) => if i=31#5 then x else y
   | .ifzrregs => fun (i : BitVec 5) (x y : BitVec 5 → BitVec 64) => if i=31#5 then x else y
+  | .rx4 => fun s => s.arch.regs 4 | .rx0 => fun s => s.arch.regs 0 | .rx11 => fun s => s.arch.regs 11
+  | .divides => fun (n m : Nat) => n ∣ m | .shl => fun (v : BitVec 64) (n : Nat) => v <<< n
+  | .zx3 => BitVec.zeroExtend 64 | .val3 => BitVec.toNat | .limb => fun (n x i : Nat) => (x / 2^(n*i)) % 2^n
+  | .pair => Prod.mk | .store => fun p => .inl (.inr p) | .load => fun p => .inl (.inl p)
+  | .cons => List.cons | .bus8 => bus.eval (Env.nil (φ := busTypes))
+  | .move => HOLBridge.move.eval (Env.nil (φ := sourceMoveTypes))
   | .sum => addGraph | .integer => Multiply.integerGraph | .frame => frameGraph State
 
 inductive Expr : List Ty → Ty → Type where
