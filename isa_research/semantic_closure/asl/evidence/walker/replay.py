@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Run the complete archived walker on the original ASLi and a controlled PE."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def record(line):
+    tokens = iter(re.findall(r"[{},=]|\.[A-Za-z_0-9]+|[0-9]+'[01]+'|[A-Za-z_0-9]+", line))
+
+    def value(token):
+        if token == "{":
+            result = {}
+            field = next(tokens)
+            while field != "}":
+                if not field.startswith(".") or next(tokens) != "=":
+                    raise ValueError(field)
+                result[field[1:]] = value(next(tokens))
+                sep = next(tokens)
+                if sep == "}":
+                    return result
+                if sep != ",":
+                    raise ValueError(sep)
+                field = next(tokens)
+            return result
+        bits = re.fullmatch(r"([0-9]+)'([01]+)'", token)
+        if bits:
+            if int(bits[1]) != len(bits[2]):
+                raise ValueError(token)
+            return int(bits[2], 2)
+        if token.isdecimal():
+            return int(token)
+        return {"TRUE": True, "FALSE": False}.get(token, token)
+
+    result = value(next(tokens))
+    if next(tokens, None) is not None:
+        raise ValueError("trailing record fields")
+    return result
+
+
+here = Path(__file__).resolve().parent
+source, interpreter = (Path(arg).resolve() for arg in sys.argv[1:])
+pin = "5565e7c78abb72a317940aafdd18b6be845b6640"
+original = source.read_bytes()
+if sha(original) != "a6e491c9c4f1f8ef654fab54dabaa2e303ba2851e4681015588111d6c525c88a":
+    raise ValueError("wrong Arm source")
+if subprocess.check_output(["git", "-C", interpreter, "rev-parse", "HEAD"], text=True).strip() != pin:
+    raise ValueError("wrong interpreter")
+for name in ("eval.ml", "value.ml", "prelude.asl", "asl.ott", "tcheck.ml", "asli.ml"):
+    if (interpreter / name).read_bytes() != subprocess.check_output(["git", "-C", interpreter, "show", f"{pin}:{name}"]):
+        raise ValueError(name)
+root = ET.fromstring(original)
+
+
+def body(name):
+    element, = (p for p in root.iter("ps") if p.get("name", "").endswith("/" + name))
+    return "".join(element.find("pstext").itertext())
+
+
+types = ["AccType", "Fault", "FullAddress", "FaultRecord", "MemType", "DeviceType", "MemAttrHints", "MemoryAttributes",
+         "AddressDescriptor", "Permissions", "DescriptorUpdate", "TLBRecord", "AccessDescriptor"]
+faults = ["AArch64.CreateFaultRecord", "AArch64.AccessFlagFault", "AArch64.TranslationFault",
+          "AArch64.AddressSizeFault", "AArch64.NoFault"]
+header = "\n".join(body(name) for name in types + faults) + "\n" + (here / "environment.asl").read_text()
+entry = (here / "entry.asl").read_text()
+raw = body("AArch64.TranslationTableWalk")
+slices, count = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_: -]+)>", r"[\1]", raw)
+if count != 71 or slices.count("HCR_EL2.<NV,NV1>") != 1:
+    raise ValueError("slice conversion differs")
+slices = slices.replace("HCR_EL2.<NV,NV1>", "HCR_EL2.[NV,NV1]")
+decl = "    bits(64) baseregister;"
+if slices.count(decl) != 1 or slices.count("    until blocktranslate;") != 1:
+    raise ValueError("walker boundaries")
+typed = slices.replace(decl, "    bits(52) baseaddress;\n    bits(52) outputaddress;\n" + decl)
+cases = [(0x400005, "AccType_IFETCH", False, 4, 0x6001000, 7, 0),
+         (0x420008, "AccType_NORMAL", False, 8, 0x6001100, 3, 1),
+         (0x421000, "AccType_NORMAL", True, 8, 0x6001108, 3, 1)]
+queries = []
+for va, access, wr, size, *_ in cases:
+    queries.extend([f"WalkAt('{va:064b}', {access}, {str(wr).upper()}, {size})", "TableReads", "LastDescriptor"])
+
+
+def run(walker, commands, path):
+    path.write_text(header + "\n" + walker + "\n" + entry)
+    return subprocess.run([interpreter / "asli", path], cwd=interpreter,
+                          input="\n".join(commands + [":quit", ""]), text=True, capture_output=True)
+
+
+observed = []
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / "walker.asl"
+    failure = run(raw, [], path)
+    raw_line = next(i for i, line in enumerate(path.read_text().splitlines(), 1) if "IsZero(inputaddr<top:inputsize>)" in line)
+    if failure.returncode != 1 or f'line {raw_line} char ' not in failure.stdout or "Parser error" not in failure.stdout:
+        raise ValueError(failure.stdout)
+    inference = run(slices, [], path)
+    width_line = next(i for i, line in enumerate(path.read_text().splitlines(), 1)
+                      if "baseaddress = ZeroExtend(baseregister[47:baselowerbound]" in line)
+    if inference.returncode != 1 or f"line {width_line} char " not in inference.stdout or "Unable to infer value of type parameter" not in inference.stdout:
+        raise ValueError(inference.stdout)
+    for native_guard in (True, False):
+        walker = typed if native_guard else typed.replace("    until blocktranslate;", "    until !blocktranslate;")
+        completed = run(walker, queries, path)
+        lines = completed.stdout.split("Type :? for help\n")[-1].splitlines()
+        if completed.returncode or completed.stderr or len(lines) != 3 * len(cases):
+            raise ValueError((completed.stdout, completed.stderr))
+        for i, (va, access, wr, size, leaf, ap, xn) in enumerate(cases):
+            result = record(lines[3*i])
+            reads, last = map(int, lines[3*i+1:3*i+3])
+            addr, flags = result["addrdesc"], result["descupdate"]
+            fault = addr["fault"]
+            expected_fault = "Fault_AccessFlag" if native_guard else "Fault_None"
+            if (reads, last, fault["statuscode"], flags["AF"], flags["AP"], result["CnP"]) != (
+                    1 if native_guard else 2, 0x6000010 if native_guard else leaf, expected_fault,
+                    "UNINITIALIZED", "UNINITIALIZED", 0):
+                raise ValueError(result)
+            if native_guard:
+                if (fault["level"], fault["acctype"], fault["write"], fault["secondstage"], fault["s2fs1walk"]) != (3, access, wr, False, False):
+                    raise ValueError(fault)
+            else:
+                if (addr["paddress"], result["level"], result["blocksize"], result["perms"], result["GP"],
+                    result["contiguous"], flags["descaddr"]["paddress"]["address"]) != (
+                    {"address": va, "NS": 1}, 3, 4096, {"ap": ap, "xn": xn, "xxn": 0, "pxn": 0}, 0, False, leaf):
+                    raise ValueError(result)
+            observed.append({"guard": "original" if native_guard else "explicitly negated", "input": hex(va),
+                             "access": access, "write": wr, "size": size, "table_reads": reads,
+                             "last_descriptor": hex(last), "fault": fault, "address": hex(addr["paddress"]["address"]),
+                             "permissions": result["perms"], "level": result["level"], "block_size": result["blocksize"],
+                             "CnP": result["CnP"], "AF": flags["AF"], "AP": flags["AP"], "record_sha256": sha(lines[3*i].encode())})
+print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary_sha256": sha((interpreter / "asli").read_bytes()),
+                  "walker_sha256": sha(raw.encode()), "native_body_sha256": sha(typed.encode()),
+                  "width_locals": ["bits(52) baseaddress", "bits(52) outputaddress"], "slice_delimiters": count,
+                  "group_field_delimiters": 1, "raw_parser_failure": "first IsZero(inputaddr<top:inputsize>)",
+                  "unannotated_type_failure": "ZeroExtend for baseaddress", "original_types": types, "original_fault_functions": faults,
+                  "supplied_environment": "environment.asl and entry.asl provide PE helpers, attribute/access stubs and a monitored two-level physical table",
+                  "results": observed}, indent=2))
