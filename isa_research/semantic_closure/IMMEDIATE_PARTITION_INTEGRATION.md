@@ -70,3 +70,12 @@ with `evidence/narrow-writeback.json`. Compile and leancheck
 25-root partition contains all 16,777,216 pre/post-indexed words, including
 the 4,194,304-word SB-stuck complement lying inside the wider DM 679
 `.outside` pair. The latter entire pair contains 37,027,840 words.
+
+## Complete unscaled signed-imm9 partition
+
+Register the ten keys in `unscaled_rows.KEYS` as `PROVED_DISCREPANCY`
+with `evidence/unscaled.json`. Compile and leancheck
+`OriginalClosure.UnscaledAudit`, register its stdout in
+`OriginalClosure.UnscaledAudit.log`, and call `unscaled_rows.replayed(out)`
+and `validate(spec,row)`. The 13-root partition covers 8,388,608 raw words,
+including the earlier 524,288-word DM 621 PRFUM selection.
