@@ -34,8 +34,9 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "RegisterGridDecode", "RegisterGridAction", "NarrowRegisterTransfer", "RegisterGridPartition",
                   "RegisterGridComparison", "RegisterGridEntries", "MemoryReservedTokens", "MemoryReservedTerms",
                   "MemoryReservedDecode", "MemoryReservedComparison", "AddressingPartition", "AddressingComparison",
-                  "AddressingOutside", "AddressingCounts"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "Export.ml"]
+                  "AddressingOutside", "AddressingCounts", "StructureDecode", "StructureAction", "StructureOutsideTokens",
+                  "StructureOutsideTerms", "StructureOutsideComparison", "StructureOutsideCounts"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -172,6 +173,9 @@ closure_physical_write_roots closure_nwb_roots {json.dumps(str(out / "narrow-wri
 let outside_wb_proofs = closure_physical_check_roots closure_wb_outside_roots {json.dumps(str(HERE / "WritebackOutsideTokens.lean"))};;
 let () = if List.length outside_wb_proofs <> 1 || hyp CLOSURE_WB_OUTSIDE_NONE <> [] then failwith "missing raw signed W/X complement";;
 closure_physical_write_roots closure_wb_outside_roots {json.dumps(str(out / "writeback-outside-formulas.cert"))};;
+let structure_reserved = closure_physical_check_roots closure_structure_outside_roots {json.dumps(str(HERE / "StructureOutsideTokens.lean"))};;
+let () = if List.length structure_reserved <> 12 then failwith "incomplete SIMD multiple structure complement";;
+closure_physical_write_roots closure_structure_outside_roots {json.dumps(str(out / "structure-outside-formulas.cert"))};;
 let addressing_reserved = closure_physical_check_roots closure_memory_reserved_roots {json.dumps(str(HERE / "MemoryReservedTokens.lean"))};;
 let () = if List.length addressing_reserved <> 2 then failwith "incomplete native addressing complement";;
 closure_physical_write_roots closure_memory_reserved_roots {json.dumps(str(out / "memory-reserved-formulas.cert"))};;
@@ -267,6 +271,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("structure-outside-formulas.cert", "StructureOutsideTokens.lean", "StructureOutsideTerms.lean", ["--token-module", "StructureOutsideTokens"]),
         ("memory-reserved-formulas.cert", "MemoryReservedTokens.lean", "MemoryReservedTerms.lean", ["--token-module", "MemoryReservedTokens"]),
         ("narrow-register-formulas.cert", "NarrowRegisterTokens.lean", "NarrowRegisterTerms.lean", ["--token-module", "NarrowRegisterTokens"]),
         ("register-outside-formulas.cert", "RegisterOutsideTokens.lean", "RegisterOutsideTerms.lean", ["--token-module", "RegisterOutsideTokens"]),
@@ -325,6 +330,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["structure_outside_formulas_sha256"] = hashlib.sha256((HERE / "structure-outside-formulas.cert").read_bytes()).hexdigest()
     receipt["memory_reserved_formulas_sha256"] = hashlib.sha256((HERE / "memory-reserved-formulas.cert").read_bytes()).hexdigest()
     receipt["narrow_register_formulas_sha256"] = hashlib.sha256((HERE / "narrow-register-formulas.cert").read_bytes()).hexdigest()
     receipt["register_outside_formulas_sha256"] = hashlib.sha256((HERE / "register-outside-formulas.cert").read_bytes()).hexdigest()
