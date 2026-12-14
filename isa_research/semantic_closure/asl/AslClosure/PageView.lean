@@ -34,7 +34,7 @@ def covers (m : Memory) (k : Page) (a : Address) : Nat → Bool
   | 0 => true
   | n+1 => (pageAt a == some k && m.protection a == some k.protection) && covers m k (a+1) n
 
-private theorem uniform (m : Memory) (k : Page) (a : Address) (n : Nat) (mode : Memory.Access)
+theorem uniform (m : Memory) (k : Page) (a : Address) (n : Nat) (mode : Memory.Access)
     (h : covers m k a n = true) :
     m.accessible mode a n = (n == 0 || Memory.permits mode (some k.protection)) := by
   induction n generalizing a with
