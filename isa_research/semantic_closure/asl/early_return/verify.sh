@@ -24,7 +24,7 @@ export LD_LIBRARY_PATH="$ASL_Z3_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONDONTWRITEBYTECODE=1
 python3 prepare.py "$ASL_LEGACY" "$ASL_HERD" "$out/objects/EarlyReturn/Input.lean"
 (cd "$out/objects" && lean -s 65536 -o EarlyReturn/Input.olean EarlyReturn/Input.lean)
-for mod in Language Behavior Consumer Offside Machine Typing ACL; do
+for mod in Language Behavior Consumer Offside Rebuild Machine Typing ACL; do
   lean -s 65536 -o "$out/objects/EarlyReturn/$mod.olean" "EarlyReturn/$mod.lean" >"$out/$mod.log"
 done
 python3 native.py "$ASL_LEGACY" "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$out/native" >"$out/native.json"
