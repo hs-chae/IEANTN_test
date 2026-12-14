@@ -23,6 +23,13 @@ CLAIMS = {
         'Branches.lean','Branches.ml','BranchSimulation.lean','BranchSimulation.ml','Ripple.ml'],
         ['CLOSURE_B_TOTAL','CLOSURE_BL_TOTAL'], 'BranchAudit',
         'Immediate B/BL across both values of link and all signed displacements. Necessary and sufficient common-architecture agreement, including empty/nonrunning and denied-fetch self-loop cases. HOL keeps the exact jump target in history and DeepMind emits the source PC.')}
+for sid, operand, value in [('271','reg',0x3a400000),('274','imm',0x3a400800)]:
+    CLAIMS['G6.pair.dm.465.sb.'+sid] = ('conditional-'+operand, 0x3fe00c10, value, 1048576,
+        ['CondDecode.lean','CondFlags.lean','CondAction.lean','CondSimulation.lean','CondCompare.ml',
+         'CondFlags.ml','FamilyDecode.lean','FamilyAction.lean'],
+        ['CLOSURE_'+w+op+'_'+operand.upper() for w in ('W','X') for op in ('CCMN','CCMP')],
+        'ConditionalAudit','Conditional compare with '+operand+' operand. All widths, actions, register and operand fields, four-bit condition and fallback NZCV. Both directions and all fetch, status and trace complements.')
+
 COMMON = ['StatePorts.lean','StatePorts.ml','BitPorts.ml','BitPorts.lean','Logic.lean','Terms.lean','Tokens.lean',
           'terms.cert','Calculus.lean','Preservation.lean','Export.ml']
 

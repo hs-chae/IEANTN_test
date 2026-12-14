@@ -95,6 +95,8 @@ let () =
     [CLOSURE_FAMILY_STR0_TOTAL; CLOSURE_FAMILY_STR3_TOTAL; CLOSURE_FAMILY_LDR0_TOTAL; CLOSURE_FAMILY_LDR3_TOTAL;
      CLOSURE_FAMILY_WSTR0_TOTAL; CLOSURE_FAMILY_WSTR2_TOTAL; CLOSURE_FAMILY_WLDR0_TOTAL; CLOSURE_FAMILY_WLDR2_TOTAL];
   write_results {json.dumps(str(out / "native-branch-row.txt"))} [CLOSURE_B_TOTAL; CLOSURE_BL_TOTAL];
+  write_results {json.dumps(str(out / "native-conditional-reg.txt"))} [CLOSURE_WCCMN_REG; CLOSURE_WCCMP_REG; CLOSURE_XCCMN_REG; CLOSURE_XCCMP_REG];
+  write_results {json.dumps(str(out / "native-conditional-imm.txt"))} [CLOSURE_WCCMN_IMM; CLOSURE_WCCMP_IMM; CLOSURE_XCCMN_IMM; CLOSURE_XCCMP_IMM];
   write_results {json.dumps(str(out / "native-division-row.txt"))} [CLOSURE_DP_OUTSIDE_NONE; CLOSURE_DIV_PHYSICAL_STUCK; CLOSURE_DP_OUTSIDE_TOTAL];
   write_results {json.dumps(str(out / "native-shift-row.txt"))}
     [CLOSURE_WLSLV_TOTAL; CLOSURE_WLSRV_TOTAL; CLOSURE_WASRV_TOTAL; CLOSURE_WRORV_TOTAL;

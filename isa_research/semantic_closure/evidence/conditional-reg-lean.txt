@@ -1,0 +1,91 @@
+CHECKED HOLBridge.Conditional.raw_complete: ∀ (w : BitVec 32),
+  w &&& 1071645712#32 = 977272832#32 ↔ w = HOLBridge.Conditional.recover w
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Conditional.raw_fields: ∀ (wide sub imm : Bool) (n m : BitVec 5) (c z : BitVec 4),
+  have w := HOLBridge.Conditional.word wide sub imm n m c z;
+  w.getLsbD 31 = wide ∧
+    w.getLsbD 30 = sub ∧
+      w.getLsbD 11 = imm ∧
+        BitVec.extractLsb' 5 5 w = n ∧
+          BitVec.extractLsb' 16 5 w = m ∧ BitVec.extractLsb' 12 4 w = c ∧ BitVec.extractLsb' 0 4 w = z
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.raw_decode: ∀ (wide sub imm : Bool) (n m : BitVec 5) (c z : BitVec 4),
+  Arm64.decode (HOLBridge.Conditional.word wide sub imm n m c z) =
+    some (HOLBridge.Conditional.action wide sub imm n m c z)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.raw_cell: ∀ (w : BitVec 32) (imm : Bool),
+  w &&& 1071645712#32 = 977272832#32 ∧ w.getLsbD 11 = imm ↔
+    ∃ wide sub n m c z, w = HOLBridge.Conditional.word wide sub imm n m c z
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.raw_count: 2 * 2 * 32 * 32 * 16 * 16 = 1048576
+AXIOMS []
+CHECKED HOLBridge.Conditional.numeric: ∀ (wide sub imm : Bool) (n m : BitVec 5) (c z : BitVec 4),
+  (HOLBridge.Conditional.word wide sub imm n m c z).toNat =
+    (((977272832 + if wide = true then 2147483648 else 0) + if sub = true then 1073741824 else 0) +
+              if imm = true then 2048 else 0) +
+            65536 * m.toNat +
+          4096 * c.toNat +
+        32 * n.toNat +
+      z.toNat
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Conditional.test_iff: ∀ (cc : BitVec 4) (ps : Arm64.PState),
+  Arm64.ConditionHolds (Arm64.CondCode.ofBits cc) ps = HOLBridge.Conditional.test cc (HOLBridge.StatePorts.flagBits ps)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Conditional.source_flags: ∀ {n : Nat} (x y : BitVec (n + 1)) (sub : Bool),
+  (if sub = true then AtomSep.subPState x y else AtomSep.addPState x y) = HOLBridge.Conditional.cmp sub x y
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.overflow: ∀ {n : Nat} (x y : BitVec (n + 1)) (b : Bool),
+  (AtomSep.adcPState x y b).v = decide (x.toInt + y.toInt + ↑b.toNat ≠ (AtomSep.adcVal x y b).toInt)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.execution: ∀ {V O : Type} [inst : Arm64.VmMeta V] (s : Arm64.CpuState O V)
+  (wide sub imm : Bool) (n m : BitVec 5) (c z : BitVec 4),
+  Arm64.execInstPure (HOLBridge.Conditional.action wide sub imm n m c z) s =
+    HOLBridge.Conditional.doneState s wide sub imm n m c z
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.graph_iff: ∀ {O V H : Type} (s : Arm64.CpuState O V) (h : H) (wide sub imm : Bool)
+  (n m : BitVec 5) (c z : BitVec 4) (t : HOLBridge.StatePorts.NativeFields H),
+  HOLBridge.Conditional.graph wide sub imm n m c z { arch := HOLBridge.StatePorts.dm s, history := h } t ↔
+    t = { arch := HOLBridge.StatePorts.dm (HOLBridge.Conditional.doneState s wide sub imm n m c z), history := h }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.fullStep: ∀ {V O : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s t : Arm64.CpuState O V) (wide sub imm : Bool) (n m : BitVec 5) (c z : BitVec 4),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Conditional.word wide sub imm n m c z) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        t =
+          if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true then
+            HOLBridge.Conditional.doneState s wide sub imm n m c z
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.fullTrace: ∀ (p : Arm64.Program) (s t : Arm64.State) (wide sub imm : Bool)
+  (n m : BitVec 5) (c z : BitVec 4),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Conditional.word wide sub imm n m c z) →
+    Arm64.stepEffects p s t =
+      Arm64.Effect.pc s.pc ::
+        if s.pc.toNat % 4 = 0 ∧ s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+          [Arm64.Effect.nonDit (HOLBridge.Conditional.leak s wide imm n m)]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.all_outcomes_iff: ∀ {V O H : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (s : HOLBridge.StatePorts.NativeFields H) (y : Arm64.CpuState O V) (wide sub imm : Bool) (n m : BitVec 5)
+  (c z : BitVec 4),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Conditional.word wide sub imm n m c z) →
+      (HOLBridge.Conditional.Bidirectional p s y wide sub imm n m c z ↔
+        if y.pc.toNat % 4 = 0 then y.status = Arm64.ExecStatus.Running ∧ y.mem.canExec y.pc 4 = true
+        else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Conditional.events: ∀ {H : Type} (p : Arm64.Program) (s u : Arm64.State) (h : H)
+  (t : HOLBridge.StatePorts.NativeFields H) (wide sub imm : Bool) (n m : BitVec 5) (c z : BitVec 4),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Conditional.word wide sub imm n m c z) →
+    HOLBridge.Conditional.nativeStep wide sub imm n m c z { arch := HOLBridge.StatePorts.dm s, history := h } t →
+      t.history = h ∧
+        Arm64.stepEffects p s u =
+          Arm64.Effect.pc s.pc ::
+            if s.mem.canExec s.pc 4 = true ∧ s.dit = false then
+              [Arm64.Effect.nonDit (HOLBridge.Conditional.leak s wide imm n m)]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
