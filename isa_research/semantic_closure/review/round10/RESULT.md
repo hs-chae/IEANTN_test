@@ -10,6 +10,14 @@ primality on the actual source readback and produces the historical LCM inequali
 Dusart 2018 Proposition 5.4. These source words cost 31 more trial records than the globally
 cheapest witness pool for the same strict real interval. See SourceReturn.lean and ReturnControl.lean.
 
+The two machines also agree on every one of the 2^64 final architectural data bytes and
+every per-address read, write and execute permission triple. For any valid source caller this
+holds of its actual source return and the actual Linux return from the matched initial state.
+Changing that caller to the source page layout before execution or applying the same layout
+map to the original Linux return gives the same final architectural memory. EveryByte.lean
+proves the byte result using the 454 output words and the untouched-address frame, and the
+permission result using genuine preservation on both machines.
+
 A one-step alternative can return the genuine final state supplied to it and satisfy all the
 reference postcondition fields, including its own first return, whole final memory, ABI,
 readability and all 454 output words. The genuine first successor has PC 0x400004, while
