@@ -221,3 +221,8 @@ byte map has a permitted original representative, including executable/writable
 non-overlap for stores. The larger DeepMind outer leaf includes additional
 cells. Same-author extension and validation by Codex `native_memory`; independent
 mathematical audit is pending.
+
+The clean `d7edecf2` path and discarded-load revision passed native HOL and
+Lean/leanchecker in 469.244 seconds. The run reconstructed the source-selected
+list theorem, looked up the actual fixed load, and audited the conditional-DIT
+observation theorem and raw memory family. See `replay-d7edecf2.json`.
