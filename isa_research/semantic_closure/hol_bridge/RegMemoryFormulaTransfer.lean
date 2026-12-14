@@ -52,11 +52,8 @@ def numeral (w b k : Bool) (n m d : BitVec 5) : Nat :=
                                       (if k then 3089135616 else 3089131520))
   base+(m.toNat*65536+(n.toNat*32+d.toNat))
 
-private theorem cat (x : BitVec j) (y : BitVec k) : (x++y).toNat=x.toNat*2^k+y.toNat := by
-  rw [BitVec.toNat_append,← Nat.shiftLeft_add_eq_or_of_lt y.isLt,Nat.shiftLeft_eq]
-
 theorem raw_numeric (w b k : Bool) (n m d : BitVec 5) : numeral w b k n m d=(rowWord w b n m d (scale k)).toNat := by
-  cases w <;> cases b <;> cases k <;> simp [numeral,rowWord,FamilyMemory.word,FamilyMemory.w32Word,scale,cat] <;> omega
+  cases w <;> cases b <;> cases k <;> simp [numeral,rowWord,FamilyMemory.word_numeric,FamilyMemory.w32_numeric,scale] <;> omega
 
 theorem guard_iff (w b k : Bool) (R : State → State → Prop) (n m d : BitVec 5) (s t : State) :
     interpret (guard w b k) R n m d s t ↔ bytesAt s.arch (rowWord w b n m d (scale k)) := by
@@ -87,7 +84,7 @@ private def transfer (l8 : Lanes8) (l4 : Lanes4) (wide b k : Bool) (n m d : BitV
     (dataPort l8 l4 wide b s d) (resultState wide b s d) t a p v z
 private def normal (l8 : Lanes8) (l4 : Lanes4) (wide b k : Bool) (n m d : BitVec 5) (s t : State) :=
   let permits := transfer l8 l4 wide b k n m d s t
-  if wide then ∃ a p v z, permits a p v z else ∃ a p (v : BitVec 32) z, permits a p (v.zeroExtend 64) z
+  if wide then ∃ a p v z, permits a p v z else ∃ a p, ∃ v : BitVec 32, ∃ z, permits a p (v.zeroExtend 64) z
 
 private theorem exact_wires (w b k : Bool) (R : State → State → Prop) (n m d : BitVec 5) (s t : State) :
     interpret (outcome w b k) R n m d s t ↔ s.arch.pc.toNat%4=0 ∧
@@ -107,7 +104,7 @@ private def previousData (w b : Bool) (s : State) (d : BitVec 5) :=
 private theorem result_pack (w b : Bool) (s : State) (d : BitVec 5) (a p v : BitVec 64) (z : ByteMap) :
     resultState w b s d a p v z=pack (previousResult w b s d a p v z) := by
   cases w <;> cases b <;> simp [previousResult,resultState,pack,unpack,FamilyMemory.assembled,RegisterOffset.assemble32,
-    event,RegisterOffset.access,SiteMemory.access,List.map_map,Function.comp_def,EventPorts.mem_right]
+    event,RegisterOffset.access,width,SiteMemory.access,List.map_map,Function.comp_def,EventPorts.mem_right]
 
 private theorem transfer_iff (w b k : Bool) (n m d : BitVec 5) (s t : State) (a p v : BitVec 64) (z : ByteMap) :
     transfer laneValue Word32Bus.laneValue w b k n m d s t a p v z ↔
