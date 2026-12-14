@@ -1,4 +1,4 @@
-import AslClosure.WalkDispatch
+import AslClosure.WalkRepeat
 import AslClosure.TableImage
 import AslClosure.TableSource
 
@@ -41,15 +41,13 @@ noncomputable def walk (m : Memory) (va : Address) (mode : Memory.Access := .rea
   let start ← Entry.startFor mode va
   guard (p.size == 8 && p.grain == start.layout.grain && start.low.attrs.normal && !start.control.reverse &&
     start.base.outputSize == p.addressTop+1 && start.base.ap == 0 && !start.base.xn && !start.base.pxn)
-  let level := start.layout.level
-  let bottom := (p.highestLevel-level)*start.layout.stride + start.layout.grain
-  let t1 := slotAddress p start.base.address va start.base.top bottom
-  let d1 := fetch m t1
-  guard (d1.extractLsb' 0 2 == 3 && level+1 == p.highestLevel && d1.extractLsb' 59 5 == 0)
-  let base := BitVec.ofNat 64 ((frameNumber p d1)*2^p.grain)
-  let t2 := slotAddress p base va (bottom-1) p.grain
-  let d2 := fetch m t2
-  guard (d2.extractLsb' 0 2 == 3)
+  let memory := Loop.hardware m mode start
+  let (upper,some leaf) ← Loop.oneOrTwo .eac1 (Loop.step start memory va) (Loop.initial start) | none
+  guard (upper.ap == 0 && !upper.xn && !upper.pxn && leaf.level == p.highestLevel && leaf.bottom == some p.grain)
+  let t1 ← upper.effective
+  let d1 ← upper.word
+  let t2 ← leaf.effective
+  let d2 ← leaf.word
   return leafResult p va t1 t2 d1 d2
 
 private theorem table_index (k : Page) (a : Address) (page : a.toNat / 4096 = k.number) :
@@ -66,13 +64,33 @@ private theorem leaf_index (k : Page) (a : Address) (page : a.toNat / 4096 = k.n
   rw [page]
   cases k <;> decide +kernel
 
-private theorem table_base : BitVec.ofNat 64 (frameNumber regular (last ||| 3)*4096) = last := by decide +kernel
-
 private theorem fetch_leaf (m : Memory) (k : Page) : fetch m k.location = k.entry := by
   cases k
   · exact fetch_code _
   · exact fetch_low _
   · exact fetch_high _
+
+def upperState (a : Address) (mode : Memory.Access) :=
+  Loop.nextTable (Loop.afterFetch (Loop.initial Entry.startState) a mode (last ||| 3))
+
+def leafState (k : Page) (a : Address) (mode : Memory.Access) := Loop.atLeaf (Loop.afterFetch (upperState a mode) a mode k.entry)
+
+theorem policies (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number) (mode : Memory.Access) :
+    let body := Loop.step Entry.startState (Loop.hardware m mode Entry.startState) a
+    let origin := Loop.initial Entry.startState
+    let upper := upperState a mode
+    let leaf := leafState k a mode
+    Loop.oneOrTwo .eac1 body origin = some (upper,some leaf) ∧
+    Loop.oneOrTwo .historical body origin = some (upper,none) ∧
+    Loop.Repeats false body origin [upper,leaf] ∧ Loop.Repeats true body origin [upper] := by
+  dsimp only
+  have t1 : Loop.addressFor a (Loop.initial Entry.startState) = root+16 := table_index k a page
+  have t2 : Loop.addressFor a (upperState a mode) = k.location := leaf_index k a page
+  have word : fetch m (Loop.addressFor a (upperState a mode)) = k.entry := t2 ▸ fetch_leaf m k
+  have leaf : k.entry = codeLeaf ∨ k.entry = lowLeaf ∨ k.entry = highLeaf := by cases k <;> simp [Page.entry]
+  have first := Loop.first_step m mode a t1
+  have second := Loop.second_step m mode a k.entry leaf word
+  exact Loop.compare _ _ _ _ first rfl second rfl
 
 theorem reached (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
     (mode : Memory.Access := .read) :
@@ -80,19 +98,15 @@ theorem reached (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k
   have bound : a.toNat < 2^25 := by
     have hi : k.number ≤ 1057 := by cases k <;> decide
     omega
-  rw [walk,parsed]
-  simp only [Option.bind_eq_bind,Option.bind_some,Entry.start_selected mode a Entry.noExtensions bound]
-  change (do
-    guard true
-    let d1 := fetch m (slotAddress regular root a 24 21)
-    guard ((d1.extractLsb' 0 2 == 3) && true && (d1.extractLsb' 59 5 == 0))
-    let loc := slotAddress regular (BitVec.ofNat 64 (frameNumber regular d1 * 4096)) a 20 12
-    let d2 := fetch m loc
-    guard (d2.extractLsb' 0 2 == 3)
-    return leafResult regular a (slotAddress regular root a 24 21) loc d1 d2 : Option Translation) = _
-  rw [table_index k a page]
-  simp only [fetch_root,table_base,leaf_index k a page,fetch_leaf,Bool.and_true]
-  cases k <;> rfl
+  let upper := upperState a mode
+  have t1 : Loop.addressFor a (Loop.initial Entry.startState) = root+16 := table_index k a page
+  have t2 : Loop.addressFor a upper = k.location := leaf_index k a page
+  have two := (policies m k a page mode).1
+  simp only [walk,parsed,Entry.start_selected mode a Entry.noExtensions bound,Option.bind_eq_bind,Option.bind_some,
+    two]
+  change some (leafResult regular a (Loop.addressFor a (Loop.initial Entry.startState)) (Loop.addressFor a upper)
+    (last ||| 3) k.entry) = _
+  rw [t1,t2]
 
 private theorem page_frame (k : Page) : frameNumber regular k.entry = k.number := by cases k <;> decide +kernel
 
