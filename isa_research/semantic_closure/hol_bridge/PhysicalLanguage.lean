@@ -9,6 +9,7 @@ abbrev State := NativeFields History
 abbrev St := Ty.atom "STATE"
 abbrev W := Ty.atom "W64"
 abbrev Half := Ty.atom "W16"
+abbrev Disp9 := Ty.atom "W9"
 abbrev Imm := Ty.atom "W12"
 abbrev D := Ty.atom "W32"
 abbrev I := Ty.atom "W5"
@@ -32,6 +33,7 @@ def carriers : String → Type
   | "W32" => BitVec 32
   | "W128" => BitVec 128
   | "W16" => BitVec 16
+  | "W9" => BitVec 9
   | "W12" => BitVec 12
   | "W8" => BitVec 8
   | "W5" => BitVec 5
@@ -120,6 +122,8 @@ inductive Op : Ty → Type where
 
   | falseP : Op P
   | and32 : Op (D ⇒ₚ D ⇒ₚ D)
+  | val9 : Op (Disp9 ⇒ₚ N)
+  | sx9 : Op (Disp9 ⇒ₚ W)
 
 def sourceTypes : Ty → List String
   | .prop => ["P"]
@@ -132,6 +136,7 @@ def Op.tokens : Op t → List String
   | .ex t => "X"::sourceTypes t
   | .nat n => ["N",toString n]
   | .falseP => ["C","FALSE"] | .and32 => ["C","AND32"]
+  | .val9 => ["C","VAL9"] | .sx9 => ["C","SX9"]
   | .zx12 => ["C","ZX12"]
   | .zx8d => ["C","ZX8D"]
   | .zx16d => ["C","ZX16D"]
@@ -181,6 +186,7 @@ def sourceMoveTypes : String → Type
 
 def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .falseP => False | .and32 => fun (x y : BitVec 32) => x &&& y
+  | .val9 => BitVec.toNat | .sx9 => BitVec.signExtend 64
   | .zx12 => BitVec.zeroExtend 64
   | .zx8d => BitVec.zeroExtend 32
   | .zx16d => BitVec.zeroExtend 32
