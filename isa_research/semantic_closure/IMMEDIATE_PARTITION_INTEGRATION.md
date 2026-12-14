@@ -98,3 +98,13 @@ retain its stdout in `OriginalClosure.AddressingAudit.log`, and call
 `addressing_rows.replayed(out)` plus `validate(spec,row)`.
 The validator independently binds all 29 original dispatch pairs and the
 three earlier first-match exclusions to the kernel census.
+
+## AdvSIMD multiple-structure outside pair
+
+Register `structure_outside_rows.KEYS` as `PROVED_UNSUPPORTED` with
+`evidence/structure-outside.json`. Compile and leancheck
+`OriginalClosure.StructureOutsideAudit`, preserve its exact stdout in
+`OriginalClosure.StructureOutsideAudit.log`, and invoke `replayed(out)`
+and `validate(spec,row)` in `structure_outside_rows`. The validator
+checks 1,056 cubes of 8,192 instructions against both ordered frozen
+decoders and all 20 DM 949 pairs. The outside evidence covers 6,201,344 words.
