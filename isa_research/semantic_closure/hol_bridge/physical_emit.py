@@ -112,6 +112,7 @@ if __name__ == "__main__":
     parser.add_argument("--immediate", action="store_true")
     parser.add_argument("--narrow", action="store_true")
     parser.add_argument("--outside-memory", action="store_true")
+    parser.add_argument("--token-module", help="module containing the exact source literals")
     args = parser.parse_args()
     module = "PhysicalTokens"
     if args.outside_memory:
@@ -126,4 +127,4 @@ if __name__ == "__main__":
         module = "MemoryFormulaTokens"
     elif args.family:
         module = "MultiplyFormulaTokens"
-    emit(args.certificate, args.tokens, module)
+    emit(args.certificate, args.tokens, args.token_module or module)

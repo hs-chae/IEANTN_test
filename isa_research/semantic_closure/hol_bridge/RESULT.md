@@ -286,3 +286,24 @@ The clean immutable `b0df3d37` byte/halfword revision passed the original
 HOL kernel, original Linux Lean sources and leanchecker in 538.918 seconds.
 All eight regenerated source formulas were checked and every formula artifact
 was reproduced. The original revisions and hashes are in `replay-b0df3d37.json`.
+
+## Unscaled and register-offset prefetch
+
+DM outer rows 621 and 625 each cover 524,288 words. Every word is outside
+the original SB decoder. The full HOL byte-guarded roots in `Prefetch.ml`
+were reimported into the original kernel from the same typed literals that
+Lean interprets. The unscaled form accepts all signed imm9 fields. Half of
+the register-offset encodings yield Linux PRFM and half are reserved. The
+raw inverse, arbitrary operand fields and exact 262,144/262,144 split are
+kernel-checked in `PrefetchDecode.lean`.
+
+`PrefetchRow.fullStep` and `fullTrace` characterize all original Linux
+successors and observations on both rows, including failed code fetch,
+reserved extend options and nonrunning states. `fetched_comparison` gives
+the exact two-sided native comparison. For one fixed word, 0xf8bf6800,
+`all_addresses` constructs original Linux states with every memory byte
+data-unreadable. With either DIT setting the machine still advances and emits
+any chosen one of the 2^64 distinct zero-length read addresses. The matched
+native word has no SB successor for any prior history. Same-author proof
+and development verification by Codex `native_memory`. Independent audit
+remains open.
