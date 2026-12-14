@@ -38,6 +38,7 @@ if len(fields) != len(names):
 
 with output.open("w") as out:
     out.write("namespace AslClosure.Ports.WalkInputs\n")
+    out.write(f"def whole : List String := {json.dumps(rows)}\n")
     for name, first, last in [
         ("low", "inputsize = 64 - UInt(TCR_EL1.T0SZ);",
          "hierattrsdisabled = AArch64.HaveHPDExt() &&  TCR_EL1.HPD0 == '1';"),

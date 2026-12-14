@@ -71,7 +71,7 @@ types = ["AccType", "Fault", "FullAddress", "FaultRecord", "MemType", "DeviceTyp
 faults = ["AArch64.CreateFaultRecord", "AArch64.AccessFlagFault", "AArch64.TranslationFault",
           "AArch64.AddressSizeFault", "AArch64.NoFault"]
 header = "\n".join(body(name) for name in types + faults) + "\n" + (here / "environment.asl").read_text()
-cache_and_ptw = ["MAIR", "SCTLR", "Cacheability", "Allocation", "DefaultPARTID", "DefaultPMG", "DefaultMPAMinfo",
+cache_and_ptw = ["AArch64.AccessUsesEL", "MAIR", "SCTLR", "Cacheability", "Allocation", "DefaultPARTID", "DefaultPMG", "DefaultMPAMinfo",
                  "GenMPAMcurEL", "CreateAccessDescriptorPTW", "MemAttrDefaults", "S1CacheDisabled",
                  "ShortConvertAttrsHints", "LongConvertAttrsHints", "WalkAttrDecode", "AArch64.S1AttrDecode"]
 helper_slices = {}
@@ -79,6 +79,13 @@ for name in cache_and_ptw:
     text, changes = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_:+ -]+)>", r"[\1]", body(name))
     helper_slices[name] = changes
     header += "\n" + text + "\n"
+stage_functions = ["IsInHost", "AArch64.AccessIsPrivileged", "AArch64.PermissionFault", "AArch64.AlignmentFault",
+                   "AArch64.CheckPermission", "AArch64.CheckAndUpdateDescriptor", "AArch64.FirstStageTranslate"]
+stage_body = ""
+for name in stage_functions:
+    text, changes = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_:+ -]+)>", r"[\1]", body(name))
+    helper_slices[name] = changes
+    stage_body += "\n" + text.replace("HCR_EL2.<NV, NV1>", "HCR_EL2.[NV, NV1]") + "\n"
 entry = (here / "entry.asl").read_text()
 raw = body("AArch64.TranslationTableWalk")
 slices, count = re.subn(r"(?<=[A-Za-z0-9_])<([A-Za-z0-9_: -]+)>", r"[\1]", raw)
@@ -98,12 +105,13 @@ for va, access, wr, size, *_ in cases:
 
 
 def run(walker, commands, path):
-    path.write_text(header + "\n" + walker + "\n" + entry)
+    path.write_text(header + "\n" + walker + stage_body + entry)
     return subprocess.run([interpreter / "asli", path], cwd=interpreter,
                           input="\n".join(commands + [":quit", ""]), text=True, capture_output=True)
 
 
 observed = []
+stage_observations = []
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / "walker.asl"
     failure = run(raw, [], path)
@@ -149,6 +157,44 @@ with tempfile.TemporaryDirectory() as tmp:
                              "last_descriptor": hex(last), "fault": fault, "address": hex(addr["paddress"]["address"]),
                              "permissions": result["perms"], "memory_attributes": addr["memattrs"], "level": result["level"], "block_size": result["blocksize"],
                              "CnP": result["CnP"], "AF": flags["AF"], "AP": flags["AP"], "record_sha256": sha(lines[3*i].encode())})
+    for native_guard in (True, False):
+        for initialize in (False, True):
+            walker = typed if native_guard else typed.replace("    until blocktranslate;", "    until !blocktranslate;")
+            if initialize:
+                if walker.count("    TLBRecord result;") != 1:
+                    raise ValueError("result initializer")
+                walker = walker.replace("    TLBRecord result;", "    TLBRecord result;\n    result.descupdate.AF = FALSE;\n    result.descupdate.AP = FALSE;")
+            calls = list(cases)
+            if initialize and not native_guard:
+                calls.extend([(0x400000, "AccType_NORMAL", True, 8, 0x6001000, 7, 0),
+                              (0x420008, "AccType_IFETCH", False, 4, 0x6001100, 3, 1)])
+            commands = []
+            for va, access, wr, size, *_ in calls:
+                commands.extend([f"StageAt('{va:064b}', {access}, {str(wr).upper()}, {size})", "TableReads", "LastDescriptor"])
+            completed = run(walker, commands, path)
+            af_guard, = (n for n, row in enumerate(path.read_text().splitlines(), 1) if row.strip() == "if result.AF then")
+            lines = completed.stdout.split("Type :? for help\n")[-1].splitlines()
+            if completed.returncode or completed.stderr or len(lines) != 3 * len(calls):
+                raise ValueError((completed.stdout, completed.stderr))
+            for i, (va, access, wr, size, leaf, *_) in enumerate(calls):
+                reads, last = map(int, lines[3*i+1:3*i+3])
+                if reads != (1 if native_guard else 2) or last != (0x6000010 if native_guard else leaf):
+                    raise ValueError((reads,last))
+                outcome = lines[3*i]
+                if not initialize:
+                    if f"line {af_guard} char " not in outcome or "Evaluation error: boolean expected" not in outcome:
+                        raise ValueError(outcome)
+                    status = "boolean expected at CheckAndUpdateDescriptor result.AF"
+                else:
+                    addr = record(outcome)
+                    status = addr["fault"]["statuscode"]
+                    expected = "Fault_AccessFlag" if native_guard else "Fault_None" if i < len(cases) else "Fault_Permission"
+                    if status != expected or (status == "Fault_None" and addr["paddress"] != {"NS":1, "address":va}):
+                        raise ValueError(addr)
+                stage_observations.append({"guard": "original" if native_guard else "explicitly negated",
+                    "initializer": "two explicit FALSE fields" if initialize else "original", "input": hex(va),
+                    "access": access, "write": wr, "size": size, "table_reads": reads, "last_descriptor": hex(last),
+                    "outcome": status})
 print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary_sha256": sha((interpreter / "asli").read_bytes()),
                   "walker_sha256": sha(raw.encode()), "native_body_sha256": sha(typed.encode()),
                   "width_locals": ["bits(52) baseaddress", "bits(52) outputaddress"], "slice_delimiters": count,
@@ -156,4 +202,4 @@ print(json.dumps({"release_sha256": sha(original), "asli_revision": pin, "binary
                   "unannotated_type_failure": "ZeroExtend for baseaddress", "original_types": types, "original_fault_functions": faults,
                   "complete_cache_and_access_declarations": cache_and_ptw, "helper_slice_conversions": helper_slices,
                   "supplied_environment": "PE register banks, feature controls and monitored physical memory. Read-time assertions check complete walk/cache hints and default MPAM fields.",
-                  "results": observed}, indent=2))
+                  "results": observed, "original_stage_functions": stage_functions, "stage_results": stage_observations}, indent=2))

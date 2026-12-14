@@ -58,7 +58,7 @@ with output.open("w") as out:
             out.write(f"def tableRows : List String := {json.dumps(selected)}\n")
         else:
             out.write(f"def {name} : List String := {json.dumps(text.splitlines())}\n")
-    for name,file,first,last in (("declaration","eval.ml",618,619),("localRecord","eval.ml",323,334),
+    for name,file,first,last in (("bitAlias","prelude.asl",15,15),("declaration","eval.ml",618,619),("localRecord","eval.ml",323,334),
             ("booleanGuard","value.ml",88,92),("branch","eval.ml",663,675)):
         data = subprocess.check_output(["git","-C",str(asli),"show",f"{REV}:{file}"])
         if hashlib.sha256(data).hexdigest() != FILES[file]:

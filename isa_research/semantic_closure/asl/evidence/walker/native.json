@@ -35,6 +35,7 @@
     "AArch64.NoFault"
   ],
   "complete_cache_and_access_declarations": [
+    "AArch64.AccessUsesEL",
     "MAIR",
     "SCTLR",
     "Cacheability",
@@ -52,6 +53,7 @@
     "AArch64.S1AttrDecode"
   ],
   "helper_slice_conversions": {
+    "AArch64.AccessUsesEL": 0,
     "MAIR": 0,
     "SCTLR": 0,
     "Cacheability": 0,
@@ -66,7 +68,14 @@
     "ShortConvertAttrsHints": 0,
     "LongConvertAttrsHints": 7,
     "WalkAttrDecode": 1,
-    "AArch64.S1AttrDecode": 15
+    "AArch64.S1AttrDecode": 15,
+    "IsInHost": 0,
+    "AArch64.AccessIsPrivileged": 0,
+    "AArch64.PermissionFault": 0,
+    "AArch64.AlignmentFault": 0,
+    "AArch64.CheckPermission": 4,
+    "AArch64.CheckAndUpdateDescriptor": 2,
+    "AArch64.FirstStageTranslate": 0
   },
   "supplied_environment": "PE register banks, feature controls and monitored physical memory. Read-time assertions check complete walk/cache hints and default MPAM fields.",
   "results": [
@@ -399,6 +408,171 @@
       "AF": "UNINITIALIZED",
       "AP": "UNINITIALIZED",
       "record_sha256": "d9e8e9107d9f2177b6892edc503c46bcd3a7d69e9a14cbc415696350c62e7e92"
+    }
+  ],
+  "original_stage_functions": [
+    "IsInHost",
+    "AArch64.AccessIsPrivileged",
+    "AArch64.PermissionFault",
+    "AArch64.AlignmentFault",
+    "AArch64.CheckPermission",
+    "AArch64.CheckAndUpdateDescriptor",
+    "AArch64.FirstStageTranslate"
+  ],
+  "stage_results": [
+    {
+      "guard": "original",
+      "initializer": "original",
+      "input": "0x400005",
+      "access": "AccType_IFETCH",
+      "write": false,
+      "size": 4,
+      "table_reads": 1,
+      "last_descriptor": "0x6000010",
+      "outcome": "boolean expected at CheckAndUpdateDescriptor result.AF"
+    },
+    {
+      "guard": "original",
+      "initializer": "original",
+      "input": "0x420008",
+      "access": "AccType_NORMAL",
+      "write": false,
+      "size": 8,
+      "table_reads": 1,
+      "last_descriptor": "0x6000010",
+      "outcome": "boolean expected at CheckAndUpdateDescriptor result.AF"
+    },
+    {
+      "guard": "original",
+      "initializer": "original",
+      "input": "0x421000",
+      "access": "AccType_NORMAL",
+      "write": true,
+      "size": 8,
+      "table_reads": 1,
+      "last_descriptor": "0x6000010",
+      "outcome": "boolean expected at CheckAndUpdateDescriptor result.AF"
+    },
+    {
+      "guard": "original",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x400005",
+      "access": "AccType_IFETCH",
+      "write": false,
+      "size": 4,
+      "table_reads": 1,
+      "last_descriptor": "0x6000010",
+      "outcome": "Fault_AccessFlag"
+    },
+    {
+      "guard": "original",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x420008",
+      "access": "AccType_NORMAL",
+      "write": false,
+      "size": 8,
+      "table_reads": 1,
+      "last_descriptor": "0x6000010",
+      "outcome": "Fault_AccessFlag"
+    },
+    {
+      "guard": "original",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x421000",
+      "access": "AccType_NORMAL",
+      "write": true,
+      "size": 8,
+      "table_reads": 1,
+      "last_descriptor": "0x6000010",
+      "outcome": "Fault_AccessFlag"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "original",
+      "input": "0x400005",
+      "access": "AccType_IFETCH",
+      "write": false,
+      "size": 4,
+      "table_reads": 2,
+      "last_descriptor": "0x6001000",
+      "outcome": "boolean expected at CheckAndUpdateDescriptor result.AF"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "original",
+      "input": "0x420008",
+      "access": "AccType_NORMAL",
+      "write": false,
+      "size": 8,
+      "table_reads": 2,
+      "last_descriptor": "0x6001100",
+      "outcome": "boolean expected at CheckAndUpdateDescriptor result.AF"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "original",
+      "input": "0x421000",
+      "access": "AccType_NORMAL",
+      "write": true,
+      "size": 8,
+      "table_reads": 2,
+      "last_descriptor": "0x6001108",
+      "outcome": "boolean expected at CheckAndUpdateDescriptor result.AF"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x400005",
+      "access": "AccType_IFETCH",
+      "write": false,
+      "size": 4,
+      "table_reads": 2,
+      "last_descriptor": "0x6001000",
+      "outcome": "Fault_None"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x420008",
+      "access": "AccType_NORMAL",
+      "write": false,
+      "size": 8,
+      "table_reads": 2,
+      "last_descriptor": "0x6001100",
+      "outcome": "Fault_None"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x421000",
+      "access": "AccType_NORMAL",
+      "write": true,
+      "size": 8,
+      "table_reads": 2,
+      "last_descriptor": "0x6001108",
+      "outcome": "Fault_None"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x400000",
+      "access": "AccType_NORMAL",
+      "write": true,
+      "size": 8,
+      "table_reads": 2,
+      "last_descriptor": "0x6001000",
+      "outcome": "Fault_Permission"
+    },
+    {
+      "guard": "explicitly negated",
+      "initializer": "two explicit FALSE fields",
+      "input": "0x420008",
+      "access": "AccType_IFETCH",
+      "write": false,
+      "size": 4,
+      "table_reads": 2,
+      "last_descriptor": "0x6001100",
+      "outcome": "Fault_Permission"
     }
   ]
 }

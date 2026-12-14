@@ -43,14 +43,12 @@ theorem returned_upper (a : Address) (m : Memory.Access) (wr : Bool) (init : Sta
   rw [output_48]
   have call : (fun n => af n m wr false false) = fun n => some ⟨.af,n,m,wr,false,false⟩ :=
     funext (fun n => af_result n m wr false false)
-  rw [call]
+  rw [call,postResult,local_cnp_zero]
   rfl
 
 noncomputable def historicalResult (m : Memory) (a : Address) (mode : Memory.Access) (wr : Bool) : Option (Sum Fault Record) := do
-  let init ← Stage.WalkFlags.historical
-  let start ← Entry.startFor mode a
-  let (upper,none) ← Loop.oneOrTwo .historical (Loop.step start (Loop.hardware m mode start) a) (Loop.initial start) | none
-  finish start upper a mode wr init
+  let out ← Envelope.execute .historical m a mode wr Stage.WalkFlags.historical
+  return out.result
 
 theorem historical_record_fault (m : Memory) (k : Page) (a : Address) (page : a.toNat / 4096 = k.number)
     (mode : Memory.Access) (wr : Bool) :
@@ -59,7 +57,9 @@ theorem historical_record_fault (m : Memory) (k : Page) (a : Address) (page : a.
     have hi : k.number ≤ 1057 := by cases k <;> decide
     omega
   have single := (policies m k a page mode).2.1
-  simp only [historicalResult,Stage.WalkFlags.local_unset,Entry.start_selected mode a Entry.noExtensions bound,
-    Option.bind_eq_bind,Option.bind_some,single,returned_upper]
+  have whole := Envelope.executed .historical m a mode wr ⟨none,none⟩ Entry.startState
+    (upperState a mode) none (.inl ⟨.af,3,mode,wr,false,false⟩) (Entry.start_selected mode a Entry.noExtensions bound)
+    single (returned_upper a mode wr _)
+  simp only [historicalResult,Stage.WalkFlags.local_unset,whole,Option.bind_eq_bind,Option.bind_some,pure]
 
 end AslClosure.Ports.Tables.Post
