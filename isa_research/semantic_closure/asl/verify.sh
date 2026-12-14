@@ -23,6 +23,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 prepare_condition.py "$ASL_LEGACY" "$ASL_OUT/A
 PYTHONDONTWRITEBYTECODE=1 python3 prepare_ports.py "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_SYSREG" "$ASL_LEGACY" "$ASL_OUT/AslClosure/PortInputs.lean" --stage-output "$ASL_OUT/AslClosure/StageInput.lean"
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/PortInputs.olean AslClosure/PortInputs.lean)
 (cd "$ASL_OUT" && lean -s 65536 -o AslClosure/StageInput.olean AslClosure/StageInput.lean)
-for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource EndianCore PortLayout PortSources ControlReg PhysicalSource PhysicalBytes MemoryPorts Endian PortControls StageSource StageMode StageBranch StagePort ConditionControls HelperControls Machine StagePages PageReturn Audit; do
+PYTHONDONTWRITEBYTECODE=1 python3 prepare_stage.py "$ASL_PREDECESSOR/baseline/source/xml/shared_pseudocode.xml" "$ASL_OUT/AslClosure/StageBodies.lean"
+(cd "$ASL_OUT" && lean -s 65536 -o AslClosure/StageBodies.olean AslClosure/StageBodies.lean)
+for mod in Operators Published Interpreter CallDispatch ConditionRules HelperLibrary Procedures Condition EndianSource EndianCore PortLayout PortSources ControlReg PhysicalSource PhysicalBytes MemoryPorts Endian PortControls StageSource StageMode StageBranch StageSyntax DescriptorUpdate StagePort ConditionControls HelperControls Machine StagePages PageReturn Audit; do
   lean -s 65536 -o "$ASL_OUT/AslClosure/$mod.olean" "AslClosure/$mod.lean"
 done
