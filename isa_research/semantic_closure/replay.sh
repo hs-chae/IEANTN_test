@@ -61,6 +61,9 @@ diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAu
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . OriginalClosure.ImmediateMemoryAudit
+compile . OriginalClosure.ImmediatePartitionAudit
+leanchecker -v OriginalClosure.ImmediatePartitionAudit
+python3 -c 'import sys; from pathlib import Path; import memory_partition_rows as m; m.replayed(Path(sys.argv[1]))' "$out"
 for m in PhysicalStoreSite PhysicalStoreConsumer PhysicalStoreAudit; do compile . "LCMClosure.$m"; done
 leanchecker -v OriginalClosure.ImmediateMemoryAudit LCMClosure.PhysicalStoreSite LCMClosure.PhysicalStoreConsumer LCMClosure.PhysicalStoreAudit
 diff -u evidence/immediate-memory-lean.txt "$out/OriginalClosure.ImmediateMemoryAudit.log"
@@ -87,9 +90,15 @@ round_nine=(PrimeWindows WeightedCover WeightedMinimum MinimumCover WeightedHist
 for m in "${round_nine[@]}"; do compile review/round9 "$m"; done
 leanchecker -v "${round_nine[@]}"
 diff -u review/round9/ancestry.txt "$out/WeightedAudit.log"
-for m in SourceReturn ReturnControl ReturnAudit; do compile review/round10 "$m"; done
-leanchecker -v SourceReturn ReturnControl ReturnAudit
+for m in SourceReturn ReturnControl EveryByte ReturnAudit; do compile review/round10 "$m"; done
+leanchecker -v SourceReturn ReturnControl EveryByte ReturnAudit
 diff -u review/round10/ancestry.txt "$out/ReturnAudit.log"
+for m in Prefilled PhysicalWrites EveryPrefix IssueAudit; do compile review/round11 "$m"; done
+leanchecker -v Prefilled PhysicalWrites EveryPrefix IssueAudit
+diff -u review/round11/ancestry.txt "$out/IssueAudit.log"
+for m in DivisionReceipt DivisionQuadrants PrefilledTrials DivisionAudit; do compile review/round12 "$m"; done
+leanchecker -v DivisionReceipt DivisionQuadrants PrefilledTrials DivisionAudit
+diff -u review/round12/ancestry.txt "$out/DivisionAudit.log"
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
