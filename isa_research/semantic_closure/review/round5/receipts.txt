@@ -1,0 +1,32 @@
+Reviewed binary-isa 47da75f0b332083339edd36c9f752ad61e3e9c3f
+Original DeepMind 72cffaefbd014bdc9dea1765251eb851cf02914a
+Original s2n-bignum aa59eba476b9f08fd1f09b6db5ede656f2f48eb0
+Original HOL Light a4e3638841f84c246c7fd58f092f1f2734a0514d
+Lean 4.34.0-rc2. Auditor: independent Codex semantic_review.
+Start in isa_research/semantic_closure/review/round5 of the reviewed tree plus these review files.
+
+source /tmp/jason-review2-lean-env
+export LEAN_PATH="/tmp/jason-review2-combined:/tmp/isa-semantic-fp-final/replay-4bjs51x_/objects:$LEAN_PATH"
+bash lean.sh
+  Recompiles OriginalClosure.BranchLookahead, OriginalClosure.FFTNativeSuffix, LCMClosure.StoreLog
+  at the reviewed revision. Re-runs OriginalClosure.FFTAudit, OriginalClosure.RoundingAudit and
+  LCMClosure.LogAudit against those roots plus the supplied published positive dependencies.
+  Builds ConditionalHistory, Readback and StoreValues with the Lean kernel; leanchecker -v then checks
+  those modules. RoundFive.no_decoder, constant_time_inputs, FFT.first_enclosed_prefix,
+  FFT.store_enables_enclosure and Store.actual_history use only propext, Classical.choice, Quot.sound.
+  FFT.observed_changes uses only propext, Quot.sound.
+
+python3 native.py /tmp/isa-hol-s2n-source /tmp/isa-hol-light
+  Exit 0 after cold execution of the native proof script and original HOL Light/s2n model loader.
+  HOL closed the 31 original CBZ leaves, uniquely characterized the 31-step result and proved history injectivity.
+  The checker rejects any hypothesis on the 31 leaves, ROUND5_31 or ROUND5_INJECTIVE.
+
+python3 cache_control.py
+  Exit 0 in a temporary clone at the exact reviewed revision.
+  changed source returns zero on every multiply; G3 validator still accepts, frozen ledger still 1159 open
+  published RoundingAudit accepted with baseline FP object selection
+  kernel confirmed mutant 1*1 = +0; original rejected that equation
+
+(cd ../.. && python3 verify.py)
+  Exit 2, as expected for an incomplete ledger.
+  INCOMPLETE. Unresolved obligations by gate: G0 2, G1 13, G2 48, G3 58, G4 5, G5 95, G6 925, G7 8, G8 5
