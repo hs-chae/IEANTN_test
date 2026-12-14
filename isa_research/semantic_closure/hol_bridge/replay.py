@@ -14,7 +14,7 @@ PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
 BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus",
-                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer"]
+                  "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer"]
 HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "Export.ml"]
 
 
@@ -132,6 +132,9 @@ closure_physical_write {json.dumps(str(out / "physical.cert"))};;
 let multiply_proofs = closure_physical_check_roots closure_multiply_formula_roots {json.dumps(str(HERE / "MultiplyFormulaTokens.lean"))};;
 let () = if List.length multiply_proofs <> 8 then failwith "incomplete multiply-family proof set";;
 closure_physical_write_roots closure_multiply_formula_roots {json.dumps(str(out / "multiply-formulas.cert"))};;
+let memory_proofs = closure_physical_check_roots closure_memory_formula_roots {json.dumps(str(HERE / "MemoryFormulaTokens.lean"))};;
+let () = if List.length memory_proofs <> 2 || hyp CLOSURE_PHYSICAL_FIXED_REGISTERS <> [] then failwith "incomplete memory-site proof set";;
+closure_physical_write_roots closure_memory_formula_roots {json.dumps(str(out / "memory-formulas.cert"))};;
 let () =
   let rejected = try ignore(closure_physical_check {json.dumps(str(bad_tokens))}); false
                  with Failure msg when msg="EQ_MP" -> true in
@@ -190,6 +193,7 @@ exit 0;;
         raise ValueError(f"kernel replay failed; see {out / 'hol.log'}")
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
+        ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
         ("multiply-formulas.cert", "MultiplyFormulaTokens.lean", "MultiplyFormulaTerms.lean", ["--family"]),
     ]
     for cert_name, token_file, term_file, args in formula_sets:
@@ -233,6 +237,7 @@ def main():
         receipt["kernels"].append("hol")
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
+    receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
     receipt["multiply_formulas_sha256"] = hashlib.sha256((HERE / "multiply-formulas.cert").read_bytes()).hexdigest()
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
     print(json.dumps(receipt, indent=2))

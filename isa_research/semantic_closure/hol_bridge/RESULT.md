@@ -121,6 +121,12 @@ All eight original multiply-family propositions now receive the same checked ful
 
 `Physical.MulFamily.guard_iff` proves that the entire source byte predicate equals the original DeepMind memory-image predicate for every raw operand tuple. `outcome_iff` proves that the extracted graph agrees with the original operational partition including W32 zero extension and universal frames. `exact_original`, `comparison_iff`, `original_comparison_iff` and `observations` compose the imported formula itself with original Linux outcomes and DIT-dependent events on all states. Each high multiply quantifies exactly three source fields. Its unused Lean uniform argument is removed by the two-way schema proof. Other G4 opcode families remain outside this result.
 
+## G4/G5 full PrimeCover memory formulas
+
+The original HOL kernel checked both complete fetched STR/LDR propositions against `MemoryFormulaTokens.lean`. The certificate `memory-formulas.cert` has SHA-256 `6f185c0f2030459539c0d6072f0419ec1787a0ba787ec665ca34f25bb020b181`. The STR word is `0xf820788b` at actual PrimeCover address `0x400088`. The companion LDR `0xf860788b` supplies the opposite memory direction. The formula preserves the original physical base, shifted offset, operand, total byte memories, complete register/vector/flag value, PC and all seven history constructors. `CLOSURE_PHYSICAL_FIXED_REGISTERS` checks the three physical register accessors against the native register coordinate.
+
+`Physical.MemSite.exact_original`, `deterministic`, `comparison_iff`, `original_comparison_iff` and `observations` connect the extracted formula with the original DeepMind step and full trace. Exact projected agreement requires both actions to be empty on a misaligned PC, or running, executable and appropriately readable/writable state on an aligned PC. Denied fetch and denied data access can therefore be distinguished even with identical instruction bytes. The latter theorem retains all original DIT-dependent effects and untruncated prior native event payloads. Isomorphisms `pack_unpack` and `unpack_pack` cover every history. The physical three-multiply-site predecessor `427972e6` passed independent immutable replay of the same author's proof sources in 367.874 seconds. No independent mathematical auditor has reviewed these additions.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
