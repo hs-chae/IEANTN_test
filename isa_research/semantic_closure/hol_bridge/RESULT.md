@@ -95,6 +95,14 @@ The nine native `CLOSURE_BCOND_TOTAL` and `CLOSURE_{W,X}{CBZ,CBNZ,TBZ,TBNZ}_TOTA
 
 The immutable conditional-compare revision `8638ffe0` passed both original kernels and leanchecker in 305.234 seconds. Receipt `replay-8638ffe0.json` records the module set.
 
+## Complete original multiply and multiply-accumulate cells
+
+The complete original shared row `G6.pair.dm.533.sb.310` has 4,194,304 W/X MADD and MSUB words. The unsigned widening accumulator row `G6.pair.dm.533.sb.325` has 2,097,152 UMADDL and UMSUBL words. The signed and unsigned high-half rows `G6.pair.dm.533.sb.321` and `.323` each have 32,768 words. `Multiply.acc_complete`, `long_complete`, `signed_high_complete`, `unsigned_high_complete`, `raw_fields`, `raw_counts` and `numeric` establish exact whole-cell raw coverage. The eight original native `CLOSURE_{W,X}{MADD,MSUB}_TOTAL`, `CLOSURE_{S,U}MULH_TOTAL` and `CLOSURE_{UMADDL,UMSUBL}_TOTAL` roots consume the four physical fetch bytes and quantify every initial state, register field and successor. Native fetch and Lean `Multiply.integerGraph_iff` identify the result as the least nonnegative modular representative of an explicit mathematical integer expression. UMULH gives the exact natural quotient `x*y/2^64`. SMULH gives the residue of the signed floor quotient including for negative products. The source-checked `ProofLib.BV.Norm` theorem supplies the unsigned high-half identity.
+
+`Multiply.graph_iff` and `all_outcomes_iff` prove exact full-architecture agreement and both mismatch complements on arbitrary related original states. `fullStep`, `fullTrace` and `events` cover every fetch, permission, source status and DIT case. The native history remains unchanged. With DIT disabled the Linux high-half instruction additionally records both input register values and a third, zero-register value. `primecover_words` identifies the exact words at PCs 0x40002c, 0x400038 and 0x400058. The four native theorem files have SHA-256 `b3ddcbbbc27d9026637354fc63649936c341f969ec4675917499fe541b269296` (MADD/MSUB), `a9f0d4ea58fd91114620f2b0515542e907b55a7c90830614515b1c276187a252` (UMULH), `a9ea90d0bfcfffffcfe5334e6ef15e3303c866c070d011563c06cc3969ae47a1` (SMULH), `3d66f15979e539e0f2a5d394dfafe2a30c164ea6a9d3e638eaed4becd9398e07` (UMADDL/UMSUBL).
+
+The immutable conditional-select revision `018d6d5e` passed both kernels and leanchecker in 323.615 seconds and conditional-branch revision `b9b990a6` in 329.173 seconds. Receipts are saved under their revision IDs.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
