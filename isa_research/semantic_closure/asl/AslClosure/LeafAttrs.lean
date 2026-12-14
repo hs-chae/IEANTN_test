@@ -38,10 +38,11 @@ def attrFields (word : BitVec 64) : Option (BitVec 3 × BitVec 2) := do
 
 theorem word_zero : attrFields 0 = some (0,0) := by rw [attrFields,attrs_bound]; rfl
 
-theorem page_attributes (m : Memory) (k : Page) (a : Address) (p : a.toNat / 4096 = k.number) :
-    (walk m a).bind (fun d => attrFields d.leafWord) = some (0,0) := by
-  obtain ⟨t,ht⟩ : ∃ t, walk m a = some t := ⟨_,reached m k a p⟩
-  have words := physical_reads m k a p
+theorem page_attributes (m : Memory) (k : Page) (a : Address) (p : a.toNat / 4096 = k.number)
+    (lookup : Memory.Access := .read) :
+    (walk m a lookup).bind (fun d => attrFields d.leafWord) = some (0,0) := by
+  obtain ⟨t,ht⟩ : ∃ t, walk m a lookup = some t := ⟨_,reached m k a p lookup⟩
+  have words := physical_reads m k a p lookup
   simp only [ht,Option.map_some,Option.some.injEq,Prod.mk.injEq] at words
   rw [ht,Option.bind_some,words.2.2.2,attrFields,attrs_bound]
   cases k <;> decide +kernel

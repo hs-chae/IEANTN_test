@@ -40,7 +40,7 @@ private theorem buffer_cells : ∀ i : Fin 512, ∀ j : Fin 8, pageAt (slot i + 
 /-- The mapped live consumer uses the two physical table descriptors and the
 leaf's AP/XN and memory-attribute fields for the whole interval. -/
 structure Routed (m : Memory) (k : Page) (a : Address) (n : Nat) (mode : Memory.Access) : Prop where
-  observed : ∃ t v, walk m a = some t ∧ inspect m a = some v ∧
+  observed : ∃ t v, walk m a mode = some t ∧ inspect m a mode = some v ∧
     v.cached = some (k,t.rights) ∧ v.address = a ∧ covers m k a n = true ∧
     v.leafWord = t.leafWord ∧
     ((attrFields v.leafWord).bind fun f => Cache.decodeFor Cache.pe Cache.mairBanks mode f.1 f.2) =
@@ -56,10 +56,10 @@ private theorem routed (m : Memory) (k : Page) (a : Address) (n : Nat) (hn : 0<n
     rw [permission_map,Tables.mapped,hc]; rfl
   have cov := cover_range m k a n cells
   have pn := pageAt_number hc
-  obtain ⟨t,ht⟩ : ∃ t, walk (withPages m) a = some t := ⟨_,reached _ _ _ pn⟩
-  have id := identity (withPages m) k a pn
+  obtain ⟨t,ht⟩ : ∃ t, walk (withPages m) a mode = some t := ⟨_,reached _ _ _ pn mode⟩
+  have id := identity (withPages m) k a pn mode
   simp only [ht,Option.map_some,Option.some.injEq] at id
-  have attrs := page_attributes (withPages m) k a pn
+  have attrs := page_attributes (withPages m) k a pn mode
   rw [ht,Option.bind_some] at attrs
   refine ⟨t,⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩,ht,?_,rfl,id,cov,rfl,?_,?_⟩
   · simp [inspect,hc,same,ht]

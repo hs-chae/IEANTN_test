@@ -12,9 +12,9 @@ set_option maxHeartbeats 14000000
 
 /-- Use the caller's three-page physical table image on matching mapped input
 cells. The explicit legacy interface remains available for other byte maps. -/
-private def resolveWalk (m : Memory) : Invocation → Option (WalkResult Tables.View)
-  | .walk "AArch64.TranslationTableWalk" _ true a _ _ false false _ => do
-      let v ← Tables.inspect m a
+private noncomputable def resolveWalk (m : Memory) : Invocation → Option (WalkResult Tables.View)
+  | .walk "AArch64.TranslationTableWalk" _ true a kind _ false false _ => do
+      let v ← Tables.inspect m a kind
       return ⟨v,some v.guarded⟩
   | _ => none
 
@@ -89,14 +89,14 @@ theorem finish_unset (m : Memory) (r : Request) (v : Tables.View) (gp : Option B
     | some attrs => simp only [Option.bind_some,checked_unset,ite_self]
 
 private theorem resolved_phase (m : Memory) (a : Address) (n : Nat) (kind : Memory.Access)
-    (v : Tables.View) (hv : Tables.inspect m a = some v) :
+    (v : Tables.View) (hv : Tables.inspect m a kind = some v) :
     historicalPhase (⟨a,kind,kind == .write,n⟩ : Request) Cache.pe none (resolveWalk m) =
       some ⟨v,true,if kind == .fetch then some v.guarded else none⟩ := by
   rw [historical_phase]
   have h : Cache.pe.el1.getLsbD 0 = true := by simp [Cache.pe,Cache.configured,enable]
   rw [h,applyBranch]
   have call : resolveWalk m (walkArgs branchPlan 0 ⟨a,kind,kind == .write,n⟩) = some ⟨v,some v.guarded⟩ := by
-    change (do let x ← Tables.inspect m a; pure (⟨x,some x.guarded⟩ : WalkResult Tables.View)) = _
+    change (do let x ← Tables.inspect m a kind; pure (⟨x,some x.guarded⟩ : WalkResult Tables.View)) = _
     rw [hv]
     rfl
   simp only [ite_true,call,Option.bind_eq_bind,Option.bind_some]
@@ -108,7 +108,7 @@ noncomputable def descriptor (m : Memory) (a : Address) (n : Nat) (kind : Memory
 
 theorem descriptor_eq : descriptor = stage1 := by
   funext m a n kind
-  obtain ⟨v,hv,summary⟩ := Tables.selected m a
+  obtain ⟨v,hv,summary⟩ := Tables.selected m a kind
   simp only [descriptor,resolved_phase m a n kind v hv,Option.bind_some,finish_flat m ⟨a,kind,kind == .write,n⟩ v summary,Option.getD_some]
 
 end AslClosure.Ports.Stage

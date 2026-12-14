@@ -4,6 +4,7 @@ import AslClosure.StageBranch
 import AslClosure.DescriptorUpdate
 import AslClosure.WalkFlags
 import AslClosure.WorkloadTables
+import AslClosure.WalkHistorical
 import AslClosure.StageTail
 import AslClosure.StageAccess
 import AslClosure.PageReturn
@@ -73,6 +74,13 @@ run_cmd do
     ``BinaryLCM.ASL.Platform.memWrite_eq]
   checkPaths ``tick [``Ports.Stage.descriptor,``Ports.Stage.historicalPhase,``Ports.Stage.parseBranch,
     ``Ports.Stage.currentM,``Ports.Stage.enable,``Ports.Stage.procNode]
+  checkPaths ``tick [``Ports.Tables.Entry.startFor,``Ports.Tables.Entry.route,``Ports.Tables.Entry.firstPath,
+    ``Ports.Tables.Entry.lowEntry,``Ports.Tables.Entry.commonEntry,``Ports.Tables.Entry.geometry,``Ports.Tables.Entry.tableBase,
+    ``Ports.Tables.Entry.walkAttrs,``Ports.Tables.Entry.short,``Ports.Tables.Entry.control,``Ports.Tables.Entry.readTcr,
+    ``Ports.Tables.Entry.Regime.host,``Ports.Tables.Entry.Regime.secure,``Ports.WalkInputs.firstStage]
+  checkPaths ``tick_eq [``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.route_selected,``Ports.Tables.Entry.settings_eq,
+    ``Ports.Tables.Entry.low_selected,``Ports.Tables.Entry.common_selected,``Ports.Tables.Entry.first_table,``Ports.Tables.Entry.granule,
+    ``Ports.Tables.Entry.table_attrs,``Ports.Tables.Entry.table_hints,``Ports.Tables.Entry.Regime.guest,``Ports.Tables.Entry.Regime.secure_value]
   checkPaths ``tick [``Ports.Tables.inspect,``Ports.Tables.walk,``Ports.Tables.fetch,``Ports.Tables.physical,
     ``Ports.Tables.check,``Ports.Tables.covers,``Ports.Tables.parseLayout]
   checkPaths ``tick [``Ports.Tables.attrFields,``Ports.FlagInputs.attrRows,``Ports.Cache.decodeFor,
@@ -108,7 +116,8 @@ run_cmd do
     ``Ports.Stage.noStage2,``Ports.Stage.mode_bit,``Ports.Stage.currentM_el0,``Ports.Stage.unknown_is_zero,
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
-  for root in [``Ports.Cache.old_shareable,``Ports.Cache.realized,``Ports.Cache.configured_fields,
+  for root in [``Ports.Tables.historical_on_page,``Ports.Tables.Entry.start_selected,``Ports.Tables.Entry.low_selected,
+    ``Ports.Tables.Entry.common_selected,``Ports.Tables.Entry.first_table,``Ports.Tables.Entry.table_attrs,``Ports.Cache.old_shareable,``Ports.Cache.realized,``Ports.Cache.configured_fields,
     ``Ports.Cache.wxn_clear,``Ports.Tables.page_attributes,``Ports.Pages.all_accesses,``Ports.Tables.selected,``Ports.Tables.identity,``Ports.Tables.permissions,``Ports.Tables.physical_reads,``Ports.Tables.leaf_flags,
     ``Ports.Stage.WalkFlags.historical_check_fails,``Ports.Stage.WalkFlags.local_unset,
     ``Ports.Stage.WalkFlags.preserved,``Ports.Stage.finish_unset,``Ports.Stage.Update.missing_af,``Ports.Stage.Update.missing_ap,``Ports.Stage.Tail.result,``Ports.Stage.Permission.result,``Ports.Stage.Permission.region_eq,

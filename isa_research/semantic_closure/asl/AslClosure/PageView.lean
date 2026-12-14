@@ -50,11 +50,11 @@ structure View where
   cached : Option (Page × Stage.Permission.Bits)
   leafWord : BitVec 64 := 0
 
-def inspect (m : Memory) (a : Address) : Option View :=
+noncomputable def inspect (m : Memory) (a : Address) (lookup : Memory.Access := .read) : Option View :=
   match pageAt a with
   | some k =>
     if m.protection a == some k.protection then do
-      let t ← walk m a
+      let t ← walk m a lookup
       return ⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩
     else some ⟨a,false,none,0⟩
   | none => some ⟨a,false,none,0⟩
@@ -76,24 +76,24 @@ structure Summary (m : Memory) (a : Address) (v : View) : Prop where
 private theorem fallback (m : Memory) (a : Address) : Summary m a ⟨a,false,none,0⟩ :=
   ⟨rfl,rfl,word_zero,fun n mode => Stage.Permission.region_eq m mode a n⟩
 
-theorem selected (m : Memory) (a : Address) : ∃ v, inspect m a = some v ∧ Summary m a v := by
+theorem selected (m : Memory) (a : Address) (lookup : Memory.Access := .read) : ∃ v, inspect m a lookup = some v ∧ Summary m a v := by
   cases hc : pageAt a with
   | none => exact ⟨_,by simp [inspect,hc],fallback m a⟩
   | some k =>
     by_cases hp : m.protection a = some k.protection
     · have pn := pageAt_number hc
-      obtain ⟨t,ht⟩ : ∃ t, walk m a = some t := ⟨_,reached m k a pn⟩
-      have id := identity m k a pn
-      have fl := leaf_flags m k a pn
+      obtain ⟨t,ht⟩ : ∃ t, walk m a lookup = some t := ⟨_,reached m k a pn lookup⟩
+      have id := identity m k a pn lookup
+      have fl := leaf_flags m k a pn lookup
       simp only [ht,Option.map_some,Option.some.injEq,Prod.mk.injEq] at id fl
-      have fields := page_attributes m k a pn
+      have fields := page_attributes m k a pn lookup
       rw [ht,Option.bind_some] at fields
       refine ⟨⟨t.address,t.guardPage,some (k,t.rights),t.leafWord⟩,by simp [inspect,hc,hp,ht],id,fl.2,fields,?_⟩
       intro n mode
       by_cases covered : n != 0 && covers m k a n
       · have pair : (n != 0) = true ∧ covers m k a n = true := by simpa only [Bool.and_eq_true] using covered
         have original := uniform m k a n mode pair.2
-        have source := permissions m k a pn mode false
+        have source := permissions m k a pn mode false lookup
         rw [ht] at source
         simp only [Option.bind_some] at source
         simp only [check,covered,ite_true,Cache.wxn_clear,source,original]
