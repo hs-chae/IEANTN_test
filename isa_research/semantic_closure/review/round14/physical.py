@@ -68,6 +68,14 @@ mutant = events.copy()
 mutant[2] = (guard,3299,4)
 assert [x[0] for x in mutant] == [x[0] for x in events]
 assert [x for x in mutant if x[0]==test] == [x for x in events if x[0]==test]
+packed = [e for e in events if e[0] != guard or e[2] > e[1] // e[2]]
+restored = []
+for item in packed:
+    site, n, d = item
+    if site == test and d != 2:
+        restored.append((guard, n, d))
+    restored.append(item)
+assert restored == events and len(packed) == 92340
 saved = set(values)
 by_site = Counter(x[0] for x in events)
 accepted = sum(site == test and n in saved for site,n,d in events)
@@ -81,4 +89,5 @@ print(json.dumps(dict(elf_sha256=sha256(args.elf.read_bytes()).hexdigest(),
     returned_candidate_tests=accepted, rejected_candidate_tests=rejected,
     adjacent_equal_guard_test_pairs=repeats(events), mutant_pairs=repeats(mutant),
     tuple_encoding="little-endian uint64 (pc,numerator,denominator)",
+    packed_events=len(packed), packed_stream_sha256=sequence_hash(packed),
     ordered_stream_sha256=sequence_hash(events), mutant_stream_sha256=sequence_hash(mutant)),indent=2))
