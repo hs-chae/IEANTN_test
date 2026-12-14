@@ -1,0 +1,253 @@
+CHECKED HOLBridge.Physical.Interleaved.projectedLoad: ∀ {O Meta : Type} (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (d : BitVec 5) (a : BitVec 64) (s : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.dm (HOLBridge.Physical.Interleaved.loaded sh z d a s) =
+    have __src := HOLBridge.StatePorts.dm s;
+    { pc := __src.pc, regs := __src.regs,
+      vectors := HOLBridge.Physical.Interleaved.loadData sh z (HOLBridge.StatePorts.dm s) a d, flags := __src.flags,
+      bytes := __src.bytes }
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.projectedStore: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (sh : HOLBridge.Physical.Interleaved.Shape) (z : HOLBridge.Physical.Interleaved.Element) (d : BitVec 5)
+  (a : BitVec 64) (s : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.dm (HOLBridge.Physical.Interleaved.saved sh z d a s) =
+    have __src := HOLBridge.StatePorts.dm s;
+    { pc := __src.pc, regs := __src.regs, vectors := __src.vectors, flags := __src.flags,
+      bytes := HOLBridge.Physical.Interleaved.storeData sh z (HOLBridge.StatePorts.dm s) a d }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.exact_original: ∀ (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.Interleaved.leaf sh z ld).original R ↔
+    ∀ (n m : BitVec 5) (_unused : BitVec 2) (d : BitVec 5) (s t : HOLBridge.Physical.State),
+      HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Physical.Interleaved.word sh z ld n m d) →
+        (R s t ↔ HOLBridge.Physical.Interleaved.graph sh z ld n m d s t)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.wires: ∀ (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop) (n m : BitVec 5) (unused : BitVec 2) (d : BitVec 5)
+  (s t : HOLBridge.Physical.State),
+  HOLBridge.Physical.interpret (HOLBridge.Physical.Interleaved.leaf sh z ld).outcome R n m unused d s t ↔
+    HOLBridge.Physical.Interleaved.graph sh z ld n m d s t
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.instruction: ∀ (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool) (n m d : BitVec 5),
+  HOLBridge.StructureMemory.domain (HOLBridge.Physical.Interleaved.word sh z ld n m d) ∧
+    HOLBridge.StructureMemory.actual (HOLBridge.Physical.Interleaved.word sh z ld n m d) =
+      if HOLBridge.Physical.Interleaved.legal sh z = true then some (HOLBridge.Physical.Interleaved.inst sh z ld n m d)
+      else none
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.execution: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (sh : HOLBridge.Physical.Interleaved.Shape) (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool)
+  (n m d : BitVec 5) (s : Arm64.CpuState O Meta),
+  HOLBridge.Physical.Interleaved.legal sh z = true →
+    Arm64.execInstPure (HOLBridge.Physical.Interleaved.inst sh z ld n m d) s =
+      if Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true then
+        if HOLBridge.Physical.Interleaved.allowed sh ld n s = true then
+          HOLBridge.Physical.Interleaved.result sh z ld n m d s
+        else s.setStatus (Arm64.ExecStatus.Exception "permission fault")
+      else s.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.projected: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (sh : HOLBridge.Physical.Interleaved.Shape) (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool)
+  (n m d : BitVec 5) (s : Arm64.CpuState O Meta) (hist : HOLBridge.Physical.History),
+  (HOLBridge.Physical.Interleaved.after sh z ld n m d { arch := HOLBridge.StatePorts.dm s, history := hist }).arch =
+    HOLBridge.StatePorts.dm (HOLBridge.Physical.Interleaved.result sh z ld n m d s)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.total: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (sh : HOLBridge.Physical.Interleaved.Shape) (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool)
+  (p : Arm64.CpuProgram O Meta) (s u : Arm64.CpuState O Meta) (n m d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.Physical.Interleaved.word sh z ld n m d →
+    (Arm64.Step p s u ↔
+      s.status = Arm64.ExecStatus.Running ∧
+        u =
+          if HOLBridge.StructureMemory.enabled s then
+            if HOLBridge.Physical.Interleaved.legal sh z = true then
+              if Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true then
+                if HOLBridge.Physical.Interleaved.allowed sh ld n s = true then
+                  HOLBridge.Physical.Interleaved.result sh z ld n m d s
+                else s.setStatus (Arm64.ExecStatus.Exception "permission fault")
+              else s.setStatus (Arm64.ExecStatus.Exception "SP alignment fault")
+            else
+              { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+                tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+                status := Arm64.ExecStatus.Halted, os := s.os }
+          else
+            { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+              tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+              status := Arm64.ExecStatus.Halted, os := s.os })
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.trace: ∀ (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool) (p : Arm64.Program) (s u : Arm64.State) (n m d : BitVec 5),
+  s.mem.read32 s.pc = HOLBridge.Physical.Interleaved.word sh z ld n m d →
+    Arm64.stepEffects p s u =
+      Arm64.Effect.pc s.pc ::
+        if HOLBridge.StructureMemory.enabled s ∧ HOLBridge.Physical.Interleaved.legal sh z = true then
+          HOLBridge.StructureMemory.transferTrace true ld (HOLBridge.Physical.Interleaved.wide sh)
+            (HOLBridge.Physical.Interleaved.count sh) (Arm64.Reg.fromSPBits n) s u
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.complete: ∀ (r : BitVec 32),
+  HOLBridge.Physical.Interleaved.domain r →
+    r =
+      HOLBridge.Physical.Interleaved.word (HOLBridge.Physical.Interleaved.shapeAt r)
+        (HOLBridge.Physical.Interleaved.elementAt r) (r.getLsbD 22) (BitVec.extractLsb' 5 5 r)
+        (BitVec.extractLsb' 16 5 r) (BitVec.extractLsb' 0 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.all_roots: HOLBridge.Physical.Interleaved.originals
+  HOLBridge.Physical.Interleaved.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (sh : HOLBridge.Physical.Interleaved.Shape) (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool)
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.Interleaved.originals R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        ∀ (n m d : BitVec 5),
+          HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.Physical.Interleaved.word sh z ld n m d) →
+            (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+                ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+              HOLBridge.Physical.Interleaved.condition sh z ld y n)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Physical.Interleaved.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      have r := HOLBridge.Physical.RegMemory.fetchWord s.arch;
+      ((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.Interleaved.rowStep s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.Interleaved.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        HOLBridge.Physical.Interleaved.condition (HOLBridge.Physical.Interleaved.shapeAt r)
+          (HOLBridge.Physical.Interleaved.elementAt r) (r.getLsbD 22) y (BitVec.extractLsb' 5 5 r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.observations: ∀ (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool) (p : Arm64.Program) (s u : Arm64.State)
+  (hist : HOLBridge.Physical.History) (t : HOLBridge.Physical.State) (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.Physical.Interleaved.word sh z ld n m d) →
+    HOLBridge.Physical.Interleaved.rowStep { arch := HOLBridge.StatePorts.dm s, history := hist } t →
+      HOLBridge.Physical.Interleaved.legal sh z = true ∧
+        (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm s) n →
+            t.history =
+              (HOLBridge.Physical.Interleaved.after sh z ld n m d
+                  { arch := HOLBridge.StatePorts.dm s, history := hist }).history) ∧
+          Arm64.stepEffects p s u =
+            Arm64.Effect.pc s.pc ::
+              if s.mem.canExec s.pc 4 = true then
+                HOLBridge.StructureMemory.transferTrace true ld (HOLBridge.Physical.Interleaved.wide sh)
+                  (HOLBridge.Physical.Interleaved.count sh) (Arm64.Reg.fromSPBits n) s u
+              else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.matched_entries: ∀ {O : Type} (sh : HOLBridge.Physical.Interleaved.Shape)
+  (z : HOLBridge.Physical.Interleaved.Element) (ld : Bool) (arch : HOLBridge.StatePorts.Arch)
+  (hist : HOLBridge.Physical.History) (seed : Arm64.CpuState O) (n m d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt arch (HOLBridge.Physical.Interleaved.word sh z ld n m d) →
+    arch.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        ((∃ y,
+            HOLBridge.StatePorts.Related { arch := arch, history := hist } y ∧
+              y.status Unit = Arm64.ExecStatus.Running ∧
+                (y.pc Unit).toNat % 4 = 0 ∧
+                  (y.mem Unit).read32 (y.pc Unit) = HOLBridge.Physical.Interleaved.word sh z ld n m d ∧
+                    (y.mem Unit).canExec (y.pc Unit) 4 = true ∧
+                      Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                        HOLBridge.Physical.Interleaved.allowed sh ld n y = true ∧
+                          Arm64.decode ((y.mem Unit).read32 (y.pc Unit)) =
+                            some (HOLBridge.Physical.Interleaved.inst sh z ld n m d)) ↔
+          HOLBridge.Physical.Interleaved.legal sh z = true ∧
+            HOLBridge.FamilyMemory.ready arch n ∧
+              (ld = false →
+                HOLBridge.SiteMemory.separateFor (HOLBridge.Physical.Interleaved.size sh) arch.pc (arch.regs n)))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.Interleaved.census: (HOLBridge.Physical.StructureOutside.count fun wb q op m =>
+      decide (HOLBridge.Physical.Interleaved.accepted wb q op m)) =
+    557056 ∧
+  (HOLBridge.Physical.StructureOutside.count fun wb q op m =>
+          !q && decide (HOLBridge.Physical.Interleaved.accepted wb q op m)) /
+        4 =
+      69632 ∧
+    557056 - 69632 = 487424
+AXIOMS [propext]
+CHECKED HOLBridge.WideByteMap.read64_eq: ∀ {Meta : Type} (m : Arm64.Mem Meta) (a : BitVec 64),
+  HOLBridge.WideByteMap.read64 a m.read8 = m.read64 a
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.WideByteMap.read128_eq: ∀ {Meta : Type} (m : Arm64.Mem Meta) (a : BitVec 64),
+  HOLBridge.WideByteMap.read128 a m.read8 = m.read128 a
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.WideByteMap.write64_eq: ∀ {Meta : Type} [inst : Arm64.VmMeta Meta] (m : Arm64.Mem Meta)
+  (a v : BitVec 64), HOLBridge.WideByteMap.writeSpan 8 a v m.read8 = (m.write64 a v).read8
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.WideByteMap.write128_eq: ∀ {Meta : Type} [inst : Arm64.VmMeta Meta] (m : Arm64.Mem Meta)
+  (a : BitVec 64) (v : BitVec 128), HOLBridge.WideByteMap.writeSpan 16 a v m.read8 = (m.write128 a v).read8
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE HOLBridge.Physical.Interleaved.fetched_comparison covers 4508 constants across all namespaces
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.complete
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.all_roots
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.comparison
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.projected
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.exact_original
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.wires
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.total
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.execution
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.projectedLoad
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.projectedStore
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.StructureGraph.compare
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.StructureMemory.fullStep
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.StructureMemory.decode_row
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.WideByteMap.write64_eq
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.WideByteMap.write128_eq
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.reverse2
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.Interleaved.reverse3
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Shuffle.load
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Shuffle.store
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase0Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase0Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase1Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase1Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase2Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase2Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase3Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DBase3Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost0Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost0Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost1Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost1Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost2Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost2Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost3Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2DPost3Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase0Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase0Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase1Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase1Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase2Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase2Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase3Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QBase3Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost0Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost0Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost1Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost1Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost2Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost2Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost3Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il2QPost3Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost0Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost0Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost1Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost1Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost2Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost2Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost3Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3DPost3Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost0Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost0Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost1Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost1Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost2Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost2Load_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost3Store_structure
+VALUE HOLBridge.Physical.Interleaved.fetched_comparison reaches HOLBridge.Physical.il3QPost3Load_structure
+VALUE CLOSURE HOLBridge.Physical.Interleaved.observations covers 4778 constants across all namespaces
+VALUE HOLBridge.Physical.Interleaved.observations reaches HOLBridge.Physical.Interleaved.exact_original
+VALUE HOLBridge.Physical.Interleaved.observations reaches HOLBridge.StructureMemory.fullTrace
+VALUE HOLBridge.Physical.Interleaved.observations reaches HOLBridge.StructureMemory.interleaved_trace

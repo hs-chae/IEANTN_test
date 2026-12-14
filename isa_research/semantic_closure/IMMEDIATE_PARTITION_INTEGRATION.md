@@ -126,3 +126,7 @@ with `evidence/structure-many.json`. Compile and leancheck
 `OriginalClosure.StructureManyAudit.log`, and invoke `replayed(out)`
 and `validate(spec,row)` from `structure_many_rows`. This binds ten
 complete SB cubes and the ten corresponding DM 949 pairs.
+
+### Interleaved AdvSIMD structure pairs
+
+Import `interleaved_rows` in the main validator, select its ten `KEYS` with status `PROVED_DISCREPANCY`, and check `interleaved_rows.replayed(out)`. Compile `OriginalClosure/InterleavedAudit.lean` against the freshly replayed originals and pass its output to `OriginalClosure.InterleavedAudit.log`. The normalized native transcript retains all 48 original propositions. Four LD2/ST2 selectors and one LD3/ST3 selector cover 557,056 raw words, including 69,632 reserved doubleword arrangements. The native checker also rejects moving the first interleaved byte into its neighboring lane.

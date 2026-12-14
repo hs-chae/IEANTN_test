@@ -570,3 +570,7 @@ corresponding event, and the original DM trace theorem covers every fetched
 word including outside and reserved paths. Development auditor was the
 native-memory Codex lane. Immutable kernel receipts and both frozen DM
 outer-mask entries are pending.
+
+### Interleaved AdvSIMD immutable original replay
+
+Both pinned original kernels passed at `af39371e` in 1390.714 seconds. The five shared pairs and five complete SB masks cover 557,056 words. The 42 positive roots cover 487,424 words and six reserved roots cover 69,632. Native HOL rejected the changed byte-lane placement at typed proof comparison. Lean checked the exact fetched action, failure complements, histories, matched entries and original data-dependent trace. The separate dependency audit and `leanchecker` invocation used the same author's proof, with ordinary Lean foundations. The encompassing two DM949 masks have their own proof and receipt.
