@@ -130,3 +130,7 @@ complete SB cubes and the ten corresponding DM 949 pairs.
 ### Interleaved AdvSIMD structure pairs
 
 Import `interleaved_rows` in the main validator, select its ten `KEYS` with status `PROVED_DISCREPANCY`, and check `interleaved_rows.replayed(out)`. Compile `OriginalClosure/InterleavedAudit.lean` against the freshly replayed originals and pass its output to `OriginalClosure.InterleavedAudit.log`. The normalized native transcript retains all 48 original propositions. Four LD2/ST2 selectors and one LD3/ST3 selector cover 557,056 raw words, including 69,632 reserved doubleword arrangements. The native checker also rejects moving the first interleaved byte into its neighboring lane.
+
+### Both AdvSIMD structure outer masks
+
+Import `structure_partition_rows` after the four structure subfamilies and wire its two keys to `PROVED_DISCREPANCY`. Rerun `OriginalClosure/StructurePartitionAudit.lean` on the original-kernel output, save the normalized checker output as `OriginalClosure.StructurePartitionAudit.log`, and run `structure_partition_rows.replayed(out)`. Its evidence includes all 88 native propositions and the frozen first-match counts for each raw mask.

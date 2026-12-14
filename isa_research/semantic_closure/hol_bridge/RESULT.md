@@ -574,3 +574,7 @@ outer-mask entries are pending.
 ### Interleaved AdvSIMD immutable original replay
 
 Both pinned original kernels passed at `af39371e` in 1390.714 seconds. The five shared pairs and five complete SB masks cover 557,056 words. The 42 positive roots cover 487,424 words and six reserved roots cover 69,632. Native HOL rejected the changed byte-lane placement at typed proof comparison. Lean checked the exact fetched action, failure complements, histories, matched entries and original data-dependent trace. The separate dependency audit and `leanchecker` invocation used the same author's proof, with ordinary Lean foundations. The encompassing two DM949 masks have their own proof and receipt.
+
+### Both AdvSIMD structure outer masks, immutable replay
+
+The immutable two-kernel replay at `fb4669bf` passed in 1406.686 seconds. The two original DM949 mask entries now have a normalized receipt, audited proof paths through all four subfamilies and an independent kernel executable check. Every one of the 8,650,752 raw words lies in the proved partition, with the 262,144 bare and 8,388,608 post-indexed counts verified separately. All source checking and audit code in this lane has the same author.
