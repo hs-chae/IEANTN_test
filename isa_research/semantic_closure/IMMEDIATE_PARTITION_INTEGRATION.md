@@ -59,3 +59,14 @@ and call `writeback_rows.replayed(out)`. The value-path audit binds both
 original sources, the eight full native formulas, the alias complement,
 matched entries, and traces. The frozen top-level selector check proves
 the complete SB 332 and 334 cubes each lie in original DM 679.
+
+## Complete pre/post-indexed signed-imm9 partition
+
+Register the 16 keys in `narrow_writeback_rows.KEYS` as `PROVED_DISCREPANCY`
+with `evidence/narrow-writeback.json`. Compile and leancheck
+`OriginalClosure.NarrowWritebackAudit`, register its normalized stdout in
+`OriginalClosure.NarrowWritebackAudit.log`, and call
+`narrow_writeback_rows.replayed(out)` and `validate(spec,row)`. The
+25-root partition contains all 16,777,216 pre/post-indexed words, including
+the 4,194,304-word SB-stuck complement lying inside the wider DM 679
+`.outside` pair. The latter entire pair contains 37,027,840 words.

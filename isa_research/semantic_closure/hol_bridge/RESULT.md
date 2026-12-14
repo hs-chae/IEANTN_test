@@ -398,3 +398,5 @@ unsigned mutation was deliberately rejected by the original HOL kernel.
 Immutable fresh replay and the 16 narrow ledger bindings will be recorded
 after the frozen source replay. The full DM 679 outer includes unscaled and
 register-offset modes and remains a separate obligation.
+
+Immutable replay of `3fe99696` passed both original kernels in 693.179s. All 25 reimported original HOL formulas matched byte-for-byte. Lean kernel-checked the common fetched comparison and 16 row bindings; the proof-value audit reached all 25 literals, the three original Linux decode theorems and actual original step. All 16 complete narrow original pair/outer obligations validate.

@@ -1,0 +1,234 @@
+CHECKED HOLBridge.Physical.WritebackPartition.counts: (HOLBridge.Physical.WritebackPartition.words fun r =>
+      decide (HOLBridge.Physical.WritebackPartition.domain r)) =
+    16777216 ∧
+  (HOLBridge.Physical.WritebackPartition.words fun r => decide (HOLBridge.Physical.WritebackPartition.small r)) =
+      8388608 ∧
+    (HOLBridge.Physical.WritebackPartition.words fun r => decide (HOLBridge.Physical.WritebackPartition.large r)) =
+        4194304 ∧
+      (HOLBridge.Physical.WritebackPartition.words fun r => decide (HOLBridge.Physical.WritebackPartition.outside r)) =
+        4194304
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.WritebackPartition.field_bijection: ∀ (r : BitVec 32) (x : BitVec 11) (i : BitVec 9)
+  (m : BitVec 2) (n d : BitVec 5),
+  r = x ++ i ++ m ++ n ++ d ↔
+    BitVec.extractLsb' 21 11 r = x ∧
+      BitVec.extractLsb' 12 9 r = i ∧
+        BitVec.extractLsb' 10 2 r = m ∧ BitVec.extractLsb' 5 5 r = n ∧ BitVec.extractLsb' 0 5 r = d
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WritebackPartition.low_independent: ∀ (x : BitVec 11) (i j : BitVec 9) (p q : Bool)
+  (n d n' d' : BitVec 5),
+  have r := x ++ i ++ HOLBridge.Writeback.tag p ++ n ++ d;
+  have t := x ++ j ++ HOLBridge.Writeback.tag q ++ n' ++ d';
+  (HOLBridge.Physical.WritebackPartition.domain r ↔ HOLBridge.Physical.WritebackPartition.domain t) ∧
+    (HOLBridge.Physical.WritebackPartition.small r ↔ HOLBridge.Physical.WritebackPartition.small t) ∧
+      (HOLBridge.Physical.WritebackPartition.large r ↔ HOLBridge.Physical.WritebackPartition.large t) ∧
+        (HOLBridge.Physical.WritebackPartition.outside r ↔ HOLBridge.Physical.WritebackPartition.outside t)
+AXIOMS [propext, Quot.sound]
+CHECKED HOLBridge.Physical.WritebackPartition.split: ∀ (r : BitVec 32),
+  (HOLBridge.Physical.WritebackPartition.domain r ↔
+      HOLBridge.Physical.WritebackPartition.small r ∨
+        HOLBridge.Physical.WritebackPartition.large r ∨ HOLBridge.Physical.WritebackPartition.outside r) ∧
+    ¬(HOLBridge.Physical.WritebackPartition.small r ∧ HOLBridge.Physical.WritebackPartition.large r) ∧
+      ¬(HOLBridge.Physical.WritebackPartition.small r ∧ HOLBridge.Physical.WritebackPartition.outside r) ∧
+        ¬(HOLBridge.Physical.WritebackPartition.large r ∧ HOLBridge.Physical.WritebackPartition.outside r)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WritebackPartition.all_roots: HOLBridge.Physical.WritebackPartition.original
+  HOLBridge.Physical.WritebackPartition.rowStep
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WritebackPartition.comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.WritebackPartition.original R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        HOLBridge.Physical.WritebackPartition.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+          (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+              ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+            HOLBridge.Physical.WritebackPartition.agree (HOLBridge.Physical.RegMemory.fetchWord s.arch) y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WritebackPartition.fetched_comparison: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.Physical.WritebackPartition.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      (((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.WritebackPartition.rowStep s t →
+              ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u →
+              ∃ t, HOLBridge.Physical.WritebackPartition.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        HOLBridge.Physical.WritebackPartition.agree (HOLBridge.Physical.RegMemory.fetchWord s.arch) y)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.NWB.alias: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta] (p : Arm64.CpuProgram O Meta)
+  (s : Arm64.CpuState O Meta) (pre half sg b : Bool) (n : BitVec 5) (i : BitVec 9) (h : HOLBridge.Physical.History),
+  n ≠ 31#5 →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.NarrowWriteback.word pre half sg b n i n) →
+      (∀ (t : HOLBridge.Physical.State),
+          HOLBridge.Physical.NWB.rowStep { arch := HOLBridge.StatePorts.dm s, history := h } t ↔ s.pc.toNat % 4 = 0) ∧
+        ∀ (u : Arm64.CpuState O Meta),
+          Arm64.Step p s u ↔
+            s.status = Arm64.ExecStatus.Running ∧
+              u =
+                { regs := s.regs, vregs := s.vregs, sp := s.sp, pc := s.pc, pstate := s.pstate, mem := s.mem,
+                  tpidrEl0 := s.tpidrEl0, fpsr := s.fpsr, dit := s.dit, exclFails := s.exclFails,
+                  status := Arm64.ExecStatus.Halted, os := s.os }
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.NWB.alias_event: ∀ (p : Arm64.Program) (s u : Arm64.State) (pre half sg b : Bool)
+  (n : BitVec 5) (i : BitVec 9),
+  n ≠ 31#5 →
+    HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.NarrowWriteback.word pre half sg b n i n) →
+      Arm64.stepEffects p s u = [Arm64.Effect.pc s.pc]
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.NWB.matched_entries: ∀ {O : Type} (a : HOLBridge.StatePorts.Arch) (seed : Arm64.CpuState O)
+  (h : HOLBridge.Physical.History) (pre half sg b : Bool) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt a (HOLBridge.NarrowWriteback.word pre half sg b n i d) →
+    a.pc.toNat % 4 = 0 →
+      seed.status Unit = Arm64.ExecStatus.Running →
+        ((∃ y,
+            HOLBridge.StatePorts.Related { arch := a, history := h } y ∧
+              y.status Unit = Arm64.ExecStatus.Running ∧
+                (y.pc Unit).toNat % 4 = 0 ∧
+                  (y.mem Unit).read32 (y.pc Unit) = HOLBridge.NarrowWriteback.word pre half sg b n i d ∧
+                    (y.mem Unit).canExec (y.pc Unit) 4 = true ∧
+                      HOLBridge.Writeback.separate n d ∧
+                        Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                          HOLBridge.NarrowMemory.allowed half sg b y (HOLBridge.Writeback.address pre a n i) = true) ↔
+          HOLBridge.FamilyMemory.ready a n ∧
+            HOLBridge.Writeback.separate n d ∧
+              ((sg || b) = false →
+                HOLBridge.SiteMemory.separateFor (HOLBridge.NarrowMemory.length half) a.pc
+                  (HOLBridge.Writeback.address pre a n i)))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.NWB.raw_comparison_iff: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+  HOLBridge.StatePorts.Related s y →
+    HOLBridge.NarrowWriteback.domain (HOLBridge.Physical.RegMemory.fetchWord s.arch) →
+      have r := HOLBridge.Physical.RegMemory.fetchWord s.arch;
+      have pre := r.getLsbD 11;
+      have half := r.getLsbD 30;
+      have sg := r.getLsbD 23;
+      have b := r.getLsbD 22;
+      have n := BitVec.extractLsb' 5 5 r;
+      have i := BitVec.extractLsb' 12 9 r;
+      have d := BitVec.extractLsb' 0 5 r;
+      ((∀ (t : HOLBridge.Physical.State),
+            HOLBridge.Physical.NWB.rowStep s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+          ∀ (u : Arm64.CpuState O Meta),
+            Arm64.Step p y u → ∃ t, HOLBridge.Physical.NWB.rowStep s t ∧ HOLBridge.StatePorts.Related t u) ↔
+        if y.pc.toNat % 4 = 0 then
+          y.status = Arm64.ExecStatus.Running ∧
+            y.mem.canExec y.pc 4 = true ∧
+              HOLBridge.FamilyMemory.ready s.arch n ∧
+                HOLBridge.Writeback.separate n d ∧
+                  HOLBridge.NarrowMemory.allowed half sg b y (HOLBridge.Writeback.address pre s.arch n i) = true
+        else y.status ≠ Arm64.ExecStatus.Running
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.NWB.observations: ∀ (p : Arm64.Program) (y u : Arm64.State) (h : HOLBridge.Physical.History)
+  (t : HOLBridge.Physical.State) (pre half sg b : Bool) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm y) (HOLBridge.NarrowWriteback.word pre half sg b n i d) →
+    HOLBridge.Physical.NWB.rowStep { arch := HOLBridge.StatePorts.dm y, history := h } t →
+      have a := HOLBridge.Writeback.address pre (HOLBridge.StatePorts.dm y) n i;
+      (HOLBridge.FamilyMemory.ready (HOLBridge.StatePorts.dm y) n ∧ HOLBridge.Writeback.separate n d →
+          t.history = HOLBridge.Physical.Narrow.event half sg b a :: h) ∧
+        Arm64.stepEffects p y u =
+          Arm64.Effect.pc y.pc ::
+            if
+                y.mem.canExec y.pc 4 = true ∧
+                  HOLBridge.Writeback.separate n d ∧
+                    Arm64.checkRegSPAligned y (Arm64.Reg.fromSPBits n) = true ∧
+                      HOLBridge.NarrowMemory.allowed half sg b y a = true then
+              HOLBridge.NarrowMemory.baseEvent half sg b a ::
+                if y.dit = true then []
+                else
+                  [Arm64.Effect.nonDit
+                      [HOLBridge.NarrowMemory.packed half (if (sg || b) = true then y.mem else u.mem) a]]
+            else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WBOutside.fullStep: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (p : Arm64.CpuProgram O Meta) (s t : Arm64.CpuState O Meta) (pre wide b : Bool) (n : BitVec 5) (i : BitVec 9)
+  (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.WritebackOutside.word pre wide b n i d) →
+    (Arm64.Step p s t ↔
+      s.status = Arm64.ExecStatus.Running ∧ t = HOLBridge.Physical.WBOutside.linuxResult pre wide b n i d s)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WBOutside.fullTrace: ∀ (p : Arm64.Program) (s u : Arm64.State) (pre wide b : Bool)
+  (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+  HOLBridge.FamilyMemory.bytesAt (HOLBridge.StatePorts.dm s) (HOLBridge.WritebackOutside.word pre wide b n i d) →
+    have a := HOLBridge.Writeback.address pre (HOLBridge.StatePorts.dm s) n i;
+    Arm64.stepEffects p s u =
+      Arm64.Effect.pc s.pc ::
+        if
+            s.pc.toNat % 4 = 0 ∧
+              s.mem.canExec s.pc 4 = true ∧
+                (HOLBridge.Writeback.separate n d ∧ wide = false ∧ b = false) ∧
+                  Arm64.checkRegSPAligned s (Arm64.Reg.fromSPBits n) = true ∧ s.mem.canRead a 4 = true then
+          [Arm64.Effect.memRead a 4] ++
+            if s.dit = true then [] else [Arm64.Effect.nonDit [HOLBridge.RegisterOffset.packed false s.mem a]]
+        else []
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.Physical.WBOutside.original_comparison_iff: ∀ {Meta O : Type} [inst : Arm64.VmMeta Meta]
+  (R : HOLBridge.Physical.State → HOLBridge.Physical.State → Prop),
+  HOLBridge.Physical.interpret HOLBridge.Physical.outsideWB R →
+    ∀ (p : Arm64.CpuProgram O Meta) (s : HOLBridge.Physical.State) (y : Arm64.CpuState O Meta),
+      HOLBridge.StatePorts.Related s y →
+        ∀ (pre wide reserved : Bool) (n : BitVec 5) (i : BitVec 9) (d : BitVec 5),
+          HOLBridge.FamilyMemory.bytesAt s.arch (HOLBridge.WritebackOutside.word pre wide reserved n i d) →
+            (((∀ (t : HOLBridge.Physical.State), R s t → ∃ u, Arm64.Step p y u ∧ HOLBridge.StatePorts.Related t u) ∧
+                ∀ (u : Arm64.CpuState O Meta), Arm64.Step p y u → ∃ t, R s t ∧ HOLBridge.StatePorts.Related t u) ↔
+              y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED HOLBridge.NarrowWriteback.counts: 2 * 2 * 2 * 2 * 2 ^ 9 * 2 ^ 5 * 2 ^ 5 = 8388608 ∧
+  2 * 2 ^ 9 * 2 ^ 5 * 2 ^ 5 = 1048576 ∧ 2 * 2 ^ 9 * 31 = 31744
+AXIOMS []
+CHECKED HOLBridge.WritebackOutside.counts: 2 * 2 * 2 * 2 ^ 9 * 2 ^ 5 * 2 ^ 5 = 4194304 ∧
+  2 * 2 ^ 9 * (32 * 32 - 31) = 1016832 ∧ 4194304 - 1016832 = 3177472
+AXIOMS []
+VALUE CLOSURE HOLBridge.Physical.WritebackPartition.fetched_comparison covers 4696 constants across all namespaces
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WritebackPartition.split
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WritebackPartition.all_roots
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WritebackPartition.comparison
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.NWB.all_source_roots
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.NWB.exact_original
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.NWB.outcome_iff
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WB.all_source_roots
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WB.exact_original
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WB.outcome_iff
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WBOutside.exact_original
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.WBOutside.fullStep
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.outsideWB_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.WritebackOutside.complete
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.WritebackOutside.decode_word
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Writeback.complete
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Writeback.decode_word
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.NarrowWriteback.complete
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.NarrowWriteback.decode_word
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postBstore_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postBload_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postBsignedX_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postBsignedW_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postHstore_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postHload_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postHsignedX_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postHsignedW_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preBstore_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preBload_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preBsignedX_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preBsignedW_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preHstore_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preHload_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preHsignedX_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preHsignedW_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postWstr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postWldr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postXstr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.postXldr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preWstr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preWldr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preXstr_structure
+VALUE HOLBridge.Physical.WritebackPartition.fetched_comparison reaches HOLBridge.Physical.preXldr_structure
+VALUE CLOSURE HOLBridge.Physical.NWB.alias covers 4284 constants across all namespaces
+VALUE HOLBridge.Physical.NWB.alias reaches HOLBridge.Physical.NWB.native_total
+VALUE HOLBridge.Physical.NWB.alias reaches HOLBridge.NarrowWriteback.fullStep
+VALUE CLOSURE HOLBridge.Physical.NWB.observations covers 4858 constants across all namespaces
+VALUE HOLBridge.Physical.NWB.observations reaches HOLBridge.Physical.NWB.native_total
+VALUE HOLBridge.Physical.NWB.observations reaches HOLBridge.NarrowWriteback.fullTrace
+VALUE CLOSURE HOLBridge.Physical.WBOutside.fullTrace covers 4292 constants across all namespaces
+VALUE HOLBridge.Physical.WBOutside.fullTrace reaches HOLBridge.WritebackOutside.decode_word
