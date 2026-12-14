@@ -371,3 +371,5 @@ and stopped states. It checks when a representative exists for each admitted
 byte map, including the executable/writable disjointness condition for stores.
 Codex `native_memory` authored and development-checked this proof. Independent
 audit remains open.
+
+Immutable W/X writeback replay of `c29b6342` passed in 644.690s. The clean original HOL byte-for-byte export and exact Lean audit/leanchecker export match `evidence/native-writeback.txt` and `evidence/writeback-lean.txt`. The four complete SB 332/334 pair and outer rows validate over 4,194,304 words. Auditor: Codex native-memory lane, original HOL Light and Lean 4 kernels. The whole DM 679 outer and the other addressing modes remain separate.
