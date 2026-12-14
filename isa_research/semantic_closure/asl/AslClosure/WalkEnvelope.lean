@@ -37,21 +37,39 @@ theorem entered (flags : Stage.WalkFlags.Fields) : enter (some flags) = some fla
   rw [enter,bound,first,Cache.regime64]
   rfl
 
-structure Outcome where
+structure OutcomeOf (α : Type) where
   start : Entry.Start
   upper : Loop.State
   next : Option Loop.State
-  result : Sum Post.Fault Post.Record
+  result : α
 
-/-- Both call paths run one first-stage procedure. The initializer and
-post-test policy are explicit language/realization choices. -/
-noncomputable def execute (language : Loop.Language) (m : Memory) (a : Address) (mode : Memory.Access)
-    (write : Bool) (initial : Option Stage.WalkFlags.Fields) : Option Outcome := do
+abbrev Outcome := OutcomeOf (Sum Post.Fault Post.Record)
+
+abbrev Return (α : Type) :=
+  Entry.Start → Loop.State → Address → Memory.Access → Bool → Stage.WalkFlags.Fields → Option α
+
+/-- The interpreter can expose the returned TLB descriptor and the record's
+local fields to the stage caller. Both observers use the same source execution. -/
+noncomputable def traverse (observe : Return α) (language : Loop.Language) (m : Memory) (a : Address)
+    (mode : Memory.Access) (write : Bool) (initial : Option Stage.WalkFlags.Fields) : Option (OutcomeOf α) := do
   let flags ← enter initial
   let start ← Entry.startFor mode a
   let (upper,next) ← Loop.oneOrTwo language (Loop.step start (Loop.hardware m mode start) a) (Loop.initial start)
-  let result ← Post.finish start (next.getD upper) a mode write flags
+  let result ← observe start (next.getD upper) a mode write flags
   return ⟨start,upper,next,result⟩
+
+noncomputable def execute := traverse Post.finish
+
+theorem traversed (observe : Return α) (language : Loop.Language) (m : Memory) (a : Address) (mode : Memory.Access)
+    (write : Bool) (flags : Stage.WalkFlags.Fields) (start : Entry.Start) (upper : Loop.State)
+    (next : Option Loop.State) (result : α)
+    (entry : Entry.startFor mode a = some start)
+    (iterations : Loop.oneOrTwo language (Loop.step start (Loop.hardware m mode start) a) (Loop.initial start) =
+      some (upper,next))
+    (returned : observe start (next.getD upper) a mode write flags = some result) :
+    traverse observe language m a mode write (some flags) = some ⟨start,upper,next,result⟩ := by
+  simp only [traverse,entered,entry,iterations,returned,Option.bind_eq_bind,Option.bind_some]
+  rfl
 
 theorem executed (language : Loop.Language) (m : Memory) (a : Address) (mode : Memory.Access)
     (write : Bool) (flags : Stage.WalkFlags.Fields) (start : Entry.Start) (upper : Loop.State)
@@ -60,8 +78,7 @@ theorem executed (language : Loop.Language) (m : Memory) (a : Address) (mode : M
     (iterations : Loop.oneOrTwo language (Loop.step start (Loop.hardware m mode start) a) (Loop.initial start) =
       some (upper,next))
     (returned : Post.finish start (next.getD upper) a mode write flags = some result) :
-    execute language m a mode write (some flags) = some ⟨start,upper,next,result⟩ := by
-  simp only [execute,entered,entry,iterations,returned,Option.bind_eq_bind,Option.bind_some]
-  rfl
+    execute language m a mode write (some flags) = some ⟨start,upper,next,result⟩ :=
+  traversed Post.finish language m a mode write flags start upper next result entry iterations returned
 
 end AslClosure.Ports.Tables.Envelope

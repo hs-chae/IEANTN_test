@@ -23,10 +23,10 @@ private def unusedUpdate : Offside.Service (Update.Frame Unit) Bool where
   «matches» _ _ _ := none
   atom _ _ := none
 
-private def updateStatus : Tail.Update UpdateFields := fun bits fault _ _ _ _ _ _ =>
+def updateStatus : Tail.Update UpdateFields := fun bits fault _ _ _ _ _ _ =>
   (Update.runFields fault fault bits.1 bits.2 () unusedUpdate).map Prod.snd
 
-private theorem flat_status (f : Bool) (s : Bool) (a : Address) (m : Memory.Access) (w t h : Bool) :
+theorem flat_status (f : Bool) (s : Bool) (a : Address) (m : Memory.Access) (w t h : Bool) :
     updateStatus flatUpdate f s a m w t h = some f :=
   congrArg (Option.map Prod.snd) (Update.no_update f f () unusedUpdate)
 

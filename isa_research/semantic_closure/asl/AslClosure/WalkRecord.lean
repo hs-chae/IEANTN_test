@@ -36,18 +36,25 @@ private theorem slotZero (mode : Memory.Access) :
     exact Cache.realized _ _
   · rfl
 
-theorem record_result (a : Address) (mode : Memory.Access) (write : Bool) (w : BitVec 64)
+theorem tagged_leaf (a : Address) (mode : Memory.Access) (write : Bool) (w : BitVec 64)
     (known : w = codeLeaf ∨ w = lowLeaf ∨ w = highLeaf) (initial : Stage.WalkFlags.Fields) :
-    finish Entry.startState (leaf a mode w) a mode write initial = some (.inr (expected a mode w initial)) := by
-  rw [finish,parsed]
+    withLocals Entry.startState (leaf a mode w) a mode write initial =
+      some ⟨.inr (expected a mode w initial),initial,some (w.getLsbD 50),some false⟩ := by
+  rw [withLocals,parsed]
   simp only [Option.bind_eq_bind,Option.bind_some]
   unfold calls
-  change postResult code Entry.startState (leaf a mode w) a
+  change taggedResult code Entry.startState (leaf a mode w) a
     ⟨outOfRange 48,fun n => af n mode write false false,Read.nvEffect,Entry.Regime.secure,cnp,unknownDomain,
      Cache.decodeFor Cache.pe Cache.mairBanks mode,noFault ⟨.clear,0,.read,false,false,false⟩⟩ initial = _
   rw [output_48,Read.no_effect,Entry.Regime.secure_value,no_cnp,domain_zero,slotZero mode,no_fault_status]
-  rw [postResult,local_cnp_zero]
+  rw [taggedResult,local_cnp_zero,local_gp_zero]
   rcases known with rfl | rfl | rfl <;> rfl
+
+theorem record_result (a : Address) (mode : Memory.Access) (write : Bool) (w : BitVec 64)
+    (known : w = codeLeaf ∨ w = lowLeaf ∨ w = highLeaf) (initial : Stage.WalkFlags.Fields) :
+    finish Entry.startState (leaf a mode w) a mode write initial = some (.inr (expected a mode w initial)) := by
+  rw [finish_project,tagged_leaf a mode write w known initial]
+  rfl
 
 theorem retained_cnp (a : Address) (mode : Memory.Access) (write : Bool) (w : BitVec 64)
     (known : w = codeLeaf ∨ w = lowLeaf ∨ w = highLeaf) (initial : Stage.WalkFlags.Fields) :

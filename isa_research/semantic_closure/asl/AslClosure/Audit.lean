@@ -6,6 +6,7 @@ import AslClosure.WalkFlags
 import AslClosure.WorkloadTables
 import AslClosure.WalkHistorical
 import AslClosure.WalkEarly
+import AslClosure.WalkCaller
 import AslClosure.StageTail
 import AslClosure.StageAccess
 import AslClosure.PageReturn
@@ -137,7 +138,13 @@ run_cmd do
     ``Ports.Stage.branch_parsed]
   checkPaths ``Ports.Pages.first_returns [``Ports.Pages.entry_valid,``Ports.Pages.stores_through,``Ports.Pages.store_mapped,``Ports.Pages.fetch_mapped,``tick_eq, ``BinaryLCM.Reference.transfer]
   checkPaths ``Ports.Tables.Post.historical_record_fault [``Ports.Tables.Post.returned_upper,``Ports.Tables.policies,``Ports.Stage.WalkFlags.local_unset]
-  for root in [``Ports.Tables.Post.local_cnp_zero,``Ports.Tables.Post.retained_cnp,``Ports.Tables.Envelope.bound,``Ports.Tables.Envelope.entered,``Ports.Tables.Gate.pass_gate,
+  checkPaths ``Ports.Stage.Caller.run [``Ports.Stage.historicalPhase,``Ports.Tables.Envelope.traverse,``Ports.Tables.Post.withLocals,
+    ``Ports.Tables.Post.taggedResult,``Ports.Stage.Tail.execute,``Ports.Stage.Permission.execute,``Ports.Stage.Update.runFields]
+  checkPaths ``Ports.Pages.all_translation_modes [``Ports.Stage.Caller.uninitialized_fails,``Ports.Stage.Caller.initialized_historical,
+    ``Ports.Stage.Caller.initialized_published,``Ports.Tables.Post.tagged_upper,``Ports.Tables.Post.tagged_leaf,
+    ``Ports.Stage.Update.missing_af,``Ports.Stage.Update.no_update,``Ports.Tables.Post.local_gp_zero]
+  for root in [``Ports.Pages.all_translation_modes,``Ports.Stage.Caller.uninitialized_fails,
+    ``Ports.Stage.Caller.initialized_historical,``Ports.Stage.Caller.initialized_published,``Ports.Tables.Post.local_cnp_zero,``Ports.Tables.Post.retained_cnp,``Ports.Tables.Envelope.bound,``Ports.Tables.Envelope.entered,``Ports.Tables.Gate.pass_gate,
     ``Ports.Tables.Post.historical_record_fault,``Ports.Tables.Post.historical_access_flag,``Ports.Tables.Post.record_result,``Ports.Tables.Post.no_fault_status,
     ``Ports.Tables.Post.af_result,``Ports.Tables.Post.no_cnp,``Ports.Tables.policies,``Ports.Tables.Loop.unique_trace,``Ports.Tables.Loop.historical_when,
     ``Ports.Tables.Loop.published_when,``Ports.Tables.Loop.first_step,``Ports.Tables.Loop.second_step,

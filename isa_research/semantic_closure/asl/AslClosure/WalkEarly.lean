@@ -33,17 +33,23 @@ theorem historical_access_flag (m : Memory) (k : Page) (a : Address) (page : a.t
 
 /-- The same post-loop evaluator used by the corrected machine returns the fault
 when the original interpreter stops after the upper descriptor. -/
-theorem returned_upper (a : Address) (m : Memory.Access) (wr : Bool) (init : Stage.WalkFlags.Fields) :
-    finish Entry.startState (upperState a m) a m wr init = some (.inl ⟨.af,3,m,wr,false,false⟩) := by
-  rw [finish,parsed]
+theorem tagged_upper (a : Address) (m : Memory.Access) (wr : Bool) (init : Stage.WalkFlags.Fields) :
+    withLocals Entry.startState (upperState a m) a m wr init =
+      some ⟨.inl ⟨.af,3,m,wr,false,false⟩,init,some false,some false⟩ := by
+  rw [withLocals,parsed]
   simp only [Option.bind_eq_bind,Option.bind_some]
   unfold calls
-  change postResult code Entry.startState (upperState a m) a
+  change taggedResult code Entry.startState (upperState a m) a
     ⟨outOfRange 48,fun n => af n m wr false false,_,_,_,_,_,_⟩ init = _
   rw [output_48]
   have call : (fun n => af n m wr false false) = fun n => some ⟨.af,n,m,wr,false,false⟩ :=
     funext (fun n => af_result n m wr false false)
-  rw [call,postResult,local_cnp_zero]
+  rw [call,taggedResult,local_cnp_zero,local_gp_zero]
+  rfl
+
+theorem returned_upper (a : Address) (m : Memory.Access) (wr : Bool) (init : Stage.WalkFlags.Fields) :
+    finish Entry.startState (upperState a m) a m wr init = some (.inl ⟨.af,3,m,wr,false,false⟩) := by
+  rw [finish_project,tagged_upper a m wr init]
   rfl
 
 noncomputable def historicalResult (m : Memory) (a : Address) (mode : Memory.Access) (wr : Bool) : Option (Sum Fault Record) := do
