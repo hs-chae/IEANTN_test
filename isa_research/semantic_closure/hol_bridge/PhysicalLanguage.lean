@@ -1,6 +1,7 @@
 import MultiplySites
 import EventPorts
 import WideByteMap
+import ShuffleLane
 
 namespace HOLBridge.Physical
 open HOLBridge.StatePorts HOLBridge.DeepMind HOLBridge.Ports
@@ -60,6 +61,8 @@ inductive Op : Ty → Type where
   | word64 : Op (N ⇒ₚ W)
   | word8 : Op (N ⇒ₚ Byte)
   | word5 : Op (N ⇒ₚ I)
+  | shflane : Op (V ⇒ₚ V ⇒ₚ N ⇒ₚ N ⇒ₚ N ⇒ₚ V)
+  | word128 : Op (N ⇒ₚ V)
   | add5 : Op (I ⇒ₚ I ⇒ₚ I)
   | plus : Op (W ⇒ₚ W ⇒ₚ W)
   | val : Op (W ⇒ₚ N)
@@ -167,6 +170,7 @@ def Op.tokens : Op t → List String
   | .val12 => ["C","VAL12"]
   | .step => ["C","STEP"] | .and => ["C","AND"] | .imp => ["C","IMP"] | .mod => ["C","MOD"]
   | .word64 => ["C","WORD64"] | .word8 => ["C","WORD8"] | .word5 => ["C","WORD5"]
+  | .shflane => ["C","SHFLANE"] | .word128 => ["C","WORD128"]
   | .add5 => ["C","ADD5"]
   | .plus => ["C","PLUS"] | .val => ["C","VAL"] | .ival => ["C","IVAL"] | .iadd => ["C","IADD"]
   | .isub => ["C","ISUB"] | .imul => ["C","IMUL"] | .nmul => ["C","NMUL"] | .ndiv => ["C","NDIV"]
@@ -226,6 +230,7 @@ def Op.denote (stepRel : State → State → Prop) : Op t → t.denote carriers
   | .eq _ => Eq | .all _ => fun f => ∀ x, f x | .ex _ => fun f => ∃ x, f x
   | .nat n => n | .mod => Nat.mod
   | .word64 => BitVec.ofNat 64 | .word8 => BitVec.ofNat 8 | .word5 => BitVec.ofNat 5
+  | .shflane => HOLBridge.Shuffle.lane | .word128 => BitVec.ofNat 128
   | .add5 => fun (a b : BitVec 5) => a+b
   | .plus => fun (a b : BitVec 64) => a+b | .val => BitVec.toNat | .ival => BitVec.toInt
   | .iadd => Int.add | .isub => Int.sub | .imul => Int.mul | .nmul => Nat.mul | .ndiv => Nat.div

@@ -117,3 +117,12 @@ with `evidence/structure-one.json`. Compile and leancheck
 `OriginalClosure.StructureOneAudit.log`, and invoke `replayed(out)` and
 `validate(spec,row)` from `structure_one_rows`. This covers the complete
 selected cubes for 548, 553, 558 and 563 and their four DM 949 pairs.
+
+## AdvSIMD contiguous two-, three- and four-vector LD1/ST1
+
+Register the twenty `structure_many_rows.KEYS` as `PROVED_DISCREPANCY`
+with `evidence/structure-many.json`. Compile and leancheck
+`OriginalClosure.StructureManyAudit`, preserve stdout as
+`OriginalClosure.StructureManyAudit.log`, and invoke `replayed(out)`
+and `validate(spec,row)` from `structure_many_rows`. This binds ten
+complete SB cubes and the ten corresponding DM 949 pairs.

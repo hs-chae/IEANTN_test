@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 PINS = {"hol": "a4e3638841f84c246c7fd58f092f1f2734a0514d",
         "sb": "aa59eba476b9f08fd1f09b6db5ede656f2f48eb0",
         "dm": "72cffaefbd014bdc9dea1765251eb851cf02914a"}
-BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus", "WideByteMap",
+BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepMind", "WordBus", "WideByteMap", "ShuffleLane",
                   "Coordinates", "Hints", "HintDomain", "Branches", "RegisterBranches", "BitPorts", "StatePorts", "Ripple", "HintSimulation", "FetchedMemory", "MemoryPermissions", "MemorySimulation", "FamilyDecode", "FamilyAction", "FamilySimulation", "Word32Bus", "RowAction", "RowSimulation", "BranchSimulation", "EventPorts", "Division", "ShiftBits", "ShiftAction", "ShiftSimulation", "CondFlags", "CondDecode", "CondAction", "CondSimulation", "SelectDecode", "SelectAction", "SelectSimulation", "TestBranchDecode", "TestBranchAction", "TestBranchSimulation", "MultiplyDecode", "MultiplyMath", "MultiplyAction", "MultiplySimulation", "MultiplySites", "PhysicalLanguage", "PhysicalTokens", "PhysicalTerms", "PhysicalTransfer", "PhysicalControls", "MultiplyFormulaTokens", "MultiplyFormulaTerms", "MultiplyFormulaTransfer", "MemoryFormulaTokens", "MemoryFormulaTerms", "MemoryFormulaTransfer",
                   "RegMemoryFormulaTokens", "RegMemoryFormulaTerms", "RegMemoryFormulaTransfer",
                   "RegMemoryComparison", "RegMemoryDispatch", "RegMemoryPath", "RegMemoryDataTrace",
@@ -37,8 +37,9 @@ BRIDGE_MODULES = ["Calculus", "Tokens", "Terms", "Logic", "Preservation", "DeepM
                   "AddressingOutside", "AddressingCounts", "StructureDecode", "StructureAction", "StructureOutsideTokens",
                   "StructureOutsideTerms", "StructureOutsideComparison", "StructureOutsideCounts", "StructureOneTokens", "StructureOneTerms", "StructureGraph",
                   "StructureOneTransfer", "StructureOneAction", "StructureOneComparison", "StructureManyTokens", "StructureManyTerms", "StructureManyLayout",
-                  "StructureManyTransfer", "StructureManyAction", "StructureManyComparison"]
-HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "StructureOne.ml", "StructureMany.ml", "Export.ml"]
+                  "StructureManyTransfer", "StructureManyAction", "StructureManyComparison", "InterleavedTokens", "InterleavedTerms", "InterleavedLayout",
+                  "InterleavedStore", "InterleavedAction", "InterleavedProjection", "InterleavedFetched", "InterleavedTransfer", "InterleavedComparison"]
+HOL_FILES = ["Native.ml", "Cell.ml", "Bus.ml", "Coordinates.ml", "Hints.ml", "HintDomain.ml", "Branches.ml", "RegisterBranches.ml", "BitPorts.ml", "StatePorts.ml", "Ripple.ml", "FetchedMemory.ml", "FamilyMemory.ml", "Word32Memory.ml", "BranchSimulation.ml", "EventPorts.ml", "Division.ml", "VariableShift.ml", "CondFlags.ml", "CondCompare.ml", "Select.ml", "ConditionalBranches.ml", "Multiply.ml", "MultiplySites.ml", "StructureShuffle.ml", "PhysicalFormula.ml", "RegMemoryPath.ml", "ImmMemory.ml", "NarrowMemory.ml", "MemoryOutside.ml", "Prefetch.ml", "LiteralMemory.ml", "WritebackPorts.ml", "WritebackMemory.ml", "NarrowWriteback.ml", "WritebackOutside.ml", "Unscaled.ml", "UnscaledOutside.ml", "NarrowRegister.ml", "RegisterOutside.ml", "MemoryReserved.ml", "StructureOutside.ml", "StructureOne.ml", "StructureMany.ml", "InterleavedMemory.ml", "Export.ml"]
 
 
 def check_revision(path, pin):
@@ -160,6 +161,13 @@ def build_hol(sb, hol, out):
         raise ValueError("expected eight fourth vector-register selectors")
     changed_register = out / "changed-fourth-vector.lean"
     changed_register.write_text(many_literal.replace(fourth_register, fourth_register[:-2]+'2"', 1))
+    interleaved = HERE / "InterleavedTokens.lean"
+    literal = interleaved.read_text()
+    first_lane = '"N","8","N","0","N","0"'
+    if literal.count(first_lane) != 12:
+        raise ValueError("expected the original first byte-lane selectors")
+    changed_lane = out / "changed-interleaved-lane.lean"
+    changed_lane.write_text(literal.replace(first_lane, first_lane[:-2]+'8"', 1))
     script = f"""
 use_file_raise_failure := true;;
 verbose := false;;
@@ -274,6 +282,14 @@ let () =
   let rejected = try ignore(closure_physical_check_roots closure_struct_many_roots {json.dumps(str(changed_register))}); false
                  with Failure msg when msg="EQ_MP" -> true in
   if not rejected then failwith "HOL accepted a repeated vector register in the four-register transfer";;
+let interleaved_native = closure_ilv_roots ();;
+let interleaved = closure_physical_check_roots interleaved_native {json.dumps(str(interleaved))};;
+let () = if List.length interleaved <> 48 then failwith "incomplete interleaved SIMD transfers";;
+closure_physical_write_roots interleaved_native {json.dumps(str(out / "interleaved-formulas.cert"))};;
+let () =
+  let rejected = try ignore(closure_physical_check_roots interleaved_native {json.dumps(str(changed_lane))}); false
+                 with Failure msg when msg="EQ_MP" -> true in
+  if not rejected then failwith "HOL accepted a misplaced interleaved byte";;
 let structure_reserved = closure_physical_check_roots closure_structure_outside_roots {json.dumps(str(HERE / "StructureOutsideTokens.lean"))};;
 let () = if List.length structure_reserved <> 12 then failwith "incomplete SIMD multiple structure complement";;
 closure_physical_write_roots closure_structure_outside_roots {json.dumps(str(out / "structure-outside-formulas.cert"))};;
@@ -372,6 +388,7 @@ exit 0;;
     formula_sets = [
         ("physical.cert", "PhysicalTokens.lean", "PhysicalTerms.lean", []),
         ("memory-formulas.cert", "MemoryFormulaTokens.lean", "MemoryFormulaTerms.lean", ["--memory"]),
+        ("interleaved-formulas.cert", "InterleavedTokens.lean", "InterleavedTerms.lean", ["--token-module", "InterleavedTokens"]),
         ("structure-many-formulas.cert", "StructureManyTokens.lean", "StructureManyTerms.lean", ["--token-module", "StructureManyTokens"]),
         ("structure-one-formulas.cert", "StructureOneTokens.lean", "StructureOneTerms.lean", ["--token-module", "StructureOneTokens"]),
         ("structure-outside-formulas.cert", "StructureOutsideTokens.lean", "StructureOutsideTerms.lean", ["--token-module", "StructureOutsideTokens"]),
@@ -433,6 +450,7 @@ def main():
     receipt["tokens_sha256"] = hashlib.sha256((HERE / "Tokens.lean").read_bytes()).hexdigest()
     receipt["physical_formulas_sha256"] = hashlib.sha256((HERE / "physical.cert").read_bytes()).hexdigest()
     receipt["memory_formulas_sha256"] = hashlib.sha256((HERE / "memory-formulas.cert").read_bytes()).hexdigest()
+    receipt["interleaved_formulas_sha256"] = hashlib.sha256((HERE / "interleaved-formulas.cert").read_bytes()).hexdigest()
     receipt["structure_many_formulas_sha256"] = hashlib.sha256((HERE / "structure-many-formulas.cert").read_bytes()).hexdigest()
     receipt["structure_one_formulas_sha256"] = hashlib.sha256((HERE / "structure-one-formulas.cert").read_bytes()).hexdigest()
     receipt["structure_outside_formulas_sha256"] = hashlib.sha256((HERE / "structure-outside-formulas.cert").read_bytes()).hexdigest()
