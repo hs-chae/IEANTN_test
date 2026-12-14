@@ -1,0 +1,33 @@
+{
+  "revision": "5565e7c78abb72a317940aafdd18b6be845b6640",
+  "source_sha256": "a6e491c9c4f1f8ef654fab54dabaa2e303ba2851e4681015588111d6c525c88a",
+  "executable_sha256": "404f802c33344f05ba2625104aad9eae73d1c77c8c5828b5ca302fc00de1fd0b",
+  "program_sha256": "111e9a6c6ee0622b336c4052f76f69973cd73e5fbb3ad22d954e9f2711e07165",
+  "original_types": [
+    "AccType",
+    "Fault",
+    "FullAddress",
+    "FaultRecord"
+  ],
+  "complete_original_functions": [
+    "AArch64.CreateFaultRecord",
+    "AArch64.AccessFlagFault",
+    "AArch64.TranslationFault",
+    "AArch64.NoFault"
+  ],
+  "queries": [
+    "AArch64.AccessFlagFault('0000000000000000000000000000000000000000000000000000', TRUE, 3, AccType_IFETCH, FALSE, FALSE, FALSE)",
+    "AArch64.AccessFlagFault('0000000000000000000000000000000000000000000000000000', TRUE, 3, AccType_NORMAL, TRUE, FALSE, FALSE)",
+    "AArch64.AccessFlagFault('0001001000110100010101100111100010011010101111001101', FALSE, 2, AccType_PTW, FALSE, TRUE, TRUE)",
+    "AArch64.TranslationFault('0000000000000000000000000000000000000000000000000000', TRUE, 0, AccType_NORMAL, FALSE, FALSE, FALSE)",
+    "AArch64.NoFault()"
+  ],
+  "records": [
+    "{.acctype = AccType_IFETCH, .debugmoe = 4'0000', .domain = 4'0000', .errortype = 2'00', .extflag = 1'0', .ipaddress = {.NS = 1'1', .address = 52'0000000000000000000000000000000000000000000000000000'}, .level = 3, .s2fs1walk = FALSE, .secondstage = FALSE, .statuscode = Fault_AccessFlag, .write = FALSE}",
+    "{.acctype = AccType_NORMAL, .debugmoe = 4'0000', .domain = 4'0000', .errortype = 2'00', .extflag = 1'0', .ipaddress = {.NS = 1'1', .address = 52'0000000000000000000000000000000000000000000000000000'}, .level = 3, .s2fs1walk = FALSE, .secondstage = FALSE, .statuscode = Fault_AccessFlag, .write = TRUE}",
+    "{.acctype = AccType_PTW, .debugmoe = 4'0000', .domain = 4'0000', .errortype = 2'00', .extflag = 1'0', .ipaddress = {.NS = 1'0', .address = 52'0001001000110100010101100111100010011010101111001101'}, .level = 2, .s2fs1walk = TRUE, .secondstage = TRUE, .statuscode = Fault_AccessFlag, .write = FALSE}",
+    "{.acctype = AccType_NORMAL, .debugmoe = 4'0000', .domain = 4'0000', .errortype = 2'00', .extflag = 1'0', .ipaddress = {.NS = 1'1', .address = 52'0000000000000000000000000000000000000000000000000000'}, .level = 0, .s2fs1walk = FALSE, .secondstage = FALSE, .statuscode = Fault_Translation, .write = FALSE}",
+    "{.acctype = AccType_NORMAL, .debugmoe = 4'0000', .domain = 4'0000', .errortype = 2'00', .extflag = 1'0', .ipaddress = {.NS = 1'0', .address = 52'0000000000000000000000000000000000000000000000000000'}, .level = 0, .s2fs1walk = FALSE, .secondstage = FALSE, .statuscode = Fault_None, .write = FALSE}"
+  ],
+  "scope": "Unchanged original procedure bodies, including UNKNOWN and the complete nested fault record; no MMU invocation."
+}
