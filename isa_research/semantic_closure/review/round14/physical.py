@@ -76,6 +76,7 @@ for item in packed:
         restored.append((guard, n, d))
     restored.append(item)
 assert restored == events and len(packed) == 92340
+assert [n for site,n,d in packed if site == guard] == list(values)
 saved = set(values)
 by_site = Counter(x[0] for x in events)
 accepted = sum(site == test and n in saved for site,n,d in events)
@@ -89,5 +90,5 @@ print(json.dumps(dict(elf_sha256=sha256(args.elf.read_bytes()).hexdigest(),
     returned_candidate_tests=accepted, rejected_candidate_tests=rejected,
     adjacent_equal_guard_test_pairs=repeats(events), mutant_pairs=repeats(mutant),
     tuple_encoding="little-endian uint64 (pc,numerator,denominator)",
-    packed_events=len(packed), packed_stream_sha256=sequence_hash(packed),
+    returned_words_recovered_from_guards=count, packed_events=len(packed), packed_stream_sha256=sequence_hash(packed),
     ordered_stream_sha256=sequence_hash(events), mutant_stream_sha256=sequence_hash(mutant)),indent=2))

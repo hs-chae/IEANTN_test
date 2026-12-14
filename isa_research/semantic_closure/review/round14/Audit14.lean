@@ -1,4 +1,4 @@
-import Lossless
+import GuardReadback
 import OriginalClosure.ValueAudit
 
 open Lean Elab Command
@@ -23,6 +23,18 @@ run_cmd liftTermElabM do
   OriginalClosure.ValueAudit.requirePaths root
     [`RoundFourteen.exact_return,`RoundFourteen.lossless,`RoundFourteen.rows_codec,
      `RoundFourteen.restore,`RoundFourteen.pack,`RoundFourteen.original_walk,`RoundSeven.site_tags] []
+  let axioms ← Lean.collectAxioms root
+  unless axioms.all ([`propext,`Classical.choice,`Quot.sound].contains ·) do
+    throwError "unexpected axiom {axioms}"
+  logInfo m!"AXIOMS {axioms}"
+
+run_cmd liftTermElabM do
+  let root := `RoundFourteen.historical
+  OriginalClosure.ValueAudit.requirePaths root
+    [`RoundFourteen.exact_return,`RoundFourteen.guard_cover,`RoundFourteen.transmitted_readback,
+     `RoundFourteen.guardWords,`FreshTransfer.readback_eq,`FreshTransfer.output_math,
+     `BinaryLCM.quantitative_of_finite,`RoundFourteen.original_walk,`RoundSeven.site_tags]
+    [`RoundSeven.historical]
   let axioms ← Lean.collectAxioms root
   unless axioms.all ([`propext,`Classical.choice,`Quot.sound].contains ·) do
     throwError "unexpected axiom {axioms}"
