@@ -307,3 +307,11 @@ any chosen one of the 2^64 distinct zero-length read addresses. The matched
 native word has no SB successor for any prior history. Same-author proof
 and development verification by Codex `native_memory`. Independent audit
 remains open.
+
+The immutable `4d51f91d` whole-mask revision passed original HOL and original
+Linux Lean/leanchecker in 549.575 seconds. All thirteen complete source
+propositions were regenerated. The integration Lean audit reproduced its
+complete types, standard axiom lists and proof-dependency export from that
+clean build. The same-author twelve-row validator reproduced the two original
+first-match tables on every low-field completion. Evidence is recorded in
+`replay-4d51f91d.json` and `../evidence/immediate-partition.json`.

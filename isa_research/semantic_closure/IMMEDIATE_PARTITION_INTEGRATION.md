@@ -1,0 +1,29 @@
+# Unsigned-immediate memory rows
+
+The new whole-row validator covers twelve previously open G6 rows. The four
+paired narrow cells and four complete SB outer selectors are 347, 367, 392
+and 413. Each selects 8,388,608 distinct words. Two more paired rows are
+`G6.pair.dm.613.outside` and `G6.pair.dm.668.outside`. The complete outer
+rows are `G6.dm.613.ffc00000.f9800000` and `G6.dm.668.3f000000.39000000`.
+The existing evidence for SB 336 and its paired cell is already in the ledger.
+
+Import `memory_partition_rows` in the integration verifier. Dispatch entries
+in its `KEYS` to `validate(spec, row)`. Use `evidence/immediate-partition.json`
+for all twelve rows, `PROVED_UNSUPPORTED` for the two original SB-outside
+pairs, and `PROVED_DISCREPANCY` for the other ten.
+
+The ordinary original-kernel replay regenerates `narrow-memory-formulas.cert`,
+`imm-memory-formulas.cert` and `outside-memory-formulas.cert`. After this,
+compile `OriginalClosure.ImmediatePartitionAudit` with the existing
+`compile . OriginalClosure.ImmediatePartitionAudit` function and replay it
+with `leanchecker -v OriginalClosure.ImmediatePartitionAudit`. Call
+`memory_partition_rows.replayed(out)` at the same stage as the other recorded
+exports. It compares exact audited proposition types, allowed axioms and
+transitive proof-value dependencies, plus all thirteen complete native
+formulas in binder order. Its inputs are the captured audit log and the three
+certificates in `out/original-kernels`.
+
+`memory_partition_rows.receipt(spec)` rebuilds the evidence object from local
+files. The validator rechecks all original first-match dispatch guards against
+all free low fields and verifies the frozen census rows, original source pins
+and immutable certificate digests.
