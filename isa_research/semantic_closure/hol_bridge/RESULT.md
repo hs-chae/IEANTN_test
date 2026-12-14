@@ -81,6 +81,12 @@ The original physical decode cells `G6.pair.dm.465.sb.271` and `G6.pair.dm.465.s
 
 `Conditional.graph_iff`, `all_outcomes_iff`, `fullStep` and `events` prove the state and trace partitions against original Lean executions. At aligned PCs state agreement in both directions holds exactly when the Linux machine is running and fetch is permitted. At misaligned PCs it holds exactly for nonrunning machines. The native history stays unchanged. Linux records the fetch PC and, for executable fetch with DIT disabled, the width-truncated operand values and initial NZCV. A register instruction records both source values and an immediate instruction records the first register. `Division.representatives` supplies the bidirectionally represented matched inputs for each word. The two native theorem exports, in WCCMN, WCCMP, XCCMN, XCCMP order, have SHA-256 `19650b3f125d1516ad37706660ca52f7e6fd9901d72526338fd96cccbacd720a` (register) and `de39ae9d6472d81e4b0f403953f62ad3835256f5dc26042408613f1590a887a2` (immediate).
 
+## Complete conditional-select cell
+
+The original physical cell `G6.pair.dm.478.sb.267` contains 4,194,304 words. Every W/X CSEL, CSINC, CSINV and CSNEG, including their conditional set, set-mask, increment, negate and invert aliases, is covered for all source/destination fields, all original four-bit conditions, zero/discard registers and all original flags. `Select.raw_complete`, `raw_fields`, `raw_decode` and `numeric` prove exact coverage of the physical mask `0x3fe00800 = 0x1a800000`. Native `CLOSURE_{W,X}{CSEL,CSINC,CSINV,CSNEG}_TOTAL` and Lean `Select.numberGraph_iff` identify the actual native selected result with its full unsigned natural value on the same typed frame term. They account for width truncation, modular negation/increment and bitwise inversion. The eight assumption-free native theorem strings in that order have SHA-256 `a2223856597cb441282901077a3c6d7459bd4d010e5f59e0e7bf8cc8647df588`.
+
+`Select.graph_iff`, `all_outcomes_iff`, `fullStep`, `fullTrace` and `events` cover both successor directions and every Linux status, fetch permission and alignment. The native history is preserved. The full Linux observation includes the source PC plus both width-masked inputs and old NZCV when permitted by the DIT policy. Matched executable initial states use the same `Division.representatives` coverage proof as the preceding rows.
+
 ## Replay
 
 Use a fresh output directory and an immutable checkout of the desired proof revision.
