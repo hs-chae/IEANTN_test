@@ -1,24 +1,7 @@
 import OriginalClosure.FFTNativeSuffix
-import Lean.Util.FoldConsts
-import Lean.Util.CollectAxioms
+import OriginalClosure.ValueAudit
 
-open Lean Meta Elab Command
-private partial def values (env : Environment) (pending : List Name) (seen : NameSet) : NameSet :=
-  match pending with
-  | [] => seen
-  | n :: rest =>
-    if seen.contains n then values env rest seen else
-    let more := ((env.find? n).bind (·.value? true)).map (·.getUsedConstants.toList)
-    values env (more.getD [] ++ rest) (seen.insert n)
-
-private def requirePaths (root : Name) (required forbidden : List Name) : MetaM Unit := do
-  let found := values (← getEnv) [root] {}
-  for n in required do
-    unless found.contains n do throwError "missing proof value path {root} to {n}"
-    logInfo m!"VALUE PATH {root} to {n}"
-  for n in forbidden do
-    if found.contains n then throwError "old closed endpoint in proof of {root}: {n}"
-
+open Lean Meta Elab Command OriginalClosure.ValueAudit
 run_cmd liftTermElabM do
   let group := `OriginalClosure.FFTApplication
   let roots := [group ++ `executable_guard_and_result,group ++ `original_guard_step,group ++ `fetchedGuard,

@@ -1,0 +1,31 @@
+CHECKED OriginalClosure.BranchFamilies.exact_words: ∀ (k : OriginalClosure.BranchFamilies.Kind) (w : BitVec 32),
+  w &&& (OriginalClosure.BranchFamilies.selector k).1 = (OriginalClosure.BranchFamilies.selector k).2 ↔
+    w = OriginalClosure.BranchFamilies.rebuild w k
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.BranchFamilies.compare_split: ∀ (w : BitVec 32),
+  w &&& 1071645712#32 = 977272832#32 ↔ w &&& 1071647760#32 = 977272832#32 ∨ w &&& 1071647760#32 = 977274880#32
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.BranchFamilies.whole: ∀ {V O E : Type} [inst : Arm64.VmMeta V] (p : Arm64.CpuProgram O V)
+  (k : OriginalClosure.BranchFamilies.Kind) (w : BitVec 32)
+  (s : HOLBridge.StatePorts.NativeFields (HOLBridge.DirectBranch.History E)) (y : Arm64.CpuState O V),
+  w &&& (OriginalClosure.BranchFamilies.selector k).1 = (OriginalClosure.BranchFamilies.selector k).2 →
+    HOLBridge.StatePorts.Related s y →
+      HOLBridge.FamilyMemory.bytesAt s.arch w →
+        (OriginalClosure.BranchFamilies.comparison p s y w k ↔
+          if y.pc.toNat % 4 = 0 then
+            y.status = Arm64.ExecStatus.Running ∧
+              (y.mem.canExec y.pc 4 = true ∨ OriginalClosure.BranchFamilies.deniedCanAgree y w k)
+          else y.status ≠ Arm64.ExecStatus.Running)
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE CLOSURE OriginalClosure.BranchFamilies.whole covers 4568 constants across all namespaces
+VALUE OriginalClosure.BranchFamilies.whole reaches OriginalClosure.BranchFamilies.exact_words
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.DirectBranch.all_outcomes_iff
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.TestBranch.all_outcomes_iff
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.Conditional.all_outcomes_iff
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.Select.all_outcomes_iff
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.DirectBranch.raw_complete
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.TestBranch.flags_complete
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.TestBranch.bit_complete
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.TestBranch.compare_complete
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.Conditional.raw_complete
+VALUE OriginalClosure.BranchFamilies.whole reaches HOLBridge.Select.raw_complete

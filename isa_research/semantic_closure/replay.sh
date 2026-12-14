@@ -54,6 +54,10 @@ compile . OriginalClosure.Return
 compile . OriginalClosure.MemoryRow
 for m in DivisionAudit ShiftAudit ConditionalAudit SelectAudit TestBranchAudit MultiplyAudit MultiplyOutside MultiplyPartition MultiplyParentAudit BranchLookahead; do compile . "OriginalClosure.$m"; done
 leanchecker -v OriginalClosure.DivisionAudit OriginalClosure.ShiftAudit OriginalClosure.ConditionalAudit OriginalClosure.SelectAudit OriginalClosure.TestBranchAudit OriginalClosure.MultiplyAudit OriginalClosure.MultiplyOutside OriginalClosure.MultiplyPartition OriginalClosure.MultiplyParentAudit OriginalClosure.BranchLookahead
+compile . OriginalClosure.BranchFamilies
+compile . OriginalClosure.BranchFamiliesAudit
+leanchecker -v OriginalClosure.BranchFamilies OriginalClosure.BranchFamiliesAudit
+diff -u evidence/branch-families-lean.txt "$out/OriginalClosure.BranchFamiliesAudit.log"
 compile . OriginalClosure.BranchAudit
 compile . LCMClosure.ThreeStores
 compile . LCMClosure.StoreLog
@@ -70,13 +74,23 @@ diff -u review/round7/ancestry.txt "$out/RoundSevenAudit.log"
 round_eight=(CallerViews Syscalls ObserverChoice Portable)
 for m in "${round_eight[@]}"; do compile review/round8 "$m"; done
 leanchecker -v "${round_eight[@]}"
+round_nine=(PrimeWindows WeightedCover WeightedMinimum MinimumCover WeightedHistorical MonotoneCosts MachineComparison)
+for m in "${round_nine[@]}"; do compile review/round9 "$m"; done
+leanchecker -v "${round_nine[@]}"
 leanchecker -v OriginalClosure.OriginalRows OriginalClosure.Return OriginalClosure.MemoryRow OriginalClosure.BranchAudit LCMClosure.ThreeStores LCMClosure.StoreLog LCMClosure.LogAudit
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
 python3 fp_implementation_control.py "$out/fp-source-control" --semantic
-for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTNativeSuffix FFTAudit RoundingAudit; do compile . "OriginalClosure.$m"; done
+for m in FFTApplication FFTVisit FFTGuard FFTTerminal FFTFetched FFTNativeSuffix ValueAudit FFTAudit RoundingAudit; do compile . "OriginalClosure.$m"; done
 leanchecker -v OriginalClosure.FFTApplication OriginalClosure.FFTVisit OriginalClosure.FFTGuard OriginalClosure.FFTTerminal OriginalClosure.FFTFetched OriginalClosure.FFTNativeSuffix OriginalClosure.FFTAudit OriginalClosure.RoundingAudit
+python3 scalar_source.py "$ARM_XML_ARCHIVE" "$out/ScalarXML.lean"
+compile "$out" ScalarXML
+scalar_modules=(ScalarDecode ScalarPorts ScalarWords ScalarExecute ScalarFetch ScalarTables ScalarSteps ScalarWorkload ScalarApplications ScalarAudit)
+for m in "${scalar_modules[@]}"; do compile . "OriginalClosure.$m"; done
+leanchecker -v ScalarXML "${scalar_modules[@]/#/OriginalClosure.}"
+diff -u evidence/scalar-execution-lean.txt "$out/OriginalClosure.ScalarAudit.log"
+python3 scalar_controls.py "$out/ScalarXML.lean" "$out/scalar-controls"
 python3 fft_guard_controls.py "$out/fft-guard-controls"
 compile . OriginalClosure.HintCoverage
 compile . OriginalClosure.CoverageAudit

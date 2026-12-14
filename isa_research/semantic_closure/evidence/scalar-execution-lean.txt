@@ -1,0 +1,146 @@
+CHECKED OriginalClosure.Scalar.source_parse: ∀ (op : FreshFP.Float64.BinOp),
+  OriginalClosure.Scalar.parse op =
+    some ({ mask := 4292934656, value := OriginalClosure.Scalar.tag op }, 64, SemanticFP.translate op)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.physical_image: ∀ (op : FreshFP.Float64.BinOp) (w : BitVec 32),
+  OriginalClosure.Scalar.physical op w ↔ ∃ d n m, w = OriginalClosure.Scalar.pack op d n m
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.strict_decode: ∀ (op : FreshFP.Float64.BinOp) (w : BitVec 32),
+  OriginalClosure.Scalar.physical op w →
+    FreshFP.Strict.decode w.toNat =
+      some
+        (FreshFP.Strict.Op.bin op ↑(OriginalClosure.Scalar.r w 0) ↑(OriginalClosure.Scalar.r w 5)
+          ↑(OriginalClosure.Scalar.r w 16))
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.fft_decode: ∀ (op : FreshFP.Float64.BinOp) (w : BitVec 32),
+  OriginalClosure.Scalar.physical op w →
+    op ≠ FreshFP.Float64.BinOp.div →
+      FreshFP.FFTCore.decode w.toNat =
+        some
+          (FreshFP.FFTCore.Instr.bin op (↑(OriginalClosure.Scalar.r w 0)) (↑(OriginalClosure.Scalar.r w 5))
+            (↑(OriginalClosure.Scalar.r w 16)) false)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.trap_classification: ∀ (c : OriginalClosure.Scalar.Controls),
+  OriginalClosure.Scalar.trapTarget c = OriginalClosure.Scalar.expectedTarget c
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.choices_eq_iff: ∀ {words : ℕ} (old : Fin words → UInt64) (value : UInt64) (sve : Bool)
+  (vl : ℕ),
+  2 ≤ vl →
+    (OriginalClosure.Scalar.writeZ old value sve true vl = OriginalClosure.Scalar.writeZ old value sve false vl ↔
+      ∀ (j : Fin words), (if sve = true then vl else 2) ≤ ↑j → old j = 0)
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.success_iff: ∀ {words : ℕ} (spec : OriginalClosure.Scalar.Setup)
+  (op : FreshFP.Float64.BinOp) (d n m : Fin 32) (z : Fin 32 → Fin words → UInt64) (pos : 0 < words) (fpsr outStatus : ℕ)
+  (dst : Fin words → UInt64),
+  OriginalClosure.Scalar.execute spec op d n m z pos fpsr = OriginalClosure.Scalar.Outcome.write dst outStatus ↔
+    OriginalClosure.Scalar.expectedTarget spec.controls = none ∧
+      spec.fpcr = 0 ∧
+        ∃ v ix,
+          SemanticFP.Arm.sourceBinary (SemanticFP.translate op) (z n ⟨0, pos⟩) (z m ⟨0, pos⟩) = some (v, ix) ∧
+            dst = OriginalClosure.Scalar.writeZ (z d) v spec.sve spec.zeroUpper spec.vl ∧
+              outStatus = SemanticFP.Arm.updateFPSR fpsr ix
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.write_frame: ∀ {words : ℕ} (spec : OriginalClosure.Scalar.Setup)
+  (op : FreshFP.Float64.BinOp) (d n m : Fin 32) (z : Fin 32 → Fin words → UInt64) (pos : 0 < words) (fpsr outStatus : ℕ)
+  (dst : Fin words → UInt64),
+  OriginalClosure.Scalar.execute spec op d n m z pos fpsr = OriginalClosure.Scalar.Outcome.write dst outStatus →
+    2 ≤ spec.vl →
+      ∃ v ix,
+        SemanticFP.Arm.sourceBinary (SemanticFP.translate op) (z n ⟨0, pos⟩) (z m ⟨0, pos⟩) = some (v, ix) ∧
+          outStatus = SemanticFP.Arm.updateFPSR fpsr ix ∧
+            (∀ (k : Fin 32), k ≠ d → OriginalClosure.Scalar.install z d dst k = z k) ∧
+              ∀ (j : Fin words), ↑j < 2 → OriginalClosure.Scalar.install z d dst d j = if ↑j = 0 then v else 0
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.nu_bound: OriginalClosure.Scalar.bound (OriginalClosure.Scalar.nuRow FreshFP.strictNu)
+    (FreshFP.Strict.table FreshFP.strictNu) =
+  true
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Scalar.fft_bound: OriginalClosure.Scalar.bound
+    (OriginalClosure.Scalar.fftRow FreshFP.FFTCore.vectorLayout.im) FreshFP.FFTCore.sourceTable =
+  true
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Scalar.scalar_bound: OriginalClosure.Scalar.bound
+    (OriginalClosure.Scalar.fftRow FreshFP.Scalar.layout.im) FreshFP.Scalar.ops =
+  true
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Scalar.harness_bound: OriginalClosure.Scalar.bound
+    (OriginalClosure.Scalar.fftRow ScalarProcess.harnessLayout.im) ↑ScalarProcess.executableHarness =
+  true
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Scalar.every_schedule_returns: ∀ {σ : Type} {f : Bool → σ → Option σ} {valid stop : σ → Prop}
+  {s t : σ} {n : ℕ},
+  OriginalClosure.Scalar.EveryFirst f valid stop n s t →
+    ∀ (choices : ℕ → σ → Bool) (i : ℕ), OriginalClosure.Scalar.follow f choices i n s = some t
+AXIOMS [propext, Quot.sound]
+CHECKED OriginalClosure.Scalar.nu_bound_from_execution: ∃ t,
+  OriginalClosure.Scalar.EveryFirst
+      (OriginalClosure.Scalar.nuStep FreshFP.strictNu (FreshFP.Strict.table FreshFP.strictNu)) SemanticFP.Nu.nuValid
+      SemanticFP.Nu.atReturn 12245 FreshFP.Strict.nuStart t ∧
+    t.fpsr = 16 ∧
+      (∃ d, SemanticFP.Arm.unpack64 t.v[0]! = some d ∧ |↑d.real - FKS2Numerics.v1.nuAsympE30| ≤ 1 / 10 ^ 15) ∧
+        63376 / 10 ^ 11 < FKS2Numerics.v1.nuAsympE30 ∧ FKS2Numerics.v1.nuAsympE30 ≤ 6339 / 10 ^ 10
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.polynomial_from_execution: ∃ t,
+  OriginalClosure.Scalar.EveryFirst OriginalClosure.Scalar.processStep (SemanticFP.Process.valid FreshFP.Scalar.ops)
+      SemanticFP.Process.atWrite 10814 ScalarProcess.initial t ∧
+    SemanticFP.FFTError.Enclosed (ScalarProcess.coeffAt t t.x[1]!) ∧
+      ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+CHECKED OriginalClosure.Scalar.native_polynomial: ∀ (p : Arm64.CpuProgram) (choice : Bool),
+  SemanticFP.Path (OriginalClosure.Scalar.nativeStep p choice)
+      (SemanticFP.FFT.valid FreshFP.FFTCore.vectorLayout FreshFP.FFTCore.sourceTable) 4955 FreshFP.FFTCore.concreteEntry
+      OriginalClosure.FFTApplication.guardEntry ∧
+    OriginalClosure.FFTNativeSuffix.Chain p 5
+        (OriginalClosure.FFTNativeSuffix.embed OriginalClosure.FFTApplication.guardEntry)
+        OriginalClosure.FFTNativeSuffix.finish ∧
+      SemanticFP.FFTError.Enclosed (OriginalClosure.FFTNativeSuffix.coeff OriginalClosure.FFTNativeSuffix.finish) ∧
+        ZeroFreeFFT.PolynomialCertificate 16 ZeroFreeFFT.canonicalReal
+AXIOMS [propext, Classical.choice, Quot.sound]
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.nu_bound
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.nu_step_eq
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.nu_first
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.perform_checked
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.observed_eq
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.low128
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.trap_classification
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.vector_source
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.encoding
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.sizeAndMode
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.operation
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.readTrap
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.readAccess
+VALUE PATH OriginalClosure.Scalar.nu_bound_from_execution to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.process_step_eq
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.scalar_bound
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.harness_bound
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.perform_checked
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.observed_eq
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.low128
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.trap_classification
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.vector_source
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.encoding
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.sizeAndMode
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.operation
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.readTrap
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.readAccess
+VALUE PATH OriginalClosure.Scalar.polynomial_from_execution to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.native_agrees
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.fft_bound
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.fft_step_eq
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.perform_checked
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.observed_eq
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.low128
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.trap_classification
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.source_parse
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.vector_source
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.encoding
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.sizeAndMode
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.operation
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.readTrap
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.readAccess
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.Scalar.wordAt
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.FFTNativeSuffix.original
+VALUE PATH OriginalClosure.Scalar.native_polynomial to OriginalClosure.FFTNativeSuffix.returned
+VALUE PATH OriginalClosure.Scalar.native_polynomial to SemanticFP.FFTError.polynomial
