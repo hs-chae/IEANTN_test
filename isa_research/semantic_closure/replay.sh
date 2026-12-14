@@ -134,6 +134,10 @@ diff -u review/round14/ancestry.txt "$out/Audit14.log"
 for m in GuardMemory GuardMemoryAudit; do compile . "LCMClosure.$m"; done
 leanchecker -v LCMClosure.GuardMemory LCMClosure.GuardMemoryAudit
 diff -u evidence/guard-memory-lean.txt "$out/LCMClosure.GuardMemoryAudit.log"
+g2_modules=(G2Fetch G2Division G2Sites G2Application G2Controls G2Count G2Audit G2MappedAudit)
+for m in "${g2_modules[@]}"; do compile review/g2 "$m"; done
+leanchecker -v "${g2_modules[@]}"
+python3 review/g2/ledger.py
 fp_objects=("$out"/fp/replay-*/objects)
 [[ ${#fp_objects[@]} -eq 1 && -d ${fp_objects[0]} ]]
 export LEAN_PATH="${fp_objects[0]}:$ISA_BASE_REPLAY/fp-process:$LEAN_PATH"
