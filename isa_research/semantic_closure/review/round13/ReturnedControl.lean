@@ -1,5 +1,5 @@
 import OriginalClosure.FPControlApplication
-import ISAConsumer.Audit
+import OriginalClosure.ValueAudit
 namespace RoundThirteen
 open FreshFP SemanticFP OriginalClosure
 
@@ -18,6 +18,8 @@ end RoundThirteen
 
 open Lean Meta Elab Command
 run_cmd liftTermElabM do
+  if (← getEnv).header.moduleNames.contains `IEANTN.Nodes.Lcm.v2.Conclusions then
+    throwError "unrelated LCM conclusions were imported by the FP review"
   let root := `RoundThirteen.scheduled_return
   let yes := [`OriginalClosure.FPControl.transfer,`OriginalClosure.FPControl.recover,
     `OriginalClosure.FPControl.valid_step,`OriginalClosure.FPControl.readback,
@@ -28,7 +30,7 @@ run_cmd liftTermElabM do
   let no := [`SemanticFP.Nu.actual_thresholds,`SemanticFP.Nu.strictNuError,
     `OriginalClosure.FPControl.strict_bound]
   for n in yes++no do unless (←getEnv).contains n do throwError "unloaded {n}"
-  ISAConsumer.Audit.requirePaths root yes no
+  OriginalClosure.ValueAudit.requirePaths root yes no
   let axs ← collectAxioms root
   unless axs.all (#[`propext,`Classical.choice,`Quot.sound].contains ·) do throwError "unexpected {axs}"
   logInfo m!"AXIOMS {root} {axs}"

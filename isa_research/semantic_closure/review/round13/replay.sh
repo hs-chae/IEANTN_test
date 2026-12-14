@@ -14,7 +14,7 @@ for ((i=${#roots[@]}-1;i>=0;i--)); do
 done
 base=(FPControlDecode FPControlWords FPCompareEffect FPSelectCondition FPControlOperands
   FPControlExecute FPControlFetch FPControlApplication FPControlExamples FPControlAudit)
-review=(RawControl CompleteDecode RawInventory Admission ReturnedControl ControlAudit)
+review=(RawControl CompleteDecode RawInventory Admission ReturnedControl SharpThreshold ControlAudit)
 for m in "${base[@]}"; do rm -f "$out/OriginalClosure/$m.olean"; done
 cd "$here/../.."
 python3 fp_control_source.py "$ARM_XML_ARCHIVE" "$out/ControlXML.lean"
