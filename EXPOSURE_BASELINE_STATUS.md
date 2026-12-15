@@ -43,3 +43,7 @@ The independent source reviewer flagged a difference between the upper-range att
 This checkpoint predates mathematical discovery. It reports no trial results or comparative advantage.
 
 See [the reproducibility instructions](EXPOSURE_BUILD_RECEIPTS/README.md), [source ledger](EXPOSURE_BASELINE_SOURCES.json) and [treatment record](EXPOSURE_INPUT_POLICY.json).
+
+## Additional reference replays
+
+The [separate execution receipts](EXPOSURE_BUILD_RECEIPTS/supplement/README.md) cover the packed million and the conditional analytic tail. These checks finished after the input freeze. The remaining interval has no combined Lean certificate here. Neither result was given to a researcher.
