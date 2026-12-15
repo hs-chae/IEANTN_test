@@ -24,3 +24,19 @@ The validators rehash each input, object, output, error and resource log, reject
 ca03f718b19ce9da0979b31d05be015580ff4392536eedb0ded8cff756f4f874  analytic-replay.json.gz
 95ba6ea6b91e1b41360bbdeff62fe8452fb0d4fb2a140adab43ba197eb21c4ff  packed-replay.json.gz
 ```
+
+## Rebuilding the prepared interfaces
+
+All seven jobs in the [combined build script](../mixbuild.sh) returned successfully in 2 h 37 min 14 s. GNU time reported 37,083,376 KiB maximum RSS. Lake can reuse dependencies in this disposable worktree. A direct audit after the build recorded [the types and axioms](types.md) of 53 entries, representing 52 distinct theorem names. One Dudek–Platt export is also present through Phase2Solution. The 513 axiom lines emitted by the build itself also list only the standard three axioms. The [receipt](mixed-replay.json) distinguishes those lines from the selected direct checks.
+
+The audit covers both LCM solutions, the 7 and 18 direct theorems of PropagationSolution and Phase2Solution respectively, the two Dudek–Platt numerical exports and 24 theorems in the four Table4Evolution kernel modules. It does not remove mathematical inputs such as the Dusart prime interval theorem or certify all related source programs.
+
+In the original-result and mixed-file procedure of the [parent guide](../README.md), capture the combined build before invoking the direct checks. Use a fresh audit destination.
+
+```sh
+set -eu
+(cd "$W/originals" && bash "$S/mixbuild.sh") > "$W/combined-build.log"
+python3 -I -B -OO "$S/supplement/mix_axioms.py" "$W/originals" "$W/consumer-audit" "$W/combined-build.log"
+```
+
+Job counts, emitted messages, timing, log and object hashes may vary. Compare all listed types and roots, and inspect any extra dependencies. The input freeze remains unchanged.
