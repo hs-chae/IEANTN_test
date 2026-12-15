@@ -45,3 +45,28 @@ python3 -I "$S/replay.py" "$N" "$W/run" graph
 ## Papers
 
 Use PyMuPDF 1.27.2.3 and run `python3 "$S/corpus.py" "$S/catalogue.json" "$W/papers"`. Pass one or more directories of existing authentic PDFs as additional arguments to avoid re-downloading them. Match the catalogue filenames. The primary PDF digest, text digest and page count must match. A failed download or changed version requires recovery of the pinned bytes. Some original hosts may restrict access. Both source archives include the primary14 paper set. The catalogue reconstruction has been checked from authenticated local originals. A fresh online download from every host is not claimed. Do not publish private papers or infer a mathematical source audit from a PDF hash.
+
+## Original-result projection and further checks
+
+Use the same checkout and variables as above. The projection is for isolated builds. Its temporary dependency links and any files outside the policy manifest must never be distributed as trial inputs. Use separate scratch directories for each replay.
+
+```sh
+export LEAN_NUM_THREADS=6
+python3 -I "$S/originals.py" "$N" "$W/originals" "$S/graph.json.gz" "$W/originals.json" --build
+cmp "$W/originals.json" "$S/owner-originals3.json"
+python3 -I "$S/mixed.py" "$N" "$W/originals" "$W/mixed.json"
+cmp "$W/mixed.json" "$S/mixed4.json"
+python3 -B "$W/originals/Solutions/Table4Evolution.v1/scripts/generate.py" --check
+(cd "$W/originals" && bash "$S/mixbuild.sh")
+python3 -I "$S/reusable.py" "$N" "$W/general" "$W/general.json"
+python3 -I "$S/receipt2.py" "$W/run/lcm-adaptive1" "$W/adaptive.gz"
+python3 -I "$S/check_extensions.py" "$W/run/lcm-sources/audit/full-scope-source-only-v1" "$W/run/lcm-ext1" "$W/extensions.gz"
+python3 -I "$S/overlay.py" "$N" "$S/support" "$W/run/ENV8-physical.json" "$W/anchor" anchor
+python3 -I "$S/overlay.py" "$N" "$S/support" "$W/run/ENV8-physical.json" "$W/gaussian" gaussian
+python3 -B "$N/Solutions/RH080Next.v1/reproduction/bootstrap_context.py" --fetch --workspace "$W/ctx" --output "$W/context.json"
+systemd-run --user --scope -p MemoryMax=96G -p MemoryHigh=96G -p MemorySwapMax=0 python3 -B "$N/Solutions/RHFrontier.v1/pv/reproduce_source_first.py" --repository "$N" --context "$W/context.json" --out "$W/moment-run" --experiment moments --mode all --workers 2
+```
+
+The original rehearsal failed at the old product lemma. The six replacements are proof-only changes. The 39 input hashes are the original bytes. The staged projections also change the two umbrella imports. `mixed4.json` records the separate program and proof edits, including the helper extracted from a target-specific script. The mixed package command includes pending work beyond the verified subset. Follow the dated status document for the distinction.
+
+The recorded moment replay used the bootstrap script's existing-context mode with pinned generic libraries. Fetch mode prepares those dependencies in a new environment. `moments.json` omits local paths and preserves source, object and output hashes. Compare mathematical outputs, declaration sets and locks. Wall times, compiler paths, build IDs and object hashes can vary across hosts. Both compressed LCM receipts retain per-module identities. The supplemental overlay contains local source files against the indicated parent commits and one additional binding theorem. Its copy of finite_anchor.c must match the canonical file byte-for-byte.
