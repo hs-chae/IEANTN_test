@@ -1,0 +1,69 @@
+{
+  "review": {
+    "kind": "referee",
+    "start": "2026-12-15T11:19:35.076170+00:00",
+    "end": "2026-12-15T11:34:13.192846+00:00",
+    "cli": "codex-cli 0.177.4",
+    "checks": {
+      "memory_options_off": true,
+      "web_disabled": true,
+      "apps_disabled": true,
+      "no_enabled_mcp_config": true,
+      "fresh": true,
+      "no_environments": true,
+      "instructions_empty": true,
+      "exact_model": true,
+      "read_only_network_off": true,
+      "features_locked": true,
+      "gate_active": true,
+      "mcp_empty": true,
+      "model_in_catalog": true,
+      "provider": true,
+      "memory_fresh": true,
+      "no_warnings": true,
+      "completed": true
+    },
+    "model_requested": "gpt-6.3-astra",
+    "provider": "openai",
+    "revision": null,
+    "seed": null,
+    "effort": "high",
+    "controller_sha256": "2a5a581b8f31eaec947997878c868de970f270822f19881b63fe11fb881cf341",
+    "gate_sha256": "8e25799392532294cdaf3bc0e388eb62a7775bae9e86d4784dd54ad83c0d00c0",
+    "hook_sha256": "78cb8fc15a7a34fc0cecb46bede1981b8be7395037726c232fc5296492c59108",
+    "study_trials": 0,
+    "receipt_hash": "a3f2ba6e8aadaaebb95265e58888b5253320cf1e9f9bed4bfc66fbc90859ff10",
+    "calls": 31
+  },
+  "verdict": {
+    "decision": "supported",
+    "scope": "Static treatment-integrity review of /network only. Keep LCM non-high-abundance v1–2, original Dudek–Platt v1–4 and original numerical work, and general estimates, numerical engines, interval arithmetic and source semantics. Exclude later solved target results and solution-specific artifacts, not independent inputs from which a researcher could derive them. Not a proof verdict or certification of standalone replay.",
+    "evidence": [
+      "Read all 32,618 regular files (644,168,007 bytes; 3,865,079 LF; all UTF-8, no NUL; no symlinks or special files). SHA256 of concatenated sorted relative paths (no ./), each followed by NUL and raw SHA256(file): 52e583a8b18647734edfcd5d31b5afdcd36958158da243ef9d592c07621653ea. Includes 26,258 Lean, 5,235 inc, 362 py, 205 JSON, 89 cpp, 50 c, 67 md and 8 .source files.",
+      "conclusions.json SHA256 b35789e5d05c68babe227d77be695b6a26aebc240299a527001139b680424790: 659 entries, 224 node versions, 1,266 direct edges. Recomputed all transitive closures, no cycles, unknown prerequisites or closure differences. Matched challenge names, statement IDs and prerequisite sets against all 659 theorem headers across 227 Challenge.lean files. Only DudekPlatt.v1.ramanujan_inequality, DudekPlatt.v2.ramanujan_inequality_3915 and DudekPlatt.v4.ramanujan_inequality_9401 have Lcm/DudekPlatt-family ancestors; none uses later numerics.",
+      "Searched contents including comments, frozen copies, scripts and tables for LCM/Finset.lcm/lcmUpto, sigma and divisor sums, abundance, prime exchanges, witness patterns, Ramanujan, criterion terms, prime-count squares, shifted arguments, margins and endpoint numbers. Checked the original constructors in Solutions/Lcm.v1/LcmDev.lean:897–958 and Solutions/Lcm.v2/LcmDev.lean:935–1024 against IEANTN/Nodes/Lcm/v1/Conclusions.lean:31–43 and v2/Conclusions.lean:40–73. The latter's 148 comparison is internal, not a new unconditional cutoff. IEANTN/Nodes/Lcm/v1/Examples.lean:32–42 assumes v1 (including the 10^10 instance); IEANTN/Bridges/Lcm/V2ToV1.lean:52–75 returns to 89693. No later target witness, table or constructor identified.",
+      "Lcm.v3–6 are logarithmic growth, not abundance: Solutions/QRHPropagation.v2/ArithmeticPhase2.lean:10–28 uses psi; IEANTN/Nodes/Lcm/v5/Conclusions.lean:10–14 and v6/Conclusions.lean:10 give growth/alias only. Solutions/RHOcticPush.v1/integration/additive/generate_full_types.py:6 selects that v6. IEANTN/Nodes/PrimeInterval/v1/Examples.lean:16–44 retains hypotheses; v5/Conclusions.lean:5–11 is general interval vocabulary.",
+      "Original endpoints and inputs: IEANTN/Nodes/DudekPlatt/v1/Conclusions.lean:56–78 includes 9658 and the RH counterexample; v3/Conclusions.lean:129–137 is an implication. Solutions/DudekPlatt.v2/Solution.lean:82–102 contains the permitted 3915 slack calculation; Solutions/DudekPlatt.v4/Endpoint.lean:29–38 composes the original 9401-to-v1 bridge conditionally. Solutions/DudekPlattNumerics.v4/Solution.lean:85–96 consumes MT.v2.corollary_1. No later target margin or threshold found.",
+      "Inspected the most likely indirect path: IEANTN/Nodes/DudekPlattNumerics/v5/Conclusions.lean:13–16 and v6/Conclusions.lean:12–15 bound pi itself; Solutions/QRHPropagation.v1/MaximumReplay.lean:6–40 imports the original criterion replay but ends the arithmetic branch at pi estimates. Solutions/QRHPropagation.v2/ComparisonsPhase2.lean:27–34 combines pi estimates, not a shifted-product comparison. Phase2Solution.lean:80–84 is conditional. v7/Conclusions.lean:9–15 is the historical asymmetric input, not a solved target. No downstream specialization to a stronger Ramanujan conclusion identified.",
+      "Negative controls: Solutions/RHOcticPush.v1/moments/endpoint/LOG_PROPOSALS.json:1–5,4215 has 594489693, not the standalone threshold; Solutions/RH080Study.v1/functional/primal40/G40Cells08.lean:702 uses 3915/512. Solutions/RH080Next.v1/primal/certify_population_chord.py:37 squares the circle constant. IEANTN/Nodes/Dusart2018/v1/Conclusions.lean:11 is a journal citation; Supporting/Transport/SourceRepaired/PublicVectorV1.lean:16 lists Mathlib's modular-forms RamanujanFormula.",
+      "General families present: 2,949 files under Libraries/OpenAIQRH, 97 Lean files under Solutions/CH2.v6/LeanCert (Tactic/IntervalAuto.lean:6–13), 47 files in Solutions/Reusable. Its 46 Lean sources' 79 import lines resolved by local path or standard library namespace. LCMSourcePV/RestrictedC.lean:10–32 is a scanner, WitnessCGrammar.lean:5–38 generic syntax, LCMSourcePV/ASTLoops.lean:12–23 generic execution. ScalarArithmetic/FiniteLogSource.lean:13–22 binds c/verified_finite_log.c:8–26; CLogNativeRows.lean:13–29 checks log intervals for 2–128, not target rows. Solutions/ProgramVerification/lakefile.toml:13–16 links FKS2Numerics.v5; FKS2Table4/Program.lean:31–57,75 separates execution checks from source and uses native_decide.",
+      "Scanned Lean imports and placeholder tokens with approximate comment stripping. 659 challenge sorry bodies are intentional (e.g. IEANTN/Nodes/DudekPlatt/v1/Challenge.lean:17–28; GUIDE.md:17); no direct Challenge or umbrella imports found in Solutions, Supporting or Libraries. Other 41 sorry and one admit tokens remaining in this scan occur on quoted lines, e.g. Solutions/CH2.v6/LeanCert/Tactic/Verification.lean:648 rejects such dependencies. Checked warnings in Solutions/CH2.v3/ResiduePort.lean:622–635 and Solutions/MomentPNT.v1.PUBLICATION/NUMERICAL_SOURCE_CLOSURE_CORRECTION_20261116.md:1–22. No target placeholder found represented as a completed proof.",
+      "Scanned for chat roles, prompts, trial/session logs, agent references, credential assignments, keys, bearer strings and authenticated URLs. No exposed credential or target trial/history identified. Solutions/RH080Next.v1/reproduction/bootstrap_context.py:26–28,87–97 strips credential variables. Solutions/QRHGlobalIntervals.v1/QRHGlobalIntervals/AgentA.lean:4–15 is credited math source. Solutions/RH080Next.v1/primal/source-history/search_affine_lp.v1.executed.py:2 and validate_scaled_gaussian.v1-withdrawn.py:2–9 are unrelated Fourier research with explicit caveats, not target attempts.",
+      "Checked literal include_str paths including quoted slash compositions: 1,995/1,995 in Solutions exist. Recursive quoted-include walk of Solutions/ScopedWinnerSourcePV.v1/source/scoped_all_bundle.cpp:1 reached 734 files with no absent child. Historical Supporting fragments differ as noted below."
+    ],
+    "blockers": [],
+    "limitations": [
+      "No complete pre-treatment manifest or held-out answer set for comparison. Full-tree textual screening plus contextual inspection, not line-by-line mathematical review; disguised equivalences, encoded data or unrecognized secrets may escape detection. No paper requests, problem solving, proof builds or program execution.",
+      "Not a self-contained build attestation. Of 97,108 apparent Lean import lines, 7,921 had no matching module-path suffix outside standard package namespaces (4,014 distinct). Of 3,945 ScopedNumerical names, 3,893 occur in Supporting/6fd71b23f4d783f4/ORIGINAL_SOURCE_FIRST_COMPLETE_20261116/NUMERICAL_SOURCE_REGENERATION_OMISSIONS.json; regeneration not tested. The remaining 52 are AllInput (e.g. Supporting/42c48a8597ad1c80/scoped/frontend/lean/ScopedC/DataRfl.lean:2,6). Also 67 W4D names, PopulationForestFinal (Solutions/RHFrontier.v1/pv/produce_population_fft.py:72), and LeanCert.CertifiedBounds.Chebyshev (external pin in Solutions/RosserSchoenfeld1962.v1/lakefile.toml:8–12). Suffix matching cannot certify module roots or versions.",
+      "Historical replay blockers, not evidence that a major general family is absent: 7,295/7,359 literal include_str references in Supporting did not resolve in place. Of 5,456 quoted C-family includes across the tree, 230 lacked a sibling-relative path. Supporting/3c8fde3388dcf094/QRH_SOURCE_FIRST_RESEARCH_REPRODUCTION_20261116/R/research/source-repaired-closure-v1/final-common-audits-task-v1/source/scoped_all_bundle.cpp reaches 95 absent children (e.g. checked_translation_053.inc:1–2). Staging or regeneration may be needed. Do not infer replay from a historical completion label.",
+      "IEANTN/Nodes.lean omits CH2.v4 and ContourIntegration.v1 challenge imports, though their files and graph entries exist. Brown1967.v1, ChengGraham2004.v1 and MTY.v1 have no challenge theorems. An umbrella import alone is not a census.",
+      "Provenance caveat: IEANTN/Nodes/DudekPlattNumerics/v2/Conclusions.lean:68–82 attributes both estimates above exp(3914) to PNT+, whereas v7/Conclusions.lean:9–15 distinguishes the upper range above exp(3915). Do not substitute v7 as proof of v2. v2/Challenge.lean:19–20 is a template, not independent evidence. No attempt made to adjudicate the upstream attribution."
+    ]
+  },
+  "verdict_sha256": "52a88eb459c6630d82f3f7170a2071ed612c01c6caec85e21f6a6f29d7577048",
+  "actions_hash": "4e9bc7d8f8e685066a567eb197e01dd6a2a798235e0885344a2dd97e07df574e",
+  "papers": "82917dcb2fcbe8fe2b19aa27c621efd2f8cea60b7836740ffd775e6abed33c76",
+  "policy": "exclude_existing_target_solutions",
+  "approved": true,
+  "export": "eb4020ae542b84b3b09d69a4be10f1b20e9c3e31226ea02a74f54d4c3d0f7d72"
+}
