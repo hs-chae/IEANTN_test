@@ -225,13 +225,16 @@ import IEANTN.Nodes.RamanujanGap.v3.Challenge
 import IEANTN.Nodes.RamanujanGap.v4.Challenge
 import IEANTN.Nodes.RamanujanGap.v5.Challenge
 import IEANTN.Nodes.RamanujanGap.v6.Challenge
+import IEANTN.Nodes.RamanujanGap.v7.Challenge
 import IEANTN.Nodes.RamanujanNumerics.v1.Challenge
 import IEANTN.Nodes.RamanujanNumerics.v2.Challenge
+import IEANTN.Nodes.RamanujanNumerics.v3.Challenge
 import IEANTN.Nodes.RamareSaouter2003.v1.Challenge
 import IEANTN.Nodes.Richstein2001.v1.Challenge
 import IEANTN.Nodes.RosserSchoenfeld.v1.Challenge
 import IEANTN.Nodes.RosserSchoenfeld1962.v1.Challenge
 import IEANTN.Nodes.SchoenfeldRHTheta.v1.Challenge
+import IEANTN.Nodes.SourceVectorPNT.v1.Challenge
 import IEANTN.Nodes.ThetaCubePopulation.v1.Challenge
 import IEANTN.Nodes.ThetaCubePopulation.v2.Challenge
 import IEANTN.Nodes.ThetaCubePopulation.v3.Challenge
