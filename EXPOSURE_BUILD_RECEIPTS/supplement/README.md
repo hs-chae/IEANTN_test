@@ -40,3 +40,5 @@ python3 -I -B -OO "$S/supplement/mix_axioms.py" "$W/originals" "$W/consumer-audi
 ```
 
 Job counts, emitted messages, timing, log and object hashes may vary. Compare all listed types and roots, and inspect any extra dependencies. The input freeze remains unchanged.
+
+The [source-linked vector replay](vector/README.md) rebuilds the 4,057-module base, 429-module extension and 118 linked modules, then compares all four conclusion types in independent Lean environments.
