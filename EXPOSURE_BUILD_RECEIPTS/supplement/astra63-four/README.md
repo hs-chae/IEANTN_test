@@ -2,6 +2,19 @@
 
 The preregistered design is in [PROTOCOL.md](PROTOCOL.md). The experiment starts at [the frozen commit](https://github.com/hs-chae/IEANTN_test/tree/1e256b061121295d2136380efd74a5b097329318). Its parent is the validated scientific baseline. No new result here changes the theorem graph. Computations in checks/ are independent after-the-fact verification, excluded from scores. The exploratory study and its incomplete attempts remain separate.
 
+## Completed comparison
+
+Open the [offline report](REPORT.html) for the results and proofs. The [anonymized study](study/README.md) contains 110 research checkpoints, 1,906 claim records and 142 completed assessments. It distinguishes the original two-round comparison from the later revision and replacement. Review votes express judgments on written claims at their stated inputs. The experiment produced no new Lean theorem or source-first verified output. The approved network projection retains the original targets while withholding the prior stronger answers. No prior result was overwritten in its original experimental record.
+
+From this directory confirm the distribution and scores before the larger computations.
+
+~~~bash
+sha256sum --quiet -c SHA256SUMS
+python3 -IB study/analyze.py
+python3 -IB -O study/analyze.py
+python3 -IB -OO study/analyze.py
+~~~
+
 ## Supplementary computations
 
 Read the [offline mathematical report](REPORT.html). It gives the proofs for the finite and infinite ranges, the distinction between strict roots and jump endpoints, and the status of the four-arm comparison. The [initial rank extension](frontier/README.md) and the [higher-rank extension](large/README.md) are separate from the four discovery conditions. Follow their reproduction instructions after the LCM check below. The higher-rank step requires the Boost 1.74 development headers. The [two further rank tables](extension/README.md) extend the sharp earliest-start calculation through rank 1,593,330. They include the corrected logarithm argument, strict interpolation rules and replay instructions.
@@ -19,6 +32,26 @@ OMP_NUM_THREADS=14 bash checks/reproduce.sh ray
 The first command regenerates exhaustive obstructions, small proposals, ranked exact table, bridge and large-argument arithmetic. The second tests the local Ramanujan crossing, directed decimal conversions and analytic tail arithmetic. The third also regenerates all prime-count bins through 30,198,988,800,000, matches 938 files by SHA-256, checks the continuous interval cover, then evaluates the critical cells with a second counting method. The single all argument runs the first and third commands. The large replay requires a writable temporary filesystem with about 1 GiB free and at least 2 GiB of working memory. Set TMPDIR for a private scratch filesystem. The script removes only its own temporary tree. CPU time varies considerably. The last successful line for the chosen mode says Independent checks passed.
 
 The finite bridge uses exact integer enclosures. Correctness rests on the written arguments, cited theorems and the ordinary execution environment including the compiler, interpreter, libraries, OS, CPU, memory and storage. These checks are neither kernel proofs nor source-first PV. No inference about the authors' underlying numerical computations follows from matching our output hashes. The supplied proposal list is reproducible. Its generator has no authority over acceptance, which comes from checked divisor ratios plus a separate exhaustive upper obstruction.
+
+## Extended proof replications
+
+Run the lower-rank scripts in order. CSV outputs in this example are generated in your chosen working directory. The [ten-million calculation](peaks/README.md) also supports an exact query at any new rank. The [constant-level calculation](envelope/README.md) and [first correction calculation](slopes/README.md) reconstruct their own integer tables. The [finite transfer](transfer/README.md) removes a problematic intermediate step in the paper on precisely the needed range. The negative test repeats the short scan and checks the refutation of its extrapolated thresholds. It passes when the original extrapolation fails in precisely the documented way.
+
+~~~bash
+bash frontier/reproduce.sh
+JOBS=4 bash large/reproduce.sh --csv > first.csv
+python3 -IB extension/log_bound.py
+JOBS=4 bash extension/reproduce.sh --csv > middle.csv
+JOBS=4 bash million/reproduce.sh --csv > last.csv
+OMP_NUM_THREADS=12 bash peaks/reproduce.sh
+OMP_NUM_THREADS=12 bash peaks/reproduce.sh 5000000
+python3 -IB transfer/verify.py
+OMP_NUM_THREADS=12 bash envelope/reproduce.sh
+OMP_NUM_THREADS=12 bash slopes/reproduce.sh
+OMP_NUM_THREADS=8 bash slopes/negative.sh
+~~~
+
+The three CSV bodies cover ranks 143 through 1,593,330. The earlier checks cover ranks one through 142. The final computation represents later ranks by a selection rule, with explicit examples. The reproduction scripts use disposable scratch. To avoid overwriting previous work, redirect the CSVs to new names on a repeat run. Prepare several GiB of free disk and RAM, with extra RAM for concurrency. No random seed is used in these supplementary calculations. The exact files distributed here are listed in SHA256SUMS. Where the publication copy drops an empty final line, the corresponding verification receipt records both file hashes and checks for identical compiled code.
 
 ## Reproduce the academic relay
 
