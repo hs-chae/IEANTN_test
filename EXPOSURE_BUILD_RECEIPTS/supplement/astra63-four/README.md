@@ -4,7 +4,7 @@ The preregistered design is in [PROTOCOL.md](PROTOCOL.md). The experiment starts
 
 ## Supplementary computations
 
-Read the [offline mathematical report](REPORT.html). It gives the proofs for the finite and infinite ranges, the distinction between strict roots and jump endpoints, and the status of the four-arm comparison. The [initial rank extension](frontier/README.md) and the [higher-rank extension](large/README.md) are separate from the four discovery conditions. Follow their reproduction instructions after the LCM check below. The higher-rank step requires the Boost 1.74 development headers.
+Read the [offline mathematical report](REPORT.html). It gives the proofs for the finite and infinite ranges, the distinction between strict roots and jump endpoints, and the status of the four-arm comparison. The [initial rank extension](frontier/README.md) and the [higher-rank extension](large/README.md) are separate from the four discovery conditions. Follow their reproduction instructions after the LCM check below. The higher-rank step requires the Boost 1.74 development headers. The [two further rank tables](extension/README.md) extend the sharp earliest-start calculation through rank 1,593,330. They include the corrected logarithm argument, strict interpolation rules and replay instructions.
 
 ## Reproduce the independent mathematical checks
 
