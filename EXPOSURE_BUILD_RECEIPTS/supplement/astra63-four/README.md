@@ -2,6 +2,10 @@
 
 The preregistered design is in [PROTOCOL.md](PROTOCOL.md). The experiment starts at [the frozen commit](https://github.com/hs-chae/IEANTN_test/tree/1e256b061121295d2136380efd74a5b097329318). Its parent is the validated scientific baseline. No new result here changes the theorem graph. Computations in checks/ are independent after-the-fact verification, excluded from scores. The exploratory study and its incomplete attempts remain separate.
 
+## Supplementary computations
+
+Read the [offline mathematical report](REPORT.html). It gives the proofs for the finite and infinite ranges, the distinction between strict roots and jump endpoints, and the status of the four-arm comparison. The [initial rank extension](frontier/README.md) and the [higher-rank extension](large/README.md) are separate from the four discovery conditions. Follow their reproduction instructions after the LCM check below. The higher-rank step requires the Boost 1.74 development headers.
+
 ## Reproduce the independent mathematical checks
 
 On Linux x86-64 with a little-endian ABI, use Python 3.11, GNU C++ 11.4 with OpenMP, GNU coreutils, libc, libstdc++ and libubsan. The recorded interpreter was 3.11.14. No Python packages, network, external datasets, credentials, Lean or numerical libraries are needed for this step. Run from this directory.
