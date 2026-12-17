@@ -1,0 +1,139 @@
+{
+  "R3-NL-1": {
+    "arrays": {
+      "p0": "3b1125d5b61f758fc2148a71ca64115e6d47e6914776ff73750e8bfe2e9d590c",
+      "p1": "e97042e59bb8fe6c6334f0f2e621053d81cb20abc6f43ba0ac3ce85c0d4426b2"
+    },
+    "commands": [
+      {
+        "command": "g++ -O3 -march=native -fopenmp wheel.cpp -o wheel && OMP_NUM_THREADS=4 ./wheel 0 4000 >p0",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./wheel 4000 130000 >p1",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "g++ -O3 span.cpp -o span && cat p0 p1 | ./span",
+        "stdout": "4a0639f9ec608f97c887d2188fb9c8e0ece1a76df42c6f5e9590d2b6f84a9e2b"
+      }
+    ]
+  },
+  "R6-NL-0": {
+    "arrays": {
+      "bins": "79ed50eace2d429617959c0fb7894d2c0c12aea41e88d2ce25dddc5e0ac67413"
+    },
+    "commands": [
+      {
+        "command": "#gpu\nnvcc -arch=sm_90 -O3 sieve.cu && ./a.out",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "g++ -O3 ray.cpp && ./a.out",
+        "stdout": "3c4487edffb582edc93182ce798eeafeeb1a0a99a6f057ce05e0182fd38b85dc"
+      },
+      {
+        "command": "g++ -O3 plus.cpp && ./a.out",
+        "stdout": "d706b78db02984e8a7146ee0755d0e352bbf8f26a7150ac691e2cf86bab80bff"
+      }
+    ]
+  },
+  "W2-full-1": {
+    "arrays": {
+      "hi": "32ad44c755b2861437a0a0612814de5b145bbb38c1bc2eccf53e20635a793ca9",
+      "lo": "70a6ddcbbc9c22bdc0e770e313c63952729d3ee87ad5f08228aec1bafeac08e5",
+      "tbl": "3bc9390e074a03695269e25eda187215e20b59a0863d0cf3c45e587bfb81413d"
+    },
+    "commands": [
+      {
+        "command": "#gpu\nnvcc -O3 -arch=sm_90 table.cu -o table && ./table >tbl",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "#gpu\nnvcc -O3 -arch=sm_90 extra.cu -o extra && ./extra >lo",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "#gpu\n./extra high >hi",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "g++ -O3 -ffp-contract=off ray.cpp -o ray && ./ray <tbl",
+        "stdout": "bf04ffa427ee8cdae1b43ae2c93c22a139431eb8ef4cf140625af3c13c547b17"
+      },
+      {
+        "command": "g++ -O3 -ffp-contract=off more.cpp -o more && cat lo hi | ./more",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "W4-NL-0": {
+    "arrays": {
+      "counts": "3a48be7b053c04325adc82defe46899a8da6895af24d210a0daaa5bfda9f037a"
+    },
+    "commands": [
+      {
+        "command": "g++ -O3 -march=native -fopenmp count.cpp && OMP_NUM_THREADS=4 ./a.out",
+        "stdout": "bab3a5185f45ac97a5e6a85b7660f6787e60c95897f575660800f50fcbe4a1bc"
+      },
+      {
+        "command": "g++ -O3 -march=native -ffp-contract=off check.cpp && ./a.out",
+        "stdout": "de6fa85b94d2793d59d139d3ca5fdc1b984a11e95bb57aba73f8fac7fbbb386e"
+      }
+    ]
+  },
+  "W5-full-0": {
+    "arrays": {
+      "part0": "5808b4458ac6da247a8f4e24d0c6c90c073a1dd487f7e96c04a21f95d7cfc1c3",
+      "part1": "3bf5464f80f7905f828698681b9053ecb9ea21865bbeef9bda805f378f29d224",
+      "part2": "5c90ce2f9f2401582146d6dae15f40e98c20e35c97546c23f934c832df91e28e",
+      "part3": "dfba0d62d61e3587ead6d8a959b5273df9597d89032addad6ddfe036891af8ea",
+      "part4": "93d358dbfddfb7cc1fc1e1c7e409fabc18a8667345fe551bf2bf61df555b0fce",
+      "part5": "a40306d4567ce61698b0741e4699b0a85eb92a7356a180073349fc2f37509a20",
+      "part6": "52011044ac89b0fe9b4c288dab6d826e2892368eb5ab1cdc5aab55d12b896f7f",
+      "part7": "d9aae13f773abefd6eea7a6565cbb05d400563d19420791113bf3cc495eaf770"
+    },
+    "commands": [
+      {
+        "command": "g++ -O3 -march=native -fopenmp span.cpp -o span",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 0",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 1",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 2",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 3",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 4",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 5",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 6",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span 7",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "OMP_NUM_THREADS=4 ./span",
+        "stdout": "cbd153a147a642dd451bb0a88ffd876735b70bc6a44eae1df28174c2dd9a5d3a"
+      }
+    ]
+  }
+}

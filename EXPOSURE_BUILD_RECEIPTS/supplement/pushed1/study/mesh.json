@@ -1,0 +1,70 @@
+{
+  "counts": {
+    "a": {
+      "sha256": "e9be1db216de5d4348d56b4c00b4a65478a377fa405310f34b2b683025e7bce3",
+      "size": 1073741824
+    },
+    "b": {
+      "sha256": "475b27a2f2b936d0dca634e9aea3fb85da67bf96f23bb863cab4cd2f0664acc5",
+      "size": 939524096
+    },
+    "c": {
+      "sha256": "9db43e433b61cb5407acca67ae87c1e53b5dd593c402cfa4d7dcafa62b6a7266",
+      "size": 671088640
+    },
+    "d": {
+      "sha256": "0f1d891ad8a0b44a14e2d77ff6599588ee09f607f4956ca78f485ba9ffd3be59",
+      "size": 536870912
+    }
+  },
+  "runs": [
+    {
+      "command": "#gpu\nset -eo pipefail\nnvcc -arch=sm_90 -O3 sieve.cu -o sieve; nvcc -arch=sm_90 -O3 fast.cu -o fast",
+      "seconds": 7.298,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": ""
+    },
+    {
+      "command": "#gpu\nset -eo pipefail\n./sieve 0 274877906944 512 a",
+      "seconds": 6.516,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "10866266172\n"
+    },
+    {
+      "command": "#gpu\nset -eo pipefail\n./fast 274877906944 2199023255552 4096 b",
+      "seconds": 14.27,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "69450305264\n"
+    },
+    {
+      "command": "#gpu\nset -eo pipefail\n./fast 2199023255552 13194139533312 32768 c",
+      "seconds": 145.689,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "371942792193\n"
+    },
+    {
+      "command": "#gpu\nset -eo pipefail\n./fast 13194139533312 21990232555520 32768 d",
+      "seconds": 169.415,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "288517969802\n"
+    },
+    {
+      "command": "set -eo pipefail\ng++ -O3 -std=c++17 -Wall -Werror -fopenmp directed.cpp -o directed; OMP_NUM_THREADS=10 ./directed",
+      "seconds": 14.345,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "331318235738 21990232555520 1059962447 519 2125222 0\n"
+    },
+    {
+      "command": "set -eo pipefail\ng++ -O3 verify.cpp -o verify; ./verify",
+      "seconds": 48.709,
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "519 1 331318235737 13001277871 4978637261 121885167412 4978637262\n563 0 38358837682 1644673232 632207037 14111427770 632207037\n"
+    }
+  ],
+  "sources": {
+    "directed.cpp": "48ae2ffcaace2f5212f87246d5c587d1c8b25a9a316b5eef9df1286dbf043fd7",
+    "fast.cu": "f73ce72e201fe0130eca2ebae5235d84e0cc1fd11d4313a9edb3ebef38ea23da",
+    "sieve.cu": "1f8aabcb7178ae3d50dfe6c70278d8b1690c8bfd66a1bbe44665bc4bc2fd72bf",
+    "verify.cpp": "36f2b98eca485cfc1866f112c899e909335ca984103e07b01a3a6b9158d7ad43"
+  }
+}
