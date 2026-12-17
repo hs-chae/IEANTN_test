@@ -1,0 +1,19 @@
+# Evidence and scope
+
+Proof.md gives the proofs; none require trusting a new computation. The supplied theorem is used exactly as granted: every real start at least 11562, open left and closed right, multiplier 101/100, nine distinct primes. Intervals within each band are disjoint and protection is charged only once per band. No separate derivation from the provenance of this input is assumed necessary.
+
+Source for the asymptotic extension only: /papers/catalogue.json and /papers/Dusart2018.txt (article header, lines around 1291, Corollary 5.2, equation (5.3)). For t >= 599, pi(t) divided by t/log t lies between 1+1/log t and 1+1.2762/log t, enough for the unconditional prime number theorem. /papers/Dusart2018Corrigendum.txt identifies corrections in Theorem 3.5, not a change of this statement. Proposition 5.4 was inspected for context but is not a separate dependency. No conditional result or network lemma used.
+
+New work here: the two-band exchange with open rounding interval and inclusion-exclusion, parameter bounds D and M, numerical specializations, and matching worst-case asymptotic via the log-size charge. These are contributions of this solution, not historical priority claims. A single replacement with denominator at most n has relative rounding granularity at least 1/n, problematic on the desired scale. Buying extra rounding room with a product denominator avoids this. Treating the arbitrary multiplier as coprime to L would be unjustified; normalized divisor sums instead increase weakly on multiples. For the asymptotic, cost per purchase cannot be ignored: selling close to n pays for roughly two purchases near the square root. The charge gives a universal upper bound even for competitors not obtained by this recipe.
+
+## Reproduction
+
+From /work run:
+    
+    /usr/bin/python3 check.py > replay.out && diff -u test.out replay.out
+
+Standard Python 3 integers and Fraction, no floating point or packages; ordinary computational trust only. No Lean or source-verification claim. check.py uses trial division through integer square root (a composite has a factor there). The finite occupancy check counts primes by subtracting ranks at t and floor(101t/100), covered by the table through 100000. For real starts up to 89693 rounding down cannot increase the count since the excluded primes are unchanged and the right end can only decrease. The minimum at integer starts was nine, first at 11562. This does not check the infinite tail.
+
+uniform evaluates the exact transfer inequalities at the threshold for the two parameter choices. D is nondecreasing with n, and M/n is too because the positive term has exponent b-a/2-2 >= 0 and the negative term is -2^h/n. The floors of 1000D were 3269 and 6168. test selects extremal available primes for the smaller construction and verifies band membership. It converts strict bounds to the inclusive integer range lo..hi by integer division, counts via inclusion-exclusion with exact floor differences and finds a sample. The rational lower bound uses lo even if excluded, and the exact normalized factors before multiplying by r; thus it works for every counted r. No need to materialize L. test.out records all factors, counts and sample multipliers; e.g. blocking the first six primes above 11562 at n=133679844 still gave 11564845 witnesses with scaled relative improvement at least 3.613. Other cases stress small primes including 2, a prime beyond n and the largest sale primes. These tests are illustrative, not the proof of uniformity.
+
+The asymptotic result gives no effective transition estimate. At the critical parameter or above, zero leading term alone does not decide exact blocking; the strict blocking corollary is only for the stated supercritical unrestricted setting. No optimal finite constants claimed.

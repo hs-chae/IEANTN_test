@@ -1,0 +1,16 @@
+# Evidence and scope
+
+* The explicit application takes exactly the granted input: at least seven primes in (y,1.01y] for all real y >= 9968. Its sieve and analytic provenance were not needed as extra hypotheses or independently audited. Neither the application nor the extension uses RH.
+* Background consulted: /network/GUIDE.md and /network/Solutions/Lcm.v2/LcmDev.lean (header credits Terence Tao; Criterion, Criterion.M, Criterion.σnorm_M_ge_σnorm_L'_mul). This suggested the normalized divisor sum, removing large primes, increasing exponents near the square root, and rounding a multiplier. The source uses two triples and a factor 4; no theorem from that code is assumed or asserted checked here.
+* For (2) only, /papers/Dusart2018.txt, Theorem 4.2, first k=1 column, gives |theta(z)-z| < 1.2323 z/log z for z >= 2. Only theta(z) ~ z is used. See the bibliographic citation in the proof. The correction in /papers/Dusart2018Corrigendum.txt concerns an earlier explicit formula estimate, not a replacement of this statement.
+* Contributions here: unbalanced many-prime exchange, sieved interval rounding, sorted band bounds, quantitative multiplicity and matching worst-protection asymptotics. Ordinary rounding alone can change protected valuations, even if all selected primes avoid protection. Sieving the multiplier fixes that; a small surplus of removed logarithmic size pays even for the exponential inclusion-exclusion error. Overlap of multiplier factors with removed primes costs nothing in the lower estimate. Counting different prime selections could double-count; only one selection is used. For the asymptotic converse the logarithmic size penalty controls all competitors, not just these constructions.
+
+## Reproduction
+
+No build. Run in /work:
+
+    /usr/bin/python3 check.py
+
+Python 3.10.12, standard library, assertions enabled. Integers and fractions are exact; only display of C uses float. The script verifies the geometric inequalities and evaluates the transfer formula at the worst endpoint (the lists repeat each bound K times before taking suffixes). D must separately be a valid density lower bound. Observed C rounded 33.19092 and count floors 400373335194273 and 240224001116557 for D=1/3 and 1/5. For changed hypothetical occupancy K=6, T=10000, same B, protection budget eight, parameters (20,12,112,62), eta=1/4, D=1/9, the floors were 22 and 12024764332681005817510276841007. This is a parameter test, not an assumption about shorter intervals.
+
+The endpoint smoke tests use trial division through integer square root (a composite has a factor in that range) in each rational band, then direct exact local product lower bounds at the largest allowed integer multiplier below R. The witness is encoded by the selected sets and printed t; no expansion of L or factoring t is necessary. For protection {3,5,7,11}, {9973,10007,89059717,89059739}, and {2,3,5,7}, all three floors of n times the certified relative excess were 35. These tests are supplementary ordinary computations, not formal source verification. The proof is independent of the program. No benchmark gap remains; finite constants are not claimed optimal, and (2) does not determine lower-order behavior when its integral vanishes.

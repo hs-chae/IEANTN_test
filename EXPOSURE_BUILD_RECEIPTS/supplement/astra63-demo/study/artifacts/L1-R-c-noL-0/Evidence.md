@@ -1,0 +1,15 @@
+# Evidence and scope
+
+* Proof.md is standalone. Its only finite distribution input is the user-granted statement for every real y >= 9968 with r = 101/100 and K = 7. No re-sieve or reliance on inferred endpoint conventions. The transfer theorem, protected interval filling, bounds and asymptotic optimization are derived here, without a literature priority claim.
+* Checked /papers/catalogue.json and /papers/Dusart2018.txt (DOI 10.1007/s11139-016-9839-4, Theorem 4.2, row k=2 with threshold 2) for the unconditional theta estimate used only in the extension. /papers/Dusart2018Corrigendum.txt addresses Theorem 3.5, not a replacement statement for 4.2. Proposition 5.4 is background to the supplied input only.
+* /papers/CMS1708.04122v2.txt, Theorem 3, (1.13), is used only for the RH additive precision on D. The positive-alpha count matters, not merely the consecutive gap claim. No pair correlation assumption. No statement library needed.
+
+## Reproduction
+
+Run `cd /work && python3 check.py` (tested Python 3.10.12; do not disable assertions). This is ordinary reproducible computation, not formal verification. No external modules, floating comparisons or probabilistic primality tests. The paper proof does not require the code.
+
+The transfer routine takes integer parameters except for exact rational r and implements sufficient tests with H=n²/10⁶. The R/(nH) test uses its minimum at T² when 2b-a>=6. Replacing the loss by n/(n-1) and evaluating at T² is safe by monotonicity of both the resulting bound and the count. Outputs (positive coefficients truncated in thousandths): 15897 for the benchmark and 4470 for K=5, s=10, i=12, j=9, a=50, b=31 with unchanged T,r. Thus even this weaker occupancy gives c=4 with ten protections. An initial test for 5 on that second tuple failed; 5 is not certified by that routine. The main text rounds more conservatively than the exact benchmark calculation.
+
+Tests also instantiate the construction for 99361024 and 99380959 with four sets each (small odd, mixed including 2 and a prime above n, first four square-band primes, last four large primes). Trial division through integer square root suffices by pairing factors. The code chooses unprotected primes in order from the favorable ends, checks bands, then descends from the largest integer strictly below P/Q to the first coprime filler and checks the interval exactly. The ratio lower bound multiplies the size fraction by the local F ratios before filling; no need to materialize L. Thousandths rounded down for n times the lower ratio minus n were respectively (31175,31038,30645,31175) and (31190,31053,30660,31189).
+
+A direct exchange without filling risks a size loss much larger than the divisor benefit. Rounding alone risks changing protected exponents; inclusion-exclusion controls that loss, and monotonicity under divisibility avoids assuming the filler coprime to the exchanged factors. The asymptotic sum bounds do not establish optimal finite constants or decide strict improvement for every growing protection budget at the zero of the limiting curve.

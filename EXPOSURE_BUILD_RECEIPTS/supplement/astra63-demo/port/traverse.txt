@@ -1,0 +1,20 @@
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo : List Name := [``deliver]
+  let mut count : Nat := 0
+  repeat
+    match todo with
+    | [] => break
+    | x::xs =>
+      todo := xs
+      if seen.contains x then continue
+      seen := seen.insert x
+      count := count + 1
+      if let some info := env.find? x then
+        if (`LcmDev).isPrefixOf x || (`Lcm).isPrefixOf x || (`IEANTN).isPrefixOf x then
+          logInfo m!"LIBRARY {x}"
+        for y in info.getUsedConstantsAsSet do
+          unless seen.contains y do todo := y :: todo
+  logInfo m!"VISITED {count}"

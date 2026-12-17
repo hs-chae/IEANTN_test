@@ -1,0 +1,23 @@
+import Mathlib
+open ArithmeticFunction Nat
+#check Finset.prod_dvd_of_coprime
+#check Nat.Coprime.prod_right
+#check Nat.coprime_prod_right_iff
+#check Nat.coprime_primes
+#check Nat.Prime.dvd_finset_prod_iff
+#check Nat.Prime.not_dvd_finset_prod
+#check Nat.prime_two
+#check Nat.dvd_prime
+#check Nat.factorization_eq_zero_iff
+#check geom_sum_mul
+#check geom_sum_mul_add
+#check Nat.geomSum_eq
+#check Finset.prod_div_distrib
+#check Nat.div_add_mod
+#check Nat.lt_mul_div_succ
+#check Nat.div_mul_lt_self
+#check Nat.div_mul_le_self
+#check sigma_pos
+#check Finset.sum_le_sum_of_subset
+#check Real.sq_sqrt
+#check Nat.factorization_mul_apply_of_coprime

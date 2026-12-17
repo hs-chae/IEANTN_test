@@ -1,0 +1,13 @@
+# Evidence and scope
+
+- Proof.md is the standalone argument. Its sole analytic input is the exact supplied real prime bracket (strict, 4096 included). I checked the source identification against /papers/catalogue.json and /papers/FKS2-2206.12557v2.txt, pp. 1–2: arXiv v2, definition (1) and display (3), the latter on x ≥ 2. The bracket itself is used directly by grant, not asserted to be the literal display (3). No auxiliary prime estimate, zero hypothesis or optional library statement was used.
+- Stability.lean imports the installed Mathlib. The primes definition counts natural primes through the natural floor by a finite filter, equivalent on positive reals to the requested convention. Bracket primes 4096 112 129 is an explicit hypothesis, not a new axiom. Perturbs includes global nonnegativity and the real absolute error on the specified tail.
+- New work: exactH verifies the signed remainder identity; Hmono proves the endpoint reduction; interval handles a real function between two bounds with arbitrary admissible coefficients and start; transfer changes the start and coefficients according to a general bracket and error budget. checks certifies all five rational rows, and benchmark and larger apply the transfer to the granted input for 950 and up to 1087. The proof uses ordinary kernel-checked tactics, not native evaluation or any claim of program verification.
+- Rebuild from /work with the provided Lean 4.34.0-rc2 and Mathlib environment:
+
+      cd /work
+      LEAN_PATH=/work:$LEAN_PATH lean -j2 -o Stability.olean Stability.lean
+
+  Build passed. The five printed dependencies (interval, transfer, checks, benchmark, larger) each list only propext, Classical.choice, Quot.sound. Output saved in log. A preliminary exact rational search for threshold neighbors is superseded by checks.
+- Pitfalls: the two errors cannot be treated as a common signed shift; independent endpoint choices are possible. Truncating the shifted negative term without its tail would not justify a lower bound. The exact identity retains it and collects nonnegative losses. In formalization, linear arithmetic initially failed on products divided by a variable denominator; normalizing with mul_div_assoc repaired it.
+- Sharpness for the closed interval class, counterexamples, the 1360 application and the critical-growth argument are proved on paper, not formalized as such. The actual optimal constant budget for primes is not determined: the two opposing tests leave a gap (1087 sufficient versus 1105 failing for 1/5; 1360 versus 1378 for uniform positivity). No claim about exact prime values in that gap is needed.

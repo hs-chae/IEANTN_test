@@ -1,0 +1,12 @@
+import Mathlib
+open Real
+#check Real.le_log_iff_exp_le
+#check Real.log_div
+#check Real.log_exp
+#check Real.exp_pos
+#check Real.exp_add
+#check div_le_iff₀
+#check le_div_iff₀
+#check sq_le_sq₀
+#check pow_le_pow_left₀
+#check abs_le

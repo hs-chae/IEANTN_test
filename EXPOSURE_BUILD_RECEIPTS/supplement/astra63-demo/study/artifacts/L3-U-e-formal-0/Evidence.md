@@ -1,0 +1,99 @@
+# Quantitative LCM stability — completed
+
+`Answer.lean` contains the whole proof, including all adapted dependencies outside
+the supplied Lean/Mathlib installation. The requested declaration is at line 538.
+No prime existence theorem, asymptotic estimate, RH, QRH, or conditional consequence
+is used. No outstanding proof obligations.
+
+## Reproduce
+
+Tested in the assigned offline environment (Lean 4.34.0-rc2, x86_64-unknown-linux-gnu,
+commit 6a10ac8c22beadecabdbb0919c2b50214762f91d). Starting with the provided LEAN_PATH:
+
+```sh
+cd /work
+export LEAN_PATH=/work:$LEAN_PATH
+rm -f Answer.olean
+lean --version
+lean -o Answer.olean Answer.lean &&
+  printf 'import Answer\n#check deliver\n#print axioms deliver\n' | lean --stdin
+```
+
+Clean build and reimport succeeded (exit 0). The printed type has the given
+hypotheses and conclusion, including natural-number division in `fixed`.
+Both the final line of the source and the independent import printed:
+
+```text
+'deliver' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+These are standard Lean foundations. No new axiom, placeholder, native decision
+procedure or unsafe proof shortcut. SHA-256 of Answer.lean:
+`53e9d9c0b9a0d168f05c484f5d19c0f7d0f7cc814a4eebf4f5fb04f4a502d510`.
+The two direct imports are supplied as compiled Mathlib modules. Their .olean
+SHA-256 digests in /generic/mathlib are:
+
+- Mathlib.NumberTheory.Chebyshev: `825e6d16cb896df98070e805988a9fe9ccd18f092e9f58bf8122ebb84e56aac5`
+- Mathlib.NumberTheory.ArithmeticFunction.Misc: `f03f83f97e863c419d5a6d6ceeaca06397b3ee36228bc275756803f6d9a653fe`
+
+## Source use
+
+I searched /network/Solutions for lcmUpto, consulted GUIDE.md,
+Solutions/Lcm.v2/Solution.lean and IEANTN/Nodes/Lcm/v2/Conclusions.lean for
+context, imports and the definitional equality with Nat.lcmUpto. The proof
+source reused is **Terence Tao, /network/Solutions/Lcm.v2/LcmDev.lean**
+(SHA-256 `8dc217996e2794218def65ba4269cd8208f8f70740f0bb95b0c0dcca8f5ed14e`).
+The original provenance and modification notice are at the top of Answer.lean;
+LICENSE is copied from /network/LICENSE (Apache 2.0). No external papers used.
+
+- Retained lines 1–10 of the header and source lines 23, 26–31, 34–37, 42–43,
+  48–343, 348–377 and 430–551. Imported ArithmeticFunction.Misc directly
+  instead of the IEANTN conclusions module; dropped ExponentialBounds.
+  These excerpts provide the local Criterion structure, witness construction,
+  size estimates, valuation facts and normalized divisor-sum estimates.
+  Omitted the highly abundant application and the threshold/prime-gap development.
+- Adapted comparison steps from original lines 379–429 into `Criterion.gain`
+  (Answer.lean:481). It takes the stronger product inequality with multiplier t,
+  keeps t on the left and uses strictness only in the final size comparison.
+  `Criterion.unchanged` (516) and `deliver` are new. The latter weakens the
+  product bound only to instantiate Criterion, then applies gain with the
+  original stronger bound. No local compiled dependency or /network import needed.
+
+## Derivation and difficult points
+
+Write P and Q for the products of the p's and q's, L for lcmUpto n,
+B = L/Q, d = floor(Q/(4P)), and r = Q mod (4P). The witness is
+**M = 4PdB** (the code calls d `c.m`, and B `c.L'`). Positivity in the
+product hypothesis forces Q > 4P. The q's are distinct primes below n,
+so Q divides L. Also r cannot be zero: then p₂ would divide Q despite
+being a prime strictly below every q. Thus 0 < r < 4P and
+0 < 1 − 4P/Q < M/L = 1 − r/Q < 1.
+
+For F(x) = σ(x)/x each prime of exponent e contributes the geometric
+sum of inverse powers through e. Every selected prime exceeds √n and is
+below n, hence occurs exactly once in L. Thus F(L) = F(B) ∏(1+1/q).
+Passing from B to M raises each p exponent from 1 to at least 2, giving
+a factor at least 1+1/(p(p+1)). The exponent k of 2 in B is floor(log₂ n);
+it increases by at least two. The two extra terms sum to 3/(4·2^k),
+while the old sum is at most 2, giving relative gain at least 3/(8n).
+Other factors do not decrease. This factor-by-factor comparison is important:
+d need not be coprime to B or to 4P.
+
+For t = 1+g/n the assumed product inequality therefore gives
+t F(L) ≤ F(M)(1−4P/Q) < F(M) M/L. Multiplying by L proves the strict
+claim even when the assumed inequality is an equality. In Lean the proof
+compares both sides divided by L, using positivity to invert the size
+estimate, and `prod_natCast` to match natural products with real products.
+For each protected prime s, neither Q nor 4Pd is divisible by s; applying
+factorization_mul twice reduces both exponents to the one in B.
+
+## Attempts and limits
+
+The existing non-high-abundance conclusion alone does not specify a gain
+or the protected exponents; I reused the intermediate estimates instead.
+The initial two-module build and the final single-file build both passed;
+there was no failed Lean proof run. A sed permissions-preservation warning
+during staging did not affect the final file, regenerated by redirection.
+A check for Mathlib .lean sources at the compiled module paths found none;
+the reproduction commands use the supplied Mathlib installation, not a
+rebuild of Mathlib. No mathematical gap remains.

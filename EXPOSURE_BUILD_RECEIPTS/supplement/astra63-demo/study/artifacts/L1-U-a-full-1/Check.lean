@@ -1,0 +1,12 @@
+import Mathlib
+#check Finset.card_biUnion_le
+#check Finset.card_le_card_of_injOn
+#check Nat.ModEq.add_left_cancel'
+#check Nat.ModEq.of_dvd
+#check Nat.ModEq.eq_of_lt_of_lt
+#check Nat.mod_add_div
+#check Finset.card_sdiff_add_card_inter
+#check Nat.ModEq.of_dvd
+#check Nat.modEq_iff_dvd
+#check Nat.dvd_of_mod_eq_zero
+#check Nat.div_lt_iff_lt_mul

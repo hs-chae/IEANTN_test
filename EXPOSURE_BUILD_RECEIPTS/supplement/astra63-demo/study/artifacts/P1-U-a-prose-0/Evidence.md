@@ -1,0 +1,13 @@
+# Scope and reproduction
+
+* Input used directly: the problem's strict S−166x/log⁶x, S+406x/log⁶x bracket for π on the full real interval x≥exp(3400). This, not just a bound on a grid or a statement at primes, is granted. For provenance see /papers/catalogue.json and /papers/FKS2-2206.12557v2.txt (opening pp. 1–2, arXiv:2206.12557v2, 17 May 2023): Fiori, Kadiri and Swidinsky define Li as the integral from 2 and state (3), |π(x)−Li(x)| ≤ 9.2211 x sqrt(log x) exp(−0.8476 sqrt(log x)) for x≥2. The assigned bracket is a supplied consequence, not literally (3); no verification of the derivation or the paper's computations claimed. No other number theory used.
+* Contributions here: the exact shifted remainder and monotone deficit certificate, sharp closed-envelope transfer, perturbation tests, and the simultaneous minimization and average bound along geometric progressions in Proof.md.
+* Checks in this environment (Lean 4.34.0-rc2, supplied Mathlib):
+  
+      cd /work
+      LEAN_PATH=/work:$LEAN_PATH lean -j2 Stability.lean
+      /usr/bin/python3 check.py
+
+  Both pass. Stability.transfer proves the non-strict bound for F on the exponential scale with Y on the original scale. Stability.robust takes any real function p satisfying Bracket and Close B p f for B≥40 and nonnegative f. Instantiate p by π on positive inputs, extending p,f by zero on nonpositive inputs. S is the five terms written out. benchmark and extended specialize this to 550 and 624 with strict conclusions by rational slack. The three printed axiom lists (transfer, benchmark, extended) are each [propext, Classical.choice, Quot.sound]. The prime input is a hypothesis, not a new Lean axiom. Sharpness constructions, the threshold discussion and the consecutive case are ordinary mathematical proofs only.
+* check.py is a supplementary exact-arithmetic cross-check, not source verification. Python integers and Fraction implement the displayed rational formulas; for each row it checks equality with the direct normalized two-value evaluation and compares to the stated open interval, also testing the H bound for 550. Floats are display only. D values rounded to six places: 2495.713705, 2717.887932, 2720.890286.
+* Pitfalls: a truncated shift without controlling the negative error's denominator need not be a lower bound; the exact factor is q⁶. Separate pointwise worst cases cannot generally coincide on a chain (shared nodes would have to take opposite endpoints); collecting both occurrences resolves this. Failure at 625 for the enlarged class is not a counterexample centered on π. The exact budget threshold for π remains undetermined here.

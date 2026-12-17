@@ -1,0 +1,16 @@
+# Evidence and scope
+
+* Proof.md is the standalone argument. The only prime-distribution premise in the finite result is the supplied theorem: at least seven primes in (y,1.01y] for every real y >= 9968. It is used as granted, not deduced from a single application of a one-prime theorem. The finite overlap check below is redundant.
+* Consulted /papers/catalogue.json and /papers/Dusart2018.txt (published paper /papers/Dusart2018.pdf, DOI 10.1007/s11139-016-9839-4). Proposition 5.4 is background on the input, not a separate dependency. The asymptotic extension alone uses Theorem 5.1, first formula, for z >= 4 billion: pi(z) = z/log z times (1 + 1/log z + 2/log^2 z + error bounded by 7.32/log^3 z). Only its leading equivalent matters. /papers/Dusart2018Corrigendum.txt concerns Theorem 3.5. No RH assumption or optional statement database used.
+* Contributions here: independent upward and downward occupancy budgets with integer interpolation and protected-prime exclusion; explicit surplus and multiplicity; matching leading upper and lower estimates uniformly with growing protection, including the worst-case curve. No literature priority claim.
+* Pitfalls: merely trading two primes above the square root for one below n overspends. Extra removals give slack for a large integer multiplier; no prime gap on the relative scale 1/n is needed. That multiplier need not be coprime to the modified LCM, so use monotonicity, not multiplicativity, at this step. Rounding A down to 119.5 and B up to 88 simultaneously would not certify 31 with the displayed error allowances; use 119.55 instead.
+
+## Reproduction
+
+Run in /work: /usr/bin/python3 check.py (tested with Python 3.10.12, assertions on; no packages or build). This is ordinary computational evidence, not verified execution. Integer arithmetic and Fraction implement the displayed bounds exactly. The data routine evaluates at T squared; in tested rows C and M increase with n and separation persists. With the same T,r,a,b,d the additional (K,s,c) rows (6,4,26), (7,12,27), (5,10,15) check C>c and M>10^25, all using only weakened forms of the granted input.
+
+Trial division through integer square root suffices since a composite has a factor in this range. Through y=100000 the minimum count was 7. The binary searches subtract counts through y from counts through floor(101y/100); testing T and prime left endpoints suffices because between them only the right endpoint can admit new primes. The prime list extends through 101000.
+
+At n=9968 squared the script tests protecting the first four addition candidates, the first four removal candidates, the four smallest primes, and three small odds with a prime above n. It generates the two ordered lists by trial division, starts just below Q/P and descends to the first multiplier coprime to the protection product. Existence follows from the proof. It prints the multiplier and tests the interval and n(G-1)>C, where G=(tP/Q)F(U)/F(L) is an exact lower bound, not the full divisor sum ratio. All four passed. Neither huge L nor a factorization of t is needed.
+
+No benchmark gap remains. The finite constants are not claimed optimal. A zero leading coefficient in the minimax limit does not decide strict improvement on smaller scales.
