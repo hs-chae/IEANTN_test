@@ -1,0 +1,1692 @@
+{
+ "roots": [
+  "FKS2Table4.Replay"
+ ],
+ "modules": {
+  "PntSupport": {
+   "source": "ab521f2a103188bd1f954e0808ed857db6221ef16b6fe21c0474d9df524e5b13",
+   "output": "97eaf21ab4b61a11cf2c78237f5da5738f7e9258d09f41d445b98b9bb8a952ef",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Algebra.Notation.Support"
+   ],
+   "seconds": 0.8079245928674936,
+   "admit_warning": false
+  },
+  "PntAsymptotics": {
+   "source": "6289d21bca215e5984f6aa8cedd71d15914d228bcf3b40852e0a063f0eb8e1bc",
+   "output": "1438e39364db9f34148a8aee5f37a7317444b76af54929bfb69349cc4cc61585",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Asymptotics.Lemmas",
+    "Mathlib.Topology.Order.Compact"
+   ],
+   "seconds": 1.6209146790206432,
+   "admit_warning": false
+  },
+  "PntSobolev": {
+   "source": "f697c48c8632b7e0abca37e4199ede39b6fe034f69ad2e2df48dc98214fc241b",
+   "output": "77a39e81c585b3d20bad01775234d400e6b1a766748b519e40c5dac59bad96f3",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Calculus.Deriv.Support",
+    "Mathlib.Analysis.Distribution.SchwartzSpace.Deriv",
+    "Mathlib.Order.Filter.ZeroAndBoundedAtFilter",
+    "PntSupport",
+    "PntAsymptotics"
+   ],
+   "seconds": 5.163008091971278,
+   "admit_warning": false
+  },
+  "PntSmooth": {
+   "source": "81790d76351d94445207fc2f792d95a9e5f53c72d1062ae8475353889e4c0939",
+   "output": "052935ec0402494bfe641501222d2b050ad9621ff1c33d3cdd2e817028b35222",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Batteries.Tactic.Lemma",
+    "Mathlib.Geometry.Manifold.PartitionOfUnity",
+    "Mathlib.Tactic.Bound",
+    "PntSobolev"
+   ],
+   "seconds": 2.952307889238,
+   "admit_warning": false
+  },
+  "PntFourier": {
+   "source": "7786e3670564b2396f2efdcf036b25d2db4a735632fc86fa0cb070f0f61d592a",
+   "output": "5c0660a268c6a4c132b79015b8c6e0bb16040c48fcf239ffcf7d68ff539a97bf",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Distribution.SchwartzSpace.Deriv",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.Topology.ContinuousMap.Bounded.Basic",
+    "Mathlib.Order.Filter.ZeroAndBoundedAtFilter",
+    "Mathlib.Analysis.Fourier.FourierTransformDeriv",
+    "PntSobolev",
+    "PntSmooth"
+   ],
+   "seconds": 3.4078200589865446,
+   "admit_warning": false
+  },
+  "WienerPort": {
+   "source": "0ac22fcb17286b7b41b43461aad024f1ee09624c4c82da39032a2a8005ccd3cc",
+   "output": "b485948165be1342e629c2812b163197181eed9df0de19d0621d940e083a5b46",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Fourier.RiemannLebesgueLemma",
+    "Mathlib.Analysis.Normed.Group.Tannery",
+    "Mathlib.Analysis.SumIntegralComparisons",
+    "Mathlib.NumberTheory.Chebyshev",
+    "Mathlib.NumberTheory.LSeries.PrimesInAP",
+    "Mathlib.NumberTheory.MulChar.Lemmas",
+    "Mathlib.Topology.EMetricSpace.BoundedVariation",
+    "Mathlib.Analysis.Convolution",
+    "PntFourier"
+   ],
+   "seconds": 4.200455296784639,
+   "admit_warning": false
+  },
+  "Part1Fourier": {
+   "source": "36754c2685a926985a43a297d6be0be54d8b57110cfe1184a903d85c0a139803",
+   "output": "286a227cbaf3a533f6403beb717546d288b28d4cf30b6e67b32092945c00397a",
+   "log": "460d5f4e47a8fef10c96b6e79630f34023b9006c8df49835e0783a82399f4dc0",
+   "imports": [
+    "WienerPort",
+    "Mathlib.Algebra.Order.Field.Pointwise",
+    "Mathlib.Algebra.Order.Ring.Star",
+    "Mathlib.Analysis.Complex.PhragmenLindelof",
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Meromorphic",
+    "Mathlib.Data.Int.Star",
+    "Mathlib.Data.PNat.Interval",
+    "Mathlib.Data.Real.Sign",
+    "Mathlib.Algebra.Order.Star.Real",
+    "Mathlib.RingTheory.SimpleRing.Principal",
+    "Mathlib.NumberTheory.Chebyshev",
+    "Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt",
+    "Mathlib.NumberTheory.LSeries.Basic",
+    "Mathlib.Analysis.Fourier.FourierTransform",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals"
+   ],
+   "seconds": 9.66567855514586,
+   "admit_warning": false
+  },
+  "RectanglePort": {
+   "source": "6d8dde78b8c8d8835d1f64efe5d23a60807f2385382d62f1c7994bacc57463e9",
+   "output": "6b8c7d39402126e9981a52adf95d52d22fb4dc9653479c2047c2e950aad8367b",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Complex.Convex",
+    "Mathlib.Analysis.InnerProductSpace.Basic",
+    "Mathlib.Analysis.Normed.Order.Lattice",
+    "Mathlib.Order.Interval.Set.Monotone"
+   ],
+   "seconds": 2.9450785350054502,
+   "admit_warning": false
+  },
+  "AdditiveCombination": {
+   "source": "230f7da86d3fc8c9684a2305c883bb24a2cd38578526297bbe40db899b3f29a7",
+   "output": "7df2892052e8c88926d90545061949cdd5c9297a910954818cb6ec373a96f801",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Tactic.Abel",
+    "Mathlib.Tactic.LinearCombinationPrime"
+   ],
+   "seconds": 1.6068281680345535,
+   "admit_warning": false
+  },
+  "ResiduePort": {
+   "source": "9a4278dfc736fca0227035cc7618b7c7e06438a8c0e9c2af70a56484f0687b4a",
+   "output": "1dac55755f9aa819cb5c7b7b2c8e914e3bbfd22ad44fadaee8eb9970a5aaad06",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.Analysis.Complex.Convex",
+    "Mathlib.Analysis.Complex.RemovableSingularity",
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.Analysis.Meromorphic.NormalForm",
+    "RectanglePort",
+    "AdditiveCombination"
+   ],
+   "seconds": 7.334089536219835,
+   "admit_warning": false
+  },
+  "Approximants": {
+   "source": "657866a52560430df6b6b07e9da372254982533751be99b6f260689459fbfb3c",
+   "output": "9bcd431dfb8455eb6e4796c93ccc41a7280da4c70fd520069f65b73c381f1586",
+   "log": "c39da925f44371829e3a487691ea57c81d2397411e222592915ae3d35dc8a4e9",
+   "imports": [
+    "ResiduePort",
+    "Mathlib.Algebra.Order.Field.Pointwise",
+    "Mathlib.Algebra.Order.Ring.Star",
+    "Mathlib.Analysis.Complex.PhragmenLindelof",
+    "Mathlib.Analysis.CStarAlgebra.Classes",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Meromorphic",
+    "Mathlib.Data.Int.Star",
+    "Mathlib.Data.PNat.Interval",
+    "Mathlib.Data.Real.Sign",
+    "Mathlib.Algebra.Order.Star.Real",
+    "Mathlib.RingTheory.SimpleRing.Principal",
+    "Mathlib.Analysis.Fourier.FourierTransform",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "Mathlib.NumberTheory.Chebyshev",
+    "Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt",
+    "Mathlib.NumberTheory.LSeries.Basic",
+    "Mathlib.Topology.EMetricSpace.BoundedVariation",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral",
+    "Mathlib.MeasureTheory.Integral.ExpDecay"
+   ],
+   "seconds": 45.26406232081354,
+   "admit_warning": false
+  },
+  "Decay": {
+   "source": "927699fe2809f4639309f9a1241290eb580016e3b2f64cf3789b176bfe1a2b91",
+   "output": "b4e73dd279744820b6ab9feb9a90ebaea57bed16c55845bbfcc1b7b25745934d",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Approximants",
+    "Mathlib.Analysis.Fourier.Inversion",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup"
+   ],
+   "seconds": 4.742058526724577,
+   "admit_warning": false
+  },
+  "ZetaConjPort": {
+   "source": "451943ff81dd14dde98c1edbafa72872161cab5ce67f1a32dbff0389f4975017",
+   "output": "5b6e987bc4cb527632d188e72aee5879a7a5dc56bba3ea736f7e233b15597086",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Calculus.Deriv.Star",
+    "Mathlib.Analysis.Normed.Module.Connected",
+    "Mathlib.NumberTheory.Harmonic.ZetaAsymp"
+   ],
+   "seconds": 2.1592195853590965,
+   "admit_warning": false
+  },
+  "Section5": {
+   "source": "5aa4df38e3b89522f8bf824d9348041d4ad23927a108c169918cb1aaade7d194",
+   "output": "821afe0867df6730b00756e00aa6166659c5e4e091dde918f6d7cea3e902d675",
+   "log": "6fe31e5d4da6130a83093233ef5ad8bc1203ae412b46e3413d3fdb8481c383ee",
+   "imports": [
+    "Mathlib.Analysis.Meromorphic.NormalForm",
+    "Part1Fourier",
+    "Approximants",
+    "Decay",
+    "ZetaConjPort"
+   ],
+   "seconds": 14.776203928515315,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.ZetaLogDeriv.v1.Conclusions": {
+   "source": "38b507692c28f630347ae6ca15e0ce0c146fd267052933eea25f40ff5ccdb2f4",
+   "output": "102b973daad87c4d754721df80a129f6ce9698f57948f3e88aae3a55f314ce4a",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.LSeries.RiemannZeta",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log"
+   ],
+   "seconds": 2.095317153260112,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.GammaAsymptotics.v2.Conclusions": {
+   "source": "15a135392864908c3f6bd3fa8bc9ce70f20f99afc7292be3092c80b1c767da23",
+   "output": "f920965b5fc379cd9e9b4d7f8bf8294078a34598044724a182df1c5bc4791def",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.SpecialFunctions.Complex.Log"
+   ],
+   "seconds": 1.950610103085637,
+   "admit_warning": false
+  },
+  "ZetaInstance": {
+   "source": "c47ff9a79cc30428b8091a03ad005d311f331a6e91e356ad8cd785cc842b332d",
+   "output": "c7b78e6f62df71367e9a34d06a9817e41cee096e500fd59fa77ca7d4831126bb",
+   "log": "3ea16e15cf37085d33a2f0caf9bca27fddcd514a742822b856cd411065ad7a74",
+   "imports": [
+    "Section5",
+    "IEANTN.Nodes.ZetaLogDeriv.v1.Conclusions",
+    "IEANTN.Nodes.GammaAsymptotics.v2.Conclusions"
+   ],
+   "seconds": 9.535084107890725,
+   "admit_warning": false
+  },
+  "Section5Neg": {
+   "source": "bb0a9bddb79f281cda1feadfe1eabd85ea70b7be5737de3fb9785fecf3cef31d",
+   "output": "ff75a23fb433c95b020659431cd05fd12afe0859acc4b3ff9e02ef78c30d192b",
+   "log": "8a62be8c347a26aae4b9874e0198192f9475650e78b5043188249ae68f8b36ec",
+   "imports": [
+    "Section5"
+   ],
+   "seconds": 4.9954979959875345,
+   "admit_warning": false
+  },
+  "ZetaInstanceNeg": {
+   "source": "51ac8b01f95e31a519edb5a6fa94ce2096bb950dd889b24d53077ac7aab254f9",
+   "output": "3dd8f265bfa1ecffbaf436dc61ba376b4bea79eb5bd7518d9da078fc4b8acd51",
+   "log": "7f7f92545efc25a9ad46ef1d3acca7b159c60b48bb2acac5ee0ff8e0c50ad039",
+   "imports": [
+    "ZetaInstance",
+    "Section5Neg"
+   ],
+   "seconds": 3.1202487647533417,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CH2.v2.Conclusions": {
+   "source": "4252e1ef44aa15c9e21d806c7650ccaf94ae3338cfe522db6d502c60588e4f3b",
+   "output": "c0de8cee5770b2f038f751fb919d054150cc94ee53ce292e0e22cf268db3bd92",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Fourier.FourierTransform",
+    "Mathlib.Analysis.SpecialFunctions.Complex.LogBounds"
+   ],
+   "seconds": 2.104970071464777,
+   "admit_warning": false
+  },
+  "Section6": {
+   "source": "e569847a27f0ebfcd25fbf09d5442f9ddaec7ade542f163336f6d12762b3253f",
+   "output": "0cce60885d79620fc6e88a350a585c61d1c387eafcef946ddf7bad5ef55db56f",
+   "log": "d789ddfcf7f1de9b9fe9036a6bbd212dea34d7687c10d74be4b0b8668ece74c4",
+   "imports": [
+    "ZetaInstanceNeg",
+    "IEANTN.Nodes.CH2.v2.Conclusions"
+   ],
+   "seconds": 4.680787067860365,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CotangentSeries.v1.Conclusions": {
+   "source": "ffdb2615d1ce6ee2e3f1beacb695ab6f41b3da6e018424a5fd9c0586e5cc0961",
+   "output": "365edd705582c478fcec6b25586bf15072412871332a86538e59e88fa6ead12e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent",
+    "Mathlib.NumberTheory.LSeries.HurwitzZetaValues"
+   ],
+   "seconds": 2.10078901425004,
+   "admit_warning": false
+  },
+  "Section7": {
+   "source": "c1fab34a2acd1a74f79bade52fd9774f697265f09c27634064c04f1439b1691b",
+   "output": "7d4816447a2175d62e4efc958c0b593367735cae664a30fadec08a453ec02d1d",
+   "log": "ac5c50382ab702ed5a98d7999540251f39ef001ec98d89e1533f6e08ac757d2b",
+   "imports": [
+    "Mathlib.Analysis.Complex.Trigonometric",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+    "Mathlib.NumberTheory.LSeries.HurwitzZetaValues",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+    "IEANTN.Nodes.CotangentSeries.v1.Conclusions"
+   ],
+   "seconds": 33.4434007871896,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.Zeta": {
+   "source": "42e239de4c1151d03ed94ee4c0c51d031f974faa6998f447e85845665bb846ef",
+   "output": "b1ed06c95cfbb89c045de149abdd34b83852fbb9ccd469578681d825235a1277",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.LSeries.RiemannZeta",
+    "Mathlib.Analysis.Meromorphic.Order",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real"
+   ],
+   "seconds": 2.105637952685356,
+   "admit_warning": false
+  },
+  "Section6Res": {
+   "source": "a66927d09315c94dc5a5ef60796a455f2bf680d5d18c11e55878857ebf47ea13",
+   "output": "dacf309015a6691a13d3aee9fa222d70ac6dd9285c70d1408afbb5b3e9b6279f",
+   "log": "4a16bf3f1175e237341e0e479eb73a3438afc58520cae26f732a87bc2c5a7d79",
+   "imports": [
+    "Section6",
+    "Section7",
+    "IEANTN.Vocabulary.Zeta"
+   ],
+   "seconds": 5.982724556699395,
+   "admit_warning": false
+  },
+  "Section6Zeros": {
+   "source": "ec192fa1f6acb82884b08348f2fe1aa18bc21a620f3d7b93260b2c526dff0d77",
+   "output": "4737d1bae07947d3ec1e39c8ca81c00d91240af98b7d63a91862af79a6301b6f",
+   "log": "c61e8dad30a34bc8d3210b539579f11a677e290895b13c18cd01c86b693dd715",
+   "imports": [
+    "Section6Res"
+   ],
+   "seconds": 5.384101672098041,
+   "admit_warning": false
+  },
+  "Section7Weights": {
+   "source": "e4c11659238f1aa9fabb3dcb998ec9e32187893122616e1198e2f4ba080d00a6",
+   "output": "3cbf0b25d265b5425bb1fc5979d6bbdcbd7ff932cce544e43be1f6a1fe51f586",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Section6Zeros"
+   ],
+   "seconds": 8.064187861979008,
+   "admit_warning": false
+  },
+  "Section7Tritura": {
+   "source": "6846743b98eb6d031adf18950aa4f242306b9d2ecf7c6b3c1d03e8f1c9ceff82",
+   "output": "5b8f44ed3421b44eed906aa66b5d5642499903dac66c6e31a35c668ab1cf63f0",
+   "log": "69c7b3e2a7fa48bba3ab381b9e026f551ab715ead09b2fda21c977fe492f7f07",
+   "imports": [
+    "Section7Weights"
+   ],
+   "seconds": 15.814974814653397,
+   "admit_warning": false
+  },
+  "DigammaReal": {
+   "source": "1e0c3c379baca8c8b99a0b09da28c443d4a3c27e2689304af9022a546f5e5817",
+   "output": "924c92da543b38771a6ef6723c155e3a50a79ef6134bc67330a74429c57e0436",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Deriv",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.Convex.Deriv",
+    "Mathlib.Analysis.Calculus.Deriv.MeanValue"
+   ],
+   "seconds": 2.4567063860595226,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.Numerics": {
+   "source": "6dda8dda76515740e4ebb87af352f5eb4712f3b0038e84d2138b445d3be5b736",
+   "output": "602112c4e959207b7177c8088581c8d5073149d547e8fe135a0ebae60d2cc189",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real"
+   ],
+   "seconds": 1.5860388316214085,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.ZetaLogDerivValues.v1.Conclusions": {
+   "source": "bf7ef8d1a7f84c7f7fdd4b4ac4d1594536cec172f68188fe7b7c80f7d25a89e1",
+   "output": "720cb5fca8ad02da623eaa046c3d3364b28f175f64f6a71493145f39ae04ef2e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.LSeries.RiemannZeta",
+    "Mathlib.NumberTheory.Harmonic.EulerMascheroni",
+    "IEANTN.Vocabulary.Numerics"
+   ],
+   "seconds": 2.172322554513812,
+   "admit_warning": false
+  },
+  "Section8": {
+   "source": "91b107b2b5176cf5a473f5c75841466199d40d06d3080a416a001bfecca071f6",
+   "output": "3efcfafd79f3f6f534dff04aba1ba10ef6e000d03d4709d43180533c0f4e9f9d",
+   "log": "cd7e1459ef52b087d863576db29d9fa8d09e779c9fd7842ed758d3b1fd78d121",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv",
+    "Mathlib.Analysis.Calculus.MeanValue",
+    "Mathlib.Analysis.Real.Pi.Bounds",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Complex",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Deriv",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "Mathlib.Analysis.Complex.CauchyIntegral",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.Analysis.Complex.ExponentialBounds",
+    "Section7",
+    "DigammaReal",
+    "Mathlib.NumberTheory.LSeries.Dirichlet",
+    "IEANTN.Nodes.ZetaLogDerivValues.v1.Conclusions",
+    "IEANTN.Nodes.ZetaLogDeriv.v1.Conclusions",
+    "IEANTN.Nodes.GammaAsymptotics.v2.Conclusions"
+   ],
+   "seconds": 21.36948725581169,
+   "admit_warning": false
+  },
+  "Section6Weight": {
+   "source": "3c71e6a8717bb445ec06b61441e31401621d34fe8eba579de29b9223a98c6c84",
+   "output": "3a103325d108b762efa0df81e7eedbe7fabf495b2ab32a5915d12a8d54479559",
+   "log": "ad673d0f48419796d7cb7f8ed495f77bd66792b12431016185d880e66b9f646e",
+   "imports": [
+    "Section6Zeros"
+   ],
+   "seconds": 5.459851840510964,
+   "admit_warning": false
+  },
+  "Section6Contour": {
+   "source": "d656e439312b768de7adecedda7780ff7977e9accf4d5941e68804d4edeb5571",
+   "output": "797f493a478412191da00cd100f231dcc5260c2b0dd918e9244e4d4c7cfd3062",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Section8",
+    "Section6Weight"
+   ],
+   "seconds": 4.810050809755921,
+   "admit_warning": false
+  },
+  "ZetaReal01": {
+   "source": "46e5e5dcd4375fd9e47732f997e69470cc28c0e812b7ad60f33f8bc648b310d4",
+   "output": "5b40c2ad03ee8a63923b2a92106648ae2582e8a1b55a781f1cd688d4e012f27a",
+   "log": "48a68b7341bb8379e7c0f33f9409f202eec677035ffc64fbff29b4978ee76da7",
+   "imports": [
+    "Mathlib.Analysis.MellinTransform",
+    "Mathlib.NumberTheory.Harmonic.ZetaAsymp",
+    "Mathlib.MeasureTheory.Integral.IntegralEqImproper",
+    "Mathlib.MeasureTheory.Function.Floor",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "Mathlib.Analysis.Complex.Convex",
+    "Section7"
+   ],
+   "seconds": 2.8874322157353163,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.ZeroCount.v1.Conclusions": {
+   "source": "8e8d6408e9cbea09e17c32cd92152133c78f690b84b72f9d4df2bf6f71a38a13",
+   "output": "ccaadd50b5264bedc8123b926d34b972775d47d6ef411be7e04485df9ff08b7e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.Zeta"
+   ],
+   "seconds": 1.916402094066143,
+   "admit_warning": false
+  },
+  "Section6Hyp": {
+   "source": "3d70aafcf19bbf8f5dacad611a562b598686b9873ccc4178470bebc11102d450",
+   "output": "9ee530de646a8f628aabbf26b9405d9dce5a7aa8e08db4eb9e8dd8446965df23",
+   "log": "ff94b6e3a5123b449830e328d22bbbb59c0dd9051b8746eca9482a3e7287c2e4",
+   "imports": [
+    "Section6Contour",
+    "ZetaReal01",
+    "IEANTN.Nodes.ZeroCount.v1.Conclusions"
+   ],
+   "seconds": 2.9269507694989443,
+   "admit_warning": false
+  },
+  "Section7Zeros": {
+   "source": "3eed2d788f959c28d8048d94f4b6caeec069822aab65dedfce65e281b3a6c454",
+   "output": "a2352cfe2d90c591c44018be01ed183db0dc4be20ea4d4e5b2d3fb9ef6e372ae",
+   "log": "4b32d340214d081798086a82ba67632a271ab097d8e654599185443ffbc91dfe",
+   "imports": [
+    "Section6Hyp"
+   ],
+   "seconds": 5.668418733403087,
+   "admit_warning": false
+  },
+  "Section7Adar": {
+   "source": "a0746db10d7182ff0bc3bf500f51c0834eb9136837ab4488156436af9bea1332",
+   "output": "0ddf4ca5b6feb372fe03007e827254fd3a9aabbc971d6f33a1086b69eb494b16",
+   "log": "0de585a0e44e7986c7d763b2eac29cd01ea63fc2bc17326e6079c850159b1290",
+   "imports": [
+    "Section7Tritura",
+    "Section7Zeros"
+   ],
+   "seconds": 26.916423466056585,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.PlattZeroSum.v1.Conclusions": {
+   "source": "1b25b6767d28aa3433b8d5b4245ed4374f8225815fd30183f033a31deda34cb2",
+   "output": "a604130095f102ba9837103b89cb93da9f2cd80d3ef283bc08a7c150a0a60328",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.Zeta"
+   ],
+   "seconds": 2.1067263055592775,
+   "admit_warning": false
+  },
+  "Section7Vihuela": {
+   "source": "f3880c257e0338b399552f0011e167c822b0412ebf33f8ffa1952d10bf01029b",
+   "output": "b72dd186e1c14a4e6817331deebce74f14719482086c0c9ab01fae454ada1b49",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Section7Adar",
+    "IEANTN.Nodes.PlattZeroSum.v1.Conclusions"
+   ],
+   "seconds": 57.8870543371886,
+   "admit_warning": false
+  },
+  "Section81Janframe": {
+   "source": "4fcc398cd87d10f1fdd5ecb1c670b5eba63c69239426c3b9eaea5c557617f9ce",
+   "output": "1b33219d77e738ea878c3154f1fa0fdb3cb4f7f47d654a22d29d699cfcab6d18",
+   "log": "6d1d725ec19ec6014db37b14a16661fe2083118ca418e7e692baa9ffa39937da",
+   "imports": [
+    "Section7Vihuela"
+   ],
+   "seconds": 74.89728415757418,
+   "admit_warning": false
+  },
+  "GammaGaussSeries": {
+   "source": "6e947437b267b5dbb2c3299b93a8ca477c487579f084817a13d2881ce5f6b7d0",
+   "output": "9ff9d2a53e1942389f7c6a99d60859f8eb07d7a491100427f1944ce52b1d37fe",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "Mathlib.Analysis.PSeries"
+   ],
+   "seconds": 2.8243956454098225,
+   "admit_warning": false
+  },
+  "GammaRecurrence": {
+   "source": "8cf6e3db8bf6d9a24d5352ed3d98a9731eb64564f42c835d4701568f313f245f",
+   "output": "495c8d54d3e05c43f6dd1cf9eef9930557983d6bce834f6eac0b0960265d99f6",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GammaGaussSeries"
+   ],
+   "seconds": 2.2762237675487995,
+   "admit_warning": false
+  },
+  "GammaRealAsymptotic": {
+   "source": "289bf36620d96d8d10eec86bac6bcfaa0619f8dfe354e48a9644cdd5aa8b24db",
+   "output": "adc4e96481e2265aec380dd2b5c12bcab447d1231e3e02423992c7c7e0fc5075",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Deriv",
+    "Mathlib.Analysis.Convex.Deriv",
+    "Mathlib.Analysis.Calculus.Deriv.MeanValue"
+   ],
+   "seconds": 2.0881677586585283,
+   "admit_warning": false
+  },
+  "GammaComplexToReal": {
+   "source": "7bf1413db128f24a8f7a508fc1070492753e5213e5501e25faec5817881177a6",
+   "output": "1536e42ae60689d5ab0315f3ddaff1b70b754f6baa47c703e30fd880e69bbe46",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GammaRealAsymptotic",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma"
+   ],
+   "seconds": 2.0570152420550585,
+   "admit_warning": false
+  },
+  "GammaOscillation": {
+   "source": "bf4bfbce7006f048dcc66cc37f17354285525c715adadf2bb112c6be297f649c",
+   "output": "3cc7dc7243e75049026b5f357648f341e6d5e9eba2ea9104109c4b4bd34b8b0c",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GammaRecurrence",
+    "GammaComplexToReal"
+   ],
+   "seconds": 3.3701462280005217,
+   "admit_warning": false
+  },
+  "GammaPeriodic": {
+   "source": "2242fc4f9284f7d08c2e98df269edb2f211d00090d6315219b037c9cca4f1692",
+   "output": "cc697c4dbb408afd9e8e4f8dfd62319da38bdbeabfeb07f62df9925e19de6766",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.Normed.Group.Basic",
+    "Mathlib.Analysis.SpecificLimits.Basic"
+   ],
+   "seconds": 1.7952610608190298,
+   "admit_warning": false
+  },
+  "GammaRealIdentity": {
+   "source": "f236e8201977a2c8d8309a2a1e0e2c657f2262b234f3eec880a2b3c2f062be54",
+   "output": "9b583b31f3b3680659d1871f5679f0e1ca20819f5a6502212030a0730d760868",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GammaOscillation",
+    "GammaPeriodic"
+   ],
+   "seconds": 2.1400807071477175,
+   "admit_warning": false
+  },
+  "GammaAnalytic": {
+   "source": "24fd69168a4197f850fc8c24a3405730fc1e634492df61c06d60361104f2767f",
+   "output": "7c33bce11b52615e7a263c0ee3ac271174053b3e5c0011dfc8a6e0633b3df027",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GammaRealIdentity",
+    "Mathlib.Analysis.Complex.LocallyUniformLimit",
+    "Mathlib.Analysis.Analytic.IsolatedZeros",
+    "Mathlib.Analysis.Complex.Convex"
+   ],
+   "seconds": 2.757365060970187,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.ZetaHadamard.v1.Conclusions": {
+   "source": "7059789de0f72dcaf892319fc7579709698ae7cb2abcc3ac122e548a3ac5af8b",
+   "output": "d00be21b39b73ce4946b3b7f695ecb1ea9e45f9c4d7df209ca9331b0c220789e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.LSeries.RiemannZeta",
+    "Mathlib.Analysis.SpecialFunctions.Gamma.Digamma",
+    "IEANTN.Vocabulary.Zeta"
+   ],
+   "seconds": 2.0179955549538136,
+   "admit_warning": false
+  },
+  "Section81Titch": {
+   "source": "7052f6d3ba5ef33c6007a2326b582292c9d134265f0eb89061d1eed0edbfb59e",
+   "output": "b05cabdc4b697cde04666f29e9e42a8823f3d6c26c3cedd20edf22fe2af4f211",
+   "log": "ce2c8a24ccd49bfa18363c86dbccdd6ee1a11e8c07cc5990eac5f59823e18ae6",
+   "imports": [
+    "Section81Janframe",
+    "GammaAnalytic",
+    "IEANTN.Nodes.ZetaHadamard.v1.Conclusions"
+   ],
+   "seconds": 23.101449478417635,
+   "admit_warning": false
+  },
+  "Section81": {
+   "source": "dc7b6a35488f8e48a76c8d900ff4a18473617fd0195ad27ce7755b28926a5864",
+   "output": "36180218e0af1589cea876b702a3ad38e917f0bc78ceecaecbbe7945d4e2eeb9",
+   "log": "caacdc32b96fd7edf88b1b87be9286100c6d759ecdcea60ed2abd000f9073f3f",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+    "Mathlib.Analysis.SpecialFunctions.Log.Basic",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+    "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+    "Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv",
+    "Mathlib.Analysis.SpecialFunctions.Arsinh",
+    "Mathlib.Analysis.Complex.ExponentialBounds"
+   ],
+   "seconds": 10.33535136654973,
+   "admit_warning": false
+  },
+  "GammaStrip": {
+   "source": "736b95e70f6c48060609b76abff26a06c25cf12d2643b6a836223fd0b490aa6a",
+   "output": "196c224e07a6aec48392adbfaf8845056cfac0477a3645ad165a96ad46bca76f",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GammaAnalytic"
+   ],
+   "seconds": 3.4275761917233467,
+   "admit_warning": false
+  },
+  "Section81Saghar": {
+   "source": "cce3664234b4e49f043f2b7fb6608c773d988c9b949ba2b4033071c0d534d00e",
+   "output": "077d24f2507df88e82c2be38e652358128efa753d93944529bd7edaa47f9804b",
+   "log": "9a8d6f722ca9a7d40cd88b3449dcdbadf78f0e2f44e345a740054ab79cf2b2f6",
+   "imports": [
+    "Section81Titch",
+    "Section81",
+    "GammaStrip",
+    "IEANTN.Nodes.ZetaLogDeriv.v1.Conclusions"
+   ],
+   "seconds": 11.072595266625285,
+   "admit_warning": false
+  },
+  "Section81Hardin": {
+   "source": "da41c5da3a6dc2cf63f2dc9c0c0608bc1639556b2efdc9ccd470f58e61a99ab2",
+   "output": "f27c14812debd98b2bb575a867cbbb4122912d03469800f7550219d4e8da974a",
+   "log": "f297781f80c3a2d3a1ad3afb396a1792af7f47fbb5b329df37436a52f2a982b1",
+   "imports": [
+    "Section81Saghar",
+    "Section6Hyp"
+   ],
+   "seconds": 15.988165352493525,
+   "admit_warning": false
+  },
+  "GeneralTitch": {
+   "source": "bd205778c2b39db34f82646573a4c314e249db298323b0e4fc30ae33453b789c",
+   "output": "9463c7b8c6c5582e871894e3bf706f5e3f8d1d2e8f46ba82cbabfd4e8ca767b4",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Section81Titch"
+   ],
+   "seconds": 28.435255251824856,
+   "admit_warning": false
+  },
+  "SeparatedHeight": {
+   "source": "990779fd1906c49b002a46bebe3bf4c6523e9c592ee759265ed4a8235f4de796",
+   "output": "90081bd1038ec9e07e262c8edc468be14c2348d28000e00223242f8eb1980a0a",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Section81Hardin",
+    "GeneralTitch"
+   ],
+   "seconds": 4.980828452855349,
+   "admit_warning": false
+  },
+  "GeneralHorizontal": {
+   "source": "e325b0f72f9e2477f720c4a6692accc9a2b0abf13128e1ed648d8bbe052ba880",
+   "output": "cc4eabd747bbdcd4c6b7562e6183d526a1a097f1feef00335c03253577f6ab15",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "SeparatedHeight"
+   ],
+   "seconds": 7.027364280074835,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.PrimeCounting": {
+   "source": "2863183b4c78aa1abd3be714dceeef534d6f3141c20a8df10c47b13aa38731d5",
+   "output": "a1a8efc6598cbe6486eb2f732a60c0ca8779bd35e97807e9cdad5be2d94bac71",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.PrimeCounting",
+    "Mathlib.MeasureTheory.Integral.Bochner.Set",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic"
+   ],
+   "seconds": 1.7991653122007847,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.ErrorTerms": {
+   "source": "8027fc677653f3d86229a586404f9d4ab2ca6c8404d8ccc18df056b22c2e01bc",
+   "output": "2f7911827c8e250b332a949c4f56c01b95bf995ec42c9af9dadef5b25e2d33a3",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.Chebyshev",
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "IEANTN.Vocabulary.PrimeCounting"
+   ],
+   "seconds": 1.9423026740550995,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.ZeroFreeHalfPlane": {
+   "source": "c4093b0a652ec21bb446736389639e0a7a8217f4e7258fc0276c69eb203f7b8c",
+   "output": "8be0dafde176fc41b3bb3c737be125881ef25d79079e93b14495b180020d263e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.LSeries.RiemannZeta"
+   ],
+   "seconds": 1.9455222208052874,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CH2.v7.Conclusions": {
+   "source": "5f4f8dd6f5ebaa249c1ac4feca679f5d9e9f7f382c2edcddf91d4477ad15dd69",
+   "output": "62dfba7c14e6961fb8d8abc492a6f733d55521663eb85e2f903ca60190ba3634",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "Mathlib.NumberTheory.Harmonic.EulerMascheroni",
+    "IEANTN.Vocabulary.ZeroFreeHalfPlane"
+   ],
+   "seconds": 2.2014298252761364,
+   "admit_warning": false
+  },
+  "ZeroWeights": {
+   "source": "5a75d6c89bbd4e6913dc0ce4fb1e6064af739a4493dfe95317bf414838ef431d",
+   "output": "ce2dd1582c56dff13387dd80e58093cc62e952884d83cd74b3eba1eb6f4f830b",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Section7Weights",
+    "Section7Zeros",
+    "IEANTN.Vocabulary.ZeroFreeHalfPlane"
+   ],
+   "seconds": 5.337487360462546,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.LowZeroes.v1.Conclusions": {
+   "source": "8dd7f5a5657bf01bd67cf36bd9264fe1d2a58a88664660bfc40886bd946881ea",
+   "output": "af3949fd35c2b088c6f501cac76319e2c1e27a616d653c3529fabc05625cfe15",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.Zeta",
+    "IEANTN.Vocabulary.Numerics"
+   ],
+   "seconds": 2.1495102550834417,
+   "admit_warning": false
+  },
+  "ZeroCount": {
+   "source": "ac28652c5e3ab4e3162e7c48e643ffddcea07d2557fcd2b744d2d79b7f3d9be6",
+   "output": "5113487fff51935eb2512bf2b9df040a99258e7fb6146c045567d6fb3cab7cd2",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "GeneralTitch",
+    "ZeroWeights",
+    "IEANTN.Nodes.LowZeroes.v1.Conclusions"
+   ],
+   "seconds": 3.5633491668850183,
+   "admit_warning": false
+  },
+  "Section9": {
+   "source": "cba026ebb52fbf471c52a78dd4ab68d997441131b7c3cf640d8a739b0b42bfdd",
+   "output": "7b3e94281cb37b505db202dd6897b122b0f3be17695287927b2696ec1cda295f",
+   "log": "8517dfb13eaa5ffda17ab141bd127d3be2c358bb88b18e01179ae4cfd524fb72",
+   "imports": [
+    "Section81Hardin"
+   ],
+   "seconds": 78.64965867251158,
+   "admit_warning": false
+  },
+  "Spectral": {
+   "source": "2f056b85fd4034e1949e218ad4fcbfa490dedfc6257199ff262fc70d5cc1626a",
+   "output": "ef71e3b0e823a2d3138a76032397dbd7b75eccecd53045fa074c178fde61a987",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Nodes.CH2.v7.Conclusions",
+    "ZeroCount",
+    "Section9"
+   ],
+   "seconds": 2.7536183055490255,
+   "admit_warning": false
+  },
+  "ZeroSymmetry": {
+   "source": "ec1d5bbc7a3f6197225e7d8fc8de44f16c091c26e9f43bb4057b84b1bbe491aa",
+   "output": "22595422debcea892c7b637c4bd3592de12ace09d9c063234f097023d46fa659",
+   "log": "243a66bb42628de6675eb747c4befda1df31be5f6c4b28b792944e285d4d0829",
+   "imports": [
+    "Spectral"
+   ],
+   "seconds": 2.852377835661173,
+   "admit_warning": false
+  },
+  "PairedSpectral": {
+   "source": "d443cea2f18e8d8a619fb6e97dacc4bcddbd606b2b3c214536cd09f132f2dfc7",
+   "output": "975130995d184dfcdae2da6829c8a189a1707e52b1430b54e8050f0b00ddc975",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "ZeroSymmetry"
+   ],
+   "seconds": 2.71786923147738,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CH2.v1.Conclusions": {
+   "source": "f706109f41a47d0879cb31c30066c07b62aa43fba6b6242559832eb887cc511c",
+   "output": "a52ce763e9e7eacce5f42fde46f4057225b8cf78bb28bb18584973c52016de82",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.NumberTheory.Harmonic.EulerMascheroni",
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Vocabulary.Zeta"
+   ],
+   "seconds": 2.0353861153125763,
+   "admit_warning": false
+  },
+  "Section9Limit": {
+   "source": "6d3d8f2132f19331c865c9df1eb1b0c15eef4f2cba07e5a73827a2a94c3175c7",
+   "output": "e3f2b441890f706f509cbf4269b1134ab5e8a5e8cd3d0f84e524c6218b07bae6",
+   "log": "11123738f90d91a3c430edb8c603e73b2359f7b7ce88f5ab38db4e2c13737f1d",
+   "imports": [
+    "Section9",
+    "IEANTN.Nodes.CH2.v1.Conclusions"
+   ],
+   "seconds": 5.688284071162343,
+   "admit_warning": false
+  },
+  "PairedTransfer": {
+   "source": "338c0c2cc584d9f7c89d93a2eeaa058b1c8beb62666bd02ae7f5aa1961136c51",
+   "output": "236869b3d2f65d7efabc1af7c0f3ad170afd4e22c064167578c3d15d4f30014d",
+   "log": "78228b279e84c37c215eac5eb62bdb42b93a6de61f6026fc53a861168beb9445",
+   "imports": [
+    "GeneralHorizontal",
+    "PairedSpectral",
+    "Section9Limit",
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 4.772207455709577,
+   "admit_warning": false
+  },
+  "FiniteTransfer": {
+   "source": "b912ca65ec4fbc246fed2fe34a6c5359b7e3c61e9ffd1280997104d7d1fd8efc",
+   "output": "93e0c37191143cc2b311072b6b27bd17727afa69022c23fd3da3f8bf7281cc73",
+   "log": "c8ef94e8ccce1ebd2f2c171ea2f2339278bcaa238b8c240bb1e4445d521e14dd",
+   "imports": [
+    "GeneralHorizontal",
+    "Spectral",
+    "Section9Limit",
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 4.804738948121667,
+   "admit_warning": false
+  },
+  "PsiError": {
+   "source": "e5f3f879b332f591870589378f41c1ee33c987dc8f31dcf0cdb9de00b357e1a6",
+   "output": "26df92389a5e09ea57090dc21f8284468ff67a6e2bbcee6ec1f99a01090de84b",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FiniteTransfer"
+   ],
+   "seconds": 4.123528283089399,
+   "admit_warning": false
+  },
+  "PairedError": {
+   "source": "ebaabf94c891bcae05feeac0518918f146cabf8e9b667826b4c745aa6ac45755",
+   "output": "f81cd0d935595ac72be0f6ab69ce6fc62c663b313956a7081fdf633231780286",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "PairedTransfer",
+    "PsiError"
+   ],
+   "seconds": 2.697583643719554,
+   "admit_warning": false
+  },
+  "PairedEnvelope": {
+   "source": "6d32d7d1a1094b950f3d6aefa6de191dd062a1d0ea994b8083f3bdf766879c3c",
+   "output": "e6928dcae75aea164fe5aacdbc1ae8c1e42db3cec4824c8cb774716ac1e05d5f",
+   "log": "e345f8a3612ed06a1c3c49ade2cfb8ecbe9f17dc58767324d4c98e499bf6d164",
+   "imports": [
+    "PairedError"
+   ],
+   "seconds": 19.774584528058767,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS.v3.Conclusions": {
+   "source": "3f70e8dc9c8ba89e8af6222ef62bd2d3972cdd3ea5264706c1399cb4edf885b4",
+   "output": "729d5009e568c76fa794cd98afcbd5f0d6ad6fdbdb030d93da3184cbde3b3daf",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.Zeta"
+   ],
+   "seconds": 1.9128515254706144,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CH2.v6.Tables": {
+   "source": "3087314a0da6de3577997e0ad59a9397d62a85c981f000808dc5c0872fffe711",
+   "output": "b81af584fb0cf8421c8079a84c601a0893f5b8a16fc020426097a646caf0f625",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Basic.Real.Basic"
+   ],
+   "seconds": 1.0218999367207289,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CH2.v6.Conclusions": {
+   "source": "46a282c97722a89c0324768e92a836529db9e236df462dccf7ef87c669ffafd2",
+   "output": "d5097c3b4598a5c499941ad3569ba798d0d44e5c079e940e36994dd5f81c6323",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Vocabulary.ZeroFreeHalfPlane",
+    "IEANTN.Nodes.FKS.v3.Conclusions",
+    "IEANTN.Nodes.CH2.v6.Tables"
+   ],
+   "seconds": 2.128886414691806,
+   "admit_warning": false
+  },
+  "PairedResult": {
+   "source": "2a5a8be60dcc56cdbecd18601ca12edc486959aefd4eaf39b4373d222a214fb7",
+   "output": "4c3cffee3b13f2179f0eb4b7e5de0db08205622093c9259932e5b6987e789f2b",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "PairedEnvelope",
+    "IEANTN.Nodes.CH2.v6.Conclusions"
+   ],
+   "seconds": 2.633580295369029,
+   "admit_warning": false
+  },
+  "NumericEnvelope": {
+   "source": "6d18b15eb1d61165420b0710d0b26808b3fd67e5eff19c67245c1ada2333bb0b",
+   "output": "0825e178f772ab51dbc3f83d8379c9122bd5b56e628d981207af7d77e77447c3",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "PsiError"
+   ],
+   "seconds": 17.35672103986144,
+   "admit_warning": false
+  },
+  "PairedNumerical": {
+   "source": "539ce3980c3c79fc1798a55c75dfbb13f9dd7b1ef9c89492761af23e79efe1ad",
+   "output": "d627e2bf3dd03862399a1f0920708b158a0806c08931c057f841205b93ad0aee",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "PairedResult",
+    "NumericEnvelope"
+   ],
+   "seconds": 3.2906082030385733,
+   "admit_warning": false
+  },
+  "RefinedEnvelope": {
+   "source": "e97055e541e437835fbec016a775b99c1b9ed30c0c1cd6e42c9075c55c3060e6",
+   "output": "9888caff855b4171564e45dfdf297d015dabfdbe1d1eac768a00c1e29f6e9889",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "PairedNumerical"
+   ],
+   "seconds": 8.88145886734128,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.CH2.v9.Conclusions": {
+   "source": "7521f44d086075d70516404f35df882234e22c75db7ed247a7558f463840d4fc",
+   "output": "67a2b4a103dbd4985120627237f9973acdeb40bc1c15eef00ef2c8fbb13988ec",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Vocabulary.ZeroFreeHalfPlane"
+   ],
+   "seconds": 1.9318660721182823,
+   "admit_warning": false
+  },
+  "RefinedResult": {
+   "source": "b2d0c2d7c35c64caecd6743b02a2a07ddf9bb67253982c69a1ac29b3519c0bd8",
+   "output": "97bfd9bf88a0eb6150944aa0812fcc1328d8481e97ca6f48d05c9a8fd3b61e89",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "RefinedEnvelope",
+    "IEANTN.Nodes.CH2.v9.Conclusions"
+   ],
+   "seconds": 2.833343058824539,
+   "admit_warning": false
+  },
+  "Growth": {
+   "source": "900f537404fc8c917dd85d8f81475de2350926a3a92b8b5dba82b25960a01c51",
+   "output": "4bda11e319b5805e8b62d3248233b7cdc359a7686cfc731afc7b9d883e41baf4",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "Mathlib.Analysis.SpecialFunctions.Sqrt"
+   ],
+   "seconds": 5.3797372952103615,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS.v1.Conclusions": {
+   "source": "b88c3ddee6e0ce912a44362ed9c063358567bbc90780133afbbcf637e0bd1875",
+   "output": "8824b7832a51bba43e33cb6efb250822b57390cfa6115b1c16bbf90f632a1900",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 1.8307873960584402,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.BKLNW.v1.Tables": {
+   "source": "e8f10d8e017d00431a982f618c40fa86f98505b188b7f69906d6bb6b664f8731",
+   "output": "d874fe0f349b8afc535c7351a93ebccfbd355ba43b07cd23604252a36d2847e9",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 2.0772565957158804,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.BKLNW.v1.Conclusions": {
+   "source": "bd7b9773acc01f43c0acdc2ab8aaf2d1be85bf7446a8200705a319009acd962a",
+   "output": "ccb85fb7a5cb4ec6c467be9c05cd3266ea1af26c727943f278ea954d7cbd8f76",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Nodes.BKLNW.v1.Tables"
+   ],
+   "seconds": 1.8584724627435207,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS2.v2.Conclusions": {
+   "source": "47520ba9c51caa359e66c203d08ca10a51c1bc03245738805cf4969fa26c7f31",
+   "output": "8e211c3e5a787075750dd9c709ef02471477da518d94aa5afc5917a55e9f0576",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 1.9862976484000683,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS2Numerics.v1.Conclusions": {
+   "source": "3e37c240dd4f8951483acac4925d33a1cfdca64da496398167a0ba1f5a736cff",
+   "output": "14fc836b7b1cbe365c0cbbb9dd992dc21b4117d5a27574fef9bacc626b6fc697",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Vocabulary.Numerics",
+    "IEANTN.Nodes.BKLNW.v1.Conclusions"
+   ],
+   "seconds": 1.7922012154012918,
+   "admit_warning": false
+  },
+  "PsiToTheta": {
+   "source": "4cfb72d73b04d022574ed6953c0e59cf0c29fc6f7995abd0581dde0afc82d350",
+   "output": "b0ea0ea68252e6b5ad3fca521ab9cfa71499abcefd4815a51b97008631c95584",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Growth",
+    "IEANTN.Nodes.FKS.v1.Conclusions",
+    "IEANTN.Nodes.BKLNW.v1.Conclusions",
+    "IEANTN.Nodes.FKS2.v2.Conclusions",
+    "IEANTN.Nodes.FKS2Numerics.v1.Conclusions",
+    "Mathlib.Analysis.Complex.ExponentialBounds"
+   ],
+   "seconds": 5.815709361806512,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.Goldbach": {
+   "source": "2ee6ad691c12271da34f445c9cd42367a5c0bc3ced973bbdb3db8949e13b7293",
+   "output": "f540dcda3d826f75f3159ae3507eae401c915d4b5ac766bd2c90201c925f7713",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Data.Nat.Prime.Basic",
+    "Mathlib.Order.Interval.Finset.Nat"
+   ],
+   "seconds": 1.0671618208289146,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.PowerError": {
+   "source": "5c213c0bf94d6a2d1cd4106fa68e76fe1586098d23310ce40fca34d69191a6c0",
+   "output": "490d7b1b61878ee68e90818ce56876a5f17c1254d2b6f4e75ffd0c9329444d47",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 2.0241253580898046,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary.PrimeGaps": {
+   "source": "5c7168269e729f01ed0d17620bf9b6c134442e56ae2efbb018cbaa979916f18f",
+   "output": "4d4865532a1c6645df9517158c93605e1161ca3ae1f721954949021d0a49812a",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+    "Mathlib.Data.Nat.Prime.Basic"
+   ],
+   "seconds": 1.5733759831637144,
+   "admit_warning": false
+  },
+  "IEANTN.Vocabulary": {
+   "source": "75866c2cb6eb7cf86015f5aff5e2a7c453396888bca1e51ef453953722d62ba4",
+   "output": "5d8194ea634367f81aff4afa435d590ff906eb93a7af14dd2c74a286cd122d88",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.PrimeCounting",
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Vocabulary.Goldbach",
+    "IEANTN.Vocabulary.Numerics",
+    "IEANTN.Vocabulary.PowerError",
+    "IEANTN.Vocabulary.PrimeGaps",
+    "IEANTN.Vocabulary.Zeta",
+    "IEANTN.Vocabulary.ZeroFreeHalfPlane"
+   ],
+   "seconds": 1.9784758128225803,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.QRHCH2.v5.Conclusions": {
+   "source": "f13d5d572dd7777725e2fa584065f8b13da924c0636e199e86ece52c5203ab33",
+   "output": "16e17978cf656fe93582b1bfe204971b3f05cfd083f126030e4519cf8b374022",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary"
+   ],
+   "seconds": 2.0434472523629665,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.OpenAIQRH.v1.Conclusions": {
+   "source": "2b960bf3546f8a9d85200e503db1fe5d036584a150a13008d831807092617d19",
+   "output": "1f95847bb51a34b1d9a63ca74fba25fccc136e034e251c062e66df5a82145866",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ZeroFreeHalfPlane"
+   ],
+   "seconds": 2.0700161270797253,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.PrimeInterval.v1.Conclusions": {
+   "source": "ee21dc15c92106e52f8405f35b27141310e3b0de53067eed1684ecd67aef4fe8",
+   "output": "9e56f6a716ed51f3fa143e9936a2db57c0d619c08979125f0caf64a183ba7295",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary"
+   ],
+   "seconds": 2.128128929063678,
+   "admit_warning": false
+  },
+  "RefinedConsumer": {
+   "source": "2a9045fe785e843f661c5c90aea33725b86b465ad538883fd4ff44eab13b3ec5",
+   "output": "c267872a3c23c582eace284a3828fe22604331c60b48dcd614a532fc73eb95fa",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "RefinedResult",
+    "PsiToTheta",
+    "IEANTN.Nodes.QRHCH2.v5.Conclusions",
+    "IEANTN.Nodes.CH2.v9.Conclusions",
+    "IEANTN.Nodes.OpenAIQRH.v1.Conclusions",
+    "IEANTN.Nodes.PrimeInterval.v1.Conclusions"
+   ],
+   "seconds": 2.84969599545002,
+   "admit_warning": false
+  },
+  "ThetaPi": {
+   "source": "abf5e9106768288318182bfad1b0fc579d104eb69beefafa54fdaaae7608b875",
+   "output": "2f993eb6c3a8268ca4f6eb606db8c5532582d2b93ea6a592ceb3deddd508f519",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.PrimeCounting",
+    "Mathlib.NumberTheory.Chebyshev",
+    "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+    "Mathlib.Tactic"
+   ],
+   "seconds": 2.981176244094968,
+   "admit_warning": false
+  },
+  "IntegralBounds": {
+   "source": "d7686e37238f428f039acd7fc3fcd5587d7224f33c722387cb7e019a5f9e685b",
+   "output": "b274f8f3284a551741b2b7479088c8d435c9e31ae4b30d05f03ae34dcc55a88e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "ThetaPi"
+   ],
+   "seconds": 3.2606704495847225,
+   "admit_warning": false
+  },
+  "CalculusAssembly": {
+   "source": "0eaed987a1e6e54e26e639bcdc61a834c50f3598f9fddf78a9b24e7d0ddcae7e",
+   "output": "f4873f13b6504adcef6db60d80c0affb018494dc25b9622793a51d085da6d916",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IntegralBounds"
+   ],
+   "seconds": 3.962474839761853,
+   "admit_warning": false
+  },
+  "Numerics": {
+   "source": "42d559121f07ea89f8ff68dee92e5727f51cf479631ec668f21b369e4b9dc265",
+   "output": "b033f2395dd05f8172e72c858fbf07e42c9ec6b76ef128e849114dd3783850ae",
+   "log": "32e94f12215c091fc7b9d7df7523fac12e8e660e9e8723a1cfee82c37b3f74d7",
+   "imports": [
+    "Mathlib",
+    "Mathlib.NumberTheory.Chebyshev"
+   ],
+   "seconds": 8.694435199722648,
+   "admit_warning": false
+  },
+  "Dawson": {
+   "source": "58acc962a6424c3eda1061672ff271911925faa11002fc03a8853ed30427b3b9",
+   "output": "14418a928de75d553d30d8147afa87f39ded9afb81ea0210f0e45344cc746922",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms",
+    "IEANTN.Nodes.FKS2.v2.Conclusions",
+    "Mathlib.Analysis.Complex.ExponentialBounds"
+   ],
+   "seconds": 3.4517439007759094,
+   "admit_warning": false
+  },
+  "Integral": {
+   "source": "1398e62d23d8670b1be21b43ff4341e67e3ac5842db560cbbc4d85f4018d3318",
+   "output": "9525ae64c7c6d31906ea4558e5ed121b9ba173b22538747f50524cb68439680d",
+   "log": "c5526d069d9c0172fd41c43826398999d531dd59b5b6b48f0822bbb61cde5c4a",
+   "imports": [
+    "PsiToTheta",
+    "Dawson"
+   ],
+   "seconds": 4.503885269165039,
+   "admit_warning": false
+  },
+  "Stieltjes": {
+   "source": "dbb5d947a509f26de1f54e4b268b5b4efc70f865ad543f1b5984d6f8c6cd7989",
+   "output": "0a1895c9e400e6a4f87a93d4cadbfc4ba2d6ec78a5cdd37b02e7efc48d5d909b",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Integral"
+   ],
+   "seconds": 2.9315348844975233,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.DudekPlatt.v3.Conclusions": {
+   "source": "e30db1a432e6f90700e55212583e560deca0e006b7c46eea5dc4e38f7fae318c",
+   "output": "41d08ccb9a20e7372d823ca631ee0cddd2def3789f3d67d3e145611ee054f6d1",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.PrimeCounting"
+   ],
+   "seconds": 1.900568999350071,
+   "admit_warning": false
+  },
+  "Applications": {
+   "source": "827e86e34ab9e631810911bfefe379c0dadbf51141fd1a0d655385d9ef8e93ae",
+   "output": "06aff70b5b434f4a8221690e628a71096ae19884b87b10ffde985e0ef74c59f0",
+   "log": "179ff8753ce9f585868cac8660bdea409dc9334b50abc9b8934b347479e0ff4c",
+   "imports": [
+    "RefinedConsumer",
+    "ThetaPi",
+    "IntegralBounds",
+    "CalculusAssembly",
+    "Numerics",
+    "Stieltjes",
+    "IEANTN.Nodes.DudekPlatt.v3.Conclusions"
+   ],
+   "seconds": 7.452884720638394,
+   "admit_warning": false
+  },
+  "FKS2Scalar.Target": {
+   "source": "e51833f7fd8c69a101b0122899bc24d0cc4c0e4cff875bc5f6cfae7cc66d8e72",
+   "output": "2a630a877a603af186cdf05111853054027f6aff8b040d7e86c62285f7d31bfc",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Nodes.FKS2Numerics.v1.Conclusions",
+    "Mathlib.Analysis.Complex.ExponentialBounds",
+    "Mathlib.Tactic"
+   ],
+   "seconds": 2.499020805582404,
+   "admit_warning": false
+  },
+  "FKS2Scalar.Model": {
+   "source": "04deb9b7fa507725890eed1414ef1734fb30b1db9314b5859fd46e7430c6f109",
+   "output": "2ee25d086131f56b0d3f306a303ede8fd66119cd75ee9f38f48c05a615dbc3e7",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Data.Rat.Defs",
+    "Mathlib.Data.Nat.Log",
+    "Std.Tactic"
+   ],
+   "seconds": 1.5348520148545504,
+   "admit_warning": false
+  },
+  "FKS2Scalar.Source": {
+   "source": "b40412c0ead71cd87a62201d7a318ddeb2ddf6e948a43dd538cb21d20997a414",
+   "output": "95ac3ee629c6600355953f63939302288d483955aff3530560059ce556de8137",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.Model",
+    "Lean.Elab.Tactic.Decide"
+   ],
+   "seconds": 1.3629077803343534,
+   "admit_warning": false
+  },
+  "FKS2Scalar.ExpCertificate": {
+   "source": "1b5762ee10249f376b96dcc31d9518e7bc2129075af6212f7b492ebc05a5e5b9",
+   "output": "bd345b19e625797ff9a1962bb46f5b2490dfb707acbb45471914af9121b52923",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.Target",
+    "FKS2Scalar.Source"
+   ],
+   "seconds": 2.9419069197028875,
+   "admit_warning": false
+  },
+  "FKS2Table4.Math": {
+   "source": "db1be9228fd8276087ab636f09984bfd1bf93b6ece533dba598fd65266701efd",
+   "output": "b268a304ccb58cc4f2c7e2f43558820abd9c01a489ca8487a5566ee66f3e0549",
+   "log": "6fc41de41129669f5ae183c5372625628d557b5ab5eb3e2893d72974d806714c",
+   "imports": [
+    "Applications",
+    "FKS2Scalar.ExpCertificate"
+   ],
+   "seconds": 4.683051161468029,
+   "admit_warning": false
+  },
+  "FKS2Table4.Transport": {
+   "source": "baa8cc24b09e9ae347c2295818649476876244b52fd4c93acedf7e033c197204",
+   "output": "d1242cd44de9c3bc266d3930b1321857b32b70a9819c88c63a0f0fa25b250d86",
+   "log": "bc2509d8f21512df5dfcb771567aa33f45fd7e18ba3a72a79de1e0a8b52fd916",
+   "imports": [
+    "FKS2Table4.Math"
+   ],
+   "seconds": 6.228710507974029,
+   "admit_warning": false
+  },
+  "SumStability.Rounding": {
+   "source": "2fb4b639e3e996491f865737aa02b038408fecc7602afe5538605f2a537ac9b5",
+   "output": "267205dcba7a00d7d1613a14f38ad1c15587da7e421c544095b34cdde534cbd8",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "Mathlib.Algebra.Order.Round",
+    "Mathlib.Data.Rat.Floor",
+    "Mathlib.Tactic"
+   ],
+   "seconds": 3.0339849274605513,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Rounding": {
+   "source": "ecf06af568375cd8a71ec88f1a6dc89f1ba4e51e0e1e16393fbded35882d9102",
+   "output": "142c0af85d19b858f62761ba5d844e020f9db8ef393534efea9292402026aa62",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "SumStability.Rounding",
+    "FKS2Scalar.Model"
+   ],
+   "seconds": 2.8597250636667013,
+   "admit_warning": false
+  },
+  "FKS2Scalar.Enclosure": {
+   "source": "6adfeb8241c180db8e8a26f417ca9b5e1e3331e641384ac75be2d74ee277ff22",
+   "output": "94ac70dbf27ead854dfa64d8f65269f0107f14d578c1363740c56ca38e3b4789",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.ExpCertificate"
+   ],
+   "seconds": 4.922486236318946,
+   "admit_warning": false
+  },
+  "FKS2Scalar.Result": {
+   "source": "2e14079d0c92c64ad52237c1ec8168d3604745984edd1ec2f014b6a74cddc61c",
+   "output": "d9f934ef3cf1af0b93aac3be6629c474c591eed2252f086cd8ab7b615061e103",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.Enclosure"
+   ],
+   "seconds": 2.653042880818248,
+   "admit_warning": false
+  },
+  "FKS2Scalar.Budget": {
+   "source": "c403c2fe58e84f809e006288d86904f3262b6bbd19daf1ad56a5786cc76506d6",
+   "output": "dad837666ef8b35c9b2ed15e78d2256b724f15ef2faf251209b28c99f39b3647",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.Result"
+   ],
+   "seconds": 6.413862423971295,
+   "admit_warning": false
+  },
+  "FKS2Scalar.SourceSafety": {
+   "source": "f33adf05d5e8a3f3b77a9dda3b0b4e94afaacc338c0dc1541b8a6798a0fb9c37",
+   "output": "0e0a5897722502f660cd933b29e4a789432aa364d7d96eb45accd02320feeab0",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.Budget"
+   ],
+   "seconds": 2.8150620851665735,
+   "admit_warning": false
+  },
+  "FKS2Scalar.HelperAudit": {
+   "source": "9ab1167daff677a83f1535f2792faeb54e9f8ce58402bc33755644e00e4ef021",
+   "output": "413de953026f1b5055f90e14ffd3c896599d9b05f61baae0e45a29e2a989bc76",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.SourceSafety"
+   ],
+   "seconds": 3.1697903256863356,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Trace": {
+   "source": "ab95a829e5bd0cfd3991942b6a1f9e903d145ac6809ed4285aab448862a415b9",
+   "output": "da75ec5b5fb66e50190c83d1c62f9fbf69c628710ef44b3ad3b1ba13a40627e8",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Scalar.HelperAudit"
+   ],
+   "seconds": 3.289915030822158,
+   "admit_warning": false
+  },
+  "SumStability.Analysis": {
+   "source": "d0caeb6731d272367e81ada0499d27f4b8fa7193139e0b0e41a11f5636577068",
+   "output": "b27ca916498d995e39659d725f1d0f2d0f93b8ee9f03da7409452661c63e7d35",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "SumStability.Rounding"
+   ],
+   "seconds": 5.066124245524406,
+   "admit_warning": false
+  },
+  "SumStability.Source": {
+   "source": "2716aae82618ee8eb1cf22fb91a54b47f2fee5977dce508ad73ae8d4bc881cf9",
+   "output": "b06b2f093c941ecfdcde957c0c428d9740b831b3201a839743de11932ddc8fdb",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "SumStability.Analysis"
+   ],
+   "seconds": 10.047011526301503,
+   "admit_warning": false
+  },
+  "SumStability.Examples": {
+   "source": "f38c0235e239d8401befdcbb90e32843fdcfaef6c9f918e46baddb566cacd969",
+   "output": "b40f9687a5d5e409adafe86a5f1b66687858e52238ecc74720e6430e89e4c6c2",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "SumStability.Source"
+   ],
+   "seconds": 2.424410628154874,
+   "admit_warning": false
+  },
+  "SumStability.Result": {
+   "source": "ff51c386070ff0db4db5f766761f31f7f049099afbe62f9fdfa8f1054f8661ea",
+   "output": "e20d2e6061b43a0accc7444447a93b5fce54c10020bf9b5a8be384d425d4977e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "SumStability.Examples",
+    "Mathlib.Basic.Real.Basic"
+   ],
+   "seconds": 2.377763271331787,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Instances": {
+   "source": "4531e39b14690cdf5afa2eeda23d4a35d55462807d4475ba52c7cee2d43086d9",
+   "output": "ed21b3d03f83074fbc57961de4c5b901bdf5629ee8c6f67a1a826ef7f47e4eea",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Rounding",
+    "FKS2SumBridge.Trace",
+    "SumStability.Result"
+   ],
+   "seconds": 2.760661318898201,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Analysis": {
+   "source": "fcab889cbdbc95f5767e94776fd30637fb7c574782e7dd66cb4c9cb043c761f1",
+   "output": "1bcf171ebec3b8dd97adc0f3593d9ed7fccb81ffb4edb03a9ac12fce71d1b967",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Instances"
+   ],
+   "seconds": 2.722014805302024,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Whole": {
+   "source": "39b1fa7e4385160cd1da57a3ef51c9cf8b343d72bd8e5c9c33cb65ce613eaf4b",
+   "output": "4394e209201c21121eeddeaba814706e4527d2c1b166f81e60afb51cba7937bd",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Analysis"
+   ],
+   "seconds": 2.8929554279893637,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Result": {
+   "source": "ea7b1e9cff5d589050f986d68a6bd2424563246354dbd95093e2f21de3aec1cd",
+   "output": "37d57c7dd4b7b8cd88948508960ba4c1b5c4926ed15257ab74f26011a61fa351",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Whole"
+   ],
+   "seconds": 2.367825597524643,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Specification": {
+   "source": "a71c56f60dbf872ed1ffa586973847e0a16b432b42362c1def9f8f7c90dfef97",
+   "output": "177349dbc0a9b167686473ad656b495529e135d955b4c4be3c31472625c61f39",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Result"
+   ],
+   "seconds": 2.730473840609193,
+   "admit_warning": false
+  },
+  "FKS2SumBridge.Integration": {
+   "source": "5a34ae7a81b726b32be28072de9757ed65e7f2726fb3fb845cc44a33ab574fab",
+   "output": "8c04f181b0664fb55573c97f336f9a9d0d1fc0c96c17e4bfec4c4223d72894e7",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Specification"
+   ],
+   "seconds": 2.8471032567322254,
+   "admit_warning": false
+  },
+  "FKS2Table4.Inputs": {
+   "source": "998c4a0db8bbdb32507bc7ac6aa4fb55054d1b252367dd76c4c6b3d7d74d1f06",
+   "output": "a0c061c43753ba3a71d24bd5680b6dde748b08a4b3fd93ba66935333099b18ff",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Table4.Transport",
+    "FKS2SumBridge.Integration"
+   ],
+   "seconds": 4.2268240544945,
+   "admit_warning": false
+  },
+  "FKS2Table4.Certificates": {
+   "source": "edf07281a230fca860658fdd92eebe61d009c53cca85404c57fb91661cd923d0",
+   "output": "238e2812a63ff6ae4158eb790276630c170d916c078408b34e8d6f4c049e0921",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Table4.Inputs"
+   ],
+   "seconds": 5.155903074890375,
+   "admit_warning": false
+  },
+  "FKS2Table4.Rounding": {
+   "source": "ed0cd6fdab490507b5fed33020d0826e6094a70b1acc63a4448aa7ff914c1d9f",
+   "output": "b48ff6836cdedd28e997dcc13ed0529b307a2bdde4fbb74f25f28f95fefb2fde",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2SumBridge.Instances"
+   ],
+   "seconds": 3.2314204778522253,
+   "admit_warning": false
+  },
+  "FKS2Table4.Program": {
+   "source": "fa34084b84bfae48cf68a4563f9e5f70d35fe50855c25f9696c89ab8467c4124",
+   "output": "8af6fb14ad74b97f3a10e39ae9696be808cafb9cb3c4ec7cf9c1deb0b72ae068",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Table4.Certificates",
+    "FKS2Table4.Rounding"
+   ],
+   "seconds": 4.289630075916648,
+   "admit_warning": false
+  },
+  "FKS2Table4.Result": {
+   "source": "3e06db0737fb072cffde94d99365aafd533e7de56d77ea79f183d91b22e1e49d",
+   "output": "85d449ac97839193202f75c0b17db6712cc4be91d9f1befd607c8c24539cc87e",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "FKS2Table4.Program"
+   ],
+   "seconds": 4.563531966879964,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS2.v7.Conclusions": {
+   "source": "bf05a1d8ef6a335a4d49bf9c8adbc71fd99ba66c3e9320b809284bc7f96bc9c3",
+   "output": "02627b21785d11ed00ea46e366a2c53aee3ad20a67869ba30da547e4d34281aa",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 1.8204619325697422,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS2Numerics.v5.Conclusions": {
+   "source": "bc385c126eb89458d046e7d23ac1116e57a2ae6e988299dd2be22b29980f9a9d",
+   "output": "81b1432413200b9a8374f8f58e60b757d9323fbd5b04daff688dfdb59cfeac37",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 1.9581783693283796,
+   "admit_warning": false
+  },
+  "FKS2Table4.Consumer": {
+   "source": "b442a794e273482f3b578f9fcfd87a3f2c6d324bc57da30d53be6b20f1e6a476",
+   "output": "7b56cb93c00e9150aba47cd9a969211968b84a73858cb8334d7eef5f364cd86b",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Nodes.FKS2.v7.Conclusions",
+    "IEANTN.Nodes.FKS2Numerics.v5.Conclusions"
+   ],
+   "seconds": 1.9871124755591154,
+   "admit_warning": false
+  },
+  "IEANTN.Nodes.FKS2.v6.Conclusions": {
+   "source": "7535c754d79ec1e60d36f8fba30cefe4a11ab6008da2e716e5b9f0b3f3aa09ff",
+   "output": "eb47193bfb3c8c76a3ec177c6505f0e2fa11ab54d819098751230aea2e5ff824",
+   "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "imports": [
+    "IEANTN.Vocabulary.ErrorTerms"
+   ],
+   "seconds": 1.7862290423363447,
+   "admit_warning": false
+  },
+  "FKS2Table4.Replay": {
+   "source": "5d5cb29c670d3fd501fb6ffbccf7c30901bd088e5beaa8ec75e4fa63f5808a74",
+   "output": "59cf627a5d9dff6ef558bf6cd12b50566eb96a9dfe753ec15ed074b04d76ca61",
+   "log": "d460ac55c2009fe4e6eba1f44734b4f1810f52470ba4cb7cc4a9fea111c1fef5",
+   "imports": [
+    "FKS2Table4.Result",
+    "FKS2Table4.Consumer",
+    "RefinedResult",
+    "IEANTN.Nodes.FKS2.v6.Conclusions"
+   ],
+   "seconds": 3.9820709452033043,
+   "admit_warning": false
+  }
+ },
+ "scope": "Compilation only. Inspect inherited premises with #print axioms."
+}
