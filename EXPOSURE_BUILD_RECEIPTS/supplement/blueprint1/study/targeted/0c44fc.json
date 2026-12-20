@@ -1,0 +1,90 @@
+{
+ "files": {
+  "all.py": "3b99ca35191d06d7c21f88a1b9574875e776df75ac3e244bfe45bafec42cd64b",
+  "bridge.py": "66b7fe4518cf6b7cbe29ca39012e0891e743d6f5211554ec64e99d052663c745",
+  "edge.py": "393494f8c9e3d786530dfc9387537157df3c0d136eb6b4578076ce5175244949",
+  "end.cu": "4524a4dbb4a71f58ccabee1c48fe4e3b9cbf1aa278a31376ee8ca762af426c02",
+  "exact.py": "c49d5e8b6c6f14ea133206b078a68cc0114b657d327a24bfeb45546fcbc0756c",
+  "fast.py": "0e7be1d1d29f9486cfc90368f02db237fee976b96eae4659341d2a8473b0be7d",
+  "gpu.cu": "4c3a65feb32ffcda98c6183363cbd2d63a50577a0bb2b71cb1f5aa4ac1171e08",
+  "last.cpp": "f67ea079d9fc1ac8d7b703f3a86c282b8a110a8b41342262cc5cf17cc1d9134e",
+  "mid.py": "1f2e6bc866bd4d432d603ecf0ecd93322b82c5e6281ef854a605d5ddabb9a3e0",
+  "seek.py": "4ec555621b58e3a777abf28a1d735be529af4277d078ff1a23d3d9f560bfb04d",
+  "test.py": "d2ac8429a9784eea37aed5328ed0ff46e9f5b6d4c8b706381f8be963ab09295c",
+  "tmp.py": "9b45b224b018d1b7904daad1d726da575715db05747abd840683f064e304d110",
+  "two.py": "07323818f359ec1d42eda550f3dc2ca0e59efd15b3aa7f457973e1f2b26b53ad"
+ },
+ "lane": 1,
+ "launcher": "7e1302e289f0e7e518818521a8979605aff3f2c040ddb964c39443756fb3d01a",
+ "records": [
+  {
+   "begin": "2026-12-20T09:08:39.879606+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 gpu.cu -o gpu && nvcc -arch=sm_90 -O3 end.cu -o end",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 3.14,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:08:43.019602+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./gpu 30 41",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "67bb8a1bcad27d49b701062c4a7801f3eae0744e5e7712f284096d6683625f17",
+    "size": 180,
+    "text": "30 0.664285738\n31 0.689461062\n32 0.731876730\n33 0.749204476\n34 0.770795474\n35 0.771256771\n36 0.779047357\n37 0.777718622\n38 0.771915666\n39 0.768730931\n40 0.757122775\n41 0.749316028\n"
+   },
+   "seconds": 16.813,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:08:59.833409+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./gpu 42 42",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "3e1e5b2599be4b75f0ef78e6c1af2dab5fd9f7e3682352bb54cb716993788f98",
+    "size": 15,
+    "text": "42 0.739968558\n"
+   },
+   "seconds": 20.473,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:09:20.307934+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./end 43 43",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "d96160aef32301cce67b1c4e103b87b86459a5c4ec3b9205200eec9dda692a68",
+    "size": 15,
+    "text": "43 0.725974075\n"
+   },
+   "seconds": 2.846,
+   "step": 3
+  }
+ ],
+ "tag": "0c44fc"
+}

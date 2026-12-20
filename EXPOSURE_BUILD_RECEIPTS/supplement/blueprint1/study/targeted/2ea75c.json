@@ -1,0 +1,100 @@
+{
+ "files": {
+  "all.py": "fe14ff0332cd655420c117685769892112cead1f6f2880d81094b1d4fb37d37c",
+  "b1000000.py": "451606d7833aed5cfe4c24d8148851a7ce996c693c27c40abc04cbb5f3b7d7e7",
+  "b1250000.py": "33a40bf30c66077540103645c56dc3c294180be19823c02a71b2d44fe2253b0c",
+  "b1500000.py": "828f6aaf413de8760355f6f0b6e5aa04fd1ad1080ec16736abfb2bdaab2d433d",
+  "b2.py": "9acbc2804e8be05fb685dd1cbe4ae33089af2a0cb5bc1764669317a13e9e3004",
+  "b2guard.py": "13a57db07144eb24cb9f03b7a4127660a2fb507adb9f81edb6db17454a8e998e",
+  "bridge.py": "19c691ecfee7770ada83fdceaaa125ad65c2c3174f343163fc384a3d17a916fc",
+  "bridgeguard.py": "ad46cc3d1179f82af420c8e2dd9b848138a8a08ecf7f59620fb7c65f53e55ec3",
+  "cases.py": "624bf419b46dbc5f573790b069727936f086a27649110adf1ae6b260e1ea57f3",
+  "exact.py": "1ad4d9565a5403249d3b7bb715b3f6a9643002778c1f3d024d84ee0395333aa2",
+  "get.py": "988b8bf71d9e1b1e829188f06a0824cd04701884b7f7c931dad18b87dac230f3",
+  "l.py": "c723805d49968a23c4669746ddc3d843ee3d552fe79f33fe8a3f9e631a4d2054",
+  "last.cpp": "64e095d3ca5e4cf1bed55a28e2720aa5b163ce3f9189b4e43dfb62ce51863a35",
+  "low.cpp": "175044ef4d63c4d58c012b912c35773705ea9f76036da8873bc322bdeed08032",
+  "mx.py": "aeaaaa039d7cceb3e16f4c94f25e1871a46d26e164077f8b5fd0809cdb276f38",
+  "optimum.py": "35bd927dcedda2200519a60f00fcc88b8dbe8fec9555bfd03ff12078d5ae8979",
+  "order.py": "32595ea28c2c7536d63ab571b75860de22a29bbca9257b90e441082a8ac983ac",
+  "pair.py": "96eae2cd1713d1f56147e486c1c0814a34f349c3dd311745022ef9b3e208492d",
+  "root.py": "2d271919502385d90ab49c2314758c77f8fc121763c86b62c3b71645f18fe671",
+  "sieve.cu": "947911c23982cc16b5fb3fc06020638cd7b40b28bae6141f51082a2b6a9a7064",
+  "small.py": "697043a8b454eecbe62bec6b008d3fa40e63119e2d9e28b1bce810f62f9a01ae",
+  "tmp.py": "dbe826472c59fdf14dfa0c9e420ade10fe6c5982c5a99129551eb0c7c06bc2db",
+  "two.py": "ece52c9a3b0b0df342db3b7978cc9fbef4df22c4409cadd5ec0de28b48610d71"
+ },
+ "lane": 1,
+ "launcher": "7e1302e289f0e7e518818521a8979605aff3f2c040ddb964c39443756fb3d01a",
+ "records": [
+  {
+   "begin": "2026-12-20T09:09:23.157071+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 sieve.cu -o sieve",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 1.524,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:09:24.681570+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nfor k in {29..40}; do ./sieve $((1<<(k-21))) $((2<<(k-21))) $((k-23)); done",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e8a86c1395448091dcf4ba8f30f177807a2c787cb998109eb58544d41d77adf7",
+    "size": 572,
+    "text": "536870912 1073741824 26610516 bad 0 last 0\n1073741824 2147483648 51088033 bad 0 last 0\n2147483648 4294967296 98560608 bad 0 last 0\n4294967296 8589934592 190702379 bad 0 last 0\n8589934592 17179869184 369679484 bad 0 last 0\n17179869184 34359738368 717612356 bad 0 last 0\n34359738368 68719476736 1394528544 bad 0 last 0\n68719476736 137438953472 2712431057 bad 0 last 0\n137438953472 274877906944 5280082296 bad 0 last 0\n274877906944 549755813888 10285952529 bad 0 last 0\n549755813888 1099511627776 20051483675 bad 0 last 0\n1099511627776 2199023255552 39113778029 bad 0 last 0\n"
+   },
+   "seconds": 25.418,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:09:50.099935+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./sieve 1048576 1638400 18",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "4f03deb5ed85b54549dffc151d670e3ddbaaeb69da371a17d1c744e69b04f5bd",
+    "size": 53,
+    "text": "2199023255552 3435973836800 43162569480 bad 0 last 0\n"
+   },
+   "seconds": 10.975,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:10:01.075411+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./sieve 1638400 2400000 18",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "2994d4bde92d11da0fb367f3206a604a121bf151d0579c710f25fdf82da8d28c",
+    "size": 53,
+    "text": "3435973836800 5033164800000 54947191981 bad 0 last 0\n"
+   },
+   "seconds": 17.278,
+   "step": 3
+  }
+ ],
+ "tag": "2ea75c"
+}

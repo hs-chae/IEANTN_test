@@ -1,0 +1,113 @@
+{
+ "files": {
+  "big.py": "49ea5e92c97e1aa581369ea1403e8736d68b67ad1b8691a56ce378f95ba59ad8",
+  "bridge.py": "db04ae65579d93bffd0c90eacdc71c25a26a04070d0e629e8159154c59cc0d83",
+  "cand.py": "c2542eae3a2b94e4f4abb237eeb9642301d9d6ad8d21618af26b22ab747abefa",
+  "dual.py": "985b6b49ef2d77e658e932746b65400c6fed5d0c34e0e1785f67ef7890f5b275",
+  "exclude.py": "27e4b44a71c47dcb589e52933c6e4e6032ef9f7e69b526a209bc7553c059c6c3",
+  "export.cu": "4169288f9e98be59ea7ba4a646a5d19d10a892ff7b9dd2104103acb30317b4d3",
+  "fast.py": "49429f2ffffb8559702794748179a79ed9d0141de44f13fb253ccbe8de5403ce",
+  "gaps.py": "428a827f4e7b79c2004cf4a0a357c10eb016615a67e24d5d3943edb935e714f7",
+  "grid.cu": "2136de3f38c9fca6b0af09c3ab47dfd22ecfc8434577b6787faaa80298284148",
+  "hi.py": "d9908c2078d2f4269bdcdf4bff7c8dfce0a9de84ecf7aad497961f1b0e255373",
+  "lc.py": "eea06f5351e2ca044f0d632a26c408e84cb33d45b5f588ad7010af596eb5dd9e",
+  "make.py": "7553909ed694fa828b2f33a464a00ec4af01dc8ccbf44c46892ca324d08d0422",
+  "near.py": "5695b3339397bf45ef5b46e232a451a76ac13d9b7f3daefab9354612f0349867",
+  "r.py": "d3794c2649625283104bd9556d604a4451d450051e832ea1d1cef0c7142b7ec3",
+  "reach.py": "edb0aa4427b18c40bb3bb18ebf8f173f4c52b65e9e04affa392dc2936597c925",
+  "rr.cpp": "075b8d42857d7b2f26a1bbbf5f530da770bcdef49d00722dd17873553fcda343",
+  "sm.py": "cef025ae05c37da6c4f7a6b66544b0640576ba04da429b534fe7c699ce3b417e",
+  "small.cpp": "67e29ead2170c15c443a0dc5d5b36c4a2497fe23c8c4e80919cb6c3675ba1fcb",
+  "span.py": "88471cd20092a29887d76e9b34f008bea574840e974bd7e91dec58cdb9677710"
+ },
+ "lane": 0,
+ "launcher": "759728f3539b22249756acc0537b1f87c9bfe8cdb607b370ee1926722e8e6e9f",
+ "records": [
+  {
+   "begin": "2026-12-20T09:08:51.640113+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 grid.cu -o grid && nvcc -arch=sm_90 -O3 export.cu -o export",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 2.453,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:08:54.093503+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./grid 31 42",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "85f750af6397967712e00a3b43ceda95f0976ccbf49e9706be25f25c7cf658a3",
+    "size": 174,
+    "text": "31 8519680 91\n32 8454144 187\n33 8421376 351\n34 8404992 646\n35 8396800 1121\n36 8392704 2016\n37 8390656 3526\n38 8389632 5982\n39 8389120 10742\n40 8388864 17273\n41 8388736 30159\n"
+   },
+   "seconds": 11.058,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:09:05.152040+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./grid 42 43",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "f72dc7daf36db9b9f2c3c233cf0c6a4c5b57e8f39dc7f3a4d36f6fdc42d37b33",
+    "size": 17,
+    "text": "42 8388672 51503\n"
+   },
+   "seconds": 12.494,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:09:17.646005+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./export 33 41",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "615accc104269c6fe4377902e7e10dcd33bc131a5b19be9d25172ff5ca20a240",
+    "size": 128,
+    "text": "33 8421376 351\n34 8404992 646\n35 8396800 1121\n36 8392704 2016\n37 8390656 3526\n38 8389632 5982\n39 8389120 10742\n40 8388864 17273\n"
+   },
+   "seconds": 6.148,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:09:23.794679+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\ng++ -O3 rr.cpp -o rr && ./rr",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "5d01dc6ceccad12bea9a8450a4add3aa92daa7272120766ddc66e31199022535",
+    "size": 205,
+    "text": "393615806\nfail 38358837683\nfail 38358839296\nfail 38358843392\nfail 38358847488\nfail 38358851584\nfail 38358855680\nfail 38358859776\nfail 38358863872\nfail 38358867968\n35 461\n36 461\n37 461\n38 461\n39 461\n40 461\n"
+   },
+   "seconds": 13.63,
+   "step": 4
+  }
+ ],
+ "tag": "102965"
+}

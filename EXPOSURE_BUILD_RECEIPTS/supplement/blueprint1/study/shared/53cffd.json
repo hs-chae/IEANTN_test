@@ -1,0 +1,178 @@
+{
+ "files": {
+  "bins.cu": "a02415c07b87d2536e0546adb73c054d4b8d57f11df5021eca80cf65ac53cade",
+  "bridge.cpp": "6f29852bbb07318a3c89c413800d31bf61623881124b6d08e1d65f68d17e6810",
+  "certify.py": "6f1ea68d9d8f6799bb2264609eb38b927e7065dea89ec8dd498d3d28b64d81a2",
+  "dual.py": "62498dc819154fe039bd8b9482aaaa2ad7cb1dfd23dc817215e5ddc5b7805dc1",
+  "endpoint.py": "6aac480e70dfd2056ef00c45e91b736a702982923b026866c07059e3cdafe5ae",
+  "enum.cpp": "1dff6cd4a03531bd45457780318681a674df05a8c609ccdecd15e990929ec3f0",
+  "exact.cpp": "97a5e5cc44a0d808b033c92057fa61f6f2f73ac736b18c4e1a66cfbc3073b119",
+  "explore.py": "65dc2ed15fc9f76e1007edb3b4598c6ec7591505e2f8b2c65063a68278d85500",
+  "extra.py": "30605b560eaf13931e63b300328e6d883e1eec55cd72f40c048e1b2a50a88d47",
+  "filter.py": "2042e80fb2f6bd0b8b81fc6e0af4a67f4d2533520256c9abe2d14e6f651190ae",
+  "find.py": "b4c187fe09bd8bdc57029e02393f193c0de55d843de2d93e13843f8ac0d819e0",
+  "generate.py": "9a75994b7df4f46805a0d2d2a378b44d560a0c622aebe5841d865c749d31adfd",
+  "mid.py": "a4906f37a72ce1cdc011643078e285c109376212a481815105a32a53e2913e3d",
+  "rays.py": "f9eedada73961a9870217b1b57b520812ebaafdc2a976939f27a8c543ad614fc",
+  "search.py": "821f7388674216141cd724ae88a6da5bdaf02f5ea3398b6f9a7e955465175c75",
+  "small.cpp": "940bc22be332b2ae821684fdfc50acac413d15f48e9e8c691fdfd43b4cd8fadb",
+  "tail.py": "7ef26ccf0412738025eb9d3d744d03e2982587ec4eaf468841c6183e1151de47",
+  "verify.cpp": "9437d1c1e1ec77c37eca964a5a7beea3c3d113db948703781f8915c638d6be51"
+ },
+ "records": [
+  {
+   "begin": "2026-12-20T09:12:00.200834+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 bins.cu -o bins",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 45.33,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:12:45.530761+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 1024 8193 64 > b4 && sha256sum b4",
+   "err": {
+    "sha": "dc91c14338e975ad874ebb378a8fefcf8b6832d96371e520d8f4f6256a0d7264",
+    "size": 35,
+    "text": "1073741824 8590983168 64 339261463\n"
+   },
+   "out": {
+    "sha": "a28bc05d9ce40f26bf031b2ea74d5f63a5a53a2e7ae3d2ee717d8fe40ed1558e",
+    "size": 69,
+    "text": "adedafe5fbcc1f486900b6448fe1a2b084cde6316086ea0480bc923c72212bcb  b4\n"
+   },
+   "seconds": 83.978,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:14:09.509338+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 8192 65538 512 > b5 && sha256sum b5",
+   "err": {
+    "sha": "6b4773107a169ec73968615eba8c20b944bbebc7f31cf66787932f17245038d4",
+    "size": 38,
+    "text": "8589934592 68721573888 512 2480866904\n"
+   },
+   "out": {
+    "sha": "347a3d0fe7544632508a009881c702ec95ccfec43e36985c67ead29cee3803f0",
+    "size": 69,
+    "text": "f7c5c74aed2455c88aa0c19fc8411ee1b88555b814bceffd0cdd512c802e4d1b  b5\n"
+   },
+   "seconds": 17.262,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:14:26.771249+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 65536 524290 4096 > b6 && sha256sum b6",
+   "err": {
+    "sha": "d82031f6aa08c74ed39f69922a89b1b375ad94fef7d8c8982a6dcc975ab9280e",
+    "size": 42,
+    "text": "68719476736 549757911040 4096 18277587400\n"
+   },
+   "out": {
+    "sha": "8a2be7f1df6fbdaff72dc51b89e0627822543904ece5b23b0502026552eaad26",
+    "size": 69,
+    "text": "10599e65bf586293975c93dbbb8c6b7ec7db133ba9a61f17e8519084a8b82650  b6\n"
+   },
+   "seconds": 35.412,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:15:02.183695+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 524288 1048579 32768 > b7 && sha256sum b7",
+   "err": {
+    "sha": "eb0bc12b3ec27837ffba98791f29d5fc1ca3b8b6f2805cdef537bb7e758854f9",
+    "size": 45,
+    "text": "549755813888 1099514773504 32768 20051294472\n"
+   },
+   "out": {
+    "sha": "bfbdfff35e063770058d5ae9266c098f87f15276a29bb52693847070ffd74dae",
+    "size": 69,
+    "text": "e5daf44f90afeb8bb6cac112989cef671ae2ac94fc681cc675dc18feebc93c7b  b7\n"
+   },
+   "seconds": 28.994,
+   "step": 4
+  },
+  {
+   "begin": "2026-12-20T09:15:31.180768+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 1048576 4718593 65536 > b2 && sha256sum b2",
+   "err": {
+    "sha": "3ee43d6c3b2e18435cd3c8ed9baa4384b9a43fc769fa2e3b7d9d8a232548ec3f",
+    "size": 47,
+    "text": "1099511627776 4947803373568 65536 134303158946\n"
+   },
+   "out": {
+    "sha": "c33c36eafeb5e193a0cc3c61f160e283813c6a93a06370b33c420e4d35035e19",
+    "size": 69,
+    "text": "51e9bd1a8ef5700c38285ed30ad7708b1d5d7bab20170eb3c12971c7b7888ad9  b2\n"
+   },
+   "seconds": 34.466,
+   "step": 5
+  },
+  {
+   "begin": "2026-12-20T09:16:05.646873+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 4718592 9000020 262144 > b3 && sha256sum b3",
+   "err": {
+    "sha": "f094b8fc23a01a6f4aebd7d164235f3527c4a22e77151dc19b3df103d3a7fe28",
+    "size": 48,
+    "text": "4947802324992 9437204971520 262144 151739860100\n"
+   },
+   "out": {
+    "sha": "22bb19774c6e270eb62f75c2daab38208ca19d5012067dfbade2d0a482ea143f",
+    "size": 69,
+    "text": "67964e8758e5b2b683a4ad65feed320dda164ca698f0bafb56a6d767b4edb65c  b3\n"
+   },
+   "seconds": 41.867,
+   "step": 6
+  },
+  {
+   "begin": "2026-12-20T09:16:47.515623+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./bins 4718500 4718600 65536 > b8 && sha256sum b8",
+   "err": {
+    "sha": "29ee1dcceb588a01d150e2424cc6c799210c9c2a9099621f85ded327414bea2e",
+    "size": 42,
+    "text": "4947705856000 4947810713600 65536 3587334\n"
+   },
+   "out": {
+    "sha": "1b820e451359b973c0f7040ec654f9ac4f64b97113cafc40451d31b73b1d3511",
+    "size": 69,
+    "text": "5818b2d688c55fc2523bc1523acee3cc7df45aa6a0701db568d445e9dae8778b  b8\n"
+   },
+   "seconds": 25.481,
+   "step": 7
+  },
+  {
+   "begin": "2026-12-20T09:17:12.997166+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\ng++ -O3 verify.cpp -o verify && ./verify",
+   "err": {
+    "sha": "dc14658a4016e299f08310519bc432fc84f3c5a767c0fc56fbd5cc210296aa7c",
+    "size": 163,
+    "text": "b4 339261463 0.777269\nb5 2480866904 0.888501\nb6 18277587400 0.924647\nb7 20051294472 0.926467\nb2 134303158946 0.922999\nb3 151739860100 0.918258\nb8 3587334 0.983151\n"
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 23.671,
+   "step": 8
+  }
+ ],
+ "tag": "53cffd"
+}

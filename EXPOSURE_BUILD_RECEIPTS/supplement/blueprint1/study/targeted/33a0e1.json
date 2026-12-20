@@ -1,0 +1,123 @@
+{
+ "files": {
+  "R.py": "11fd20ffb4a52b47ad868d5f1e4117bbe592a7a9916a7f9b480668aa948b88ce",
+  "a.cu": "5b33a0eb0c1659b21b1c05b0bebdc315decdf31be44e8fa3452bcc27e444ea66",
+  "all.py": "3b12e1a0d5e86d0306928a4d9d0c6e517185bd9aee86a6e372421d9832ce0097",
+  "bridge.py": "e87f4a806b6d568aae7c8d6028e4aabd1f18a0845015a5631a3b27b3ef4cfde2",
+  "close.py": "496eb9fae822224eb720de5709b7874ea01042f04b13eef8ffaeee17397539ef",
+  "exact.cpp": "bda3916ede1b994364358998d08c3e0af1d6542eb6b1f550c9efb41871b030f9",
+  "exact.py": "2cac41a1444ef5f6569a281425c5267ef8a0664abf2ab30eb839291cea41f43b",
+  "frontier.py": "356fbcef1843dbb625009e1e11f906cc45d1130d72244faa9dcc1755ed1d7ad0",
+  "ltest.py": "7ab507e442b2cbff5ce61fd6a66090b92e4ba7e6b07c80640dd07383b8c3fbd3",
+  "more.py": "23ef1772d39414d423157ac2af4abb1757a67c31737a899103bbe63c14724f55",
+  "small.py": "351b36423768a3413ca884021ba975f1733fefaba9ee6c9d9f2557c530e75480",
+  "verify.py": "73b560bc77c54bbf12da896a12bcaee6bb8882bf10e61fa1e387c2921443df65"
+ },
+ "lane": 1,
+ "launcher": "7e1302e289f0e7e518818521a8979605aff3f2c040ddb964c39443756fb3d01a",
+ "records": [
+  {
+   "begin": "2026-12-20T09:10:18.388352+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 a.cu -o a",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 1.773,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:10:20.161525+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./a 2048 50000 1024 A1",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "3233cb864448e6b60d45bc9593eac5a4a8b797160e3ad21f77d762fcd774f09b",
+    "size": 27,
+    "text": "2048 50000 1024 4106379976\n"
+   },
+   "seconds": 1.746,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:10:21.908164+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./a 50000 500000 8192 A2",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "aa378939bb9637661b5fc321c7f903b1ff47947be59ffc6e56555922434acfad",
+    "size": 30,
+    "text": "50000 500000 8192 35054747765\n"
+   },
+   "seconds": 3.045,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:10:24.953404+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./a 500000 3000000 65536 A3",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "5326362e8980d8baca32a40a9cfc60c936ff6f1ba10413bdaabfa760d892be96",
+    "size": 34,
+    "text": "500000 3000000 65536 181914763442\n"
+   },
+   "seconds": 10.146,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:10:35.100078+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./a 3000000 6000000 65536 A4",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e95fdfc781ff6fae5a39089fa7907f92d46aa2a1736d5230e05bebd6fcd8a550",
+    "size": 35,
+    "text": "3000000 6000000 65536 210732349527\n"
+   },
+   "seconds": 11.64,
+   "step": 4
+  },
+  {
+   "begin": "2026-12-20T09:10:46.740871+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\nsha256sum A{1..4} && python3 verify.py",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "38735317217415c5cc2f9070fdd6efbcfe395fb1d7f63f7f14428ce7e090e45a",
+    "size": 350,
+    "text": "b36d13eaa8ca24bafc38593a93a2c661d48b3113ea8b07908dde9544386dd030  A1\nb299f1cc7b424c3fe44d60a83e331c275ac962b753d89be14b2adc47e923a0cf  A2\naff281e83b91baf06e14ea7abb481e9d91366e1fa85351280996e6d19210a5d5  A3\n3c8712fe344e16408c91ee4f1c5364539a1791f28a5c7838be0fb7ccbb9f78a8  A4\n0 4106379976\nok\n1 35054747765\nok\n2 181914763442\nok\n3 210732349527\nok\ndone\n"
+   },
+   "seconds": 10.323,
+   "step": 5
+  }
+ ],
+ "tag": "33a0e1"
+}

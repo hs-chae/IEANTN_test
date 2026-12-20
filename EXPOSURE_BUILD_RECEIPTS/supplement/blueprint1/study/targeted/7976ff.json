@@ -1,0 +1,161 @@
+{
+ "files": {
+  "A.cpp": "6ea09716dc3e4ebb4b0d6dff79927d7a2f48c2e3303cc5ee1e381ce90fa73a47",
+  "big.cu": "a7f810ff557074d67c4903bb24ea48047a87af95a4877ac61453537d59cc3bb6",
+  "bridge.py": "99ef1a513cd1a2eaeba7b819c73e7c2ace9bcde32f41b73aade7a74fa10abaaa",
+  "cert.py": "5b882d0ee147d51727faf57a97ef8c2ab70d6701e56b220922e0bd86c01cdf1c",
+  "checkL.py": "f085ca5bbfdf38133752705b88096409e98a918596ce3932476356a09a8324b0",
+  "exclude.py": "aa01d50576899c0e1f0896484ed7fc46d5d8950c23ec60cbaee22e5bbe467f59",
+  "l.py": "7fb983be4a5db85bacb1791bc93a9387c206dd2ee271b975f71ab4d73a54654c",
+  "last.cpp": "c95a77d1188604f060e45c6c260d426ff09b4d8ff773d2fb90af29cbb177a42a",
+  "more.cu": "bc5144d3d4fa8f90ab28bdd92766fd3514e8e2b758671714796bba210c9772d9",
+  "pp.py": "c2f1137c91d4224e1825b2a83a6a7412e509e9fa850689534ba2bd561bb0ce7a",
+  "r.cpp": "f9186b86d9f4178f29787f9cfa3473ba2d5a0f652556984f8d9c02e75f76a0e3",
+  "ray.cpp": "e2d7c03e6cf07c1d34b63298a02d49039492eafba66bde84477746c439989ee6",
+  "s.cu": "409fe6b7fc9b5c3c64dfb4f1398f5aa6c8e1698afbab45909bee0e3b753523ae",
+  "scan.py": "b8cffb7d14eaf98a2a44b035a322d858ac91fbe00f3afc85cedd43355a401694",
+  "small.cpp": "ca5f1a32ff8fbefe4b669f204313b7638994509ca1f58159afb0e5673a3c9ebf",
+  "update.py": "b5380c75ddfa73b93d8c65871b54fceb42aeaf8056414e1c8a3184f9facbf549"
+ },
+ "lane": 1,
+ "launcher": "7e1302e289f0e7e518818521a8979605aff3f2c040ddb964c39443756fb3d01a",
+ "records": [
+  {
+   "begin": "2026-12-20T09:10:57.067415+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 s.cu -o s && nvcc -arch=sm_90 -O3 big.cu -o big && nvcc -arch=sm_90 -O3 more.cu -o more",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 3.134,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:11:00.201328+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nfor i in 0 1 2 3;do ./s $i;done",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "c28c11f831208d22e057932b9753be5b86ddf0765ed0ffc643011620d7f48e0c",
+    "size": 56,
+    "text": "0 21151907950\n1 20051180846\n2 19675020574\n3 19438462066\n"
+   },
+   "seconds": 14.626,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:11:14.828727+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\ng++ -mcmodel=medium -O3 r.cpp -o r && ./r",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "4623c3d9e1dd2bbeaa3a26e99f5cd104ce8279824cc3c64e6a8ce306854ffa48",
+    "size": 810,
+    "text": "P 38358837677 1644673232 632207037 -5.03002557126e-05 Q 14111427773\n50000000 258 26590105 -0.0815267722\n100000000 258 26590105 0.381495396\n150000000 258 26590105 0.82943677\n200000000 258 26590105 0.622478608\n250000000 258 26590105 1.0857252\n300000000 258 26590105 1.12367611\n350000000 258 26590105 1.56538567\n400000000 258 26590105 1.12590014\n450000000 258 26590105 1.22735634\n500000000 258 26590105 1.68697667\n550000000 258 26590105 1.2234734\n600000000 258 26590105 1.21013909\n650000000 258 26590105 1.53015151\n700000000 258 26590105 1.39478297\n750000000 258 26590105 1.66467533\n800000000 258 26590105 1.68802476\n850000000 258 26590105 1.83916995\n900000000 258 26590105 1.37989035\n950000000 258 26590105 1.26835634\n1000000000 258 26590105 1.37550318\n1050000000 258 26590105 1.44439333\n258 26590105 1.71272038\n"
+   },
+   "seconds": 34.375,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:11:49.203925+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nfor i in {4..11};do ./big $i;done",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "a6dbfdba035d2966581eb9aaeddfbff99efdaf8cae8d615c986bd75db6d6fe99",
+    "size": 114,
+    "text": "4 19266296834\n5 19131242803\n6 19020377115\n7 18926546045\n8 18845177675\n9 18773541219\n10 18709514855\n11 18651794449\n"
+   },
+   "seconds": 34.192,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:12:23.396518+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\ng++ -O3 A.cpp -o A && ./A",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "c7bd56c97d4c5ccedb32a9e8697aedfae8256ce75879583eb24dbee1b7221c9b",
+    "size": 46,
+    "text": "2199023255552 0.694189\n6597002657792 0.915899\n"
+   },
+   "seconds": 12.51,
+   "step": 4
+  },
+  {
+   "begin": "2026-12-20T09:12:35.906906+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nfor i in {12..22};do ./more $i;done",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "4b7d6d53dc6e96d8bd211fef8f03679d4c3ffe6bead820617ac2d7e30daf0aa7",
+    "size": 165,
+    "text": "12 18599096711\n13 18550776895\n14 18506109150\n15 18464668050\n16 18425966995\n17 18389664040\n18 18355522937\n19 18323378019\n20 18292869060\n21 18263909196\n22 18236263035\n"
+   },
+   "seconds": 60.242,
+   "step": 5
+  },
+  {
+   "begin": "2026-12-20T09:13:36.149198+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\ng++ -mcmodel=medium -O3 ray.cpp -o ray && ./ray 23",
+   "err": {
+    "sha": "858b0c87a532c2765b1a3a5b837bf5c65f39539022e76a2f6d60018f4c2202bc",
+    "size": 245,
+    "text": "In file included from ray.cpp:2:\nr.cpp: In function \u2018int old(int, char**)\u2019:\nr.cpp:32:8: warning: control reaches end of non-void function [-Wreturn-type]\n   32 |  printf(\"%d %d %.9g\\n\",cnt,last,m);\n      |  ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+   },
+   "out": {
+    "sha": "f9169e3d1c816c3a4d660e7acb86c23dcfba5ebcd35e92a33db1190df1879931",
+    "size": 259,
+    "text": "5 1.4618286\n6 1.2424059\n7 1.38772609\n8 1.44404707\n9 1.17428774\n10 1.37422491\n11 1.66244797\n12 1.48555845\n13 1.39206684\n14 1.44674766\n15 1.48467871\n16 1.62430527\n17 1.58725038\n18 1.57217034\n19 1.57819017\n20 1.62045358\n21 1.33818091\n22 1.35617681\n23 1.55008596\n"
+   },
+   "seconds": 9.139,
+   "step": 6
+  },
+  {
+   "begin": "2026-12-20T09:13:45.289130+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\ng++ -mcmodel=medium -O3 last.cpp -o last && ./last >lastres && tail lastres",
+   "err": {
+    "sha": "8d79a5fed9ccfd5bc74f72efbb1bdc4f7ddb6578ff9778588c4dd6d4033d3957",
+    "size": 246,
+    "text": "In file included from last.cpp:2:\nr.cpp: In function \u2018int old(int, char**)\u2019:\nr.cpp:32:8: warning: control reaches end of non-void function [-Wreturn-type]\n   32 |  printf(\"%d %d %.9g\\n\",cnt,last,m);\n      |  ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+   },
+   "out": {
+    "sha": "bc79e378ea7b872d0d7f6d55a5ac10aa7218d57a12f5c77e850390c1feda1f41",
+    "size": 316,
+    "text": "bin 331327309824 0.9984671835\nbin 331327303680 0.9987088237\nbin 331327297536 0.9980563782\nbin 331327293440 0.9942453275\nbin 331327291392 0.9976562159\nbin 331327287296 0.9944570279\nbin 331327285248 0.9967125806\nbin 331327281152 0.9954897129\np 331318235693 13001277871 4978637261 0.999920647344 Q 121885167413\ncnt 531\n"
+   },
+   "seconds": 82.183,
+   "step": 7
+  }
+ ],
+ "tag": "7976ff"
+}

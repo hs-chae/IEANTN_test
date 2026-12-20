@@ -1,0 +1,21 @@
+def write(r,k):
+ m=r.mathml;p=r.para;e=r.eq
+ a='<h3>Which of the small LCM starts actually work?</h3>'
+ a+=p(r.ref(k)+r' combines exclusions and a witness construction. For ~1\le N\le361~ and ~1\le r\le10~, the entire set of positive coefficients is ~0<c<C(N,r)~. In 1,778 of these 3,610 cases the interval is nonempty. The table below gives the first feasible integer for each rank.')
+ d=r.load(r.study/'joint.json')
+ a+=r.table(['Rank','First possible start'],[[str(i),str(d['first'][str(i)])] for i in range(1,11)])
+ a+=p(r'For each row start ~j~ below let ~g_j(r)~ denote the gain of the rank-~r~ winner at that integer, or zero if there are too few. For ~N<173~ set ~C=0~. Otherwise take the minimum of ~g_{361}(r)~ and ~g_j(r)\max(N,j)/j~ for the following rows whose next start exceeds ~N~.')
+ a+=r.table(['Row ~j~','Next start'],[[str(n),str(b)]for n,b in [(173,179),(179,181),(181,191),(191,193),(193,197)]])
+ q=r.load(r.study/'profile.json')
+ a+=r.more('Exact ceilings at the first binding starts',r.table(['Start']+[str(i)for i in range(1,11)],[[str(n)]+[r.captext(b) for b in (q[str(n)]+['0']*10)[:10]]for n in [173,179,181,191,193,197,361]])+p('All 361 rows are in '+r.code('study/profile.json')+'. Missing ranks mean zero. Entries beyond ten, when present, are finite obstructions only.'))
+ a+=p(r'For the lower bound, the short file of extra witnesses covers 173 through 511. Independent exact searches replace eight complete blocks, including 361, 367 and 373. Every block from 197 dominates the first ten gains at 361. For ~n\ge512~ the rank-five and rank-ten guarantees ~0.260692~ and ~0.218297~ respectively dominate the two halves of the row. This proves sufficiency once the long construction is checked. The upper bounds use the enumeration just described, so no stronger starting value can slip through an unexamined small block.')
+ a+='<h4>From finite blocks to an infinite ray</h4>'
+ a+=p(r'The submitted search used approximations to choose primes. The mathematical check needs only the resulting lists. On each closed block ~[n,e]~ a witness multiplies ~L_n~ by a reduced fraction smaller than one. Check that all changed prime powers remain the same through ~e~ and no resulting exponent is negative. If the original exponent is ~a~ and the change is ~d~, the local divisor-sum factor is')
+ a+=e(r'\frac{p^{a+d+1}-1}{p^{a+1}-1}.')
+ a+=p(r'Other factors cancel. For their combined ratio ~D/F>1~, the largest strict coefficient in millionths at the left endpoint is ~\lfloor(10^6 n(D-F)-1)/F\rfloor~. The scaled gain increases on the block. Distinct reduced ratios give distinct integers. Neither random discovery nor logarithmic approximations enter this check.')
+ v=r.load(r.study/'lcm-check.json')
+ a+=p('The two search loops had to stop at their actual joins. A default run in isolation does not do that. A new execution regenerated 540 prefix blocks and 2,082 further blocks. A separate integer checker counted '+r.num(v['distinct_per_block_total'])+' distinct ratios summed over blocks, with coverage on every integer from 173 through 530,334,840. It reproduced the entire submitted minima table. The first block after the nominal million cutoff starts at 1,018,081. The preceding block starts at 994,009 and extends through 1,018,080. Its first and fiftieth strict gains exceed 12.460705 and 8.480835. This extra comparison justifies the reported 11.990372 for one and 1.956243 for fifty from a million.')
+ a+=p(r'The analytic continuation begins at ~530334841~. With ~t=\log n~ and ~k=\lceil0.59t^2\rceil~, the manuscript gives')
+ a+=e(r'r=\binom{\lfloor0.03n/t\rfloor}{\lfloor t\rfloor},\qquad c=0.237 k-2t>15.')
+ a+=p(r'The construction adds a prefix of primes just above ~\sqrt n~. It removes ~k~ large primes. Closely spaced pairs control the final logarithmic error while interlaced sets cover a wider range. Free choices from a separate prime pool retain their identity in the missing factors. The inputs are Dusart 2018, Theorem 4.2 and Corollary 5.2, used on their stated large-argument ranges. See the complete submitted L1 proof and the two readers’ arithmetic checks. The finite regeneration is conventional program execution. It does not formalize the analytic argument.')
+ return a

@@ -1,0 +1,113 @@
+{
+ "files": {
+  "beam.cpp": "58e37a9c6d7f11e56c6bdfb4e95a980f9c902c675c44c9e68263a72a93806de4",
+  "bins.py": "1025aebb5558f52cd8ca29a8ff50274d9a5970599569b8d6474e55cc1d14e5d7",
+  "bridge.cpp": "a433f2262b5775e020e23558e48384ee13ed40df44805378fd7955d650bf217d",
+  "check.py": "6b094772473ec7dfe64874e37e8b7c633282f9b3a851982d49c78bfb9d2090df",
+  "endpoint.py": "6300f692a82398b70587d47b20760ad302dc39b664d9c62222b20fb44e7bc502",
+  "exact.py": "6a04807d3ee21abb446a4702200f7977ffb622ff1e3d76b6fa3ef71532ce2d7c",
+  "explore.cpp": "f612620f58cfe595c5eb1bf8e84f24c0250a2e95059690f95f3f345d3752a6a6",
+  "find.py": "19e0a343310bbd978e1bf8498d31c81af8c03d6338bc8507aad1775f953dda81",
+  "finite.py": "00861a6e397546e340afe8e731f6ed8966288b8db2b9e720f7fbdb018cc11273",
+  "force.cpp": "9bfaa5c0096a485bb1bbf0be09aa534b46d51a633f0d0c234a8a846f63a9f170",
+  "last.py": "5c7ed7f28c7bab16500733fdaf0a8234523ef9e9bda5d8809f1dec92354ee649",
+  "normal.cpp": "4e835af76869a84a392cf24871b16669844dbe7df46fb6da177a3ead12098c91",
+  "pad.py": "3297c52ff7499785157c54359b48c82ed583aa7b7a28a801b1a321a2df9ccdc1",
+  "poly.py": "f21b273ce353ce2315e57acbb75a24e00c96df33d2d99160206974bed5c6eecb",
+  "pop.cu": "ac38b90300e24971cad2632a3a598ef2aafa68d5a325f25b72a0708eb369f474",
+  "seek.cpp": "9d57f6b6635af87519eedf08acdf0e24743fd7b30df1fc462ad12a09af7aa41e",
+  "small.cu": "3a99f654c6ce8c37e0b43677b5014251e285883f883cc58a01f7a9432e1f364d",
+  "summarize.py": "5a78526f401b3516f429a91e7b09bdd77d38d8b380cb46e9ac8cc9cd30a1a5a0",
+  "verify.py": "4611fc06b57801a61bd466e3ddd167c3a49e59c5764a8962386e9e3198b026e7"
+ },
+ "lane": 1,
+ "launcher": "7e1302e289f0e7e518818521a8979605aff3f2c040ddb964c39443756fb3d01a",
+ "records": [
+  {
+   "begin": "2026-12-20T09:18:20.357271+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 pop.cu -o pop && nvcc -arch=sm_90 -O3 small.cu -o small",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 7.552,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:18:27.909578+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./pop 80000 1800000 >p1 && sha256sum p1",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "636cfd41f18b6b626a15307abd97309ddc587472f7a635693fff2625af708317",
+    "size": 69,
+    "text": "9a2cd802a351ad40139a09ef6a8677c68d635aeba5d41bee69fca399804b79cf  p1\n"
+   },
+   "seconds": 12.21,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:18:40.119586+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./pop 1800000 3900000 >p2 && sha256sum p2",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e37f367e60ba8e8e33f5588ca8fce2a3d8b8013dbb173893b4e68970d90480f6",
+    "size": 69,
+    "text": "5c1c14b91f6eb0bec990453e8b770c2e88733a1fc7d31643346011a687813f9c  p2\n"
+   },
+   "seconds": 15.102,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:18:55.221994+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./small 600 80010 >ps && sha256sum ps",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "1701134fbb006a5fa416b69f08c80d875204519c4a33e840f71d9993885ba5e6",
+    "size": 69,
+    "text": "0708f62526c328a632a0eb3d9c51df04dc43d6b6576298813a05d984e87bde1c  ps\n"
+   },
+   "seconds": 7.81,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:19:03.033162+00:00",
+   "code": 0,
+   "command": "set -e -o pipefail\npython3 bins.py",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "1f4fbb7e627834441dd6dc2100c6e21b613e156270c7454753940693255815d0",
+    "size": 68,
+    "text": "0 0.6871396297813924 98304000000\n0 0.8472637359463987 4650000000000\n"
+   },
+   "seconds": 7.654,
+   "step": 4
+  }
+ ],
+ "tag": "ca6bbc"
+}

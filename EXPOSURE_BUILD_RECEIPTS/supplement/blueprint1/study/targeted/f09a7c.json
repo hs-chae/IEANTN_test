@@ -1,0 +1,160 @@
+{
+ "files": {
+  "bridge.py": "c209e8be5c6962bdbd9bb892ff5c3d6b14a327fb249f9978d3a31e5912991012",
+  "early.cpp": "35c2208eabd613b3ded4bd2ae16c52d6f7d746b95c3163be065b5f63d7ec6d5a",
+  "early2.cpp": "cf3416238040056c7115b45e59405df2e74827374e4ff397ceacd990a12604c8",
+  "endpoint.py": "28a2895906757c8f6495035d6913e54ca2238d82402b62f253ca6131879c7d0e",
+  "exact.py": "45fbb20bfffa0ea9da2c22ff89141ac58b12f0a0b6127bb6dac4b4b2f116ffd9",
+  "exact2.py": "a9240688d569f8e1ae2231e4b601aee5c89956c44a7234a608a46ca6a1d243f4",
+  "jump.py": "55f336b4345a3516efaa2bd65a531dd76be46d1415625384733949a6b00e0253",
+  "more.py": "9afff7a686880688b54d5f5dc6f6b3393148027ea203784c25d521f8e52b8e56",
+  "ray.cu": "fe34a85d5d6ec2d89e97f75c26ba05160590e998dcea3bccb89c02174b55d987",
+  "ray2.cu": "51857d04ecc04f1449495bc158242e0dc202705aec2e295a5bf4e90a936dbb58",
+  "record.py": "51cd79f3ca905383f0a7396e5de1f02bca2a041d44867caa884e0db2d4b9585f",
+  "ry.py": "a3809f7b186aa62a427a33bb14f686505011f942e26913e63554ccff23f88fb8",
+  "sieve.py": "0bd53e2c75b518bcc331ebbd839931099baa42ffdf667e24ec10dc7b3f13d021",
+  "small.py": "75e488a4e6d734ea5db38fb85bfa7808573cc7e32ce602338ffa7e0455ff08ab",
+  "try.py": "c9f9881764093adca63d49cb6bd33774e4edb5324e0340777947e47ba10924c6"
+ },
+ "lane": 0,
+ "launcher": "759728f3539b22249756acc0537b1f87c9bfe8cdb607b370ee1926722e8e6e9f",
+ "records": [
+  {
+   "begin": "2026-12-20T09:15:59.336784+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 ray.cu -o ray && nvcc -arch=sm_90 -O3 ray2.cu -o ray2",
+   "err": {
+    "sha": "65c560e83ef9568dcddd285e48d53a5218b6066749e9aa1c754c18762957fe4d",
+    "size": 185,
+    "text": "ray2.cu(57): warning #177-D: variable \"base\" was declared but never referenced\n    L base=start;\n      ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\n"
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 3.026,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:16:02.363590+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray 28 39",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "0b0de22834065bfd99e0bd81d79e98914873aa9fc13515c8d3df7907fe9432d5",
+    "size": 346,
+    "text": "28 618 278689536 13561907\n29 704 541138368 26207278\n30 777 1223124928 50697537\n31 819 2345021568 98182656\n32 865 5305288960 190335585\n33 888 8835500544 369323305\n34 903 18887846912 717267168\n35 915 34754062336 1394192236\n36 924 70073135104 2712103833\n37 926 138130595840 5279763824\n38 926 276180418560 10285641778\n39 926 560177414144 20051180846\n"
+   },
+   "seconds": 17.828,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:16:20.192248+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray 40 40",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "ffc8c80ca7819394c9afd87226593f489b27fb85b7f9e72b2f540dec8fca1ac5",
+    "size": 33,
+    "text": "40 922 1126218661888 39113482640\n"
+   },
+   "seconds": 21.474,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:16:41.666148+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray2 41 41 0",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e84d7cbb6c332a8e34dac60a3eb8512b5e3948ade32b2b84dee8d8e3c038af75",
+    "size": 33,
+    "text": "41 915 2224485695488 19266296834\n"
+   },
+   "seconds": 11.632,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:16:53.298442+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray2 41 41 1",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "1693cc764180ea96c35cabbb449ca15f99d38f01e779417ca9d267a6be8aa992",
+    "size": 33,
+    "text": "41 930 2830641922048 19131242803\n"
+   },
+   "seconds": 12.395,
+   "step": 4
+  },
+  {
+   "begin": "2026-12-20T09:17:05.694310+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray2 41 41 2",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "792b32aa076ecd46bc99102775cdf6803eb1b5cec394a3005b76bae8f2ce20f8",
+    "size": 33,
+    "text": "41 940 3348750270464 19020377115\n"
+   },
+   "seconds": 13.124,
+   "step": 5
+  },
+  {
+   "begin": "2026-12-20T09:17:18.818478+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray2 41 41 3",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "88c7a9cb0126d1d4949cc4db2a1e4107022c49350b803fe7e9fa9941ae064e85",
+    "size": 33,
+    "text": "41 947 3881782345728 18926546045\n"
+   },
+   "seconds": 14.884,
+   "step": 6
+  },
+  {
+   "begin": "2026-12-20T09:17:33.702933+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray2 42 42 0",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "499da5e9d753393a5f15649a429947ea88cbbcbf4803ecc65a0edffb97d6dd38",
+    "size": 32,
+    "text": "42 928 4443399258112 1784243891\n"
+   },
+   "seconds": 2.331,
+   "step": 7
+  }
+ ],
+ "tag": "f09a7c"
+}

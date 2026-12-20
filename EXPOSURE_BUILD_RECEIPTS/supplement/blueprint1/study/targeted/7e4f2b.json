@@ -1,0 +1,92 @@
+{
+ "files": {
+  "a.cu": "b0c52560770ea0fba56c4eeb2003e57ea5645ba6be87ea1ce2259477343134e9",
+  "big.py": "533592db4954d107bc3494c4c7002a8682198a2cc91db543a4d9356ce6f696df",
+  "early.cpp": "32f17776f2596feb3e3652d4f2dff754c5cf3b1b3c4b1ad924d66963d0be31a8",
+  "exact.py": "5234e926e7cbce68563e8c60270bb285ceb6b5cc7a181d586971a4c56e7e9869",
+  "find.py": "624fb0e59639d00eb9943b39a5967434796bdc9a01f404c7d34ee5bdc85c404e",
+  "improve.py": "cbda4c0dae80068c22d484595e82a4695ba17bbf79c06c040edbfc07254993ec",
+  "last.py": "efdae9ccdcf20a792e505822ad64bbe2d39fed1ae9534eb8dd9d6744b2875983",
+  "make.py": "7e725c02de04ae9b235039507bfc01992aa52922fcd4d8c875ce7e7f3e895d91",
+  "mid.py": "0b357152402327aae02c6fd8b17219d53bc33c69c3ec5985ee578cf9ae709f6c",
+  "more.py": "8de9a429ecb9576f7d337a9658206e841e3da424fa8c235a46edf8af708a91d3",
+  "poly.py": "03dcff5b976aa2c0f3e4167e404f8d0fe43ffd7e3ef63bffac05c1953f2707d8",
+  "ray.cu": "a1a3a0f4cb0f936e6ebdeb7cca1702d8c3754b86b1f782fb33317bd3a4b7aeb7",
+  "scout.py": "0603a738b63edeedd74ed4ca145210a2c5d5339a5ffaefd6af8670689e4778af",
+  "sharp.cpp": "bcf51caaefe25034cc853ea4b13c3de85eb486d75eb450c6a3cc7362e9f7b083",
+  "verify.py": "dd14ddb5c4997f84e4726285450e89d4aef08e56933714778b9e1820983877e5"
+ },
+ "lane": 0,
+ "launcher": "759728f3539b22249756acc0537b1f87c9bfe8cdb607b370ee1926722e8e6e9f",
+ "records": [
+  {
+   "begin": "2026-12-20T09:13:22.411048+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 ray.cu -o ray",
+   "err": {
+    "sha": "5feec34b01a667db0a3515cb8a9103bc77f9a0536d4e8ba8c351831a79fb2206",
+    "size": 176,
+    "text": "ray.cu(43): warning #177-D: variable \"cnt\" was declared but never referenced\n   L cnt=0;\n     ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\n"
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 1.515,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:13:23.926518+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nfor j in {29..41};do ./ray $j $((j<31?5:j-26));done",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "3e7008485e3a3cde28f4cbf488f8f1ce899117d8ab591050fd977f5166605b85",
+    "size": 578,
+    "text": "29 536870912 1073741824 worst 5755 bad 0\n30 1073741824 2147483648 worst 6707 bad 0\n31 2147483648 4294967296 worst 7122 bad 0\n32 4294967296 8589934592 worst 7497 bad 0\n33 8589934592 17179869184 worst 7815 bad 0\n34 17179869184 34359738368 worst 7993 bad 0\n35 34359738368 68719476736 worst 8185 bad 0\n36 68719476736 137438953472 worst 8317 bad 0\n37 137438953472 274877906944 worst 8404 bad 0\n38 274877906944 549755813888 worst 8474 bad 0\n39 549755813888 1099511627776 worst 8506 bad 0\n40 1099511627776 2199023255552 worst 8546 bad 0\n41 2199023255552 4398046511104 worst 8571 bad 0\n"
+   },
+   "seconds": 19.843,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:13:43.769545+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray 42 16",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "f487d1c00f90b04c14a552bddddd8cf23d2ac021578f154cdb0e94997980370f",
+    "size": 48,
+    "text": "42 4398046511104 8796093022208 worst 8579 bad 0\n"
+   },
+   "seconds": 7.859,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:13:51.628783+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\n./ray 43 17",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "fe0a9cff98143bf8cf7341683d306216b0d8a11f6e6e0f20da727cf132ce573f",
+    "size": 48,
+    "text": "43 8796093022208 9345848836096 worst 8567 bad 0\n"
+   },
+   "seconds": 2.132,
+   "step": 3
+  }
+ ],
+ "tag": "7e4f2b"
+}

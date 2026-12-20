@@ -1,0 +1,117 @@
+{
+ "files": {
+  "amin.py": "4acbca860f97b3779ef9725f7ad7e396f697945909ea315a21f7c566cace7baf",
+  "anchor.py": "dbb74761242cba99e17a28216f6671202ba62097cdbe721005ec400bf402b334",
+  "bins.py": "84662d856f9fadd59a4d1e78c8365287a45dbec46b0af4ebee230f2d90fa5ed1",
+  "bridge.py": "754b6d268e1bc1ab0f42ebb9a101e56c453437c2f3093fdf91c5fcde55276ba9",
+  "cert.py": "55a638831df74518059ac30781c78d5878bdef51c97fca008afbff0328b09e04",
+  "cover.cu": "9bb428a70ae5fa22779eea7b4a748e30fe3f8ee5ad3cfbc05fb5f57ee0d7e83d",
+  "dual.py": "99cdaef12914e58344c54872f65b632107dd4c183daffb09e024f9e0ff6de6d0",
+  "dual173.py": "7c9f0e8a000c2110154fde9e854b81f508165525d3104beda5a7d2086e91c83f",
+  "edit.py": "285ced881d75f7e23ac4daeaf30038da592ec01bb19b552ce6fc3af05efb969e",
+  "endpoint.py": "83fb61a5b6a6689433f5f820124061bbcb109a0c7bb28d7ee059f81c66498955",
+  "exact.py": "b80a13a7953eb653e8d3c5a6440cbab458846e7cdab98b1c46908cd62c3c1a32",
+  "fast.cu": "e3c8efbe8bbe5e02010ba3f2c0dea1596fffcca9b0a20a2eb1ae0dab3386680d",
+  "find.py": "13f743966cf9075ff091cf2ac5c8fb4fc611052b1cc34acb753373c4f651e1ae",
+  "grab.cpp": "c99deb05b7342c6bc6d9f862d6c1f2e132cd62dbba46756e36f804ccab3906d7",
+  "lcheck.py": "20b83ea4bd2c206273e47c11c12fd1b7204fbd780cdfde73f2bf34bd96e9b1de",
+  "lcheck2.py": "475c56d20e1d8b4847dc075587880508de7a55896011c8b115bb88a5551d148f",
+  "poly.py": "e1fb7e446e2623d25eabce6e10b30e3deec21b85660e7a397d7e47e0761aae6a",
+  "s.py": "4ce825aa53c6d123b0df1f2091265700778258c902c97d8808fe3fcee9d92d59",
+  "search.py": "e70cfd90223aa90ac6605275541748c387e1e6b65efd69f3566f3099c2808f97",
+  "small.py": "adb9855ef90bfd5cc1ccfef5239dc80426060179525074192757ecad1f471309",
+  "ss.py": "c9059b19605e4f90b2658072a1857d0c749a75094e469ff23e46f18798dfcf08",
+  "st.py": "10da33dc04fb490aecb231c4387fd9c3ef5d194d4f2418dce1b8cf31bf2decc9",
+  "strong.py": "952ea3bf859326b27e633995634f7bfc1e7f84cb3eebf98f91a0d753b64dfc08",
+  "trial.py": "1c1e938b75846879dbcb16faf9474fe6e59455e8e3ef14bbb92d0f89c7f24da9",
+  "two.py": "914fd0d3424c1a939f204252fa9eb19ddb2ecf2182741fcf116da32006766841"
+ },
+ "records": [
+  {
+   "begin": "2026-12-20T09:01:43.860677+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\nnvcc -arch=sm_90 -O3 cover.cu -o cover && nvcc -arch=sm_90 -O3 fast.cu -o fast",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "seconds": 18.05,
+   "step": 0
+  },
+  {
+   "begin": "2026-12-20T09:02:01.911347+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\npython3 bins.py 29 40 | ./cover 29 40",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "890e7895ccc6237e4c61ce64df153b056f3e60b1804f239954b931cf7ae83ebd",
+    "size": 240,
+    "text": "29 26207278 0 29\n30 50697537 0 71\n31 98182656 0 132\n32 190335585 0 249\n33 369323305 0 455\n34 717267168 0 856\n35 1394192236 0 1519\n36 2712103833 0 2529\n37 5279763824 0 4569\n38 10285641778 0 7909\n39 20051180846 0 13114\n40 39113482640 0 23174\n"
+   },
+   "seconds": 34.961,
+   "step": 1
+  },
+  {
+   "begin": "2026-12-20T09:02:36.873202+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\npython3 bins.py 41 41 | ./fast 41 41",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "684554b64f0bfa42ced1399d394116805b3a3649c01d8d369cec5ef10b685ea1",
+    "size": 23,
+    "text": "41 76344462797 0 37341\n"
+   },
+   "seconds": 61.855,
+   "step": 2
+  },
+  {
+   "begin": "2026-12-20T09:03:38.729033+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\npython3 bins.py 42 42 | ./fast 42 42",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "39f5293a03e4ae4917c26a81b5adac2f4f3479cfaeb1ae966d956b6d26359928",
+    "size": 24,
+    "text": "42 149100679004 0 66760\n"
+   },
+   "seconds": 114.552,
+   "step": 3
+  },
+  {
+   "begin": "2026-12-20T09:05:33.281443+00:00",
+   "code": 0,
+   "command": "#gpu\nset -e -o pipefail\npython3 bins.py 43 43 | ./fast 43 43",
+   "err": {
+    "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0,
+    "text": ""
+   },
+   "out": {
+    "sha": "fd33f1421421da4906a0e81071959e584c45fdbb8192dff91dcf257d832a82ea",
+    "size": 24,
+    "text": "43 36815631035 0 115701\n"
+   },
+   "seconds": 85.13,
+   "step": 4
+  }
+ ],
+ "tag": "fff944"
+}
