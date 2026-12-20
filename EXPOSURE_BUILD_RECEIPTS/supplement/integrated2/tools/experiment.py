@@ -107,9 +107,10 @@ def block(b,slot,cfg):
 def main():
  cfg=lock()
  R.mkdir(exist_ok=True)
- with concurrent.futures.ThreadPoolExecutor(18)as ex:
+ with concurrent.futures.ThreadPoolExecutor(9)as ex:
   def sequence(i):
-   for wave in cfg['order']:block(wave[i],2*i,cfg)
-  list(ex.map(sequence,range(18)))
+   for wave in cfg['order']:block(wave[i],2*(i%9),cfg)
+  for start in (0,9):
+   list(ex.map(sequence,range(start,start+9)))
  save(ROOT/'records/research-done.json',dict(utc=utc()))
 if __name__=='__main__':main()
