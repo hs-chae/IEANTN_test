@@ -1,0 +1,8 @@
+A finite prime-window theorem supplied to both conditions
+========================================================
+
+For each row j,r,ppm,b,a of windows.csv, every real t in [2^j,2^(j+1)) has at least r distinct primes in (t, t*(1+ppm/1000000)]. Decreasing the integer ppm by one fails at t=b. Rows are independent. There is no assertion beyond the table.
+
+Proof with reproducible integer arithmetic. Mark every composite up to M=2^29+2^21 by striking multiples starting at the square of each successive unmarked integer at most sqrt(M). The least prime factor of a composite is no larger than its square root, proving completeness. No prime is struck. Write the resulting ordered primes p[i]. For every i whose [p[i],p[i+1]) meets the indicated half-open band, put x=max(p[i],2^j). The r-th strictly later prime is p[i+r] throughout that piece. Its ratio to t is greatest at x. blocks.cpp checks every such i, with bounds-checked right endpoint, and takes the exact maximum a/b by cross multiplication, retaining the first tie. The ceiling of one million times (a-b)/b is the reported integer. The two extremal claims follow including t prime. The loop starts with the predecessor of the lower endpoint, which exists. Powers of two here are composite. All sieve indices, strike increments and loop sums fit signed int and the products are below 2^59 in signed 64-bit.
+
+An independent odd-only sieve and direct bound check in check.py uses M=2^29+2^20, signed 64-bit arrays and arbitrary precision rational tie breaking. Run bash replay.sh. The two complete tables and the given bytes must agree. Trust finite execution of the shown algorithms, compiler, Python, NumPy, OS and hardware. This is a computational proof. No formal verification is asserted.
