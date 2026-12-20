@@ -1,0 +1,13 @@
+{
+  "script": "set -eu\np=/network/Solutions\nroots=()\nfor a in $p/FKS2Numerics.v2/applications/*/lean $p/CH2.v{1,7} $p/QRHCH2.v5 $p/QRHPropagation.v1 $p/DudekPlattNumerics.v4 $p/FKS2.v2; do roots+=(--root \"$a\"); done\npython3 /network/tools/prove.py --root /network --root \"$p/FKS2Numerics.v2\" \"${roots[@]}\" --out /work/out CalibrationSolution\necho -e \"import CalibrationSolution\\n#print axioms FKS2Numerics.v2.challenge_nu_asymp_e30_le\" >A.lean; LEAN_PATH=/work/out:$LEAN_PATH lean -j2 A.lean",
+  "exit": 0,
+  "at": "2026-12-20T12:02:38.784264+00:00",
+  "seconds": 96.4139974117279,
+  "stdout": "6936396da5f95c9e5f4509e897e65263db3c24b10fce2ad73d58a6a4fbb83e8a",
+  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "text": "SumStability.Rounding\nFKS2Scalar.Model\nFKS2SumBridge.Rounding\nIEANTN.Vocabulary.PrimeCounting\nIEANTN.Vocabulary.ErrorTerms\nIEANTN.Vocabulary.Numerics\nIEANTN.Nodes.BKLNW.v1.Tables\nIEANTN.Nodes.BKLNW.v1.Conclusions\nIEANTN.Nodes.FKS2Numerics.v1.Conclusions\nFKS2Scalar.Target\nFKS2Scalar.Source\nFKS2Scalar.ExpCertificate\nFKS2Scalar.Enclosure\nFKS2Scalar.Result\nFKS2Scalar.Budget\nFKS2Scalar.SourceSafety\nFKS2Scalar.HelperAudit\nFKS2SumBridge.Trace\nSumStability.Analysis\nSumStability.Source\nSumStability.Examples\nSumStability.Result\nFKS2SumBridge.Instances\nFKS2SumBridge.Analysis\nFKS2SumBridge.Whole\nFKS2SumBridge.Result\nFKS2SumBridge.Specification\nFKS2SumBridge.Integration\nIEANTN.Nodes.FKS2Numerics.v2.Conclusions\nFKS2SumBridge.NodeBound\nCalibrationSolution\n'FKS2Numerics.v2.challenge_nu_asymp_e30_le' depends on axioms: [propext,\n Classical.choice,\n Quot.sound,\n FKS2Scalar.sum1_checks._native.native_decide.ax_1_1,\n FKS2Scalar.sum2_checks._native.native_decide.ax_1_1,\n FKS2Scalar.target_enclosure._native.native_decide.ax_1_1,\n FKS2Scalar.z_exp_checks._native.native_decide.ax_1_1,\n FKS2SumBridge.composition_checks._native.native_decide.ax_1_1,\n FKS2SumBridge.concrete_trace_checks._native.native_decide.ax_1_1,\n FKS2SumBridge.extracted_sum_indexing._native.native_decide.ax_1_1,\n FKS2SumBridge.integration_budget_checks._native.native_decide.ax_1_1]\n",
+  "err": "",
+  "outputs": {
+    "A.lean": "161a4734ebeabaf14526247c223ae790ab6a545f8cc91a53a10e0f6cb2db0d60"
+  }
+}

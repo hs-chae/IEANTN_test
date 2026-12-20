@@ -1,0 +1,14 @@
+{
+  "script": "set -eu\ngcc -std=c11 -O2 /network/Additional/Cover/c/drivers-ast/cover_3273_d125.c -o eval; ./eval >words.bin\npython3 -I - <<'END'\nfrom struct import iter_unpack\nimport math\ncount,*a=[x[0]for x in iter_unpack('<Q',open('words.bin','rb').read())]\nif len(a)!=count or count!=454:raise ValueError(count)\nfor i,j in zip([3273]+a,a):\n if not (i<j and 125*j<=126*i and all(j%d for d in range(2,math.isqrt(j)+1))):raise ValueError((i,j))\nprint(count,a[0],a[-1])\nEND",
+  "exit": 0,
+  "at": "2026-12-20T12:01:02.386680+00:00",
+  "seconds": 0.3323521614074707,
+  "stdout": "4d1a544738479d4ee2f43e005f06ac2b0836d6ee7f199757697e0fab3a6da635",
+  "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "text": "454 3299 90281\n",
+  "err": "",
+  "outputs": {
+    "eval": "325c69812fa71cd4d518ed4b3413918eec9184a9c692d02686fe47f4c2482a2a",
+    "words.bin": "810268513d8a872fd0350fb1378b404068fca8e61761d72043ea2ef7ae528a6f"
+  }
+}

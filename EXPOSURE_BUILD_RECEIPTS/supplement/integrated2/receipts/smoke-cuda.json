@@ -1,0 +1,14 @@
+{
+  "script": "#gpu\nset -eu\nnvcc -std=c++20 -O2 -lineinfo -arch=sm_90 -Xcompiler=-Wall,-Wextra /network/Additional/Goldbach/applications/direct_cpp_cuda/direct_cpp_cuda/main.cu -o eval\n./eval 4 1000000 10001 7 255 pairs.bin\npython3 -I - <<'END'\nfrom struct import iter_unpack\nb=bytearray([1])*1000001;b[0:2]=b'00'\nfor i in range(2,1001):\n if b[i]==1:b[i*i::i]=bytes(len(b[i*i::i]))\na=list(iter_unpack('<I',open('pairs.bin','rb').read()))\nif len(a)!=499999 or any(not (2<=p<=999998-2*j and b[p]==b[1000000-2*j-p]==1) for j,(p,) in enumerate(a)):raise ValueError('witnesses')\nprint('all pairs checked')\nEND",
+  "exit": 0,
+  "at": "2026-12-20T12:01:04.477162+00:00",
+  "seconds": 2.421349048614502,
+  "stdout": "c2922dabc54df42e68187ddcc0633bb4c02df1f52ad7278652f910cdedb51a85",
+  "stderr": "1d04b2a03c37f4467e02368c265907a236e9d9366632111f87b4c9db17ab3e7e",
+  "text": "ACCEPTED 4 1000000 499999\nall pairs checked\n",
+  "err": "direct_cpp_cuda/kernels.cuh(9): warning #177-D: label \"I0\" was declared but never referenced\n  I0: thread = ((((uint64_t)blockIdx.x) * ((uint64_t)blockDim.x)) + ((uint64_t)threadIdx.x)); goto I1;\n  ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\n/network/Additional/Goldbach/applications/direct_cpp_cuda/direct_cpp_cuda/kernels.cuh(26): warning #177-D: label \"S0\" was declared but never referenced\n  S0: thread = ((((uint64_t)blockIdx.x) * ((uint64_t)blockDim.x)) + ((uint64_t)threadIdx.x)); goto S1;\n  ^\n\n/network/Additional/Goldbach/applications/direct_cpp_cuda/direct_cpp_cuda/kernels.cuh(65): warning #177-D: label \"Q0\" was declared but never referenced\n  Q0: thread = ((((uint64_t)blockIdx.x) * ((uint64_t)blockDim.x)) + ((uint64_t)threadIdx.x)); goto Q1;\n  ^\n\n",
+  "outputs": {
+    "eval": "fb6f48d6e9fc1e285188f3ffcd2d8054ec57588dc1845a0a9e0048d1769175fa",
+    "pairs.bin": "0f0de5cf403ea2f7bb0c8aedda27d09189e611ed242ce9fb92fe2493207d85cd"
+  }
+}

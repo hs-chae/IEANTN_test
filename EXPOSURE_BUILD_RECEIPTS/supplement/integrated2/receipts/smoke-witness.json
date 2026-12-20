@@ -1,0 +1,11 @@
+{
+  "script": "set -eu\ngcc -std=c11 -O2 /network/Additional/Witness/witness/source/witness_verified_unit.c -o eval; ./eval >blocks.csv; wc -l blocks.csv; head -1 blocks.csv; tail -1 blocks.csv",
+  "exit": 1,
+  "at": "2026-12-20T12:01:02.343275+00:00",
+  "seconds": 0.28833460807800293,
+  "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "104ec6edbf300bdab3b6fc2485a98d3afbe824e6113c23e555c12e6b170db7fe",
+  "text": "",
+  "err": "endpoint.inc:6:72: error: ‘quotient’ undeclared (first use in this function)\n    6 | return ((((64*((((W)10)*n)+1))*A)*D)<(((10*((((W)64)*n)+31))*B)*(fourP*quotient)));}\n      |                                                                        ^~~~~~~~\nIn file included from /network/Additional/Witness/witness/source/witness_verified_unit.c:9:\n/network/Additional/Witness/witness/source/functions/exact_check.inc: In function ‘exact_check’:\n/network/Additional/Witness/witness/source/functions/exact_check.inc:1:34: error: unknown type name ‘W’\n    1 | bool exact_check(const Block* b){W fourP=(4*product_p(b));\n      |                                  ^\n/network/Additional/Witness/witness/source/functions/exact_check.inc:2:1: error: unknown type name ‘W’\n    2 | W Q=product_q(b);\n      | ^\n",
+  "outputs": {}
+}

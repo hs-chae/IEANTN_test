@@ -1,0 +1,340 @@
+{
+  "roots": [
+    "CalibrationSolution"
+  ],
+  "modules": {
+    "SumStability.Rounding": {
+      "source": "2fb4b639e3e996491f865737aa02b038408fecc7602afe5538605f2a537ac9b5",
+      "output": "267205dcba7a00d7d1613a14f38ad1c15587da7e421c544095b34cdde534cbd8",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "Mathlib.Algebra.Order.Round",
+        "Mathlib.Data.Rat.Floor",
+        "Mathlib.Tactic"
+      ],
+      "seconds": 3.0371281877160072,
+      "admit_warning": false
+    },
+    "FKS2Scalar.Model": {
+      "source": "04deb9b7fa507725890eed1414ef1734fb30b1db9314b5859fd46e7430c6f109",
+      "output": "2ee25d086131f56b0d3f306a303ede8fd66119cd75ee9f38f48c05a615dbc3e7",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "Mathlib.Data.Rat.Defs",
+        "Mathlib.Data.Nat.Log",
+        "Std.Tactic"
+      ],
+      "seconds": 1.6005422715097666,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Rounding": {
+      "source": "ecf06af568375cd8a71ec88f1a6dc89f1ba4e51e0e1e16393fbded35882d9102",
+      "output": "142c0af85d19b858f62761ba5d844e020f9db8ef393534efea9292402026aa62",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "SumStability.Rounding",
+        "FKS2Scalar.Model"
+      ],
+      "seconds": 3.312325758859515,
+      "admit_warning": false
+    },
+    "IEANTN.Vocabulary.PrimeCounting": {
+      "source": "2863183b4c78aa1abd3be714dceeef534d6f3141c20a8df10c47b13aa38731d5",
+      "output": "a1a8efc6598cbe6486eb2f732a60c0ca8779bd35e97807e9cdad5be2d94bac71",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "Mathlib.NumberTheory.PrimeCounting",
+        "Mathlib.MeasureTheory.Integral.Bochner.Set",
+        "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic"
+      ],
+      "seconds": 2.024744814261794,
+      "admit_warning": false
+    },
+    "IEANTN.Vocabulary.ErrorTerms": {
+      "source": "8027fc677653f3d86229a586404f9d4ab2ca6c8404d8ccc18df056b22c2e01bc",
+      "output": "2f7911827c8e250b332a949c4f56c01b95bf995ec42c9af9dadef5b25e2d33a3",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "Mathlib.NumberTheory.Chebyshev",
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "IEANTN.Vocabulary.PrimeCounting"
+      ],
+      "seconds": 1.9979420993477106,
+      "admit_warning": false
+    },
+    "IEANTN.Vocabulary.Numerics": {
+      "source": "6dda8dda76515740e4ebb87af352f5eb4712f3b0038e84d2138b445d3be5b736",
+      "output": "602112c4e959207b7177c8088581c8d5073149d547e8fe135a0ebae60d2cc189",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Pow.Real"
+      ],
+      "seconds": 1.7260410711169243,
+      "admit_warning": false
+    },
+    "IEANTN.Nodes.BKLNW.v1.Tables": {
+      "source": "e8f10d8e017d00431a982f618c40fa86f98505b188b7f69906d6bb6b664f8731",
+      "output": "d874fe0f349b8afc535c7351a93ebccfbd355ba43b07cd23604252a36d2847e9",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms"
+      ],
+      "seconds": 2.137196870520711,
+      "admit_warning": false
+    },
+    "IEANTN.Nodes.BKLNW.v1.Conclusions": {
+      "source": "bd7b9773acc01f43c0acdc2ab8aaf2d1be85bf7446a8200705a319009acd962a",
+      "output": "ccb85fb7a5cb4ec6c467be9c05cd3266ea1af26c727943f278ea954d7cbd8f76",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms",
+        "IEANTN.Nodes.BKLNW.v1.Tables"
+      ],
+      "seconds": 1.969678459689021,
+      "admit_warning": false
+    },
+    "IEANTN.Nodes.FKS2Numerics.v1.Conclusions": {
+      "source": "3e37c240dd4f8951483acac4925d33a1cfdca64da496398167a0ba1f5a736cff",
+      "output": "14fc836b7b1cbe365c0cbbb9dd992dc21b4117d5a27574fef9bacc626b6fc697",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms",
+        "IEANTN.Vocabulary.Numerics",
+        "IEANTN.Nodes.BKLNW.v1.Conclusions"
+      ],
+      "seconds": 2.2127749789506197,
+      "admit_warning": false
+    },
+    "FKS2Scalar.Target": {
+      "source": "e51833f7fd8c69a101b0122899bc24d0cc4c0e4cff875bc5f6cfae7cc66d8e72",
+      "output": "2a630a877a603af186cdf05111853054027f6aff8b040d7e86c62285f7d31bfc",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "IEANTN.Nodes.FKS2Numerics.v1.Conclusions",
+        "Mathlib.Analysis.Complex.ExponentialBounds",
+        "Mathlib.Tactic"
+      ],
+      "seconds": 2.64236650057137,
+      "admit_warning": false
+    },
+    "FKS2Scalar.Source": {
+      "source": "b40412c0ead71cd87a62201d7a318ddeb2ddf6e948a43dd538cb21d20997a414",
+      "output": "95ac3ee629c6600355953f63939302288d483955aff3530560059ce556de8137",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.Model",
+        "Lean.Elab.Tactic.Decide"
+      ],
+      "seconds": 1.517548257485032,
+      "admit_warning": false
+    },
+    "FKS2Scalar.ExpCertificate": {
+      "source": "1b5762ee10249f376b96dcc31d9518e7bc2129075af6212f7b492ebc05a5e5b9",
+      "output": "bd345b19e625797ff9a1962bb46f5b2490dfb707acbb45471914af9121b52923",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.Target",
+        "FKS2Scalar.Source"
+      ],
+      "seconds": 3.1381034534424543,
+      "admit_warning": false
+    },
+    "FKS2Scalar.Enclosure": {
+      "source": "6adfeb8241c180db8e8a26f417ca9b5e1e3331e641384ac75be2d74ee277ff22",
+      "output": "94ac70dbf27ead854dfa64d8f65269f0107f14d578c1363740c56ca38e3b4789",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.ExpCertificate"
+      ],
+      "seconds": 5.223144738003612,
+      "admit_warning": false
+    },
+    "FKS2Scalar.Result": {
+      "source": "2e14079d0c92c64ad52237c1ec8168d3604745984edd1ec2f014b6a74cddc61c",
+      "output": "d9f934ef3cf1af0b93aac3be6629c474c591eed2252f086cd8ab7b615061e103",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.Enclosure"
+      ],
+      "seconds": 2.782307943329215,
+      "admit_warning": false
+    },
+    "FKS2Scalar.Budget": {
+      "source": "c403c2fe58e84f809e006288d86904f3262b6bbd19daf1ad56a5786cc76506d6",
+      "output": "dad837666ef8b35c9b2ed15e78d2256b724f15ef2faf251209b28c99f39b3647",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.Result"
+      ],
+      "seconds": 7.026037255302072,
+      "admit_warning": false
+    },
+    "FKS2Scalar.SourceSafety": {
+      "source": "f33adf05d5e8a3f3b77a9dda3b0b4e94afaacc338c0dc1541b8a6798a0fb9c37",
+      "output": "0e0a5897722502f660cd933b29e4a789432aa364d7d96eb45accd02320feeab0",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.Budget"
+      ],
+      "seconds": 2.9963169153779745,
+      "admit_warning": false
+    },
+    "FKS2Scalar.HelperAudit": {
+      "source": "9ab1167daff677a83f1535f2792faeb54e9f8ce58402bc33755644e00e4ef021",
+      "output": "413de953026f1b5055f90e14ffd3c896599d9b05f61baae0e45a29e2a989bc76",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.SourceSafety"
+      ],
+      "seconds": 3.0246496479958296,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Trace": {
+      "source": "ab95a829e5bd0cfd3991942b6a1f9e903d145ac6809ed4285aab448862a415b9",
+      "output": "da75ec5b5fb66e50190c83d1c62f9fbf69c628710ef44b3ad3b1ba13a40627e8",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2Scalar.HelperAudit"
+      ],
+      "seconds": 3.0957316271960735,
+      "admit_warning": false
+    },
+    "SumStability.Analysis": {
+      "source": "d0caeb6731d272367e81ada0499d27f4b8fa7193139e0b0e41a11f5636577068",
+      "output": "b27ca916498d995e39659d725f1d0f2d0f93b8ee9f03da7409452661c63e7d35",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "SumStability.Rounding"
+      ],
+      "seconds": 4.849513428285718,
+      "admit_warning": false
+    },
+    "SumStability.Source": {
+      "source": "2716aae82618ee8eb1cf22fb91a54b47f2fee5977dce508ad73ae8d4bc881cf9",
+      "output": "b06b2f093c941ecfdcde957c0c428d9740b831b3201a839743de11932ddc8fdb",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "SumStability.Analysis"
+      ],
+      "seconds": 10.208763176575303,
+      "admit_warning": false
+    },
+    "SumStability.Examples": {
+      "source": "f38c0235e239d8401befdcbb90e32843fdcfaef6c9f918e46baddb566cacd969",
+      "output": "b40f9687a5d5e409adafe86a5f1b66687858e52238ecc74720e6430e89e4c6c2",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "SumStability.Source"
+      ],
+      "seconds": 2.439134791493416,
+      "admit_warning": false
+    },
+    "SumStability.Result": {
+      "source": "ff51c386070ff0db4db5f766761f31f7f049099afbe62f9fdfa8f1054f8661ea",
+      "output": "e20d2e6061b43a0accc7444447a93b5fce54c10020bf9b5a8be384d425d4977e",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "SumStability.Examples",
+        "Mathlib.Basic.Real.Basic"
+      ],
+      "seconds": 2.234180722385645,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Instances": {
+      "source": "4531e39b14690cdf5afa2eeda23d4a35d55462807d4475ba52c7cee2d43086d9",
+      "output": "ed21b3d03f83074fbc57961de4c5b901bdf5629ee8c6f67a1a826ef7f47e4eea",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Rounding",
+        "FKS2SumBridge.Trace",
+        "SumStability.Result"
+      ],
+      "seconds": 2.807096591219306,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Analysis": {
+      "source": "fcab889cbdbc95f5767e94776fd30637fb7c574782e7dd66cb4c9cb043c761f1",
+      "output": "1bcf171ebec3b8dd97adc0f3593d9ed7fccb81ffb4edb03a9ac12fce71d1b967",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Instances"
+      ],
+      "seconds": 2.7911568079143763,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Whole": {
+      "source": "39b1fa7e4385160cd1da57a3ef51c9cf8b343d72bd8e5c9c33cb65ce613eaf4b",
+      "output": "4394e209201c21121eeddeaba814706e4527d2c1b166f81e60afb51cba7937bd",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Analysis"
+      ],
+      "seconds": 2.9204662144184113,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Result": {
+      "source": "ea7b1e9cff5d589050f986d68a6bd2424563246354dbd95093e2f21de3aec1cd",
+      "output": "37d57c7dd4b7b8cd88948508960ba4c1b5c4926ed15257ab74f26011a61fa351",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Whole"
+      ],
+      "seconds": 2.2955868802964687,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Specification": {
+      "source": "a71c56f60dbf872ed1ffa586973847e0a16b432b42362c1def9f8f7c90dfef97",
+      "output": "177349dbc0a9b167686473ad656b495529e135d955b4c4be3c31472625c61f39",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Result"
+      ],
+      "seconds": 2.518003346398473,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.Integration": {
+      "source": "5a34ae7a81b726b32be28072de9757ed65e7f2726fb3fb845cc44a33ab574fab",
+      "output": "8c04f181b0664fb55573c97f336f9a9d0d1fc0c96c17e4bfec4c4223d72894e7",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Specification"
+      ],
+      "seconds": 2.7304898723959923,
+      "admit_warning": false
+    },
+    "IEANTN.Nodes.FKS2Numerics.v2.Conclusions": {
+      "source": "7249eb74496bd6e436fe8e8e30f4de31332269bc1614a40bd452647968e8d12b",
+      "output": "6b934ececf354ebbf7ebc8e3145b342f4fe80766004898ec43230249ebfb925f",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "IEANTN.Vocabulary.ErrorTerms",
+        "IEANTN.Vocabulary.Numerics",
+        "IEANTN.Nodes.BKLNW.v1.Conclusions"
+      ],
+      "seconds": 2.00664459168911,
+      "admit_warning": false
+    },
+    "FKS2SumBridge.NodeBound": {
+      "source": "96ee00b0e68f22b2848181845ebc1bac515bc84e3b49b5ed80e2bb165ce41ce7",
+      "output": "2664f4b253939cdeb9a78881ac159ea8d8031a29baa97fdb4cb121461c5c84d1",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.Integration",
+        "IEANTN.Nodes.FKS2Numerics.v2.Conclusions"
+      ],
+      "seconds": 2.431349204853177,
+      "admit_warning": false
+    },
+    "CalibrationSolution": {
+      "source": "6df4864a54a61e07cdf9c79ac70c5107e0cbc76f809db1477207b46a78c3a0c7",
+      "output": "6683e749d35ca368494835f24d194489f8593438ff77b4501a584ece9d16497d",
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "imports": [
+        "FKS2SumBridge.NodeBound"
+      ],
+      "seconds": 2.1765053533017635,
+      "admit_warning": false
+    }
+  },
+  "scope": "Compilation only. Inspect inherited premises with #print axioms."
+}
