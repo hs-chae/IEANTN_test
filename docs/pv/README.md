@@ -31,7 +31,8 @@ is represented, what was checked, and what is assumed.
   their consumers and the computation records coexist.
 - **V2, `qrh-2pv_B` (`3cdfef1`)** is an alternative design with native-assisted evidence records (`pv-evidence/`), a
   PVCore library and pilot compositions. This branch carries its solutions and scripts, but not its evidence records, its
-  pilots or its 462-file design study.
+  pilots or its 462-file design study. From a fresh checkout, use its local fix branch
+  `consolidation/qrh-2pv_B-20261221`, which corrects one build target in the checker.
 - **V3, `hs-chae/goldbach_pv`** holds Goldbach C/CUDA: a Lean model of the compiled H100 binary and a kernel-checked
   certificate of the IEANTN Goldbach window statement.
 - **V4, `binary` / `binary-isa`** verifies the PrimeCover routine of LCM as an AArch64 binary against the Arm

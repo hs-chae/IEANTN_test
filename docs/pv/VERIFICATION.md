@@ -33,6 +33,28 @@ The solution workspaces are separate Lake projects. Without their own `lake exe 
 directory starts compiling Mathlib from source. The first attempt here did exactly that and was stopped. The quick
 start runs the cache step in both workspaces.
 
+### Complete replay of the numerics family (V1)
+
+This replay re-derived every committed build record, all 12, with `build-record`
+(`verify/family_replay.py v1`, log `verify/family_v1.log`).
+- **Setup.** It ran in the clone restored from the bundle at `89e75aa`. The root was built first, then the 10 solution
+  workspaces one at a time, each after its own `lake exe cache get` (67–157 s). They run one at a time because
+  solutions `require` the root and each other by `path` and share those build directories.
+- **Result.** All 12 are `passed`. Each is equal to the committed record in status, statement, hypotheses, axioms,
+  theorem, conclusion, embedded source files and the hashes of all files. The total was 4,127 s.
+- **Tree.** No tracked file changed.
+- **Manifests.** `FKSComputationLed.v1` and `RamanujanNumerics.v2` have no committed `lake-manifest.json`. Lake wrote
+  one for each, resolving to the same pins (Mathlib `71a80585ee`).
+
+| Conclusion | Time | Conclusion | Time |
+|---|---|---|---|
+| `FKS2Numerics.v2.nu_asymp_e30_le` | 80 s | `FKS2Numerics.v7.qrh_pi` | 84 s |
+| `FKS2Numerics.v3.baseline_bound` | 66 s | `FKSComputationLed.v1.finite_pi_li` | 1,335 s |
+| `FKS2Numerics.v3.calibration_bound` | 45 s | `FKSComputationLed.v1.finite_relative_error` | 46 s |
+| `FKS2Numerics.v4.updated_bound` | 52 s | `RamanujanNumerics.v1.epsilon_budget` | 46 s |
+| `FKS2Numerics.v5.numerical_pi` | 529 s | `RamanujanNumerics.v2.epsilon_budget` | 64 s |
+| `FKS2Numerics.v6.old_pi` | 91 s | `RosserSchoenfeld1962.v1.equation_3_35` | 638 s |
+
 ### Negative test (V1)
 
 Run in the disposable fresh clone (`verify/v1_negative.log`). One digit of a decimal literal in
@@ -87,6 +109,28 @@ Run in the disposable worktree (`verify/v2_negative.log`). The same digit was ch
 
 So in V2 a changed program is caught only when the native-assisted check is re-run. A stale record still reads as valid to `check`, and so does every consumer that relies on it. V1's `computation` records close this gap for the conclusions that carry them, because `check` compares their sha256.
 
+### Complete replay (V2)
+
+This ran `native_assisted_check.py check` for all 64 endpoints of `scripts/native_assisted/endpoints.json`
+(`verify/family_replay.py v2`; logs `verify/family_v2_before_fix.log` and `verify/family_v2.log`). Each of the 17 Lake
+projects got its own `lake exe cache get` first.
+
+| Checkout | Result | Time |
+|---|---|---|
+| `qrh-2pv_B` @ `3cdfef1`, as published | 52 of 64 `passed` and equal to the committed attestation. The 12 endpoints of `Solutions/Table4Evolution.v1` are `blocked`: "extraction did not run" | 4,796 s |
+| fix branch `consolidation/qrh-2pv_B-20261221` @ `4b81f06`, after deleting `Solutions/Table4Evolution.v1/.lake/build` | 64 of 64 `passed` and equal to the committed attestation. The first `Table4Evolution` check rebuilt that project's modules (264 s) | 2,415 s |
+
+**Cause of the 12 blocks.**
+- The checker ran `lake build Table4Evolution`. In that project the name resolves to the library `Table4Evolution`,
+  whose roots are its submodules. So the module `Table4Evolution`, which the extractor imports, was never built.
+- The committed attestations passed because the authors' checkout already held `Table4Evolution.olean`.
+- The fix builds `+<root_module>`, which is Lake's module target. For the other endpoints the library and its single
+  root module coincide.
+
+**What "equal" covers.** Status, evidence method, axioms, challenge match, canonical statement hash, closure size and
+proof-closure fingerprint. The re-derived attestations were compared and then discarded. The 64 committed attestations
+are unchanged, so they still record the earlier checker's `checker_sha256` and build command.
+
 ## V3: `hs-chae/goldbach_pv` @ `931107a`
 
 | Step | Result |
@@ -119,6 +163,21 @@ So in V2 a changed program is caught only when the native-assisted check is re-r
 neither. Next command, on a machine with the emulator:
 `QEMU_AARCH64=/path/to/qemu-aarch64 python3 binary_lcm/verify.py`.
 
+## Not replayed here: next commands
+
+These replays need hours, special isolation or hardware. The first step of two of them was run here.
+
+| Package or variant | First step run here | Why the rest was not run | Next command |
+|---|---|---|---|
+| `LCMSourcePV.v1` | `python3 unpack_sources.py --out /absolute/fresh/sources`: exit 0 in 4 s. It checked the size and sha256 of each sealed archive against `CAPSULES.json` and extracted 51,860 source and evidence files | needs Linux user/mount/PID namespaces, a pinned C23 Clang and an internet bootstrap; hours | `cd /absolute/fresh/sources/adaptive/source-only-v1 && python3 generic_environment/scripts/bootstrap.py --work /absolute/fresh/shared-generic --receipt /absolute/fresh/bootstrap.json`, then `prepare_environment.py` and the three component pipelines in its README, "Reproduce from source" |
+| `MomentPNT.v1` | `python3 -B reproduce.py --check-inputs-only --out <fresh>`: exit 0 in 4 s, `PASS_SOURCE_INPUTS_ONLY_NOT_PROOF_REPLAY`, closure of 3,564 modules, 6 roots. This checks sources and import coverage, not the proofs | the full route rebuilds a 4,486-source recipe in hours, with up to 256 GiB of memory | from `Solutions/MomentPNT.v1`: `python3 -B reproduce.py --environment <fresh-environment.json> --out <fresh>` |
+| `RamanujanSourcePV.v1` | none | pinned generic context; hours | from `Solutions/RamanujanSourcePV.v1`: `python3 scripts/bootstrap_context.py --out CLEAN_CONTEXT.json && python3 scripts/reproduce_lean.py --context CLEAN_CONTEXT.json --out <fresh>/core-replay` |
+| `RHContinuation.v1` | none | pinned generic packages and compiler; hours | from `Solutions/RHContinuation.v1`: `python3 ramanujan/configure_context.py --packages <generic-packages> --compiler <pinned lean> --out <scratch>/generic.json && IEANTN_GENERIC_CONTEXT=<scratch>/generic.json python3 integration/reproduce_public.py --out <scratch>/rh-pnt`, then the five other scripts in its README |
+| `RHFrontier.v1` | none | pinned generic context from `Solutions/RH080Next.v1/reproduction/README.md` | from the repository root: `python3 Solutions/RHFrontier.v1/reproduction/reproduce_checkpoint1.py --context <generic-context.json> --out <fresh>` |
+| 384 conclusions without `reason` | none | one build per node version | from the repository root: `python3 scripts/ieantn.py build-record <Node>.<version> --conclusion <conclusion>`, for each entry of [REASON_EVIDENCE.json](REASON_EVIDENCE.json) |
+| V3 full replay | `status.py`, `build_check.py`, `gen_bytes.py --check` (above) | about 6.2 hours of clean build | in `applications/goldbach_gpu_binary`: `bash lean/clean_build.sh <fresh dir>` |
+| V4 | none | no `qemu-aarch64` on this machine | `QEMU_AARCH64=/path/to/qemu-aarch64 python3 binary_lcm/verify.py` |
+
 ## Bundles
 
 The new commits of this branch are local only, so the branch is exported as Git bundles. Each bundle was restored with
@@ -135,9 +194,10 @@ this section was written.
 | `git status` afterwards | 0 tracked changes | |
 | disk use after the quick start | 21 GB in the checkout, plus 7.9 GB in `~/.cache/mathlib` | |
 
-**Final bundles.** They are built from the commit that adds this section, so that commit cannot record their checksums.
-Sizes and sha256 are in `SHA256SUMS` next to the bundles. `git diff --stat ef0a78b..<final>` touches `docs/pv/` only.
-- `ieantn_pv_consolidation.bundle`: the whole branch history (727 commits: 603 upstream commits up to the fork base, 124
+**Final bundles.** They are built from the branch tip. This file cannot name that commit, because a commit cannot hold
+its own bundle's checksum. `git bundle list-heads <bundle>` shows the commit, and sizes and sha256 are in `SHA256SUMS`
+next to the bundles. `git diff --stat ef0a78b..<tip>` touches `docs/pv/` only.
+- `ieantn_pv_consolidation.bundle`: the whole branch history (728 commits: 603 upstream commits up to the fork base, 125
   after it). It is self-contained.
 - `ieantn_pv_consolidation_local.bundle`: only the commits after `a35c1ee8`. It needs `a35c1ee8`, which is on the
   remote branch `exposure_test`:

@@ -28,7 +28,8 @@ IEANTN 결론이 하나의 Lean 트리에 함께 있습니다.
 ## 어떤 판을 쓰나
 
 - **V1(이 브랜치):** 네트워크 전체를 읽거나 확장할 때.
-- **V2 `qrh-2pv_B`:** native-assisted 증거 기록과 PVCore 설계를 볼 때.
+- **V2 `qrh-2pv_B`:** native-assisted 증거 기록과 PVCore 설계를 볼 때. 새 체크아웃에서는 검사기의 빌드 대상 하나를 고친 로컬 브랜치
+  `consolidation/qrh-2pv_B-20261221`을 쓴다.
 - **V3 `goldbach_pv`:** GPU 바이너리 검증을 볼 때.
 - **V4 `binary`:** AArch64 바이너리 검증을 볼 때.
 
