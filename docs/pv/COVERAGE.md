@@ -1,7 +1,8 @@
 # Coverage matrix
 
-The matrix has one row per application or theorem route and one column per design that actually differs. Ivy's twenty
-`research/*` branches form one linear chain, which V1 contains, so they share column V1. The evidence was read on
+The matrix has one row per application or theorem route and one column per design that actually differs. The remote
+has eleven `research/*` branches. Ten form one linear chain, and `research/qrh-pv-synergy-20261114` joins it through the
+merge `6cdf6539`. All eleven are ancestors of V1, so they share column V1. The evidence was read on
 2026-12-21 from commit `a35c1ee8` (V1), `3cdfef1` (V2), `goldbach_pv` `931107a` (V3) and `binary` `7a484d3` /
 `binary-isa` `8c81712` (V4).
 

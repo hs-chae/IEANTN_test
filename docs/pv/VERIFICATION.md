@@ -121,4 +121,57 @@ neither. Next command, on a machine with the emulator:
 
 ## Bundles
 
-BUNDLE_PENDING
+The new commits of this branch are local only, so the branch is exported as Git bundles. Each bundle was restored with
+`git clone` into a new directory, without the original worktree (`verify/fresh_bundle.log`).
+
+**Tested bundle `ieantn_pv_consolidation_ef0a78b.bundle`.** It holds the branch at `ef0a78ba02a0`, the commit before
+this section was written.
+
+| Step | Result | Time |
+|---|---|---|
+| `git bundle create <bundle> consolidation/ieantn-pv-20261221` | 711,593,972 bytes, sha256 `df7ec785b8a29335f13d3d33c910f67fa1a3f29d9b5c458ebe6b38c930607fff` | 3 s |
+| `git clone -b consolidation/ieantn-pv-20261221 <bundle> <new dir>` | HEAD `ef0a78ba02a02ab262be8ab68802f49e3ab452af`, 68,151 files | 17 s |
+| `bash scripts/pv_quickstart.sh` in the restored clone | exit 0, `QUICKSTART OK`. Root cache 69 s; core build 52 s; example cache 82 s; example build 488 s; build record re-derived and equal to the committed one, 68 s; `check` 20 s, only the two documented sections fail | 779 s |
+| `git status` afterwards | 0 tracked changes | |
+| disk use after the quick start | 21 GB in the checkout, plus 7.9 GB in `~/.cache/mathlib` | |
+
+**Final bundles.** They are built from the commit that adds this section, so that commit cannot record their checksums.
+Sizes and sha256 are in `SHA256SUMS` next to the bundles. `git diff --stat ef0a78b..<final>` touches `docs/pv/` only.
+- `ieantn_pv_consolidation.bundle`: the whole branch history (727 commits: 603 upstream commits up to the fork base, 124
+  after it). It is self-contained.
+- `ieantn_pv_consolidation_local.bundle`: only the commits after `a35c1ee8`. It needs `a35c1ee8`, which is on the
+  remote branch `exposure_test`:
+
+  ```sh
+  git clone --single-branch -b exposure_test https://github.com/hs-chae/IEANTN_test.git IEANTN_pv && cd IEANTN_pv
+  git fetch /path/to/ieantn_pv_consolidation_local.bundle \
+      consolidation/ieantn-pv-20261221:consolidation/ieantn-pv-20261221
+  git checkout consolidation/ieantn-pv-20261221
+  ```
+
+**What the full bundle carries.** The tree of `a35c1ee8` and its published history are included unchanged.
+- **Credentials.** None were found. Eleven patterns (API keys, access tokens, private-key blocks, bot tokens) were
+  searched in all 41,016 blobs reachable from the branch, and there were 0 hits.
+- **Build caches.** There are no Lake build directories, `.olean` files or Python caches.
+- **Run records committed by earlier experiments:**
+  - 20,261 `.stderr`, `.stdout`, `.time`, `.resources`, `.log` and `.trace` files;
+  - 97 `.jsonl` files, which are resource samples, schedules and some agent command events.
+- **Host paths.** 18,995 files record absolute paths of the build machine (`/ryu/hyunsik/…`). Examples are the `PATH`
+  in sandbox launch records and strace lines.
+- **Binaries:**
+  - 3 compiled evidence objects, `Solutions/RHContinuation.v1/parabolic/evidence/clog-final-current-v2/native_log_workload-*/verified_finite_log.so`;
+  - 22 vendored Python wheels, in `docs/d01-d02-repair-rerun-20261118/frontiers/plot-wheels/`.
+
+None of this was filtered. Removing it would rewrite the published history, which this task keeps intact. The
+local-commits bundle carries none of it.
+
+**Separately required.**
+- Git, and elan with Lean `v4.34.0-rc2` (from `lean-toolchain`).
+- Python 3 with `pyyaml`. `check` and `build-record` need nothing else. The node-editing commands of
+  `scripts/ieantn.py` also need `ruamel.yaml`.
+- The Mathlib cache, `lake exe cache get`: about 8,700 files, fetched once per Lake workspace (the root, and
+  `Solutions/FKS2Numerics.v5` for the example).
+- No GPU.
+
+**V3 bundle `goldbach_gpu_semantics.bundle`.** It is 36,761,603 bytes and holds `research/goldbach-gpu-semantics` @
+`931107a`. Its sha256 is in `SHA256SUMS`, and its restore and checks are in the V3 section above.

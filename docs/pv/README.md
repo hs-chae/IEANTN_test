@@ -42,7 +42,8 @@ is represented, what was checked, and what is assumed.
 ## Quick start (V1)
 
 Requirements: Linux x86-64, Git, [elan](https://github.com/leanprover/elan), Python 3.10+ with `pyyaml`, network access
-for the Mathlib cache, and about 20 GB of disk. No GPU is needed.
+for the Mathlib cache, and about 21 GB of disk for the checkout plus 8 GB for `~/.cache/mathlib` (measured). No GPU is
+needed. From a fresh clone the script took 779 s (about 13 minutes) with the Mathlib files already in `~/.cache/mathlib`.
 
 ```sh
 git clone <this repository or bundle> IEANTN_pv && cd IEANTN_pv

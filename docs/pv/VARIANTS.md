@@ -8,7 +8,7 @@ Four designs are genuinely different, and each has value the others lack. All re
 | Repository | `hs-chae/IEANTN_test` | `hs-chae/IEANTN_test` | `hs-chae/goldbach_pv` | `hs-chae/IEANTN_test` |
 | Branch and commit | `consolidation/ieantn-pv-20261221` (this branch; base `a35c1ee8`) | `qrh-2pv_B` @ `3cdfef173b23` | `research/goldbach-gpu-semantics` @ `931107af151a` | `binary` @ `7a484d3605f4`; ISA study `binary-isa` @ `8c81712e9de1` |
 | Remote status | local only. The base `a35c1ee8` is on remote `exposure_test` | remote head | local; remote head is `4fc3d3be962e` (10 commits behind) | remote heads. Jason's local clone has 13 and 932 further unpushed commits |
-| Bundle | `ieantn_pv_consolidation.bundle` | on the remote | `goldbach_gpu_semantics.bundle` | on the remote |
+| Bundle | `ieantn_pv_consolidation.bundle` (full history), or `ieantn_pv_consolidation_local.bundle` (commits after `a35c1ee8`); see [VERIFICATION.md](VERIFICATION.md#bundles) | on the remote | `goldbach_gpu_semantics.bundle` | on the remote |
 | Scope | all application families, their consumers, computation records | FKS2 / Table 4 numerics with evidence records, QRH global intervals, Ramanujan pilots, design study | one GPU program, from the compiled H100 binary to the IEANTN Goldbach window | one 164-byte routine, from the binary to the `Lcm.v2` prime-gap input |
 | Own check on 2026-12-21 | `check`: 2 sections fail (49 inherited receipts; 384 conclusions without `reason`) | `check`: only the 49 inherited receipts fail; "program-verification evidence" ok | `semantics/status.py` exit 0 (every gate closed) | not run: needs `qemu-aarch64` |
 

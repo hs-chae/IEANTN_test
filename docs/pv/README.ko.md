@@ -48,7 +48,9 @@ bash scripts/pv_quickstart.sh
 4. 빌드 기록을 다시 만들어 커밋된 것과 비교한다.
 5. 저장소 `check`를 실행한다.
 
-측정 시간과 결과는 [VERIFICATION.md](VERIFICATION.md)에 있습니다.
+새 클론에서 779초(약 13분) 걸렸습니다. Mathlib 파일이 이미 `~/.cache/mathlib`에 있던 경우입니다. 디스크는 체크아웃에 약 21 GB,
+Mathlib 캐시에 8 GB가 듭니다. 필요한 것은 git, elan, `pyyaml`이 있는 Python 3이고 GPU는 필요 없습니다. 측정 시간과 결과는
+[VERIFICATION.md](VERIFICATION.md)에 있습니다.
 
 ## 예제: C 프로그램에서 π 상한까지
 
