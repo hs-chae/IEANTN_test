@@ -451,8 +451,10 @@ def check(conclusion: str, build: bool = True, out_dir: pathlib.Path = EVIDENCE)
                       "extractor_sha256": sha256_file(EXTRACT)}
     report["pins"] = pins(project)
     if build:
-        rc, log, secs = run(["lake", "build", cfg["root_module"]], project, 7200)
-        run_meta["build"] = {"command": f"lake build {cfg['root_module']}", "rc": rc,
+        # `+module` names the module the extractor imports. A bare name resolves to a library first, and in
+        # Solutions/Table4Evolution.v1 the library `Table4Evolution` does not contain the module `Table4Evolution`.
+        rc, log, secs = run(["lake", "build", "+" + cfg["root_module"]], project, 7200)
+        run_meta["build"] = {"command": f"lake build +{cfg['root_module']}", "rc": rc,
                              "seconds": round(secs, 1), "replayed_or_built_tail": log[-400:]}
         if rc != 0:
             env_markers = ("package directory not found", "could not fetch", "failed to clone",

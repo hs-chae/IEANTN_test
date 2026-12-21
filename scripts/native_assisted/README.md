@@ -20,7 +20,8 @@ This checks named program-verification endpoints and writes **local research att
 ```bash
 python -m venv ../tools && ../tools/bin/pip install -r requirements-dev.txt   # pyyaml
 lake exe cache get && lake build                                             # core, pinned toolchain
-# each solution project: link the shared packages or run `lake update`, then build
+# each solution project is its own Lake workspace: run `lake exe cache get` in it once before its first check,
+# or its first build compiles Mathlib from source. `check` then builds `+<root_module>` and extracts.
 python scripts/native_assisted/native_assisted_check.py check RamanujanNumerics.v2.epsilon_budget
 python scripts/native_assisted/native_assisted_check.py check-all
 python scripts/native_assisted/controls.py
