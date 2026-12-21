@@ -180,7 +180,7 @@ These replays need hours, special isolation or hardware. The first step of two o
 
 ## Bundles
 
-The new commits of this branch are local only, so the branch is exported as Git bundles. Each bundle was restored with
+The new commits of this branch were local until 2026-12-21, so the branch was also exported as Git bundles. Each bundle was restored with
 `git clone` into a new directory, without the original worktree (`verify/fresh_bundle.log`).
 
 **Tested bundle `ieantn_pv_consolidation_ef0a78b.bundle`.** It holds the branch at `ef0a78ba02a0`, the commit before
@@ -216,7 +216,7 @@ next to the bundles. `git diff --stat ef0a78b..<tip>` touches `docs/pv/` only.
 - **Run records committed by earlier experiments:**
   - 20,261 `.stderr`, `.stdout`, `.time`, `.resources`, `.log` and `.trace` files;
   - 97 `.jsonl` files, which are resource samples, schedules and some agent command events.
-- **Host paths.** 18,995 files record absolute paths of the build machine (`/ryu/hyunsik/…`). Examples are the `PATH`
+- **Host paths.** 18,995 files record absolute paths of the build machine's home directory. Examples are the `PATH`
   in sandbox launch records and strace lines.
 - **Binaries:**
   - 3 compiled evidence objects, `Solutions/RHContinuation.v1/parabolic/evidence/clog-final-current-v2/native_log_workload-*/verified_finite_log.so`;

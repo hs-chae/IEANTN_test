@@ -4,7 +4,8 @@ This checkout is the recommended entry point to the IEANTN program-verification 
 tree, the verified C programs, their Lean models and proofs, and the IEANTN conclusions that consume them. Korean
 companion: [README.ko.md](README.ko.md).
 
-- **Repository:** `hs-chae/IEANTN_test`, local branch `consolidation/ieantn-pv-20261221`. The branch is not pushed.
+- **Repository:** `hs-chae/IEANTN_test`, branch `ieantn_consolidation` (pushed on 2026-12-21; the local name was
+  `consolidation/ieantn-pv-20261221`). [HANDOFF.md](../../HANDOFF.md) lists every related remote ref.
 - **Base:** commit `a35c1ee8` on the remote branch `exposure_test`. That commit merged the research line
   `research/lcm-source-first-pv-20261112` → … → `research/rh-frontier-prime-gaps-pnt-pv-20261128` with
   `research/qrh-pv-synergy-20261114`, and it ported the alternative PV packages. The exposure-experiment commits that

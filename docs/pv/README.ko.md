@@ -5,7 +5,8 @@
 이 체크아웃은 IEANTN 프로그램 검증 작업의 권장 진입점입니다. 검증된 C 프로그램, 그 Lean 모델과 증명, 그리고 그 결과를 쓰는
 IEANTN 결론이 하나의 Lean 트리에 함께 있습니다.
 
-- **저장소:** `hs-chae/IEANTN_test`, 로컬 브랜치 `consolidation/ieantn-pv-20261221` (push하지 않음).
+- **저장소:** `hs-chae/IEANTN_test`, 브랜치 `ieantn_consolidation`(2026-12-21 push, 로컬 이름 `consolidation/ieantn-pv-20261221`). 관련 원격 ref는
+  [HANDOFF.md](../../HANDOFF.md)에 있습니다.
 - **기준 커밋:** 원격 브랜치 `exposure_test` 안의 `a35c1ee8`. 이 커밋은 다음을 합친 트리입니다.
   - 연구 사슬 `research/lcm-source-first-pv-20261112` → … → `research/rh-frontier-prime-gaps-pnt-pv-20261128`
   - `research/qrh-pv-synergy-20261114`의 계산 기록

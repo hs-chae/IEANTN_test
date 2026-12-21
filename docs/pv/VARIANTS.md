@@ -6,8 +6,8 @@ Four designs are genuinely different, and each has value the others lack. All re
 | | V1 integrated network (recommended) | V2 native-assisted PV layer | V3 Goldbach C/CUDA | V4 AArch64 binary PrimeCover |
 |---|---|---|---|---|
 | Repository | `hs-chae/IEANTN_test` | `hs-chae/IEANTN_test` | `hs-chae/goldbach_pv` | `hs-chae/IEANTN_test` |
-| Branch and commit | `consolidation/ieantn-pv-20261221` (this branch; base `a35c1ee8`) | `qrh-2pv_B` @ `3cdfef173b23`; local fix branch `consolidation/qrh-2pv_B-20261221` @ `4b81f06a6628` (one commit on top) | `research/goldbach-gpu-semantics` @ `931107af151a` | `binary` @ `7a484d3605f4`; ISA study `binary-isa` @ `8c81712e9de1` |
-| Remote status | local only. The base `a35c1ee8` is on remote `exposure_test` | remote head; the fix branch is local, in the consolidation clone and in its bundle | local; remote head is `4fc3d3be962e` (10 commits behind) | remote heads. Jason's local clone has 13 and 932 further unpushed commits |
+| Branch and commit | `ieantn_consolidation` (local name `consolidation/ieantn-pv-20261221`; base `a35c1ee8`) | `qrh-2pv_B` @ `3cdfef173b23`; fix branch `checkpoint/qrh-2pv_B-fix-20261221` @ `4b81f06a6628` (one commit on top) | `research/goldbach-gpu-semantics` @ `931107af151a` | `binary` @ `7a484d3605f4`; ISA study `binary-isa` @ `8c81712e9de1` |
+| Remote status | pushed 2026-12-21. The base `a35c1ee8` is also on `exposure_test` | remote head; the fix pushed 2026-12-21 as `checkpoint/qrh-2pv_B-fix-20261221` | pushed 2026-12-21 (fast-forward from `4fc3d3be962e`) | remote heads. Jason's further unpushed commits are preserved in a bundle; see [HANDOFF.md](../../HANDOFF.md) |
 | Bundle | `ieantn_pv_consolidation.bundle` (full history), or `ieantn_pv_consolidation_local.bundle` (commits after `a35c1ee8`); see [VERIFICATION.md](VERIFICATION.md#bundles) | `qrh-2pv_B_fix_local.bundle` (the fix commit; needs `qrh-2pv_B`) | `goldbach_gpu_semantics.bundle` | on the remote |
 | Scope | all application families, their consumers, computation records | FKS2 / Table 4 numerics with evidence records, QRH global intervals, Ramanujan pilots, design study | one GPU program, from the compiled H100 binary to the IEANTN Goldbach window | one 164-byte routine, from the binary to the `Lcm.v2` prime-gap input |
 | Own check on 2026-12-21 | `check`: 2 sections fail (49 inherited receipts; 384 conclusions without `reason`) | `check`: only the 49 inherited receipts fail. Native-assisted check of all 64 endpoints: 52 pass as published, 64 of 64 with the fix | `semantics/status.py` exit 0 (every gate closed) | not run: needs `qemu-aarch64` |
@@ -105,9 +105,9 @@ Not replayed here, because this machine has no `qemu-aarch64`.
 
 - **`exposure_test`.** It is `a35c1ee8` plus 27 exposure-experiment commits: preregistrations, Astra comparisons,
   withheld-solution graph projections. Its scientific packages are those of V1.
-- **`research/buthe-source-first-pv-repair-20261129` (`50784875`).** Local only, in `/data/ivy-buthe-repair-20261129/network`.
+- **`research/buthe-source-first-pv-repair-20261129` (`50784875`).** Pushed on 2026-12-21 as `checkpoint/ivy/buthe-source-first-pv-repair-20261129`.
   It is the RH frontier plus `ButheRepair.v1`, and it is not in V1.
-- **Jason's local research.** These are local branches in `codex/jason/ieantn_model_transfer`:
+- **Jason's local research.** These are local branches in Jason's clone `ieantn_model_transfer`, preserved in a bundle ([HANDOFF.md](../../HANDOFF.md)):
   `research/model-theorem-transfer`, `compositional-semantics`, `isa-semantic-correspondence` and `semantic-*`. They hold
   binary and ISA semantics for FFTW and other programs, with no IEANTN consumer.
 - **Other `goldbach_pv` branches.** `main`, `pv_highperf`, `gpu_fft`, `hs-chae/fp` (the FKS2 C donor) and

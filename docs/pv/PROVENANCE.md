@@ -1,7 +1,7 @@
 # Provenance: what was inspected and where this branch's content came from
 
 Inventory taken on 2026-12-21, 06:50–07:05 UTC. The raw listings are in the consolidation workspace
-(`ieantn_consolidation/inventory/`) and are summarised here.
+(kept with the private handoff supplement, see [HANDOFF.md](../../HANDOFF.md)) and are summarised here.
 
 ## Scope inspected
 
@@ -25,7 +25,7 @@ Inventory taken on 2026-12-21, 06:50–07:05 UTC. The raw listings are in the co
 
 **Local checkouts.**
 - 281 checkouts of `IEANTN_test`, `teorth/IEANTN` and `goldbach_pv` on this machine. They form 105 repository/branch
-  groups, many of them detached experiment copies under `/data/ivy-*`.
+  groups, many of them detached experiment copies in scratch directories.
 - About 90 local-only branches. They were fetched read-only into an inventory mirror from the local repositories of Ivy
   (13 repositories), Jason (`ieantn_model_transfer`) and Agent B (`ieantn_qrh/IEANTN_test`).
 - No original checkout was modified, and no dirty change was touched.
