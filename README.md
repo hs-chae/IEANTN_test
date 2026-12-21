@@ -15,19 +15,17 @@ evidence may be a Lean proof checked by [Comparator](https://github.com/leanprov
 numerical computation, or a citation. The goal is not that everything is certain — it is that **for
 any result you can read off exactly what it rests on and how good that evidence is.**
 
-## Local maximal PV evolution experiment
+## Program-verified results: start here
 
-The new isolated Agent A work is described in [the provider handoff](docs/qrh/PV_EVOLUTION_AGENT_A.md). It preserves the frozen Scoped inputs and comparisons, distinguishes numerical execution from analytic gains, and identifies the subsequent Agent B vocabulary/node integration. See the accompanying reviewed source/evidence bundle for actual acceptance; no official status or publication is implied.
+This branch (`consolidation/ieantn-pv-20261221`) brings together the network's verified C programs, their Lean proofs and
+the conclusions that use them. **Start with [docs/pv/README.md](docs/pv/README.md)** (Korean:
+[docs/pv/README.ko.md](docs/pv/README.ko.md)). It gives a map of the applications, which version to use, a quick start
+(`bash scripts/pv_quickstart.sh`), a worked example from a C program to a π bound, and the known gaps.
 
-## QRH experiment branch: start here
-
-This `qrh-2pv` branch contains the QRH/CH2 propagation experiments, the paired
-Table 4 program verification, and a completed controlled forward Ramanujan pilot.
-**New agents should read [the branch handoff](docs/qrh/README.md) first**, then the
-repository guidance below. It distinguishes checked proofs, explicit assumptions,
-finite native facts, external replay artifacts and the next implementation task.
-[Reproduction](docs/qrh/REPRODUCING.md) and [offline rendered results](docs/qrh/RESULTS.html)
-are included. Core builds do not check the separate solution projects.
+Earlier experiment notes stay where they were. They describe the branches they were written on, not this checkout:
+- the QRH/CH2 and Table 4 handoff of branch `qrh-2pv`: [docs/qrh/README.md](docs/qrh/README.md),
+  [reproduction](docs/qrh/REPRODUCING.md), [rendered results](docs/qrh/RESULTS.html);
+- the Agent A PV evolution handoff: [docs/qrh/PV_EVOLUTION_AGENT_A.md](docs/qrh/PV_EVOLUTION_AGENT_A.md).
 
 ## The central idea
 

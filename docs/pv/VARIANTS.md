@@ -1,0 +1,84 @@
+# Retained variants
+
+Four designs are genuinely different, and each has value the others lack. All remote refs below were checked with
+`git ls-remote` on 2026-12-21.
+
+| | V1 integrated network (recommended) | V2 native-assisted PV layer | V3 Goldbach C/CUDA | V4 AArch64 binary PrimeCover |
+|---|---|---|---|---|
+| Repository | `hs-chae/IEANTN_test` | `hs-chae/IEANTN_test` | `hs-chae/goldbach_pv` | `hs-chae/IEANTN_test` |
+| Branch and commit | `consolidation/ieantn-pv-20261221` (this branch; base `a35c1ee8`) | `qrh-2pv_B` @ `3cdfef173b23` | `research/goldbach-gpu-semantics` @ `931107af151a` | `binary` @ `7a484d3605f4`; ISA study `binary-isa` @ `8c81712e9de1` |
+| Remote status | local only. The base `a35c1ee8` is on remote `exposure_test` | remote head | local; remote head is `4fc3d3be962e` (10 commits behind) | remote heads. Jason's local clone has 13 and 932 further unpushed commits |
+| Bundle | `ieantn_pv_consolidation.bundle` | on the remote | `goldbach_gpu_semantics.bundle` | on the remote |
+| Scope | all application families, their consumers, computation records | FKS2 / Table 4 numerics with evidence records, QRH global intervals, Ramanujan pilots, design study | one GPU program, from the compiled H100 binary to the IEANTN Goldbach window | one 164-byte routine, from the binary to the `Lcm.v2` prime-gap input |
+| Own check on 2026-12-21 | `check`: 2 sections fail (49 inherited receipts; 384 conclusions without `reason`) | `check`: only the 49 inherited receipts fail; "program-verification evidence" ok | `semantics/status.py` exit 0 (every gate closed) | not run: needs `qemu-aarch64` |
+
+## When to use which
+
+- **V1** for reading or extending the network. It is the only place where FKS2, QRH, LCM, Ramanujan, the RH frontier and
+  their consumers live together. Start with [README.md](README.md).
+- **V2** when you want a per-conclusion evidence record of native-assisted checks, or the PVCore pattern (shared contracts,
+  update workflow, controls).
+  - Its solutions and scripts are in V1.
+  - Its `pv-evidence/` records (64 plus 3 controls), `pilots/` and `docs/program-verification/` (462 files) are only in V2.
+- **V3** for program verification of a GPU binary. Its Lean statement file
+  `IEANTN/Nodes/GoldbachCountNumerics/v1/Conclusions.lean` is byte-identical to V1's.
+  - The node in V1 is still `numerical`, because nothing here imports V3.
+  - An adapter would be a solution project whose proof is V3's `Cert.window_count_ieantn`, a kernel-checked
+    certificate of the statement. It is not wired here, because doing so would change a node's justification.
+  - V3's model-relative route (`HostRun.Consumer.count_128_on_window_tied`) proves only what a model run returning 0
+    implies. It is not a proof of the statement.
+- **V4** for binary-level verification against an ISA specification. Its FFTW process proofs (`binary-isa/isa_research`)
+  feed no IEANTN conclusion.
+
+## Quick starts
+
+**V1** (this branch):
+
+```sh
+bash scripts/pv_quickstart.sh
+```
+
+**V2:**
+
+```sh
+git clone https://github.com/hs-chae/IEANTN_test.git && cd IEANTN_test && git checkout 3cdfef173b23
+python3 -m venv .venv && .venv/bin/pip install pyyaml ruamel.yaml
+.venv/bin/python scripts/ieantn.py check      # about 20 s; expect only "receipt provenance" to fail
+lake exe cache get && lake build              # core
+# per-conclusion native-assisted record: scripts/native_assisted/README.md
+```
+
+**V3:**
+
+```sh
+git clone <goldbach_gpu_semantics.bundle> goldbach_pv && cd goldbach_pv
+git checkout research/goldbach-gpu-semantics && cd applications/goldbach_gpu_binary
+python3 semantics/status.py                   # exit 0; reads the committed clean-build record
+bash lean/clean_build.sh /fresh/build/dir     # full replay from source, about 6.2 h on one core per module
+```
+
+The report is `report_goldbach_gpu_semantics.pdf`; the closeout is `semantics/CLOSEOUT.md`.
+
+**V4:**
+
+```sh
+git clone https://github.com/hs-chae/IEANTN_test.git && cd IEANTN_test && git checkout 7a484d3605f4
+QEMU_AARCH64=/path/to/qemu-aarch64 python3 binary_lcm/verify.py
+```
+
+Not replayed here, because this machine has no `qemu-aarch64`.
+
+## Related work, not retained as variants
+
+- **`exposure_test`.** It is `a35c1ee8` plus 27 exposure-experiment commits: preregistrations, Astra comparisons,
+  withheld-solution graph projections. Its scientific packages are those of V1.
+- **`research/buthe-source-first-pv-repair-20261129` (`50784875`).** Local only, in `/data/ivy-buthe-repair-20261129/network`.
+  It is the RH frontier plus `ButheRepair.v1`, and it is not in V1.
+- **Jason's local research.** These are local branches in `codex/jason/ieantn_model_transfer`:
+  `research/model-theorem-transfer`, `compositional-semantics`, `isa-semantic-correspondence` and `semantic-*`. They hold
+  binary and ISA semantics for FFTW and other programs, with no IEANTN consumer.
+- **Other `goldbach_pv` branches.** `main`, `pv_highperf`, `gpu_fft`, `hs-chae/fp` (the FKS2 C donor) and
+  `research/source-correspondence-soundness-20261122`. They hold earlier Goldbach and FFT program work. V3 supersedes the
+  Goldbach GPU route, and `hs-chae/fp` survives in V1 as `Solutions/FKS2Numerics.v2`.
+- **`teorth/IEANTN`.** The upstream: 779 commits past this fork's base `ef21db9b`, with 62 solution directories the fork lacks
+  (Buthe, Rosser–Schoenfeld, zeta nodes). It has none of the PV packages.
